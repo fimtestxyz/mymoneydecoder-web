@@ -7,8 +7,9 @@ import Disclaimer from "@/components/Disclaimer";
 import ArticleHeroImage from "@/components/ArticleHeroImage";
 import ArticleCard from "@/components/ArticleCard";
 import Newsletter from "@/components/Newsletter";
+import { PILLARS, SITE_URL } from "@/content/site";
 import { getAllArticles, getArticleBySlug, related } from "@/lib/mdx";
-import { articleJsonLd, articleMetadata } from "@/lib/seo";
+import { articleJsonLd, articleMetadata, breadcrumbJsonLd } from "@/lib/seo";
 
 export async function generateStaticParams() {
   return getAllArticles().map((article) => ({ slug: article.slug }));
@@ -66,6 +67,9 @@ export default async function ArticlePage({
   if (!article) notFound();
 
   const relatedArticles = related(slug, 2);
+  const pillarTitle =
+    PILLARS.find((p) => p.slug === article.pillar)?.title ??
+    article.pillar.replaceAll("-", " ");
 
   return (
     <>
@@ -74,6 +78,21 @@ export default async function ArticlePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(articleJsonLd(article)),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: "Home", url: SITE_URL },
+              { name: pillarTitle, url: `${SITE_URL}/${article.pillar}` },
+              {
+                name: article.title,
+                url: `${SITE_URL}/articles/${article.slug}`,
+              },
+            ]),
+          ),
         }}
       />
 

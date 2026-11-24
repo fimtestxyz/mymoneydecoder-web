@@ -5,10 +5,12 @@
 ## Key pages
 
 - [Home](https://mymoneydecoder.com/)
-- [Wealth Intelligence](https://mymoneydecoder.com/wealth-intelligence)
-- [FIRE & Freedom](https://mymoneydecoder.com/fire-and-freedom)
-- [Wealth Optimisation](https://mymoneydecoder.com/wealth-optimisation)
-- [Wealth Preservation](https://mymoneydecoder.com/wealth-preservation)
+- [Wealth Foundations](https://mymoneydecoder.com/wealth-foundations) — The starting point: cash flow, emergency funds, CPF and the numbers every plan stands on.
+- [Wealth Building](https://mymoneydecoder.com/wealth-intelligence) — Grow and compound wealth through informed financial decisions.
+- [FIRE & Freedom](https://mymoneydecoder.com/fire-and-freedom) — Explore FIRE, Fat FIRE and the freedom to choose.
+- [Wealth Optimisation](https://mymoneydecoder.com/wealth-optimisation) — Understand portfolios, asset allocation and wealth efficiency.
+- [Wealth Preservation](https://mymoneydecoder.com/wealth-preservation) — Think about protecting wealth and planning for generations.
+- [Life & Money](https://mymoneydecoder.com/life-and-money) — Wealth in service of a life: lifestyle design, legacy and what money is for.
 - [Resources — All Articles](https://mymoneydecoder.com/articles)
 - [My Story](https://mymoneydecoder.com/my-story)
 - [Editorial Policy](https://mymoneydecoder.com/legal/editorial-policy)
@@ -18,12 +20,16 @@
 
 ## Articles
 
-- [How Much Wealth Do You Need to Retire Comfortably in Singapore?](https://mymoneydecoder.com/articles/how-much-wealth-retire-singapore)
-- [Fat FIRE vs Lean FIRE: Which Lifestyle Are You Building Towards?](https://mymoneydecoder.com/articles/fat-fire-vs-lean-fire)
-- [Building a Diversified Portfolio for Long-Term Wealth](https://mymoneydecoder.com/articles/diversified-portfolio-long-term-wealth)
+- [Wealth Foundations: Five Numbers Worth Knowing Before Anything Else](https://mymoneydecoder.com/articles/wealth-foundations-five-numbers) — Wealth Foundations, published 2026-11-24, updated 2026-11-24
+- [Multi-Asset Portfolio Construction: How Different Pieces Fit Together](https://mymoneydecoder.com/articles/multi-asset-portfolio-construction) — Wealth Optimisation, published 2026-11-24, updated 2026-11-24
+- [Lifestyle and Legacy Planning: Deciding What Wealth Is For](https://mymoneydecoder.com/articles/lifestyle-and-legacy-planning) — Life & Money, published 2026-11-24, updated 2026-11-24
+- [How Much Wealth Do You Need to Retire Comfortably in Singapore?](https://mymoneydecoder.com/articles/how-much-wealth-retire-singapore) — Wealth Building, published 2026-01-15, updated 2026-01-15
+- [Fat FIRE vs Lean FIRE: Which Lifestyle Are You Building Towards?](https://mymoneydecoder.com/articles/fat-fire-vs-lean-fire) — FIRE & Freedom, published 2026-01-15, updated 2026-01-15
+- [Building a Diversified Portfolio for Long-Term Wealth](https://mymoneydecoder.com/articles/diversified-portfolio-long-term-wealth) — Wealth Optimisation, published 2026-01-15, updated 2026-01-15
 
 ## Notes
 
 - Content is general educational information, not financial advice.
 - No user accounts, no paywall, no advice tailored to an individual reader.
 - Articles open with a direct answer, use tables and lists for facts, and cite named sources (MAS, CPF, SRS, indices).
+- Full article text: https://mymoneydecoder.com/llms-full.txt

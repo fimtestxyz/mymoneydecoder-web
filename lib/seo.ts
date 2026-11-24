@@ -82,6 +82,20 @@ export function articleMetadata(article: ArticleMeta): Metadata {
   };
 }
 
+/** JSON-LD BreadcrumbList — Home › Pillar › Article, or Home › Pillar. */
+export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
+
 /** JSON-LD for an article page (Schema.org Article). */
 export function articleJsonLd(article: ArticleMeta) {
   return {
@@ -89,6 +103,7 @@ export function articleJsonLd(article: ArticleMeta) {
     "@type": "Article",
     headline: article.title,
     description: article.description,
+    inLanguage: "en-SG",
     author: {
       "@type": "Person",
       name: "Yumi",

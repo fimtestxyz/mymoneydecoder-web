@@ -1,0 +1,433 @@
+# MyMoneyDecoder
+
+> A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Tagline: Decode Money. Design Freedom. Founder: Yumi, former UOB banker.
+
+## Key pages
+
+- [Home](https://mymoneydecoder.com/)
+- [Wealth Foundations](https://mymoneydecoder.com/wealth-foundations) — The starting point: cash flow, emergency funds, CPF and the numbers every plan stands on.
+- [Wealth Building](https://mymoneydecoder.com/wealth-intelligence) — Grow and compound wealth through informed financial decisions.
+- [FIRE & Freedom](https://mymoneydecoder.com/fire-and-freedom) — Explore FIRE, Fat FIRE and the freedom to choose.
+- [Wealth Optimisation](https://mymoneydecoder.com/wealth-optimisation) — Understand portfolios, asset allocation and wealth efficiency.
+- [Wealth Preservation](https://mymoneydecoder.com/wealth-preservation) — Think about protecting wealth and planning for generations.
+- [Life & Money](https://mymoneydecoder.com/life-and-money) — Wealth in service of a life: lifestyle design, legacy and what money is for.
+- [Resources — All Articles](https://mymoneydecoder.com/articles)
+- [My Story](https://mymoneydecoder.com/my-story)
+- [Editorial Policy](https://mymoneydecoder.com/legal/editorial-policy)
+- [Financial Disclaimer](https://mymoneydecoder.com/legal/disclaimer)
+- [Privacy Policy](https://mymoneydecoder.com/legal/privacy)
+- [Terms of Use](https://mymoneydecoder.com/legal/terms)
+
+## Articles
+
+- [Wealth Foundations: Five Numbers Worth Knowing Before Anything Else](https://mymoneydecoder.com/articles/wealth-foundations-five-numbers) — Wealth Foundations, published 2026-11-24, updated 2026-11-24
+- [Multi-Asset Portfolio Construction: How Different Pieces Fit Together](https://mymoneydecoder.com/articles/multi-asset-portfolio-construction) — Wealth Optimisation, published 2026-11-24, updated 2026-11-24
+- [Lifestyle and Legacy Planning: Deciding What Wealth Is For](https://mymoneydecoder.com/articles/lifestyle-and-legacy-planning) — Life & Money, published 2026-11-24, updated 2026-11-24
+- [How Much Wealth Do You Need to Retire Comfortably in Singapore?](https://mymoneydecoder.com/articles/how-much-wealth-retire-singapore) — Wealth Building, published 2026-01-15, updated 2026-01-15
+- [Fat FIRE vs Lean FIRE: Which Lifestyle Are You Building Towards?](https://mymoneydecoder.com/articles/fat-fire-vs-lean-fire) — FIRE & Freedom, published 2026-01-15, updated 2026-01-15
+- [Building a Diversified Portfolio for Long-Term Wealth](https://mymoneydecoder.com/articles/diversified-portfolio-long-term-wealth) — Wealth Optimisation, published 2026-01-15, updated 2026-01-15
+
+---
+
+# Full content
+
+# Wealth Foundations: Five Numbers Worth Knowing Before Anything Else
+
+> Before portfolios and planning, the foundations: five numbers that show where wealth stands and what to build first.
+
+- URL: https://mymoneydecoder.com/articles/wealth-foundations-five-numbers
+- Pillar: Wealth Foundations
+- Published: 2026-11-24 | Updated: 2026-11-24
+- Tags: foundations, emergency-fund, cpf, net-worth, singapore
+
+Before portfolios, planning and optimisation, there are the foundations — five numbers that show where wealth stands and what to build first. Knowing them does not require a spreadsheet the size of a business plan; it requires an honest hour with the actual figures.
+
+## The five numbers
+
+| Number | What it tells you | A useful framing |
+| --- | --- | --- |
+| Monthly essential spending | The size of the life the wealth has to support | The base for every other calculation |
+| Emergency fund, in months | How long the household can go without income | Three to six months of essential spending, in cash |
+| Net worth | Assets minus liabilities, right now | The single number that summarises the position |
+| CPF balances and retirement sums | The base layer of retirement income | CPF LIFE payouts from 65; the Full Retirement Sum sets the scale |
+| Insurance coverage | What happens if income stops early | Enough that one event does not undo years of building |
+
+Each number answers a different question, and together they describe the whole position: what life costs, how long it can run without income, what has been built, what the base layer provides, and what is protected.
+
+## The emergency fund comes first
+
+Of the five, the emergency fund is the one to build first. Without it, every unexpected bill becomes a decision about selling investments or borrowing — and both are expensive at the wrong moment. A common framing is three to six months of essential spending, held in cash, separate from investments. The right size depends on income stability and dependants; a single-income household with children leans towards the higher end.
+
+## CPF as the base layer
+
+For most Singaporeans, CPF is the base layer of retirement income — CPF LIFE payouts from 65. For members turning 55 in 2026, the Full Retirement Sum of S$220,400 corresponds to an estimated payout of about S$1,780 a month on the Standard Plan. Source: [CPF Board](https://www.cpf.gov.sg/member/infohub/educational-resources/what-is-the-cpf-retirement-sum).
+
+Knowing the balances and the retirement sums is part of knowing where the household stands. A plan that ignores that layer overstates the target; a plan that understands it can be smaller, clearer and more honest.
+
+## When the foundations are done
+
+A reasonable checklist for "done" looks like this:
+
+- The five numbers are written down, with real figures, and reviewed once a year.
+- The emergency fund is full, and it is not invested.
+- CPF nominations are in place, so savings go where intended.
+- Insurance covers the gap between what has been built and what the family needs.
+- Net worth is tracked over time — not daily, but steadily enough to see the direction.
+
+None of this is sophisticated. That is the point. The foundations are unglamorous, and they are what makes everything else — portfolios, independence, legacy — possible. The next step after foundations is building, covered in [Wealth Building](/wealth-intelligence) and in [Building a Diversified Portfolio for Long-Term Wealth](/articles/diversified-portfolio-long-term-wealth).
+
+## Related reading
+
+- [Wealth Foundations](/wealth-foundations)
+- [Building a Diversified Portfolio for Long-Term Wealth](/articles/diversified-portfolio-long-term-wealth)
+- [How Much Wealth Do You Need to Retire Comfortably in Singapore?](/articles/how-much-wealth-retire-singapore)
+
+---
+
+# Multi-Asset Portfolio Construction: How Different Pieces Fit Together
+
+> A multi-asset portfolio spreads wealth across equities, bonds, cash and more — how the pieces fit together, and what to watch for.
+
+- URL: https://mymoneydecoder.com/articles/multi-asset-portfolio-construction
+- Pillar: Wealth Optimisation
+- Published: 2026-11-24 | Updated: 2026-11-24
+- Tags: portfolio-construction, multi-asset, diversification, asset-allocation, singapore
+
+A multi-asset portfolio is built from several kinds of assets — equities, bonds, cash and sometimes property or alternatives — so that no single asset class decides the outcome. The construction question is not which asset is best, but how the pieces fit together for a particular household's time horizon, spending needs and tolerance for volatility.
+
+## The pieces, and what each one does
+
+Each asset class plays a different role in a portfolio:
+
+| Asset class | Role in a portfolio | What to watch for |
+| --- | --- | --- |
+| Equities | Long-term growth; the main engine of compounding | Volatility — values can fall sharply and stay down for a time |
+| Bonds | Income and ballast; steadier than equities | Interest-rate risk; returns are generally lower over long periods |
+| Cash and equivalents | Liquidity and optionality; money available when needed | Inflation erodes purchasing power over time |
+| Property and REITs | Income and a link to real assets | Concentration in one market; liquidity is lower than listed assets |
+| Alternatives | Diversification beyond stocks and bonds | Complexity, fees and limited transparency |
+
+One approach is to start from the role each piece plays, then choose the mix — rather than starting from a product and working backwards.
+
+## Geography: home bias and the world beyond
+
+A second dimension of construction is geography. Many Singapore investors hold a large share of wealth in Singapore — a home bias that feels natural, since income, property and CPF are all here. The trade-off is concentration: a portfolio tied closely to one small market moves with that market.
+
+One approach is to think in layers: a Singapore layer for familiarity and currency match, and a global layer for breadth — developed and emerging markets, across sectors the local market does not cover. The right balance differs by household; the point is that the balance is chosen deliberately, not inherited by default. The [Monetary Authority of Singapore](https://www.mas.gov.sg) publishes data on the local financial system for readers who want to see how the pieces fit at a national level.
+
+## Three illustrative allocations
+
+The chart below shows three illustrative allocations — growth-oriented, balanced and income-oriented — built from the same four asset classes in different proportions. They are examples for discussion, not recommendations and not targets for any individual household.
+
+[Chart: Illustrative multi-asset allocations — see the article page for the visual.]
+
+A growth-oriented mix leans on equities and accepts larger swings; an income-oriented mix leans on bonds and cash and accepts lower long-term growth. The balanced mix sits between them. What changes between the three is not the ingredients, but the proportions — and the proportions follow from the time horizon and the spending the portfolio has to support.
+
+## Rebalancing and capital efficiency
+
+As markets move, a portfolio drifts from its intended mix — equities rise, and suddenly they are a larger share than planned. Rebalancing is the process of reviewing that mix on a schedule and restoring it. One approach is to rebalance on a calendar (for example, once a year) or when a holding drifts beyond a chosen band.
+
+Capital efficiency is the quieter half of construction: how much of the wealth is actually working, and at what cost. Cash sitting idle, overlapping holdings that duplicate the same exposure, and fees that compound over decades all reduce efficiency without adding anything. A periodic review of what is held, why it is held, and what it costs is one way to keep the portfolio honest.
+
+## What construction does not do
+
+A well-constructed portfolio does not remove risk, guarantee returns, or protect against every downturn. It spreads risk, matches the mix to the horizon, and makes the trade-offs explicit. For readers in Singapore, the CPF system and SRS provide additional layers — CPF LIFE as a base income from 65, and SRS as a tax-deferred complement — described by the [CPF Board](https://www.cpf.gov.sg) and [IRAS](https://www.iras.gov.sg).
+
+Construction is a framework for thinking, not a finished answer. The mix that fits is the one that matches the life it is meant to fund — covered in [Building a Diversified Portfolio for Long-Term Wealth](/articles/diversified-portfolio-long-term-wealth) and in the broader picture of [How Much Wealth Do You Need to Retire Comfortably in Singapore?](/articles/how-much-wealth-retire-singapore).
+
+## Related reading
+
+- [Wealth Optimisation](/wealth-optimisation)
+- [Building a Diversified Portfolio for Long-Term Wealth](/articles/diversified-portfolio-long-term-wealth)
+- [How Much Wealth Do You Need to Retire Comfortably in Singapore?](/articles/how-much-wealth-retire-singapore)
+
+---
+
+# Lifestyle and Legacy Planning: Deciding What Wealth Is For
+
+> Legacy planning starts with lifestyle: the life wealth supports, then what it should do for family and the next generation.
+
+- URL: https://mymoneydecoder.com/articles/lifestyle-and-legacy-planning
+- Pillar: Life & Money
+- Published: 2026-11-24 | Updated: 2026-11-24
+- Tags: legacy, estate-planning, lifestyle, intergenerational, singapore
+
+Legacy planning starts with a lifestyle question, not a legal one: what is the wealth for? The life it supports comes first — where to live, how to spend time, what work means — and the legacy is what remains after that life is funded. Answering the first question makes the second one much easier to think about.
+
+## Lifestyle first
+
+A legacy plan that ignores lifestyle tends to fail in one of two ways: it saves too much for a future that never arrives, or it spends too freely and leaves nothing behind. One approach is to price the lifestyle honestly first — the spending figure for a good year — and then treat everything beyond that as the legacy pool.
+
+A few questions that tend to clarify the lifestyle side:
+
+- **What does a good week look like?** The answer, priced honestly, is the spending figure — and the spending figure is the target.
+- **How much of the week is work by choice?** Financial independence changes the meaning of work; the plan can reflect that.
+- **What changes at 65?** CPF LIFE payouts begin, which can cover a meaningful share of baseline spending. A plan that ignores that layer overstates the target. The [CPF Board](https://www.cpf.gov.sg/member/infohub/educational-resources/what-is-the-cpf-retirement-sum) publishes the retirement sums and estimated payouts.
+
+## The components of a legacy plan
+
+Once the lifestyle is funded, the legacy side has a small set of components. Each one is straightforward on its own; the work is in making them agree with each other:
+
+| Component | What it covers | Why it matters |
+| --- | --- | --- |
+| A will | How assets pass on, and who administers the estate | Without one, distribution follows the law rather than the owner's wishes |
+| CPF nomination | Who receives CPF savings | CPF savings are not covered by a will, so a separate nomination is needed |
+| Insurance | Protection for dependants if income stops early | Covers the gap between what has been built and what the family needs |
+| Trusts | Holding assets for a purpose, over time | One way to stage distributions — for young children, or for a cause |
+| Clear records | Accounts, passwords, advisers, intentions | Without records, even a good plan is hard to carry out |
+
+These are general descriptions of how the components work, not advice for any particular family. Wills, trusts and tax questions in Singapore involve rules that change and details that matter; a qualified professional is the right source for personal decisions.
+
+## Three illustrative distribution scenarios
+
+The chart below shows three illustrative ways an estate might be split — an equal split, a split that includes giving, and a staged distribution through a trust. The figures are examples for discussion, for an illustrative S$2 million estate, not a template for any family.
+
+[Chart: Illustrative estate distribution scenarios — see the article page for the visual.]
+
+The differences between the scenarios are about intent, not arithmetic. An equal split is simple and clear. Adding giving reflects values the family wants to carry forward. Staging through a trust reflects a judgement about timing — when the next generation is ready, rather than all at once.
+
+## The intergenerational half
+
+Wealth transfer is only half of the intergenerational question. The other half is what the next generation inherits beyond the balance sheet: values, stories, and the judgement to manage wealth well. One approach is to involve the next generation early — in conversations about the family business, in philanthropy, in the reasoning behind decisions — so the transfer is a handover, not a surprise.
+
+Communication matters as much as structure. Families that talk about money — what it is for, what it is not for, what the expectations are — tend to navigate the transfer better than families that leave it unsaid. The legacy, in that sense, is partly the conversation itself.
+
+## Where to start
+
+A reasonable starting point is small: a will, a CPF nomination, and a conversation with the people the plan affects. The structures can grow more sophisticated over time — trusts, staged distributions, philanthropic vehicles — as the wealth and the family grow. What matters most is that the plan exists, is written down, and reflects the life it is meant to serve.
+
+The numbers behind the lifestyle side are covered in [Fat FIRE vs Lean FIRE: Which Lifestyle Are You Building Towards?](/articles/fat-fire-vs-lean-fire) and [How Much Wealth Do You Need to Retire Comfortably in Singapore?](/articles/how-much-wealth-retire-singapore).
+
+## Related reading
+
+- [Life & Money](/life-and-money)
+- [Fat FIRE vs Lean FIRE: Which Lifestyle Are You Building Towards?](/articles/fat-fire-vs-lean-fire)
+- [How Much Wealth Do You Need to Retire Comfortably in Singapore?](/articles/how-much-wealth-retire-singapore)
+
+---
+
+# How Much Wealth Do You Need to Retire Comfortably in Singapore?
+
+> There is no single number. A look at the 25x framing, CPF LIFE payouts, housing and healthcare — and how the pieces fit together.
+
+- URL: https://mymoneydecoder.com/articles/how-much-wealth-retire-singapore
+- Pillar: Wealth Building
+- Published: 2026-01-15 | Updated: 2026-01-15
+- Tags: fat-fire, singapore, retirement
+
+There is no single number that fits everyone. One common framing is to take the annual spending a household expects in retirement and multiply it by 25 — so S$60,000 a year points to roughly S$1.5 million in investable assets, and S$120,000 a year points to roughly S$3 million. In Singapore that figure sits alongside CPF LIFE payouts, a paid-off home, and healthcare costs, so the full picture is a combination, not one account balance.
+
+## The 25x framing, explained
+
+The 25x idea comes from the observation that withdrawing around 4% of a portfolio a year has historically lasted a long retirement in many market scenarios. It is a framing device, not a promise — markets, inflation and lifespans all vary. What it does well is turn an abstract question ("how much is enough?") into a concrete one ("how much do I plan to spend each year?").
+
+| Annual retirement spending | 25x framing | What it describes |
+| --- | --- | --- |
+| S$36,000 (S$3,000 a month) | S$900,000 | A lean retirement, close to basic living costs |
+| S$60,000 (S$5,000 a month) | S$1,500,000 | A comfortable middle — travel, dining, hobbies |
+| S$120,000 (S$10,000 a month) | S$3,000,000 | A Fat FIRE lifestyle with substantial buffer |
+| S$180,000 (S$15,000 a month) | S$4,500,000 | A high-spending retirement with wide margins |
+
+The spending figure is the hard part. One approach is to track actual household spending for a year, then adjust for what changes in retirement: commuting and work costs fall away, while healthcare and leisure often rise.
+
+## What CPF LIFE covers
+
+CPF is the foundation for most Singaporeans. The CPF Board publishes three retirement sums — reference amounts for the Retirement Account at age 55 — and the estimated monthly CPF LIFE payout each one produces from age 65 on the Standard Plan.
+
+| Retirement sum (turning 55 in 2026) | Amount set aside | Estimated CPF LIFE payout from 65 |
+| --- | --- | --- |
+| Basic Retirement Sum (BRS) | S$110,200 | About S$950 a month |
+| Full Retirement Sum (FRS) | S$220,400 | About S$1,780 a month |
+| Enhanced Retirement Sum (ERS) | S$440,800 | About S$3,440 a month |
+
+Source: [CPF Board — What is the CPF retirement sum?](https://www.cpf.gov.sg/member/infohub/educational-resources/what-is-the-cpf-retirement-sum)
+
+A few things worth knowing about these figures:
+
+- The sums are fixed by the year a member turns 55 — the 2026 figures above apply to the 2026 cohort.
+- The payout estimates are for a male member on the Standard Plan, based on CPF's stated interest assumptions; they are estimates, not guaranteed personal payouts.
+- CPF LIFE covers the basics. The gap between a CPF LIFE payout and a household's planned spending is what the rest of the portfolio is for.
+
+## Housing and healthcare
+
+Two items sit outside the 25x arithmetic and change the answer more than any other:
+
+- **Housing.** A fully paid-off HDB flat removes the largest monthly cost for most households. The flip side is that housing wealth is not spending money unless it is monetised — through downsizing, or through schemes such as the Lease Buyback Scheme.
+- **Healthcare.** MediSave, MediShield Life and private Integrated Shield plans form the base layer. Healthcare costs rise with age, and they are the least predictable part of retirement spending — one reason many people keep a separate buffer rather than folding healthcare into a single number.
+
+## The Supplementary Retirement Scheme (SRS)
+
+The SRS is a voluntary scheme that sits alongside CPF. Contributions reduce chargeable income, subject to caps and an overall relief limit:
+
+- Annual contribution cap: **S$15,300** for Singapore citizens and permanent residents; **S$35,700** for foreigners.
+- Overall personal income tax relief cap: **S$80,000** per Year of Assessment, shared across all reliefs including SRS.
+
+Source: [IRAS — SRS contributions and tax relief](https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/special-tax-schemes/srs-contributions)
+
+## Putting the pieces together
+
+One way to assemble a personal picture:
+
+- Start with expected annual spending, in today's dollars, and separate needs from wants.
+- Subtract the CPF LIFE payout expected from the retirement sum set aside.
+- Subtract any other reliable income — for example rental income, if a property is held for that purpose.
+- The remainder is the annual gap the portfolio has to cover. Multiplied by 25, it gives a framing for the investable wealth target — before adjusting for inflation, taxes and the unexpected.
+
+The number that comes out is a starting point for thinking, not a verdict. Spending changes, markets move, and a plan written at 40 looks different at 55. The value of the exercise is that it replaces a vague worry with a specific, revisable picture.
+
+## Related reading
+
+- [Wealth Intelligence](/wealth-intelligence)
+- [Fat FIRE vs Lean FIRE: Which Lifestyle Are You Building Towards?](/articles/fat-fire-vs-lean-fire)
+- [Building a Diversified Portfolio for Long-Term Wealth](/articles/diversified-portfolio-long-term-wealth)
+
+---
+
+# Fat FIRE vs Lean FIRE: Which Lifestyle Are You Building Towards?
+
+> Lean FIRE and Fat FIRE share the same goal — financial independence — and differ mainly in how much a household plans to spend each year.
+
+- URL: https://mymoneydecoder.com/articles/fat-fire-vs-lean-fire
+- Pillar: FIRE & Freedom
+- Published: 2026-01-15 | Updated: 2026-01-15
+- Tags: fat-fire, lean-fire, fire, singapore
+
+Fat FIRE and Lean FIRE share the same goal — financial independence — and differ mainly in how much a household plans to spend each year. Lean FIRE pairs a frugal lifestyle with a smaller wealth target; Fat FIRE pairs a higher-spending lifestyle with a larger target and more buffer. The choice is about lifestyle design, not about which one is better.
+
+## The same idea, two spending levels
+
+FIRE stands for Financial Independence, Retire Early: building enough wealth that work becomes a choice rather than a necessity. The "Lean" and "Fat" labels describe the lifestyle the wealth is meant to support.
+
+|  | Lean FIRE | Fat FIRE |
+| --- | --- | --- |
+| Annual retirement spending (illustration) | S$30,000–S$45,000 | S$120,000 and above |
+| 25x framing | Roughly S$750,000–S$1.1M | Roughly S$3M and above |
+| Housing | Modest, often a smaller flat | Larger home, or a home plus investment property |
+| Travel and leisure | Local, low-cost, selective | Frequent, comfortable, generous |
+| Buffer for the unexpected | Thin — spending discipline matters | Wide — spending can flex down |
+
+The figures are illustrations using the 25x framing explained in [How Much Wealth Do You Need to Retire Comfortably in Singapore?](/articles/how-much-wealth-retire-singapore). They are not targets for any particular household.
+
+## What Lean FIRE looks like in Singapore
+
+Lean FIRE in Singapore leans heavily on the structures that already exist:
+
+- A paid-off HDB flat, which removes the largest monthly cost.
+- CPF LIFE payouts as a base layer of income from 65 — for members turning 55 in 2026, the Full Retirement Sum of S$220,400 corresponds to an estimated payout of about S$1,780 a month on the Standard Plan. Source: [CPF Board](https://www.cpf.gov.sg/member/infohub/educational-resources/what-is-the-cpf-retirement-sum).
+- Low, deliberate spending — cooking at home, public transport, and a clear line between needs and wants.
+
+The trade-off is time. A smaller target can be reached sooner, and every dollar of spending cut shortens the journey. The risk is fragility: with a thin buffer, an unexpected health bill or a long market downturn bites harder.
+
+## What Fat FIRE looks like in Singapore
+
+Fat FIRE keeps the same independence goal and changes the lifestyle it supports:
+
+- Higher ongoing spending — dining, travel, hobbies and family support, without constant budgeting.
+- A larger buffer, so a bad year does not force a change of lifestyle.
+- Often, continued work by choice — consulting, a business, or a passion project — because the income is optional rather than necessary.
+
+The trade-off runs the other way. A larger target takes longer to reach, and the extra years of building are years not yet lived on the other side. One approach is to treat Fat FIRE as a direction rather than a fixed number: the target grows with the lifestyle, and the lifestyle is chosen deliberately.
+
+## How to think about which one fits
+
+A few questions that tend to clarify the choice:
+
+- **What does a good week look like?** The answer, priced honestly, is the spending figure — and the spending figure is the target.
+- **How much buffer feels comfortable?** Some people sleep well with a thin buffer and tight spending; others need wide margins. Both are reasonable — they point to different targets.
+- **Is work part of the life, or the thing to escape?** If work is enjoyable, the pressure to reach a number quickly falls, and a larger target becomes easier to carry.
+- **What changes at 65?** CPF LIFE payouts begin, which can cover a meaningful share of baseline spending. A plan that ignores that layer overstates the target.
+
+There is also a middle path, sometimes called "Coast FIRE" or "Barista FIRE": building enough that the portfolio compounds to the target on its own, while lighter work covers current spending. The labels matter less than the underlying arithmetic.
+
+## The common ground
+
+Both paths share the same foundations:
+
+- Knowing the numbers — income, spending, assets and liabilities.
+- A paid-off home, or a clear plan for housing costs.
+- Healthcare covered, so one event does not undo years of building.
+- A portfolio that matches the time horizon, covered in [Building a Diversified Portfolio for Long-Term Wealth](/articles/diversified-portfolio-long-term-wealth).
+
+Lean or Fat is a question of how much life a household wants its wealth to support. Answered honestly, it makes the rest of the planning straightforward.
+
+## Related reading
+
+- [FIRE & Freedom](/fire-and-freedom)
+- [How Much Wealth Do You Need to Retire Comfortably in Singapore?](/articles/how-much-wealth-retire-singapore)
+- [Building a Diversified Portfolio for Long-Term Wealth](/articles/diversified-portfolio-long-term-wealth)
+
+---
+
+# Building a Diversified Portfolio for Long-Term Wealth
+
+> Diversification means spreading wealth across asset classes and geographies so no single holding dominates the outcome. The layers, the trade-offs, and the habits that keep a portfolio on track.
+
+- URL: https://mymoneydecoder.com/articles/diversified-portfolio-long-term-wealth
+- Pillar: Wealth Optimisation
+- Published: 2026-01-15 | Updated: 2026-01-15
+- Tags: portfolio, diversification, asset-allocation, investing
+
+A diversified portfolio spreads wealth across different asset classes and geographies so that no single holding dominates the outcome. One common way to think about it is in layers: cash for near-term needs, bonds for stability, equities for long-term growth, and property or REITs for income and inflation linkage — with the mix shifting as goals and time horizons change.
+
+## What diversification is — and is not
+
+Diversification is often described as "not putting all your eggs in one basket". The fuller picture:
+
+- **It is** spreading risk so that one company, one sector or one country cannot decide the outcome.
+- **It is not** owning many versions of the same thing — ten technology stocks are not diversified.
+- **It is not** a guarantee. Diversified portfolios still fall in market-wide downturns; the point is that they fall less than a concentrated one, and recover from a broader base.
+
+## The main asset classes
+
+| Asset class | Role in a portfolio | Typical behaviour | What to watch |
+| --- | --- | --- | --- |
+| Cash and deposits | Near-term spending, emergency buffer | Stable, low return | Inflation erodes purchasing power over time |
+| Bonds | Stability and income | Lower volatility than equities | Interest-rate moves change bond prices |
+| Equities | Long-term growth | Highest volatility, highest long-run growth | Company, sector and market risk |
+| Property and REITs | Income and inflation linkage | Income from rent or distributions | Concentration in one market, leverage |
+| Gold and commodities | Diversifier in some portfolios | Uncorrelated at times, no income | Price swings, storage and cost |
+
+The descriptions above are general characteristics, not predictions. A useful starting point for understanding each product is [MoneySense — An introduction to types of investments](https://www.moneysense.gov.sg/investments/types-of-investments/).
+
+## Indices, as a way to understand the market
+
+Broad market indices are a convenient way to see what "the market" means in practice:
+
+- **Straits Times Index (STI)** — the 30 largest companies listed on the Singapore Exchange.
+- **S&P 500** — 500 large companies listed in the United States.
+- **MSCI World** — large and mid-cap companies across developed markets worldwide.
+
+An index is a measuring tool, not a product. Funds that track an index exist, and they differ in cost, structure and tax treatment — details that belong in the fund's own documents, not in a general article. The MoneySense guide to shares explains the mechanics of buying listed securities in Singapore: [MoneySense — Guide to shares: How to invest](https://www.moneysense.gov.sg/investments/guide-to-shares-how-to-invest/).
+
+## Asset allocation: the mix matters more than the picks
+
+Research on portfolio outcomes consistently finds that the mix of asset classes — the allocation — explains more of the result than the choice of individual securities. A few framings that investors use:
+
+- **Age-based framing.** One old rule of thumb is to hold a bond percentage roughly equal to one's age. It is a starting point for thinking, not a rule — time horizon, income stability and temperament all shift it.
+- **Goal-based framing.** Money needed within a few years sits in stable assets; money needed in twenty years can carry more volatility.
+- **Risk-based framing.** The mix is set by how much of a fall a household can live through without changing course — because changing course at the bottom is where most of the damage happens.
+
+## Rebalancing: keeping the mix honest
+
+As markets move, a portfolio drifts from its intended mix — equities grow faster than bonds in a good year, and the mix becomes more aggressive than planned. Rebalancing is the process of reviewing the mix on a schedule and restoring it. Two common approaches:
+
+- **Calendar rebalancing** — review on a fixed schedule, for example once a year.
+- **Threshold rebalancing** — review when an asset class drifts beyond a set band, for example five percentage points from target.
+
+Both approaches do the same job: they turn "buy low, sell high" from a slogan into a routine.
+
+## Costs, taxes and habits
+
+Three quiet forces shape long-run outcomes more than most people expect:
+
+- **Costs.** Fees compound just like returns, in the opposite direction. A difference of one percentage point a year, over thirty years, is substantial.
+- **Taxes.** In Singapore there is no capital gains tax, but dividends and interest can be taxed differently depending on where the asset sits and how it is held. The details belong to the specific holding, not to a general article.
+- **Habits.** The most reliable edge in long-term investing is behavioural: contributing regularly, ignoring noise, and reviewing the plan on a schedule rather than on a headline.
+
+## Related reading
+
+- [Wealth Optimisation](/wealth-optimisation)
+- [How Much Wealth Do You Need to Retire Comfortably in Singapore?](/articles/how-much-wealth-retire-singapore)
+- [Fat FIRE vs Lean FIRE: Which Lifestyle Are You Building Towards?](/articles/fat-fire-vs-lean-fire)
+
+---

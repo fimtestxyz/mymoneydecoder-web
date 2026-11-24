@@ -1,9 +1,9 @@
 import Link from "next/link";
 import ArticleCard from "@/components/ArticleCard";
 import type { Pillar, PillarSlug } from "@/content/site";
-import { PILLAR_FAQS, PILLAR_INTROS } from "@/content/site";
+import { PILLAR_FAQS, PILLAR_INTROS, SITE_URL } from "@/content/site";
 import { getArticlesByPillar } from "@/lib/mdx";
-import { faqPageJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
 
 export default function PillarHub({ pillar }: { pillar: Pillar }) {
   const intro = PILLAR_INTROS[pillar.slug as PillarSlug];
@@ -16,6 +16,17 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(faqPageJsonLd(faqs)),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: "Home", url: SITE_URL },
+              { name: pillar.title, url: `${SITE_URL}${pillar.href}` },
+            ]),
+          ),
         }}
       />
 
