@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 import Disclaimer from "@/components/Disclaimer";
 import ArticleHeroImage from "@/components/ArticleHeroImage";
 import ArticleCard from "@/components/ArticleCard";
+import Newsletter from "@/components/Newsletter";
 import { getAllArticles, getArticleBySlug, related } from "@/lib/mdx";
 import { articleJsonLd, articleMetadata } from "@/lib/seo";
 
@@ -65,6 +66,7 @@ export default async function ArticlePage({
   const relatedArticles = related(slug, 2);
 
   return (
+    <>
     <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
       <script
         type="application/ld+json"
@@ -132,5 +134,7 @@ export default async function ArticlePage({
         </section>
       )}
     </article>
+    <Newsletter source="article" />
+    </>
   );
 }

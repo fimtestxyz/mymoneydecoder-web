@@ -40,7 +40,7 @@ export default function HomePage() {
       <FeaturedArticles />
       <Journey />
       <Founder />
-      <Newsletter />
+      <Newsletter source="homepage" />
     </>
   );
 }

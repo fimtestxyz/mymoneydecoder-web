@@ -92,7 +92,7 @@ export default function MyStoryPage() {
           </Link>
         </p>
       </article>
-      <Newsletter />
+      <Newsletter source="my-story" />
     </>
   );
 }

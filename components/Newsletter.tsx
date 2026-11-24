@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+type Source = "homepage" | "article" | "my-story";
+
 type Status =
   | { kind: "idle" }
   | { kind: "loading" }
@@ -9,18 +11,20 @@ type Status =
   | { kind: "error"; message: string }
   | { kind: "coming-soon" };
 
-export default function Newsletter() {
+export default function Newsletter({ source = "homepage" }: { source?: Source }) {
   const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!consent) return;
     setStatus({ kind: "loading" });
     try {
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, source }),
       });
       const data = (await res.json().catch(() => null)) as {
         error?: string;
@@ -48,6 +52,8 @@ export default function Newsletter() {
     }
   }
 
+  const canSubmit = consent && email.trim().length > 0;
+
   return (
     <section aria-labelledby="newsletter-heading" className="bg-sage/40">
       <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-20">
@@ -68,35 +74,57 @@ export default function Newsletter() {
             className="mx-auto mt-8 max-w-md rounded-lg border border-emerald bg-white px-5 py-4 text-sm font-medium text-navy"
           >
             {status.alreadySubscribed
-              ? "You are already on the list — welcome back."
-              : "Thank you — you are on the list. Watch your inbox."}
+              ? "You are already on the list — please check your inbox to confirm your subscription."
+              : "Thank you — you are on the list. Watch your inbox for a confirmation email."}
           </p>
         ) : (
-          <form onSubmit={handleSubmit} className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
-            <label htmlFor="newsletter-email" className="sr-only">
-              Email address
-            </label>
-            <input
-              id="newsletter-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="Your email address"
-              disabled={status.kind === "loading"}
-              className="flex-1 rounded-full border border-sage bg-white px-5 py-3.5 text-sm text-navy placeholder:text-slate/50 focus:border-emerald focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={status.kind === "loading"}
-              className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 disabled:opacity-60"
+          <form onSubmit={handleSubmit} className="mx-auto mt-8 max-w-md">
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <label htmlFor="newsletter-email" className="sr-only">
+                Email address
+              </label>
+              <input
+                id="newsletter-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="Your email address"
+                disabled={status.kind === "loading"}
+                className="flex-1 rounded-full border border-sage bg-white px-5 py-3.5 text-sm text-navy placeholder:text-slate/50 focus:border-emerald focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={status.kind === "loading" || !canSubmit}
+                className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 disabled:opacity-60"
+              >
+                {status.kind === "loading"
+                  ? "Joining…"
+                  : "Join the MyMoneyDecoder Newsletter"}
+              </button>
+            </div>
+            <label
+              htmlFor="newsletter-consent"
+              className="mt-4 flex cursor-pointer items-start gap-2 text-left text-xs leading-relaxed text-slate"
             >
-              {status.kind === "loading"
-                ? "Joining…"
-                : "Join the MyMoneyDecoder Newsletter"}
-            </button>
+              <input
+                id="newsletter-consent"
+                name="consent"
+                type="checkbox"
+                required
+                checked={consent}
+                onChange={(event) => setConsent(event.target.checked)}
+                disabled={status.kind === "loading"}
+                className="mt-0.5 shrink-0 accent-emerald"
+              />
+              <span>
+                I agree to receive email updates from MyMoneyDecoder. You
+                will get a confirmation email first — your subscription is
+                only active once you confirm. Unsubscribe anytime.
+              </span>
+            </label>
           </form>
         )}
 

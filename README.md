@@ -33,7 +33,9 @@ npm start          # serve the production build
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `BUTTONDOWN_API_KEY` | No | Buttondown API key. If unset, `POST /api/newsletter` returns **503** and the signup form shows "newsletter coming soon". Never commit a key; set it in Vercel env vars. |
+| `KIT_API_KEY` | No | Kit (formerly ConvertKit) v4 API key (`kit_…`). Server-only, never `NEXT_PUBLIC_`. If unset, `POST /api/newsletter` returns **503** and the signup form shows "newsletter coming soon". Never commit a key; set it in Vercel env vars. |
+| `KIT_FORM_ID` | No | Kit form id the subscriber is added to. Required together with `KIT_API_KEY`. |
+| `KIT_TAG_ID` | No | Optional Kit tag id applied to new subscribers (best effort). |
 
 ## Add an article
 
@@ -72,7 +74,7 @@ Hero images: place real photography in `public/images/articles/`. If the file is
 - `/legal/disclaimer`, `/legal/editorial-policy`, `/legal/privacy`, `/legal/terms` — crawlable, listed in the sitemap
 - `/sitemap.xml`, `/robots.txt` (allows all, disallows `/api/`), `/llms.txt` — generated
 - `/api/og?title=&category=&author=` — dynamic Open Graph image (1200×630)
-- `/api/newsletter` — Buttondown signup
+- `/api/newsletter` — Kit v4 signup (two-step: create subscriber as `inactive`, then add to form; double opt-in via the form's settings)
 
 SEO: `generateMetadata()` on every route (title, description, canonical, OG, Twitter). JSON-LD: homepage Organization + WebSite, articles Article, `/my-story` Person, pillar hubs FAQPage. No schema on legal pages.
 
@@ -102,5 +104,5 @@ Single source of truth: `lib/tokens.ts` (referenced by `tailwind.config.ts` via 
 
 - **Social handles:** no Instagram/Threads handles have been supplied. When they are, add `sameAs` URLs to `websiteJsonLd()` in `lib/seo.ts` and link the footer Instagram entry.
 - **Founder photo:** `public/images/yumi/` is empty (`.gitkeep` only). The `/my-story` page uses a labelled placeholder frame and the dynamic OG route until a real photo of Yumi is supplied. Never substitute stock photography or AI-generated faces.
-- **Buttondown key:** set `BUTTONDOWN_API_KEY` in Vercel env vars to enable newsletter signups.
+- **Kit key + form:** set `KIT_API_KEY` and `KIT_FORM_ID` in Vercel env vars to enable newsletter signups, then redeploy (env vars only apply to new deployments). In Kit, the form must have "Send confirmation email" on and "Auto-confirm new subscribers" off; optionally define the `signup_source` custom field and a source tag. Full spec: `Spec.md` → Newsletter.
 - **Post-deploy verification (manual):** Twitter Card Validator, LinkedIn Post Inspector, Threads share preview — check the homepage and one article card.

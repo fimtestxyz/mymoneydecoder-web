@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Privacy Policy",
   description:
-    "How MyMoneyDecoder handles data: cookieless analytics, a newsletter list held by Buttondown, and no sale of personal data.",
+    "How MyMoneyDecoder handles data: cookieless analytics, a newsletter list held by Kit, and no sale of personal data.",
   path: "/legal/privacy",
 });
 
@@ -36,9 +36,14 @@ export default function PrivacyPage() {
         <h2>Newsletter</h2>
         <p>
           When a reader joins the newsletter, the email address entered is
-          stored by Buttondown, the newsletter provider, for the sole purpose
-          of sending the newsletter. The address is not sold, shared with
-          advertisers, or used for any other purpose. Every newsletter email
+          stored by Kit (formerly ConvertKit), the newsletter provider, for
+          the sole purpose of sending the newsletter. The address is not
+          sold, shared with advertisers, or used for any other purpose.
+          Subscribing is double opt-in: the reader first ticks a consent
+          checkbox on the form, then receives a confirmation email and must
+          click the link in it before the subscription becomes active. The
+          time of consent, the page the reader signed up from, and the form
+          version are recorded with the subscription. Every newsletter email
           includes an unsubscribe link; unsubscribing removes the address
           from the list.
         </p>
