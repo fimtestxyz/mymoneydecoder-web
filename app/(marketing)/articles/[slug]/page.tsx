@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
+import BarChart from "@/components/BarChart";
 import Disclaimer from "@/components/Disclaimer";
 import ArticleHeroImage from "@/components/ArticleHeroImage";
 import ArticleCard from "@/components/ArticleCard";
@@ -34,6 +35,7 @@ function formatDate(isoDate: string): string {
 }
 
 const mdxComponents = {
+  BarChart,
   a: ({ href, children }: { href?: string; children?: React.ReactNode }) => {
     const isExternal = href?.startsWith("http");
     return (

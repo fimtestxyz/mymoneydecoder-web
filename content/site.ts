@@ -10,10 +10,12 @@ export const SITE_DESCRIPTION =
   "A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore — wealth building, financial independence and wealth preservation, explained with clarity.";
 
 export type PillarSlug =
+  | "wealth-foundations"
   | "wealth-intelligence"
   | "fire-and-freedom"
   | "wealth-optimisation"
-  | "wealth-preservation";
+  | "wealth-preservation"
+  | "life-and-money";
 
 export interface Pillar {
   slug: PillarSlug;
@@ -25,8 +27,16 @@ export interface Pillar {
 
 export const PILLARS: Pillar[] = [
   {
-    slug: "wealth-intelligence",
+    slug: "wealth-foundations",
     number: "01",
+    title: "Wealth Foundations",
+    description:
+      "The starting point: cash flow, emergency funds, CPF and the numbers every plan stands on.",
+    href: "/wealth-foundations",
+  },
+  {
+    slug: "wealth-intelligence",
+    number: "02",
     title: "Wealth Building",
     description:
       "Grow and compound wealth through informed financial decisions.",
@@ -34,15 +44,15 @@ export const PILLARS: Pillar[] = [
   },
   {
     slug: "fire-and-freedom",
-    number: "02",
-    title: "Financial Independence",
+    number: "03",
+    title: "FIRE & Freedom",
     description:
       "Explore FIRE, Fat FIRE and the freedom to choose.",
     href: "/fire-and-freedom",
   },
   {
     slug: "wealth-optimisation",
-    number: "03",
+    number: "04",
     title: "Wealth Optimisation",
     description:
       "Understand portfolios, asset allocation and wealth efficiency.",
@@ -50,11 +60,19 @@ export const PILLARS: Pillar[] = [
   },
   {
     slug: "wealth-preservation",
-    number: "04",
+    number: "05",
     title: "Wealth Preservation",
     description:
       "Think about protecting wealth and planning for generations.",
     href: "/wealth-preservation",
+  },
+  {
+    slug: "life-and-money",
+    number: "06",
+    title: "Life & Money",
+    description:
+      "Wealth in service of a life: lifestyle design, legacy and what money is for.",
+    href: "/life-and-money",
   },
 ];
 
@@ -124,6 +142,11 @@ export const FOUNDER_LINE =
   "Yumi shares her personal journey and educational perspectives; this is not financial advice.";
 
 export const PILLAR_INTROS: Record<PillarSlug, { title: string; intro: string }> = {
+  "wealth-foundations": {
+    title: "Wealth Foundations",
+    intro:
+      "Before portfolios and planning, the foundations: knowing the numbers, a cash buffer, CPF as the base layer, and protection against the events that undo plans. The unglamorous work that makes everything else possible.",
+  },
   "wealth-intelligence": {
     title: "Wealth Intelligence",
     intro:
@@ -144,6 +167,11 @@ export const PILLAR_INTROS: Record<PillarSlug, { title: string; intro: string }>
     intro:
       "Protecting what has been built — risk, succession and planning for generations. The quiet half of wealth, given the attention it deserves.",
   },
+  "life-and-money": {
+    title: "Life & Money",
+    intro:
+      "Wealth in service of a life — lifestyle design, legacy planning and the question underneath every number: what is the money for? Educational reading, not advice.",
+  },
 };
 
 /**
@@ -154,6 +182,23 @@ export const PILLAR_FAQS: Record<
   PillarSlug,
   { question: string; answer: string }[]
 > = {
+  "wealth-foundations": [
+    {
+      question: "What are wealth foundations?",
+      answer:
+        "The basics every plan stands on: knowing income, spending, assets and liabilities; a cash buffer for emergencies; CPF as a base layer; and protection against events that undo plans.",
+    },
+    {
+      question: "How large should an emergency fund be?",
+      answer:
+        "A common framing is three to six months of essential spending in cash, held separately from investments. The right size depends on income stability and dependants.",
+    },
+    {
+      question: "Why does CPF matter for foundations?",
+      answer:
+        "CPF is the base layer of retirement income for most Singaporeans — CPF LIFE payouts from 65 — so understanding balances and the Full Retirement Sum is part of knowing where you stand.",
+    },
+  ],
   "wealth-intelligence": [
     {
       question: "What is wealth intelligence?",
@@ -220,6 +265,23 @@ export const PILLAR_FAQS: Record<
       question: "Is preservation only for the very wealthy?",
       answer:
         "No. Anyone with assets, dependants or a business has something worth protecting, whatever the size.",
+    },
+  ],
+  "life-and-money": [
+    {
+      question: "What is lifestyle planning?",
+      answer:
+        "Designing the life wealth is meant to support — where to live, how to spend time, what work means — before choosing the numbers that fund it.",
+    },
+    {
+      question: "What is legacy planning?",
+      answer:
+        "Deciding, in advance, what wealth should do after you — for family, for causes, for the next generation — and putting the structures in place while you can.",
+    },
+    {
+      question: "Is legacy planning only about money?",
+      answer:
+        "No. It also covers values, stories and guidance — what the next generation inherits beyond the balance sheet.",
     },
   ],
 };

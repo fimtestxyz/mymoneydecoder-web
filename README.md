@@ -46,7 +46,7 @@ npm start          # serve the production build
 title: "Article title"
 description: "160-char meta description, written for humans."
 slug: "article-slug"
-pillar: "wealth-intelligence"   # wealth-intelligence | fire-and-freedom | wealth-optimisation | wealth-preservation
+pillar: "wealth-intelligence"   # wealth-foundations | wealth-intelligence | fire-and-freedom | wealth-optimisation | wealth-preservation | life-and-money
 tags: ["fat-fire", "singapore"]
 publishedAt: "2026-01-15"
 updatedAt: "2026-01-15"
@@ -68,7 +68,7 @@ Hero images: place real photography in `public/images/articles/`. If the file is
 ## Site structure
 
 - `/` — homepage (hero, pillars, featured articles, freedom journey, founder, newsletter)
-- `/wealth-intelligence`, `/fire-and-freedom`, `/wealth-optimisation`, `/wealth-preservation` — pillar hubs (each with a real FAQ section + FAQPage JSON-LD)
+- `/wealth-foundations`, `/wealth-intelligence`, `/fire-and-freedom`, `/wealth-optimisation`, `/wealth-preservation`, `/life-and-money` — pillar hubs (each with a real FAQ section + FAQPage JSON-LD)
 - `/articles` — article index; `/articles/[slug]` — article pages
 - `/my-story` — Yumi's story (Person JSON-LD)
 - `/legal/disclaimer`, `/legal/editorial-policy`, `/legal/privacy`, `/legal/terms` — crawlable, listed in the sitemap

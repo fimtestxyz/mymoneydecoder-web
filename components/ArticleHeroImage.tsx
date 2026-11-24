@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { publicImageExists } from "@/lib/mdx";
 import { Emblem } from "./Logo";
 import type { ArticleMeta } from "@/lib/mdx";
 
@@ -18,9 +17,9 @@ export default function ArticleHeroImage({
   sizes?: string;
   className?: string;
 }) {
-  const exists = article.heroImage
-    ? publicImageExists(article.heroImage)
-    : false;
+  // Existence is precomputed on the server (lib/mdx.ts) — this component
+  // also renders inside client components, so it must not import fs.
+  const exists = article.heroImageExists ?? false;
 
   if (exists) {
     return (

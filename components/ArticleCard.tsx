@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ArticleHeroImage from "./ArticleHeroImage";
+import { SITE_URL } from "@/content/site";
 import type { ArticleMeta } from "@/lib/mdx";
 
 function formatDate(isoDate: string): string {
@@ -39,6 +40,17 @@ export default function ArticleCard({ article }: { article: ArticleMeta }) {
           {" · "}
           {article.readingTimeMinutes} min read
         </p>
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(
+            `${article.title} ${SITE_URL}/articles/${article.slug}`,
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-flex w-fit items-center gap-1 text-xs font-semibold text-emerald hover:text-navy"
+          aria-label={`Share ${article.title} on WhatsApp`}
+        >
+          Share on WhatsApp ↗
+        </a>
       </div>
     </article>
   );

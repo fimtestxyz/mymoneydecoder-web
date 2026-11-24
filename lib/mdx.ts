@@ -19,6 +19,8 @@ export type ArticleFrontmatter = {
 
 export type ArticleMeta = ArticleFrontmatter & {
   readingTimeMinutes: number;
+  /** Precomputed on the server (fs check) so client components can render the hero without importing Node modules. */
+  heroImageExists: boolean;
 };
 
 export type Article = ArticleMeta & {
@@ -63,6 +65,9 @@ function parseArticleFile(filePath: string): Article {
     ...frontmatter,
     tags: Array.isArray(frontmatter.tags) ? frontmatter.tags : [],
     readingTimeMinutes: readingTimeMinutes(content),
+    heroImageExists: frontmatter.heroImage
+      ? publicImageExists(frontmatter.heroImage)
+      : false,
     content,
   };
 }

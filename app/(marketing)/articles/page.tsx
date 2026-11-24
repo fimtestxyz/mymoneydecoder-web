@@ -1,11 +1,11 @@
-import ArticleCard from "@/components/ArticleCard";
+import ArticlesIndex from "@/components/ArticlesIndex";
 import { getAllArticleMeta } from "@/lib/mdx";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Resources — All Articles",
   description:
-    "Every article from MyMoneyDecoder — wealth intelligence, FIRE and freedom, wealth optimisation and wealth preservation.",
+    "Every article from MyMoneyDecoder — wealth foundations, wealth building, FIRE and freedom, wealth optimisation, wealth preservation, and life and money.",
   path: "/articles",
 });
 
@@ -22,16 +22,14 @@ export default function ArticlesIndexPage() {
           All Articles
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-slate">
-          Wealth intelligence, financial independence, optimisation and
-          preservation — explained clearly, with sources, for readers in
+          Wealth foundations, building, financial independence, optimisation
+          and preservation — explained clearly, with sources, for readers in
           Singapore.
         </p>
       </header>
 
-      <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {articles.map((article) => (
-          <ArticleCard key={article.slug} article={article} />
-        ))}
+      <div className="mt-12">
+        <ArticlesIndex articles={articles} />
       </div>
     </div>
   );

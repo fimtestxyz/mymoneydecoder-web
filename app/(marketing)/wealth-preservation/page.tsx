@@ -2,7 +2,7 @@ import PillarHub from "@/components/PillarHub";
 import { PILLARS } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 
-const pillar = PILLARS[3];
+const pillar = PILLARS.find((p) => p.slug === "wealth-preservation")!;
 
 export const metadata = pageMetadata({
   title: "Wealth Preservation",
