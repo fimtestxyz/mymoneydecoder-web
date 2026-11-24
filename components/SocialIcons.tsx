@@ -1,3 +1,4 @@
+import { useId } from "react";
 import socials from "@/content/socials.json";
 
 /**
@@ -10,8 +11,13 @@ import socials from "@/content/socials.json";
  * WebSite sameAs list pick it up automatically. No code change needed.
  *
  * Icons are the official brand glyphs (simple-icons, CC0), drawn as
- * inline SVG with fill="currentColor" — colour comes from Tailwind
- * classes only, never hard-coded hex.
+ * inline SVG in each platform's official brand colours — Instagram's
+ * gradient, YouTube red, TikTok's cyan/red glitch on white, LinkedIn
+ * blue, Facebook blue; Threads and X are white, as their brands are
+ * monochrome and the footer is dark. These hex values are the
+ * platforms' own brand colours, not the site's palette, so they are
+ * the one intentional exception to the no-hard-coded-hex rule — the
+ * site's own colours still come from Tailwind tokens only.
  */
 
 type SocialKey =
@@ -54,6 +60,15 @@ const PATHS: Record<SocialKey, string> = {
     "M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z",
 };
 
+/** Official brand colours, one per platform (Instagram and TikTok are special-cased below). */
+const FILLS: Record<"youtube" | "threads" | "x" | "linkedin" | "facebook", string> = {
+  youtube: "#FF0000",
+  threads: "#FFFFFF",
+  x: "#FFFFFF",
+  linkedin: "#0A66C2",
+  facebook: "#1877F2",
+};
+
 /** Configured profiles only, in display order. */
 export function configuredSocials(): { key: SocialKey; label: string; url: string }[] {
   const data = socials as Record<SocialKey, SocialEntry>;
@@ -65,6 +80,8 @@ export function configuredSocials(): { key: SocialKey; label: string; url: strin
 }
 
 export default function SocialIcons() {
+  // Unique gradient id per render, so two footers on one page never clash.
+  const gradientId = useId();
   const profiles = configuredSocials();
   if (profiles.length === 0) return null;
 
@@ -78,15 +95,53 @@ export default function SocialIcons() {
             rel="me noopener noreferrer"
             aria-label={`MyMoneyDecoder on ${label}`}
             title={`MyMoneyDecoder on ${label}`}
-            className="text-ivory/70 transition-colors hover:text-ivory"
+            className="text-ivory/70 transition-opacity hover:opacity-80"
           >
             <svg
               role="img"
               viewBox="0 0 24 24"
               aria-hidden="true"
-              className="h-5 w-5 fill-current"
+              className="h-5 w-5"
             >
-              <path d={PATHS[key]} />
+              {key === "instagram" && (
+                <defs>
+                  <linearGradient
+                    id={gradientId}
+                    x1="0"
+                    y1="1"
+                    x2="1"
+                    y2="0"
+                  >
+                    <stop offset="0%" stopColor="#feda75" />
+                    <stop offset="25%" stopColor="#fa7e1e" />
+                    <stop offset="50%" stopColor="#d62976" />
+                    <stop offset="75%" stopColor="#962fbf" />
+                    <stop offset="100%" stopColor="#4f5bd5" />
+                  </linearGradient>
+                </defs>
+              )}
+              {key === "tiktok" ? (
+                <>
+                  <path
+                    d={PATHS.tiktok}
+                    fill="#25F4EE"
+                    transform="translate(-1.2 -1.2)"
+                  />
+                  <path
+                    d={PATHS.tiktok}
+                    fill="#FE2C55"
+                    transform="translate(1.2 1.2)"
+                  />
+                  <path d={PATHS.tiktok} fill="#FFFFFF" />
+                </>
+              ) : (
+                <path
+                  d={PATHS[key]}
+                  fill={
+                    key === "instagram" ? `url(#${gradientId})` : FILLS[key]
+                  }
+                />
+              )}
             </svg>
           </a>
         </li>
