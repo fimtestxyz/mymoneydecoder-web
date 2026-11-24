@@ -15,7 +15,7 @@ A wealth intelligence publication and educational resource. Content is general e
 
 - Next.js 16 (App Router) + TypeScript + Tailwind CSS 4
 - Content: MDX files in `content/articles/` (no CMS at launch)
-- Newsletter: Buttondown via a single API route, `POST /api/newsletter`
+- Newsletter: Buttondown via a single API route, `POST /api/newsletter` (full spec: `Spec.md` → Newsletter)
 - Analytics: Vercel Analytics (`@vercel/analytics`, cookieless) — no other tracking
 - Fonts: Manrope (headlines) + Inter (body) via `next/font`
 - Hosting target: Vercel (this repo is Vercel-ready; nothing here deploys on its own)
