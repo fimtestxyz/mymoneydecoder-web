@@ -1,0 +1,106 @@
+# mymoneydecoder.com
+
+A premium wealth intelligence publication for affluent professionals and high-net-worth individuals in Singapore.
+
+**Tagline:** Decode Money. Design Freedom.
+**Founder:** Yumi — former UOB banker, became a mother at 43. Positioning: Fat FIRE, lifestyle freedom.
+
+**Repository:** `fimtestxyz/mymoneydecoder-web` (private). This project is a NEW publication site — it is not the MyMoneyDecoder bank-rate pipeline (`fimtestxyz/mymoneydecoder`).
+
+## What it is
+
+A wealth intelligence publication and educational resource. Content is general educational information — never advice tailored to an individual reader, never specific product recommendations, never target returns, never tax or legal advice.
+
+## Stack
+
+- Next.js 16 (App Router) + TypeScript + Tailwind CSS 4
+- Content: MDX files in `content/articles/` (no CMS at launch)
+- Newsletter: Buttondown via a single API route, `POST /api/newsletter`
+- Analytics: Vercel Analytics (`@vercel/analytics`, cookieless) — no other tracking
+- Fonts: Manrope (headlines) + Inter (body) via `next/font`
+- Hosting target: Vercel (this repo is Vercel-ready; nothing here deploys on its own)
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build
+npm start          # serve the production build
+```
+
+## Environment variables
+
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `BUTTONDOWN_API_KEY` | No | Buttondown API key. If unset, `POST /api/newsletter` returns **503** and the signup form shows "newsletter coming soon". Never commit a key; set it in Vercel env vars. |
+
+## Add an article
+
+1. Create `content/articles/<slug>.mdx` with this frontmatter:
+
+```yaml
+---
+title: "Article title"
+description: "160-char meta description, written for humans."
+slug: "article-slug"
+pillar: "wealth-intelligence"   # wealth-intelligence | fire-and-freedom | wealth-optimisation | wealth-preservation
+tags: ["fat-fire", "singapore"]
+publishedAt: "2026-01-15"
+updatedAt: "2026-01-15"
+author: "yumi"
+heroImage: "/images/articles/article-slug.jpg"
+ogImage: ""                     # empty → dynamic OG route
+disclaimer: true
+---
+```
+
+2. Open with a 2–4 sentence **direct answer** to the title question, before any narrative (GEO — LLMs quote openings).
+3. Use tables and bullet lists for facts. Name sources (MAS, CPF, SRS, specific indices) with links.
+4. End with a **Related reading** section linking to the pillar hub + 2 sibling articles.
+5. Exploratory phrasing only — "one approach is…", never direct orders about what a reader must do. Never recommend specific products.
+6. The disclaimer component renders automatically on every article page, with a link to `/legal/editorial-policy`.
+
+Hero images: place real photography in `public/images/articles/`. If the file is absent, the article renders a branded placeholder (navy/sage gradient + emblem) — never substitute stock photography or AI-generated images.
+
+## Site structure
+
+- `/` — homepage (hero, pillars, featured articles, freedom journey, founder, newsletter)
+- `/wealth-intelligence`, `/fire-and-freedom`, `/wealth-optimisation`, `/wealth-preservation` — pillar hubs (each with a real FAQ section + FAQPage JSON-LD)
+- `/articles` — article index; `/articles/[slug]` — article pages
+- `/my-story` — Yumi's story (Person JSON-LD)
+- `/legal/disclaimer`, `/legal/editorial-policy`, `/legal/privacy`, `/legal/terms` — crawlable, listed in the sitemap
+- `/sitemap.xml`, `/robots.txt` (allows all, disallows `/api/`), `/llms.txt` — generated
+- `/api/og?title=&category=&author=` — dynamic Open Graph image (1200×630)
+- `/api/newsletter` — Buttondown signup
+
+SEO: `generateMetadata()` on every route (title, description, canonical, OG, Twitter). JSON-LD: homepage Organization + WebSite, articles Article, `/my-story` Person, pillar hubs FAQPage. No schema on legal pages.
+
+## Brand tokens
+
+Single source of truth: `lib/tokens.ts` (referenced by `tailwind.config.ts` via `@config` in `app/globals.css`).
+
+- Midnight Navy `#10233E` · Emerald Green `#18865B` · Warm Ivory `#F7F6F1` · Soft Sage `#DCE9E1` · Champagne Gold `#C5A66A` · Slate `#334155`
+- Ratio: 60% ivory / 25% navy / 10% emerald / 5% other
+- Logo: MD growth-path emblem (ascending bars + upward arrow) as inline SVG + lowercase "mymoneydecoder" wordmark (`components/Logo.tsx`, `public/logo.svg`, `public/favicon.svg`)
+
+**Hard rule:** brand tokens only — no hard-coded hex in components. `bg-white` is used for cards on the ivory background (within the 5% "other" allowance).
+
+## Out of scope at launch (do not build)
+
+- Financial independence calculator (Phase 2; when built, generic/illustrative-only with disclaimer at point of use, compliance-reviewed first)
+- Portfolio analysis tools, dashboards, retirement projections
+- AI features of any kind
+- User accounts, login, gated content
+- Paid subscriptions
+- Comments, forums, community features
+- Headless CMS (MDX files only)
+- Cookie consent banner (not needed with cookieless analytics)
+- Multilingual / hreflang (English/SG only)
+
+## TODO (needs founder input)
+
+- **Social handles:** no Instagram/Threads handles have been supplied. When they are, add `sameAs` URLs to `websiteJsonLd()` in `lib/seo.ts` and link the footer Instagram entry.
+- **Founder photo:** `public/images/yumi/` is empty (`.gitkeep` only). The `/my-story` page uses a labelled placeholder frame and the dynamic OG route until a real photo of Yumi is supplied. Never substitute stock photography or AI-generated faces.
+- **Buttondown key:** set `BUTTONDOWN_API_KEY` in Vercel env vars to enable newsletter signups.
+- **Post-deploy verification (manual):** Twitter Card Validator, LinkedIn Post Inspector, Threads share preview — check the homepage and one article card.

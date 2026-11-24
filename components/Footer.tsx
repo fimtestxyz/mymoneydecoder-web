@@ -1,0 +1,61 @@
+import Link from "next/link";
+import Logo from "./Logo";
+import { FOOTER_COLUMNS, SITE_NAME, TAGLINE } from "@/content/site";
+
+export default function Footer() {
+  // Static year: Cache Components forbids new Date() during prerendering.
+  // Update at the start of each year.
+  const year = 2026;
+
+  return (
+    <footer className="bg-navy text-ivory">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="flex flex-col gap-10 md:flex-row md:justify-between">
+          <div className="max-w-sm">
+            <Logo light />
+            <p className="mt-4 font-display text-lg font-semibold text-gold">
+              {TAGLINE}
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-ivory/80">
+              A wealth intelligence publication and educational resource for
+              affluent professionals and high-net-worth individuals in
+              Singapore.
+            </p>
+            <p className="mt-4 text-sm text-ivory/70">
+              Instagram — handle coming soon
+            </p>
+          </div>
+
+          <nav aria-label="Footer navigation" className="flex gap-16">
+            {FOOTER_COLUMNS.map((column) => (
+              <div key={column.heading}>
+                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-gold">
+                  {column.heading}
+                </h2>
+                <ul className="mt-4 space-y-2.5">
+                  {column.links.map((link) => (
+                    <li key={link.label}>
+                      <Link
+                        href={link.href}
+                        className="text-sm text-ivory/80 transition-colors hover:text-ivory"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        <div className="mt-10 border-t border-ivory/15 pt-6 text-xs leading-relaxed text-ivory/60">
+          <p>
+            © {year} {SITE_NAME}. All rights reserved. Content on this site is
+            general educational information and is not financial advice.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}

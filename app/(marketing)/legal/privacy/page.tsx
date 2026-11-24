@@ -1,0 +1,61 @@
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Privacy Policy",
+  description:
+    "How MyMoneyDecoder handles data: cookieless analytics, a newsletter list held by Buttondown, and no sale of personal data.",
+  path: "/legal/privacy",
+});
+
+export default function PrivacyPage() {
+  return (
+    <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+      <header>
+        <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
+          Legal
+        </p>
+        <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
+          Privacy Policy
+        </h1>
+      </header>
+
+      <div className="mdx-content mt-10">
+        <p>
+          MyMoneyDecoder collects as little data as possible. This policy
+          explains what is collected, why, and what readers can do about it.
+        </p>
+
+        <h2>Analytics</h2>
+        <p>
+          This site uses Vercel Analytics, a cookieless analytics service.
+          It records aggregate visits — which pages are viewed, and how often
+          — without cookies and without identifying individual visitors. No
+          other tracking is used on this site, and no cookie banner is needed.
+        </p>
+
+        <h2>Newsletter</h2>
+        <p>
+          When a reader joins the newsletter, the email address entered is
+          stored by Buttondown, the newsletter provider, for the sole purpose
+          of sending the newsletter. The address is not sold, shared with
+          advertisers, or used for any other purpose. Every newsletter email
+          includes an unsubscribe link; unsubscribing removes the address
+          from the list.
+        </p>
+
+        <h2>What we do not collect</h2>
+        <ul>
+          <li>No accounts, logins or passwords — the site has none.</li>
+          <li>No payment details — the site takes no payments.</li>
+          <li>No advertising profiles and no sale of personal data.</li>
+        </ul>
+
+        <h2>Changes to this policy</h2>
+        <p>
+          If data practices change, this page will be updated and the change
+          noted here.
+        </p>
+      </div>
+    </article>
+  );
+}

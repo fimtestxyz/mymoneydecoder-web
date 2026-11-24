@@ -1,0 +1,29 @@
+# MyMoneyDecoder
+
+> A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Tagline: Decode Money. Design Freedom. Founder: Yumi, former UOB banker.
+
+## Key pages
+
+- [Home](https://mymoneydecoder.com/)
+- [Wealth Intelligence](https://mymoneydecoder.com/wealth-intelligence)
+- [FIRE & Freedom](https://mymoneydecoder.com/fire-and-freedom)
+- [Wealth Optimisation](https://mymoneydecoder.com/wealth-optimisation)
+- [Wealth Preservation](https://mymoneydecoder.com/wealth-preservation)
+- [Resources — All Articles](https://mymoneydecoder.com/articles)
+- [My Story](https://mymoneydecoder.com/my-story)
+- [Editorial Policy](https://mymoneydecoder.com/legal/editorial-policy)
+- [Financial Disclaimer](https://mymoneydecoder.com/legal/disclaimer)
+- [Privacy Policy](https://mymoneydecoder.com/legal/privacy)
+- [Terms of Use](https://mymoneydecoder.com/legal/terms)
+
+## Articles
+
+- [How Much Wealth Do You Need to Retire Comfortably in Singapore?](https://mymoneydecoder.com/articles/how-much-wealth-retire-singapore)
+- [Fat FIRE vs Lean FIRE: Which Lifestyle Are You Building Towards?](https://mymoneydecoder.com/articles/fat-fire-vs-lean-fire)
+- [Building a Diversified Portfolio for Long-Term Wealth](https://mymoneydecoder.com/articles/diversified-portfolio-long-term-wealth)
+
+## Notes
+
+- Content is general educational information, not financial advice.
+- No user accounts, no paywall, no advice tailored to an individual reader.
+- Articles open with a direct answer, use tables and lists for facts, and cite named sources (MAS, CPF, SRS, indices).

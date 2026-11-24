@@ -1,0 +1,45 @@
+import Link from "next/link";
+import { TAGLINE } from "@/content/site";
+
+const PILLAR_STRIP = [
+  "Wealth Building",
+  "Fat FIRE",
+  "Wealth Optimisation",
+  "Wealth Preservation",
+] as const;
+
+export default function Hero() {
+  return (
+    <section className="bg-navy text-ivory">
+      <div className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6 sm:py-28">
+        <p className="font-display text-sm font-bold uppercase tracking-[0.2em] text-gold">
+          {TAGLINE}
+        </p>
+        <h1 className="mx-auto mt-6 max-w-3xl font-display text-4xl font-extrabold leading-tight text-ivory sm:text-5xl lg:text-6xl">
+          Your Wealth. Your Freedom. Your Next Chapter.
+        </h1>
+        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ivory/85">
+          Navigate wealth building, financial independence and wealth
+          preservation with greater clarity and confidence.
+        </p>
+        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link
+            href="/wealth-intelligence"
+            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+          >
+            Explore Wealth Insights
+          </Link>
+          <Link
+            href="/my-story"
+            className="rounded-full border border-ivory/40 px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:border-ivory hover:bg-ivory/10"
+          >
+            Discover My Story
+          </Link>
+        </div>
+        <p className="mt-12 text-xs font-bold uppercase tracking-[0.25em] text-ivory/60">
+          {PILLAR_STRIP.join("  ·  ")}
+        </p>
+      </div>
+    </section>
+  );
+}

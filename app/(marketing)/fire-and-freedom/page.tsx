@@ -1,0 +1,16 @@
+import PillarHub from "@/components/PillarHub";
+import { PILLARS } from "@/content/site";
+import { pageMetadata } from "@/lib/seo";
+
+const pillar = PILLARS[1];
+
+export const metadata = pageMetadata({
+  title: "FIRE & Freedom",
+  description:
+    "Financial independence, explored as a lifestyle choice — Lean FIRE, Fat FIRE, and everything in between.",
+  path: "/fire-and-freedom",
+});
+
+export default function FireAndFreedomPage() {
+  return <PillarHub pillar={pillar} />;
+}

@@ -1,0 +1,184 @@
+import type { Metadata } from "next";
+import { SITE_NAME, SITE_URL } from "@/content/site";
+import type { ArticleMeta } from "./mdx";
+
+/** Open Graph image for an article: explicit ogImage, else the dynamic OG route. */
+export function articleOgImage(article: ArticleMeta): string {
+  if (article.ogImage && article.ogImage.trim() !== "") {
+    return article.ogImage;
+  }
+  const params = new URLSearchParams({
+    title: article.title,
+    category: article.pillar.replaceAll("-", " "),
+    author: "Yumi",
+  });
+  return `/api/og?${params.toString()}`;
+}
+
+/**
+ * Full metadata for a static page: title, description, canonical,
+ * Open Graph and Twitter tags. Every route uses this helper.
+ */
+export function pageMetadata({
+  title,
+  description,
+  path,
+  ogImage,
+}: {
+  title: string;
+  description: string;
+  path: string;
+  ogImage?: string;
+}): Metadata {
+  const url = `${SITE_URL}${path}`;
+  const image =
+    ogImage ?? `/api/og?title=${encodeURIComponent(title)}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      url,
+      siteName: SITE_NAME,
+      title: `${title} — ${SITE_NAME}`,
+      description,
+      images: [{ url: image, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} — ${SITE_NAME}`,
+      description,
+      images: [image],
+    },
+  };
+}
+
+export function articleMetadata(article: ArticleMeta): Metadata {
+  const url = `${SITE_URL}/articles/${article.slug}`;
+  const ogImage = articleOgImage(article);
+  return {
+    title: article.title,
+    description: article.description,
+    openGraph: {
+      type: "article",
+      url,
+      title: article.title,
+      description: article.description,
+      publishedTime: article.publishedAt,
+      modifiedTime: article.updatedAt,
+      authors: ["Yumi"],
+      tags: article.tags,
+      images: [{ url: ogImage, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.description,
+      images: [ogImage],
+    },
+    alternates: { canonical: url },
+  };
+}
+
+/** JSON-LD for an article page (Schema.org Article). */
+export function articleJsonLd(article: ArticleMeta) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.description,
+    author: {
+      "@type": "Person",
+      name: "Yumi",
+      url: `${SITE_URL}/my-story`,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    datePublished: article.publishedAt,
+    dateModified: article.updatedAt,
+    image: article.ogImage
+      ? `${SITE_URL}${article.ogImage}`
+      : `${SITE_URL}${articleOgImage(article)}`,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/articles/${article.slug}`,
+    },
+  };
+}
+
+/** JSON-LD for the publication as an organisation (used on the homepage). */
+export function organisationJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+    description:
+      "A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore.",
+    founder: {
+      "@type": "Person",
+      name: "Yumi",
+      url: `${SITE_URL}/my-story`,
+    },
+  };
+}
+
+/**
+ * JSON-LD WebSite (homepage). sameAs is intentionally omitted until social
+ * handles are supplied — see the TODO in the README.
+ */
+export function websiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+    description:
+      "A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore.",
+    inLanguage: "en-SG",
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+  };
+}
+
+/** JSON-LD Person for the founder (used on /my-story). */
+export function personJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "Yumi",
+    url: `${SITE_URL}/my-story`,
+    jobTitle: "Founder, MyMoneyDecoder",
+    description:
+      "Former UOB banker and founder of MyMoneyDecoder, a wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Became a mother at 43 and writes about Fat FIRE and lifestyle freedom.",
+    knowsAbout: [
+      "Personal finance",
+      "Financial independence",
+      "Fat FIRE",
+      "Wealth preservation",
+    ],
+  };
+}
+
+/** JSON-LD FAQPage — only for Q&A that actually appears on the page. */
+export function faqPageJsonLd(faqs: { question: string; answer: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  };
+}

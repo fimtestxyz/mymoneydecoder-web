@@ -1,0 +1,136 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { MDXRemote } from "next-mdx-remote/rsc";
+import remarkGfm from "remark-gfm";
+import Disclaimer from "@/components/Disclaimer";
+import ArticleHeroImage from "@/components/ArticleHeroImage";
+import ArticleCard from "@/components/ArticleCard";
+import { getAllArticles, getArticleBySlug, related } from "@/lib/mdx";
+import { articleJsonLd, articleMetadata } from "@/lib/seo";
+
+export async function generateStaticParams() {
+  return getAllArticles().map((article) => ({ slug: article.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const article = getArticleBySlug(slug);
+  if (!article) return {};
+  return articleMetadata(article);
+}
+
+function formatDate(isoDate: string): string {
+  return new Date(`${isoDate}T00:00:00+08:00`).toLocaleDateString("en-SG", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Singapore",
+  });
+}
+
+const mdxComponents = {
+  a: ({ href, children }: { href?: string; children?: React.ReactNode }) => {
+    const isExternal = href?.startsWith("http");
+    return (
+      <a
+        href={href}
+        {...(isExternal
+          ? { target: "_blank", rel: "noopener noreferrer" }
+          : {})}
+      >
+        {children}
+      </a>
+    );
+  },
+  table: ({ children }: { children?: React.ReactNode }) => (
+    <div className="overflow-x-auto">
+      <table>{children}</table>
+    </div>
+  ),
+};
+
+export default async function ArticlePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const article = getArticleBySlug(slug);
+  if (!article) notFound();
+
+  const relatedArticles = related(slug, 2);
+
+  return (
+    <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleJsonLd(article)),
+        }}
+      />
+
+      <header>
+        <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
+          <Link
+            href={`/${article.pillar}`}
+            className="hover:text-navy"
+          >
+            {article.pillar.replaceAll("-", " ")}
+          </Link>
+        </p>
+        <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
+          {article.title}
+        </h1>
+        <p className="mt-5 text-lg leading-relaxed text-slate">
+          {article.description}
+        </p>
+        <p className="mt-5 text-sm text-slate/70">
+          By Yumi · Published{" "}
+          <time dateTime={article.publishedAt}>
+            {formatDate(article.publishedAt)}
+          </time>
+          {" · Updated "}
+          <time dateTime={article.updatedAt}>
+            {formatDate(article.updatedAt)}
+          </time>
+          {" · "}
+          {article.readingTimeMinutes} min read
+        </p>
+      </header>
+
+      <div className="mt-8">
+        <ArticleHeroImage article={article} />
+      </div>
+
+      <div className="mdx-content mt-10">
+        <MDXRemote
+          source={article.content}
+          options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
+          components={mdxComponents}
+        />
+      </div>
+
+      <Disclaimer />
+
+      {relatedArticles.length > 0 && (
+        <section aria-labelledby="keep-reading" className="mt-14">
+          <h2
+            id="keep-reading"
+            className="font-display text-2xl font-extrabold text-navy"
+          >
+            Keep reading
+          </h2>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2">
+            {relatedArticles.map((relatedArticle) => (
+              <ArticleCard key={relatedArticle.slug} article={relatedArticle} />
+            ))}
+          </div>
+        </section>
+      )}
+    </article>
+  );
+}

@@ -1,0 +1,98 @@
+import Link from "next/link";
+import { Emblem } from "@/components/Logo";
+import Newsletter from "@/components/Newsletter";
+import { FOUNDER_LINE } from "@/content/site";
+import { pageMetadata, personJsonLd } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "My Story — Yumi",
+  description:
+    "From banking to building a life of freedom — Yumi's personal journey, and why she started MyMoneyDecoder.",
+  path: "/my-story",
+  ogImage:
+    "/api/og?title=From%20Banking%20to%20Building%20a%20Life%20of%20Freedom.&category=My%20Story&author=Yumi",
+});
+
+export default function MyStoryPage() {
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(personJsonLd()),
+        }}
+      />
+      <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+        <header>
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
+            My Story
+          </p>
+          <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
+            From Banking to Building a Life of Freedom.
+          </h1>
+        </header>
+
+        {/* Photo frame — real photography of Yumi to be supplied later. */}
+        <figure className="mt-10 overflow-hidden rounded-xl border border-sage bg-white">
+          <div className="flex aspect-[4/3] flex-col items-center justify-center gap-4 bg-sage/50 px-6 text-center">
+            <Emblem className="h-16 w-16" />
+            <figcaption className="max-w-sm text-sm leading-relaxed text-slate">
+              Photograph of Yumi — to be supplied. A portrait of the founder
+              will appear here.
+            </figcaption>
+          </div>
+        </figure>
+
+        <div className="mdx-content mt-10">
+          <p>
+            Yumi spent her career inside a bank in Singapore, watching how
+            wealth is actually built. She saw clients with the same income
+            end up in very different places — and the difference was rarely
+            the salary. It was clarity: knowing the numbers, understanding
+            the options, and making decisions on purpose rather than by
+            default.
+          </p>
+          <p>
+            She also saw how rarely anyone explains money plainly. The
+            language of wealth is often dense, the choices are often framed
+            as products, and the people who most need a clear picture are
+            the ones least likely to get one.
+          </p>
+          <p>
+            At 43, Yumi became a mother — and the question changed. It was no
+            longer only about growing wealth. It was about designing a life:
+            time with her child, work she chose, and the freedom to say yes
+            to what matters and no to what does not. That is the heart of Fat
+            FIRE for her — not a number on a spreadsheet, but a life with
+            room in it.
+          </p>
+          <p>
+            MyMoneyDecoder is where she writes down what she has learned —
+            the systems behind savings rates, the arithmetic of financial
+            independence, the trade-offs inside a portfolio, and the quiet
+            work of protecting wealth for the next generation. Everything
+            here is educational: perspectives and explanations, with sources,
+            so readers can reason for themselves.
+          </p>
+          <p>
+            <strong>{FOUNDER_LINE}</strong>
+          </p>
+          <p>
+            Questions and conversation are welcome — the newsletter is the
+            best place to follow along.
+          </p>
+        </div>
+
+        <p className="mt-10">
+          <Link
+            href="/wealth-intelligence"
+            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+          >
+            Start reading
+          </Link>
+        </p>
+      </article>
+      <Newsletter />
+    </>
+  );
+}
