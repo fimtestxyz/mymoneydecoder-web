@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_NAME, SITE_URL } from "@/content/site";
+import { configuredSocials } from "@/components/SocialIcons";
 import type { ArticleMeta } from "./mdx";
 
 /** Open Graph image for an article: explicit ogImage, else the dynamic OG route. */
@@ -128,10 +129,12 @@ export function organisationJsonLd() {
 }
 
 /**
- * JSON-LD WebSite (homepage). sameAs is intentionally omitted until social
- * handles are supplied — see the TODO in the README.
+ * JSON-LD WebSite (homepage). sameAs lists only the social profiles
+ * configured in content/socials.json — unconfigured platforms are
+ * omitted, never linked to a profile that does not exist.
  */
 export function websiteJsonLd() {
+  const sameAs = configuredSocials().map((profile) => profile.url);
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -140,6 +143,7 @@ export function websiteJsonLd() {
     description:
       "A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore.",
     inLanguage: "en-SG",
+    ...(sameAs.length > 0 ? { sameAs } : {}),
     publisher: {
       "@type": "Organization",
       name: SITE_NAME,

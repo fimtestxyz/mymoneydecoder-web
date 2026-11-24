@@ -102,7 +102,7 @@ Single source of truth: `lib/tokens.ts` (referenced by `tailwind.config.ts` via 
 
 ## TODO (needs founder input)
 
-- **Social handles:** no Instagram/Threads handles have been supplied. When they are, add `sameAs` URLs to `websiteJsonLd()` in `lib/seo.ts` and link the footer Instagram entry.
+- **Social handles:** set URLs in `content/socials.json` (`null` = not configured, no icon rendered). YouTube is live (`@mymoneydecoder`); Instagram, TikTok, Threads, X, LinkedIn and Facebook are still unconfigured. The footer icons and the homepage WebSite `sameAs` list pick up new URLs automatically — no code change needed.
 - **Founder photo:** `public/images/yumi/` is empty (`.gitkeep` only). The `/my-story` page uses a labelled placeholder frame and the dynamic OG route until a real photo of Yumi is supplied. Never substitute stock photography or AI-generated faces.
 - **Kit key + form:** set `KIT_API_KEY` and `KIT_FORM_ID` in Vercel env vars to enable newsletter signups, then redeploy (env vars only apply to new deployments). In Kit, the form must have "Send confirmation email" on and "Auto-confirm new subscribers" off; optionally define the `signup_source` custom field and a source tag. Full spec: `Spec.md` → Newsletter.
 - **Post-deploy verification (manual):** Twitter Card Validator, LinkedIn Post Inspector, Threads share preview — check the homepage and one article card.

@@ -1,0 +1,9 @@
+{
+  "instagram": { "label": "Instagram", "url": null },
+  "youtube": { "label": "YouTube", "url": "https://www.youtube.com/@mymoneydecoder" },
+  "tiktok": { "label": "TikTok", "url": null },
+  "threads": { "label": "Threads", "url": null },
+  "x": { "label": "X", "url": null },
+  "linkedin": { "label": "LinkedIn", "url": null },
+  "facebook": { "label": "Facebook", "url": null }
+}

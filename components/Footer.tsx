@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "./Logo";
+import SocialIcons from "./SocialIcons";
 import { FOOTER_COLUMNS, SITE_NAME, TAGLINE } from "@/content/site";
 
 export default function Footer() {
@@ -21,9 +22,7 @@ export default function Footer() {
               affluent professionals and high-net-worth individuals in
               Singapore.
             </p>
-            <p className="mt-4 text-sm text-ivory/70">
-              Instagram — handle coming soon
-            </p>
+            <SocialIcons />
           </div>
 
           <nav aria-label="Footer navigation" className="flex gap-16">
