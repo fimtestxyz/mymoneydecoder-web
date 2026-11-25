@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 64">
-  <g>
-    <rect x="4" y="30" width="10" height="20" rx="2" fill="#18865B"/>
-    <rect x="18" y="22" width="10" height="28" rx="2" fill="#18865B"/>
-    <rect x="32" y="13" width="10" height="37" rx="2" fill="#C5A66A"/>
-    <path d="M46 8 L54 16 L50 16 L50 24 L46 24 L46 16 L42 16 Z" fill="#C5A66A"/>
-  </g>
-  <text x="64" y="41" font-family="Manrope, Inter, sans-serif" font-size="24" font-weight="700" fill="#10233E">mymoneydecoder</text>
-</svg>

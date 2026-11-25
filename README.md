@@ -84,7 +84,7 @@ Single source of truth: `lib/tokens.ts` (referenced by `tailwind.config.ts` via 
 
 - Midnight Navy `#10233E` · Emerald Green `#18865B` · Warm Ivory `#F7F6F1` · Soft Sage `#DCE9E1` · Champagne Gold `#C5A66A` · Slate `#334155`
 - Ratio: 60% ivory / 25% navy / 10% emerald / 5% other
-- Logo: MD growth-path emblem (ascending bars + upward arrow) as inline SVG + lowercase "mymoneydecoder" wordmark (`components/Logo.tsx`, `public/logo.svg`, `public/favicon.svg`)
+- Logo: Yumi's original MD lockup embedded as PNGs (`public/logo.png` full lockup, `public/logo-horizontal.png` header/footer, `public/logo-mark.png` emblem, `public/logo-mark-light.png` for navy backgrounds; crops only, artwork untouched) via next/image (`components/Logo.tsx`); favicon `public/favicon.png`
 
 **Hard rule:** brand tokens only — no hard-coded hex in components. `bg-white` is used for cards on the ivory background (within the 5% "other" allowance).
 

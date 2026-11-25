@@ -7,9 +7,9 @@ import { TOKENS } from "@/lib/tokens";
  * GET /api/og?title=...&category=...&author=... — dynamic Open Graph image.
  *
  * Design (1200×630): navy background, ivory Manrope Bold headline,
- * emerald accent bar, category label top-left (Inter Medium), MD emblem
- * bottom-right, tagline + mymoneydecoder.com bottom-left, author name when
- * supplied.
+ * emerald accent bar, category label top-left (Inter Medium), Yumi's
+ * original MD logo mark (light version) bottom-right, tagline +
+ * mymoneydecoder.com bottom-left, author name when supplied.
  *
  * Fonts are bundled locally in app/api/og/fonts/ (Manrope Bold and Inter
  * Medium, both SIL OFL, converted from woff2 to TTF — Satori, the renderer
@@ -42,6 +42,18 @@ function loadFont(fileName: string): Promise<ArrayBuffer | null> {
   return promise;
 }
 
+/** Yumi's original logo mark, light version, as a data URI for Satori. */
+async function loadMark(): Promise<string | null> {
+  try {
+    const buffer = await readFile(
+      path.join(process.cwd(), "public", "logo-mark-light.png"),
+    );
+    return `data:image/png;base64,${buffer.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const title =
@@ -49,9 +61,10 @@ export async function GET(request: Request) {
   const category = searchParams.get("category")?.slice(0, 60) ?? "";
   const author = searchParams.get("author")?.slice(0, 60) ?? "";
 
-  const [manropeBold, interMedium] = await Promise.all([
+  const [manropeBold, interMedium, mark] = await Promise.all([
     loadFont("manrope-700.ttf"),
     loadFont("inter-500.ttf"),
+    loadMark(),
   ]);
 
   const fonts = [];
@@ -151,43 +164,55 @@ export async function GET(request: Request) {
             </div>
           </div>
 
-          {/* MD growth-path emblem */}
-          <div style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
-            <div
-              style={{
-                width: 22,
-                height: 38,
-                backgroundColor: TOKENS.emerald,
-                borderRadius: 3,
-              }}
+          {/* Yumi's original logo mark (light version for the navy card);
+              the bars are the fallback if the file cannot be read. */}
+          {mark ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={mark}
+              width={200}
+              height={124}
+              style={{ width: 200, height: 124 }}
+              alt=""
             />
-            <div
-              style={{
-                width: 22,
-                height: 62,
-                backgroundColor: TOKENS.emerald,
-                borderRadius: 3,
-              }}
-            />
-            <div
-              style={{
-                width: 22,
-                height: 90,
-                backgroundColor: TOKENS.gold,
-                borderRadius: 3,
-              }}
-            />
-            <div
-              style={{
-                fontSize: 54,
-                lineHeight: 1,
-                color: TOKENS.gold,
-                marginLeft: 4,
-              }}
-            >
-              ↗
+          ) : (
+            <div style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
+              <div
+                style={{
+                  width: 22,
+                  height: 38,
+                  backgroundColor: TOKENS.emerald,
+                  borderRadius: 3,
+                }}
+              />
+              <div
+                style={{
+                  width: 22,
+                  height: 62,
+                  backgroundColor: TOKENS.emerald,
+                  borderRadius: 3,
+                }}
+              />
+              <div
+                style={{
+                  width: 22,
+                  height: 90,
+                  backgroundColor: TOKENS.gold,
+                  borderRadius: 3,
+                }}
+              />
+              <div
+                style={{
+                  fontSize: 54,
+                  lineHeight: 1,
+                  color: TOKENS.gold,
+                  marginLeft: 4,
+                }}
+              >
+                ↗
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     ),

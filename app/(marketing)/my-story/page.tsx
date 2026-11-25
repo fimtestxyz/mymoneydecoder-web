@@ -35,7 +35,7 @@ export default function MyStoryPage() {
         {/* Photo frame — real photography of Yumi to be supplied later. */}
         <figure className="mt-10 overflow-hidden rounded-xl border border-sage bg-white">
           <div className="flex aspect-[4/3] flex-col items-center justify-center gap-4 bg-sage/50 px-6 text-center">
-            <Emblem className="h-16 w-16" />
+            <Emblem className="h-16 w-auto" />
             <figcaption className="max-w-sm text-sm leading-relaxed text-slate">
               Photograph of Yumi — to be supplied. A portrait of the founder
               will appear here.
