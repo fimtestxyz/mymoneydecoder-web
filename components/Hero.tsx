@@ -38,7 +38,7 @@ export default function Hero() {
             Discover My Story
           </Link>
         </div>
-        <p className="mt-12 text-xs font-bold uppercase tracking-[0.25em] text-ivory/60">
+        <p className="mt-12 text-xs font-bold uppercase tracking-[0.15em] text-ivory/60">
           {PILLARS.map((pillar) => pillar.title).join("  ·  ")}
         </p>
       </div>
