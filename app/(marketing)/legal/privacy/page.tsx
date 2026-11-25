@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Privacy Policy",
   description:
-    "How MyMoneyDecoder handles data: cookieless analytics, a newsletter list held by Kit, and no sale of personal data.",
+    "How MyMoneyDecoder handles data: analytics (Vercel Analytics and Google Tag Manager), a newsletter list held by Kit, and no sale of personal data.",
   path: "/legal/privacy",
 });
 
@@ -29,8 +29,15 @@ export default function PrivacyPage() {
         <p>
           This site uses Vercel Analytics, a cookieless analytics service.
           It records aggregate visits — which pages are viewed, and how often
-          — without cookies and without identifying individual visitors. No
-          other tracking is used on this site, and no cookie banner is needed.
+          — without cookies and without identifying individual visitors.
+        </p>
+        <p>
+          This site also uses Google Tag Manager (container GTM-MFWKD462),
+          which loads a Google Analytics 4 tag (G-ST8N6D4NQ6). It records
+          page views and interaction events such as scrolling, outbound
+          clicks, form submissions and downloads, and it may set cookies in
+          your browser. You can block it with your browser settings or a
+          browser extension. No cookie banner is shown.
         </p>
 
         <h2>Newsletter</h2>
@@ -60,6 +67,7 @@ export default function PrivacyPage() {
           If data practices change, this page will be updated and the change
           noted here.
         </p>
+        <p>26 November 2026: Google Tag Manager added (see Analytics).</p>
       </div>
     </article>
   );
