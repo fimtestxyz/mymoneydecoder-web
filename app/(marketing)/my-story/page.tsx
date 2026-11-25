@@ -1,5 +1,5 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Emblem } from "@/components/Logo";
 import Newsletter from "@/components/Newsletter";
 import { FOUNDER_LINE } from "@/content/site";
 import { pageMetadata, personJsonLd } from "@/lib/seo";
@@ -32,15 +32,21 @@ export default function MyStoryPage() {
           </h1>
         </header>
 
-        {/* Photo frame — real photography of Yumi to be supplied later. */}
+        {/* Portrait of Yumi — the illustrated profile she supplied in
+            November 2026 (not a photograph; swap in a real photo if she
+            sends one). */}
         <figure className="mt-10 overflow-hidden rounded-xl border border-sage bg-white">
-          <div className="flex aspect-[4/3] flex-col items-center justify-center gap-4 bg-sage/50 px-6 text-center">
-            <Emblem className="h-16 w-auto" />
-            <figcaption className="max-w-sm text-sm leading-relaxed text-slate">
-              Photograph of Yumi — to be supplied. A portrait of the founder
-              will appear here.
-            </figcaption>
-          </div>
+          <Image
+            src="/images/yumi-profile.jpg"
+            alt="Yumi, founder of MyMoneyDecoder"
+            width={1280}
+            height={1280}
+            preload
+            className="h-auto w-full"
+          />
+          <figcaption className="px-6 py-4 text-center text-sm leading-relaxed text-slate">
+            Yumi — founder of MyMoneyDecoder.
+          </figcaption>
         </figure>
 
         <div className="mdx-content mt-10">

@@ -78,8 +78,6 @@ export const PILLARS: Pillar[] = [
 
 export const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Wealth Intelligence", href: "/wealth-intelligence" },
-  { label: "FIRE & Freedom", href: "/fire-and-freedom" },
   { label: "My Story", href: "/my-story" },
   { label: "Resources", href: "/articles" },
 ] as const;

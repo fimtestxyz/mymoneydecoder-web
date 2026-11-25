@@ -1,12 +1,5 @@
 import Link from "next/link";
-import { TAGLINE } from "@/content/site";
-
-const PILLAR_STRIP = [
-  "Wealth Building",
-  "Fat FIRE",
-  "Wealth Optimisation",
-  "Wealth Preservation",
-] as const;
+import { PILLARS, TAGLINE } from "@/content/site";
 
 export default function Hero() {
   return (
@@ -14,6 +7,15 @@ export default function Hero() {
       <div className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6 sm:py-28">
         <p className="font-display text-sm font-bold uppercase tracking-[0.2em] text-gold">
           {TAGLINE}
+        </p>
+        {/* Brand wordmark, colour-coded like the logo: "my money" in ivory
+            (navy on light backgrounds) and "decoder" in emerald. */}
+        <p
+          aria-label="mymoneydecoder"
+          className="mt-6 font-display text-2xl font-extrabold tracking-tight sm:text-3xl"
+        >
+          <span className="text-ivory">my money</span>
+          <span className="text-emerald">decoder</span>
         </p>
         <h1 className="mx-auto mt-6 max-w-3xl font-display text-4xl font-extrabold leading-tight text-ivory sm:text-5xl lg:text-6xl">
           Your Wealth. Your Freedom. Your Next Chapter.
@@ -37,7 +39,7 @@ export default function Hero() {
           </Link>
         </div>
         <p className="mt-12 text-xs font-bold uppercase tracking-[0.25em] text-ivory/60">
-          {PILLAR_STRIP.join("  ·  ")}
+          {PILLARS.map((pillar) => pillar.title).join("  ·  ")}
         </p>
       </div>
     </section>
