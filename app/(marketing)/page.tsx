@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero";
+import Audience from "@/components/Audience";
 import Pillars from "@/components/Pillars";
 import FeaturedArticles from "@/components/FeaturedArticles";
 import Journey from "@/components/Journey";
@@ -15,10 +16,10 @@ export const metadata = pageMetadata({
 });
 
 /**
- * Homepage — 7 sections in order:
- * Hero / What is MyMoneyDecoder / Featured Wealth Intelligence /
- * Financial Freedom Journey / Meet the Founder / Newsletter / Footer
- * (the footer is rendered by the root layout).
+ * Homepage — 8 sections in order:
+ * Hero / Who This Is For / What is MyMoneyDecoder / Featured Wealth
+ * Intelligence / Financial Freedom Journey / Meet the Founder /
+ * Newsletter / Footer (the footer is rendered by the root layout).
  */
 export default function HomePage() {
   return (
@@ -36,6 +37,7 @@ export default function HomePage() {
         }}
       />
       <Hero />
+      <Audience />
       <Pillars />
       <FeaturedArticles />
       <Journey />
