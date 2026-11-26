@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PILLARS, TAGLINE } from "@/content/site";
+import { SHOW_NEWSLETTER_ON_HOMEPAGE } from "@/config/site";
 
 export default function Hero() {
   return (
@@ -38,6 +39,24 @@ export default function Hero() {
             Discover My Story
           </Link>
         </div>
+        {!SHOW_NEWSLETTER_ON_HOMEPAGE && (
+          <div className="mx-auto mt-10 max-w-xl rounded-2xl border border-ivory/20 bg-ivory/10 px-6 py-5 text-left sm:px-8">
+            <p className="font-display text-lg font-bold text-ivory">
+              What is your Freedom Number?
+            </p>
+            <p className="mt-1 text-sm leading-relaxed text-ivory/80">
+              Estimate the portfolio size and timeline for financial
+              independence — based on your own assumptions, in four short
+              steps.
+            </p>
+            <Link
+              href="/tools/fire-calculator"
+              className="mt-4 inline-flex items-center rounded-full bg-gold px-6 py-3 font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
+            >
+              Calculate Your Freedom Number →
+            </Link>
+          </div>
+        )}
         <p className="mt-12 text-xs font-bold uppercase tracking-[0.15em] text-ivory/60">
           {PILLARS.map((pillar) => pillar.title).join("  ·  ")}
         </p>

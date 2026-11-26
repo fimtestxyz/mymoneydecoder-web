@@ -1,0 +1,175 @@
+import type { YearPoint } from "@/lib/fire-calculator";
+
+function formatCompact(value: number): string {
+  if (value >= 1_000_000) return `S$${(value / 1_000_000).toFixed(1)}m`;
+  if (value >= 1_000) return `S$${Math.round(value / 1_000)}k`;
+  return `S$${Math.round(value)}`;
+}
+
+/**
+ * Portfolio projection chart — pure SVG, no chart library.
+ * Line: projected portfolio by age. Dashed line: Freedom Number.
+ * Markers: current age and projected FIRE age.
+ */
+export default function FireChart({
+  series,
+  freedomNumber,
+  currentAge,
+  targetFireAge,
+  fireAge,
+}: {
+  series: YearPoint[];
+  freedomNumber: number;
+  currentAge: number;
+  targetFireAge: number;
+  fireAge: number | null;
+}) {
+  const W = 640;
+  const H = 300;
+  const PL = 56;
+  const PR = 12;
+  const PT = 14;
+  const PB = 28;
+
+  const firstAge = series[0]?.age ?? currentAge;
+  const lastAge = series[series.length - 1]?.age ?? currentAge;
+  const maxPortfolio = Math.max(
+    freedomNumber,
+    ...series.map((p) => p.portfolio),
+  );
+  const yMax = maxPortfolio * 1.06 || 1;
+
+  const x = (age: number) =>
+    PL + ((age - firstAge) / Math.max(1, lastAge - firstAge)) * (W - PL - PR);
+  const y = (value: number) =>
+    PT + (1 - value / yMax) * (H - PT - PB);
+
+  const line = series
+    .map((p, i) => `${i === 0 ? "M" : "L"}${x(p.age).toFixed(1)},${y(p.portfolio).toFixed(1)}`)
+    .join(" ");
+
+  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * yMax);
+  const xTickAges = Array.from(
+    new Set([
+      firstAge,
+      targetFireAge,
+      ...(fireAge !== null ? [fireAge] : []),
+      lastAge,
+    ]),
+  ).sort((a, b) => a - b);
+
+  return (
+    <figure className="mt-4">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label="Line chart of projected portfolio by age, with the Freedom Number as a dashed line"
+        className="h-auto w-full"
+      >
+        {/* Horizontal gridlines + y labels */}
+        {yTicks.map((v) => (
+          <g key={v}>
+            <line
+              x1={PL}
+              x2={W - PR}
+              y1={y(v)}
+              y2={y(v)}
+              stroke="#DCE9E1"
+              strokeWidth="1"
+            />
+            <text x={PL - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#334155">
+              {formatCompact(v)}
+            </text>
+          </g>
+        ))}
+        {/* Freedom Number line */}
+        <line
+          x1={PL}
+          x2={W - PR}
+          y1={y(freedomNumber)}
+          y2={y(freedomNumber)}
+          stroke="#C5A66A"
+          strokeWidth="2"
+          strokeDasharray="6 4"
+        />
+        <text
+          x={W - PR}
+          y={y(freedomNumber) - 6}
+          textAnchor="end"
+          fontSize="11"
+          fontWeight="700"
+          fill="#334155"
+        >
+          Freedom Number {formatCompact(freedomNumber)}
+        </text>
+        {/* Target FIRE age marker */}
+        <line
+          x1={x(targetFireAge)}
+          x2={x(targetFireAge)}
+          y1={PT}
+          y2={H - PB}
+          stroke="#10233E"
+          strokeWidth="1"
+          strokeDasharray="3 3"
+          opacity="0.45"
+        />
+        {/* Projected FIRE age marker */}
+        {fireAge !== null && (
+          <line
+            x1={x(fireAge)}
+            x2={x(fireAge)}
+            y1={PT}
+            y2={H - PB}
+            stroke="#18865B"
+            strokeWidth="1.5"
+            strokeDasharray="3 3"
+          />
+        )}
+        {/* Portfolio line */}
+        <path d={line} fill="none" stroke="#18865B" strokeWidth="2.5" strokeLinejoin="round" />
+        {/* Current age dot */}
+        <circle cx={x(currentAge)} cy={y(series[0]?.portfolio ?? 0)} r="5" fill="#10233E" stroke="#F7F6F1" strokeWidth="2" />
+        {/* FIRE age dot */}
+        {fireAge !== null && (
+          <circle
+            cx={x(fireAge)}
+            cy={y(series.find((p) => p.age === fireAge)?.portfolio ?? freedomNumber)}
+            r="5"
+            fill="#18865B"
+            stroke="#F7F6F1"
+            strokeWidth="2"
+          />
+        )}
+        {/* X labels */}
+        {xTickAges.map((age) => (
+          <text
+            key={age}
+            x={x(age)}
+            y={H - 8}
+            textAnchor="middle"
+            fontSize="11"
+            fill="#334155"
+          >
+            {age}
+          </text>
+        ))}
+      </svg>
+      <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate">
+        <span>
+          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-emerald align-middle" />
+          Projected portfolio
+        </span>
+        <span>
+          <span className="mr-1 inline-block h-0.5 w-4 bg-gold align-middle" />
+          Freedom Number
+        </span>
+        <span>
+          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-navy align-middle" />
+          You are here (age {currentAge})
+        </span>
+        {fireAge !== null && <span>Projected FIRE age: {fireAge}</span>}
+        <span>Target FIRE age: {targetFireAge}</span>
+      </figcaption>
+    </figure>
+  );
+}

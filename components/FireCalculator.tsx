@@ -1,0 +1,910 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  AGE_LIMITS,
+  FIRE_DEFAULTS,
+  LIFESTYLES,
+  PROJECTION_HORIZON_AGE,
+  RETURN_PRESETS,
+  WHAT_IFS,
+  WITHDRAWAL_PRESETS,
+  type LifestyleId,
+} from "@/config/fire-assumptions";
+import {
+  freedomGap,
+  freedomNumber,
+  fundedPercent,
+  portfolioAtAge,
+  projectPortfolio,
+  projectedFireAge,
+  type FireInputs,
+} from "@/lib/fire-calculator";
+import { trackCalculatorCompleted, trackCalculatorOpened } from "@/lib/analytics";
+import FireChart from "@/components/FireChart";
+
+const DISCLAIMER =
+  "This calculator provides illustrative estimates for educational purposes only. It does not constitute financial, investment, tax or legal advice.";
+
+function formatSGD(value: number): string {
+  return `S$${Math.round(value).toLocaleString("en-SG")}`;
+}
+
+function formatPct(value: number): string {
+  return `${(value * 100).toFixed(value * 100 % 1 === 0 ? 0 : 1)}%`;
+}
+
+type Step = 1 | 2 | 3 | 4 | "results";
+
+const STEP_LABELS: Record<Exclude<Step, "results">, string> = {
+  1: "Your ages",
+  2: "Your assets",
+  3: "Your lifestyle",
+  4: "Your assumptions",
+};
+
+function ageDeltaText(base: number | null, next: number | null): string {
+  if (base !== null && next !== null) {
+    const d = base - next;
+    if (d > 0) return `${d} ${d === 1 ? "year" : "years"} earlier`;
+    if (d < 0) return `${-d} ${-d === 1 ? "year" : "years"} later`;
+    return "No change to the projected FIRE age";
+  }
+  if (base === null && next !== null) {
+    return `Reaches the number at age ${next}`;
+  }
+  if (base !== null && next === null) {
+    return "No longer reached by age 100";
+  }
+  return "Not reached by age 100 under either set of assumptions";
+}
+
+export default function FireCalculator() {
+  const [step, setStep] = useState<Step>(1);
+  const [currentAge, setCurrentAge] = useState<number>(FIRE_DEFAULTS.currentAge);
+  const [targetFireAge, setTargetFireAge] = useState<number>(
+    FIRE_DEFAULTS.targetFireAge,
+  );
+  const [investableAssets, setInvestableAssets] = useState<number>(
+    FIRE_DEFAULTS.investableAssets,
+  );
+  const [lifestyleId, setLifestyleId] = useState<LifestyleId>("comfortable");
+  const [customSpending, setCustomSpending] = useState<number>(90_000);
+  const [annualInvestment, setAnnualInvestment] = useState<number>(
+    FIRE_DEFAULTS.annualInvestment,
+  );
+  const [expectedReturn, setExpectedReturn] = useState<number>(
+    FIRE_DEFAULTS.expectedReturn,
+  );
+  const [inflation, setInflation] = useState<number>(FIRE_DEFAULTS.inflation);
+  const [withdrawalRate, setWithdrawalRate] = useState<number>(
+    FIRE_DEFAULTS.withdrawalRate,
+  );
+  const [customReturn, setCustomReturn] = useState(false);
+  const [customWithdrawal, setCustomWithdrawal] = useState(false);
+  // What-if sliders (defaults from config).
+  const [whatIfExtraMonthly, setWhatIfExtraMonthly] = useState<number>(
+    WHAT_IFS.extraMonthlyInvestment,
+  );
+  const [whatIfSpendCut, setWhatIfSpendCut] = useState<number>(
+    WHAT_IFS.spendingReduction,
+  );
+  const [whatIfLaterYears, setWhatIfLaterYears] = useState<number>(
+    WHAT_IFS.retireLaterYears,
+  );
+
+  const completedTracked = useRef(false);
+  // Current year is read client-side only: reading it during render
+  // would bake the prerender date into the static page.
+  const [currentYear, setCurrentYear] = useState<number | null>(null);
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
+  }, []);
+  useEffect(() => {
+    trackCalculatorOpened();
+  }, []);
+
+  const lifestyle = LIFESTYLES.find((l) => l.id === lifestyleId) ?? LIFESTYLES[1];
+  const annualSpending =
+    lifestyleId === "custom"
+      ? Math.max(0, customSpending)
+      : (lifestyle.annualSpending ?? 0);
+
+  const engineInputs: FireInputs = {
+    currentAge,
+    targetFireAge,
+    investableAssets,
+    annualSpending,
+    annualInvestment,
+    expectedReturn,
+    inflation,
+    withdrawalRate,
+  };
+
+  const results = useMemo(() => {
+    const number = freedomNumber(annualSpending, withdrawalRate);
+    const fireAge = projectedFireAge(engineInputs, PROJECTION_HORIZON_AGE);
+    const chartEnd = Math.min(
+      PROJECTION_HORIZON_AGE,
+      Math.max(targetFireAge, fireAge ?? targetFireAge) + 5,
+    );
+    return {
+      number,
+      fireAge,
+      gap: freedomGap(engineInputs),
+      funded: fundedPercent(engineInputs),
+      series: projectPortfolio(engineInputs, chartEnd),
+      scenarios: LIFESTYLES.filter((l) => l.annualSpending !== null).map(
+        (l) => ({
+          id: l.id,
+          label: l.label,
+          spending: l.annualSpending as number,
+          number: freedomNumber(l.annualSpending as number, withdrawalRate),
+          fireAge: projectedFireAge(
+            { ...engineInputs, annualSpending: l.annualSpending as number },
+            PROJECTION_HORIZON_AGE,
+          ),
+        }),
+      ),
+      whatIfExtraAge: projectedFireAge(
+        {
+          ...engineInputs,
+          annualInvestment:
+            annualInvestment + whatIfExtraMonthly * 12,
+        },
+        PROJECTION_HORIZON_AGE,
+      ),
+      whatIfSpendAge: projectedFireAge(
+        {
+          ...engineInputs,
+          annualSpending: Math.max(0, annualSpending - whatIfSpendCut),
+        },
+        PROJECTION_HORIZON_AGE,
+      ),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    annualSpending,
+    withdrawalRate,
+    targetFireAge,
+    annualInvestment,
+    whatIfExtraMonthly,
+    whatIfSpendCut,
+    currentAge,
+    investableAssets,
+    expectedReturn,
+    inflation,
+  ]);
+
+  useEffect(() => {
+    if (step === "results" && !completedTracked.current) {
+      completedTracked.current = true;
+      trackCalculatorCompleted({
+        fire_number: Math.round(results.number),
+        fire_age: results.fireAge,
+        lifestyle: lifestyleId,
+      });
+    }
+  }, [step, results.number, results.fireAge, lifestyleId]);
+
+  // Keep the target age after the current age.
+  function changeCurrentAge(age: number) {
+    const clamped = Math.min(
+      AGE_LIMITS.current.max,
+      Math.max(AGE_LIMITS.current.min, age),
+    );
+    setCurrentAge(clamped);
+    if (targetFireAge <= clamped) setTargetFireAge(clamped + 1);
+  }
+
+  const fireYear =
+    results.fireAge !== null && currentYear !== null
+      ? currentYear + (results.fireAge - currentAge)
+      : null;
+  const laterTargetAge = Math.min(80, targetFireAge + whatIfLaterYears);
+  const portfolioAtTarget = portfolioAtAge(engineInputs, targetFireAge);
+  const portfolioAtLater = portfolioAtAge(engineInputs, laterTargetAge);
+  const reachedByLater =
+    projectedFireAge(engineInputs, laterTargetAge) !== null;
+
+  const stepNumber = step === "results" ? 5 : step;
+
+  return (
+    <div>
+      {/* Stepper */}
+      <ol
+        aria-label="Calculator steps"
+        className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate"
+      >
+        {([1, 2, 3, 4] as const).map((n) => (
+          <li key={n} className="flex items-center gap-2">
+            <span
+              className={`flex h-7 w-7 items-center justify-center rounded-full ${
+                stepNumber >= n
+                  ? "bg-emerald text-ivory"
+                  : "bg-sage/60 text-navy"
+              }`}
+            >
+              {n}
+            </span>
+            <span className={stepNumber >= n ? "text-navy" : ""}>
+              {STEP_LABELS[n]}
+            </span>
+            {n < 4 && <span aria-hidden="true" className="text-slate/40">›</span>}
+          </li>
+        ))}
+        <li className="flex items-center gap-2">
+          <span
+            className={`flex h-7 w-7 items-center justify-center rounded-full ${
+              step === "results" ? "bg-emerald text-ivory" : "bg-sage/60 text-navy"
+            }`}
+          >
+            5
+          </span>
+          <span className={step === "results" ? "text-navy" : ""}>Results</span>
+        </li>
+      </ol>
+
+      {/* Step 1 — ages */}
+      {step === 1 && (
+        <section aria-labelledby="step-1-heading" className="mt-8">
+          <h2 id="step-1-heading" className="font-display text-2xl font-extrabold text-navy">
+            How old are you, and when would you like to reach financial
+            independence?
+          </h2>
+          <div className="mt-6 space-y-8">
+            <div>
+              <label htmlFor="current-age" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
+                <span>Your age now</span>
+                <span className="text-2xl">{currentAge}</span>
+              </label>
+              <input
+                id="current-age"
+                type="range"
+                min={AGE_LIMITS.current.min}
+                max={AGE_LIMITS.current.max}
+                step={1}
+                value={currentAge}
+                onChange={(e) => changeCurrentAge(Number(e.target.value))}
+                className="fire-slider mt-3 w-full"
+              />
+              <p className="mt-2 text-sm text-slate">Between 18 and 80.</p>
+            </div>
+            <div>
+              <label htmlFor="target-age" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
+                <span>Target FIRE age</span>
+                <span className="text-2xl">{targetFireAge}</span>
+              </label>
+              <input
+                id="target-age"
+                type="range"
+                min={Math.max(AGE_LIMITS.target.min, currentAge + 1)}
+                max={AGE_LIMITS.target.max}
+                step={1}
+                value={targetFireAge}
+                onChange={(e) => setTargetFireAge(Number(e.target.value))}
+                className="fire-slider mt-3 w-full"
+              />
+              <p className="mt-2 text-sm text-slate">
+                The age you would like your portfolio to cover your spending.
+                It stays after your current age.
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Step 2 — assets */}
+      {step === 2 && (
+        <section aria-labelledby="step-2-heading" className="mt-8">
+          <h2 id="step-2-heading" className="font-display text-2xl font-extrabold text-navy">
+            What do you have invested today?
+          </h2>
+          <div className="mt-6">
+            <label htmlFor="assets" className="font-display text-base font-bold text-navy">
+              Liquid / investable assets (S$)
+            </label>
+            <p className="mt-1 text-sm text-slate">
+              Cash, investments and savings you could draw on in retirement —
+              <strong className="text-navy"> not including your home</strong>.
+            </p>
+            <div className="mt-3 flex items-center gap-2">
+              <span aria-hidden="true" className="text-lg font-bold text-navy">S$</span>
+              <input
+                id="assets"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                step={1000}
+                value={investableAssets}
+                onChange={(e) =>
+                  setInvestableAssets(Math.max(0, Number(e.target.value) || 0))
+                }
+                className="w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald focus:outline-none"
+              />
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={2_000_000}
+              step={10_000}
+              value={Math.min(investableAssets, 2_000_000)}
+              onChange={(e) => setInvestableAssets(Number(e.target.value))}
+              aria-label="Investable assets slider"
+              className="fire-slider mt-4 w-full"
+            />
+            <p className="mt-2 text-sm text-slate">
+              Slider up to S$2,000,000 — type a larger figure above if needed.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {/* Step 3 — lifestyle */}
+      {step === 3 && (
+        <section aria-labelledby="step-3-heading" className="mt-8">
+          <h2 id="step-3-heading" className="font-display text-2xl font-extrabold text-navy">
+            What kind of retirement lifestyle are you planning for?
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate">
+            Annual spending in today&apos;s dollars. These are illustrative
+            starting points — pick one and adjust it later if you like.
+          </p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            {LIFESTYLES.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                onClick={() => setLifestyleId(l.id)}
+                aria-pressed={lifestyleId === l.id}
+                className={`rounded-xl border-2 px-5 py-4 text-left transition-colors ${
+                  lifestyleId === l.id
+                    ? "border-emerald bg-emerald/5"
+                    : "border-sage bg-white hover:border-emerald/60"
+                }`}
+              >
+                <span className="block font-display text-lg font-bold text-navy">
+                  {l.label}
+                </span>
+                <span className="mt-1 block text-base font-bold text-emerald">
+                  {l.annualSpending !== null
+                    ? `${formatSGD(l.annualSpending)} / year`
+                    : "Your own figure"}
+                </span>
+                <span className="mt-1 block text-sm text-slate">{l.note}</span>
+              </button>
+            ))}
+          </div>
+          {lifestyleId === "custom" && (
+            <div className="mt-5">
+              <label htmlFor="custom-spending" className="font-display text-base font-bold text-navy">
+                Your annual retirement spending (S$ / year)
+              </label>
+              <div className="mt-3 flex items-center gap-2">
+                <span aria-hidden="true" className="text-lg font-bold text-navy">S$</span>
+                <input
+                  id="custom-spending"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  step={1000}
+                  value={customSpending}
+                  onChange={(e) =>
+                    setCustomSpending(Math.max(0, Number(e.target.value) || 0))
+                  }
+                  className="w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Step 4 — assumptions */}
+      {step === 4 && (
+        <section aria-labelledby="step-4-heading" className="mt-8">
+          <h2 id="step-4-heading" className="font-display text-2xl font-extrabold text-navy">
+            What are you assuming?
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate">
+            Change any of these — the results update to match. If you assume a
+            6% return, the result is based on 6%; if you assume 4%, the result
+            is based on 4%.
+          </p>
+          <div className="mt-6 space-y-8">
+            <div>
+              <label htmlFor="annual-investment" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
+                <span>How much you invest each year</span>
+                <span className="text-2xl">{formatSGD(annualInvestment)}</span>
+              </label>
+              <input
+                id="annual-investment"
+                type="range"
+                min={0}
+                max={200_000}
+                step={1000}
+                value={Math.min(annualInvestment, 200_000)}
+                onChange={(e) => setAnnualInvestment(Number(e.target.value))}
+                className="fire-slider mt-3 w-full"
+              />
+              <p className="mt-2 text-sm text-slate">Per year, in today&apos;s dollars.</p>
+            </div>
+            <div>
+              <span className="font-display text-base font-bold text-navy">
+                Expected investment return (per year, before inflation)
+              </span>
+              <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Expected return presets">
+                {RETURN_PRESETS.map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => {
+                      setExpectedReturn(r);
+                      setCustomReturn(false);
+                    }}
+                    aria-pressed={!customReturn && expectedReturn === r}
+                    className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
+                      !customReturn && expectedReturn === r
+                        ? "border-emerald bg-emerald text-ivory"
+                        : "border-sage bg-white text-navy hover:border-emerald/60"
+                    }`}
+                  >
+                    {formatPct(r)}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setCustomReturn(true)}
+                  aria-pressed={customReturn}
+                  className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
+                    customReturn
+                      ? "border-emerald bg-emerald text-ivory"
+                      : "border-sage bg-white text-navy hover:border-emerald/60"
+                  }`}
+                >
+                  Custom
+                </button>
+              </div>
+              {customReturn && (
+                <div className="mt-3 flex items-center gap-2">
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    max={20}
+                    step={0.1}
+                    value={Number((expectedReturn * 100).toFixed(1))}
+                    onChange={(e) =>
+                      setExpectedReturn(
+                        Math.min(0.2, Math.max(0, (Number(e.target.value) || 0) / 100)),
+                      )
+                    }
+                    aria-label="Custom expected return, percent per year"
+                    className="w-32 rounded-lg border border-sage bg-white px-4 py-3 text-lg text-navy focus:border-emerald focus:outline-none"
+                  />
+                  <span className="text-navy">% per year</span>
+                </div>
+              )}
+            </div>
+            <div>
+              <label htmlFor="inflation" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
+                <span>Inflation (per year)</span>
+                <span className="text-2xl">{formatPct(inflation)}</span>
+              </label>
+              <input
+                id="inflation"
+                type="range"
+                min={0}
+                max={0.06}
+                step={0.001}
+                value={inflation}
+                onChange={(e) => setInflation(Number(e.target.value))}
+                className="fire-slider mt-3 w-full"
+              />
+            </div>
+            <div>
+              <span className="font-display text-base font-bold text-navy">
+                Withdrawal rate in retirement (per year)
+              </span>
+              <p className="mt-1 text-sm text-slate">
+                The share of your portfolio you assume you draw each year once
+                retired.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Withdrawal rate presets">
+                {WITHDRAWAL_PRESETS.map((w) => (
+                  <button
+                    key={w}
+                    type="button"
+                    onClick={() => {
+                      setWithdrawalRate(w);
+                      setCustomWithdrawal(false);
+                    }}
+                    aria-pressed={!customWithdrawal && withdrawalRate === w}
+                    className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
+                      !customWithdrawal && withdrawalRate === w
+                        ? "border-emerald bg-emerald text-ivory"
+                        : "border-sage bg-white text-navy hover:border-emerald/60"
+                    }`}
+                  >
+                    {formatPct(w)}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setCustomWithdrawal(true)}
+                  aria-pressed={customWithdrawal}
+                  className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
+                    customWithdrawal
+                      ? "border-emerald bg-emerald text-ivory"
+                      : "border-sage bg-white text-navy hover:border-emerald/60"
+                  }`}
+                >
+                  Custom
+                </button>
+              </div>
+              {customWithdrawal && (
+                <div className="mt-3 flex items-center gap-2">
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min={0.5}
+                    max={10}
+                    step={0.1}
+                    value={Number((withdrawalRate * 100).toFixed(1))}
+                    onChange={(e) =>
+                      setWithdrawalRate(
+                        Math.min(0.1, Math.max(0.005, (Number(e.target.value) || 0) / 100)),
+                      )
+                    }
+                    aria-label="Custom withdrawal rate, percent per year"
+                    className="w-32 rounded-lg border border-sage bg-white px-4 py-3 text-lg text-navy focus:border-emerald focus:outline-none"
+                  />
+                  <span className="text-navy">% per year</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Results */}
+      {step === "results" && (
+        <section aria-labelledby="results-heading" className="mt-8">
+          <h2 id="results-heading" className="font-display text-2xl font-extrabold text-navy">
+            Your illustrative results
+          </h2>
+
+          {/* Disclaimer — inside the results area, as required. */}
+          <aside
+            aria-label="Calculator disclaimer"
+            className="mt-4 rounded-lg border border-sage border-l-4 border-l-gold bg-sage/50 px-5 py-4"
+          >
+            <p className="text-sm leading-relaxed text-slate">{DISCLAIMER}</p>
+            <p className="mt-2 text-sm leading-relaxed text-slate">
+              Read our{" "}
+              <Link
+                href="/legal/disclaimer"
+                className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+              >
+                Financial Disclaimer
+              </Link>
+              .
+            </p>
+          </aside>
+
+          {/* Freedom Number */}
+          <div className="mt-6 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-ivory/70">
+              Your Freedom Number
+            </p>
+            <p className="mt-3 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
+              {formatSGD(results.number)}
+            </p>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ivory/80">
+              Based on your assumptions: {formatSGD(annualSpending)} a year ÷{" "}
+              {formatPct(withdrawalRate)} withdrawal rate, in today&apos;s
+              dollars.
+            </p>
+          </div>
+
+          {/* Key figures */}
+          <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-sage bg-white px-5 py-4">
+              <dt className="text-xs font-bold uppercase tracking-wide text-slate">
+                Projected FIRE age
+              </dt>
+              <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
+                {results.fireAge !== null
+                  ? fireYear !== null
+                    ? `Age ${results.fireAge} · ${fireYear}`
+                    : `Age ${results.fireAge}`
+                  : "Not reached by 100"}
+              </dd>
+              <dd className="mt-1 text-sm text-slate">
+                {results.fireAge !== null
+                  ? `Under your current assumptions, your portfolio reaches the Freedom Number at age ${results.fireAge}.`
+                  : "Under your current assumptions, the number is not reached by age 100."}
+              </dd>
+            </div>
+            <div className="rounded-xl border border-sage bg-white px-5 py-4">
+              <dt className="text-xs font-bold uppercase tracking-wide text-slate">
+                Freedom Gap at age {targetFireAge}
+              </dt>
+              <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
+                {results.gap > 0
+                  ? `${formatSGD(results.gap)} short`
+                  : "Covered"}
+              </dd>
+              <dd className="mt-1 text-sm text-slate">
+                {results.gap > 0
+                  ? `Your projected portfolio at age ${targetFireAge} is ${formatSGD(portfolioAtTarget)}.`
+                  : `Your projected portfolio at age ${targetFireAge} is ${formatSGD(portfolioAtTarget)} — ${formatSGD(-results.gap)} above the number.`}
+              </dd>
+            </div>
+            <div className="rounded-xl border border-sage bg-white px-5 py-4">
+              <dt className="text-xs font-bold uppercase tracking-wide text-slate">
+                Funded so far
+              </dt>
+              <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
+                {results.funded.toFixed(1)}%
+              </dd>
+              <dd className="mt-1 text-sm text-slate">
+                {formatSGD(investableAssets)} of {formatSGD(results.number)}.
+              </dd>
+              <div
+                className="mt-3 h-2.5 overflow-hidden rounded-full bg-sage/60"
+                role="progressbar"
+                aria-valuenow={Math.round(results.funded)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Percentage of the Freedom Number funded so far"
+              >
+                <div
+                  className="h-full rounded-full bg-emerald"
+                  style={{ width: `${results.funded}%` }}
+                />
+              </div>
+            </div>
+          </dl>
+
+          {/* Chart */}
+          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+            <h3 className="font-display text-lg font-bold text-navy">
+              Portfolio by age
+            </h3>
+            <p className="mt-1 text-sm text-slate">
+              Projected in today&apos;s dollars, at your assumed return and
+              inflation.
+            </p>
+            <FireChart
+              series={results.series}
+              freedomNumber={results.number}
+              currentAge={currentAge}
+              targetFireAge={targetFireAge}
+              fireAge={results.fireAge}
+            />
+          </div>
+
+          {/* Scenario comparison */}
+          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+            <h3 className="font-display text-lg font-bold text-navy">
+              How the number changes with lifestyle
+            </h3>
+            <p className="mt-1 text-sm text-slate">
+              Same assets, investing and assumptions — only the annual spending
+              changes.
+            </p>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[480px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-sage text-slate">
+                    <th scope="col" className="py-2 pr-3 font-bold">Lifestyle</th>
+                    <th scope="col" className="py-2 pr-3 font-bold">Spending / year</th>
+                    <th scope="col" className="py-2 pr-3 font-bold">Freedom Number</th>
+                    <th scope="col" className="py-2 font-bold">Projected FIRE age</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {results.scenarios.map((s) => (
+                    <tr
+                      key={s.id}
+                      className={`border-b border-sage/60 last:border-0 ${
+                        s.id === lifestyleId ? "font-bold text-navy" : "text-slate"
+                      }`}
+                    >
+                      <td className="py-2.5 pr-3">
+                        {s.label}
+                        {s.id === lifestyleId && (
+                          <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald">
+                            Yours
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2.5 pr-3">{formatSGD(s.spending)}</td>
+                      <td className="py-2.5 pr-3">{formatSGD(s.number)}</td>
+                      <td className="py-2.5">
+                        {s.fireAge !== null ? `Age ${s.fireAge}` : "Not reached by 100"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* What-ifs */}
+          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+            <h3 className="font-display text-lg font-bold text-navy">
+              What if you change one thing?
+            </h3>
+            <p className="mt-1 text-sm text-slate">
+              Move a slider — the effect on your projected FIRE age updates
+              right away.
+            </p>
+            <div className="mt-5 space-y-7">
+              <div>
+                <label htmlFor="whatif-invest" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
+                  <span>Invest an extra {formatSGD(whatIfExtraMonthly)} a month</span>
+                  <span className="text-emerald">
+                    {ageDeltaText(results.fireAge, results.whatIfExtraAge)}
+                  </span>
+                </label>
+                <input
+                  id="whatif-invest"
+                  type="range"
+                  min={0}
+                  max={2000}
+                  step={100}
+                  value={whatIfExtraMonthly}
+                  onChange={(e) => setWhatIfExtraMonthly(Number(e.target.value))}
+                  className="fire-slider mt-3 w-full"
+                />
+                <p className="mt-2 text-sm text-slate">
+                  {results.whatIfExtraAge !== null
+                    ? `Projected FIRE age becomes ${results.whatIfExtraAge}.`
+                    : "The number is still not reached by age 100."}
+                </p>
+              </div>
+              <div>
+                <label htmlFor="whatif-spend" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
+                  <span>Spend {formatSGD(whatIfSpendCut)} less a year in retirement</span>
+                  <span className="text-emerald">
+                    {ageDeltaText(results.fireAge, results.whatIfSpendAge)}
+                  </span>
+                </label>
+                <input
+                  id="whatif-spend"
+                  type="range"
+                  min={0}
+                  max={50_000}
+                  step={5000}
+                  value={whatIfSpendCut}
+                  onChange={(e) => setWhatIfSpendCut(Number(e.target.value))}
+                  className="fire-slider mt-3 w-full"
+                />
+                <p className="mt-2 text-sm text-slate">
+                  {results.whatIfSpendAge !== null
+                    ? `Projected FIRE age becomes ${results.whatIfSpendAge}, with a Freedom Number of ${formatSGD(freedomNumber(Math.max(0, annualSpending - whatIfSpendCut), withdrawalRate))}.`
+                    : "The number is still not reached by age 100."}
+                </p>
+              </div>
+              <div>
+                <label htmlFor="whatif-later" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
+                  <span>Retire {whatIfLaterYears} {whatIfLaterYears === 1 ? "year" : "years"} later</span>
+                  <span className="text-emerald">
+                    {formatSGD(portfolioAtLater - portfolioAtTarget)} more by age {laterTargetAge}
+                  </span>
+                </label>
+                <input
+                  id="whatif-later"
+                  type="range"
+                  min={0}
+                  max={5}
+                  step={1}
+                  value={whatIfLaterYears}
+                  onChange={(e) => setWhatIfLaterYears(Number(e.target.value))}
+                  className="fire-slider mt-3 w-full"
+                />
+                <p className="mt-2 text-sm text-slate">
+                  Portfolio at age {laterTargetAge}: {formatSGD(portfolioAtLater)}
+                  , against {formatSGD(portfolioAtTarget)} at age {targetFireAge}.
+                  {reachedByLater
+                    ? ` The number is reached by age ${laterTargetAge}.`
+                    : " The number is still not reached by that age."}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Assumptions */}
+          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+            <h3 className="font-display text-lg font-bold text-navy">
+              What these figures assume
+            </h3>
+            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate">
+              <li>
+                Expected return {formatPct(expectedReturn)} a year before
+                inflation; inflation {formatPct(inflation)} a year. Figures
+                are shown in today&apos;s dollars — the return is adjusted for
+                inflation in the projection.
+              </li>
+              <li>
+                You invest {formatSGD(annualInvestment)} a year, every year
+                until retirement, and the amount stays the same in real terms.
+              </li>
+              <li>
+                Withdrawal rate {formatPct(withdrawalRate)} a year in
+                retirement.
+              </li>
+              <li>CPF is not included in these figures.</li>
+              <li>
+                Your home and other property equity are not included — only
+                liquid / investable assets count toward the number.
+              </li>
+              <li>
+                One income stream and one annual investment amount (this
+                version does not model multiple income streams, tax or estate
+                planning).
+              </li>
+            </ul>
+            <p className="mt-4 text-sm leading-relaxed text-slate">
+              <Link
+                href="/fire-and-freedom"
+                className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+              >
+                Read about FIRE &amp; Freedom
+              </Link>{" "}
+              or{" "}
+              <Link
+                href="/articles"
+                className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+              >
+                browse the articles
+              </Link>
+              .
+            </p>
+          </div>
+        </section>
+      )}
+
+      {/* Navigation */}
+      <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+        {step !== 1 && (
+          <button
+            type="button"
+            onClick={() =>
+              setStep(
+                step === "results"
+                  ? 4
+                  : ((step - 1) as Exclude<Step, "results">),
+              )
+            }
+            className="rounded-full border border-sage bg-white px-7 py-3.5 font-display text-base font-bold text-navy transition-colors hover:border-navy"
+          >
+            ← Back
+          </button>
+        )}
+        {step !== "results" ? (
+          <button
+            type="button"
+            onClick={() =>
+              setStep(step === 4 ? "results" : ((step + 1) as Step))
+            }
+            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 sm:ml-auto"
+          >
+            {step === 4 ? "See your results →" : "Continue →"}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setStep(1)}
+            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 sm:ml-auto"
+          >
+            Start again
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

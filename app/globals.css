@@ -26,6 +26,39 @@ h4 {
   color: var(--color-navy);
 }
 
+/* FIRE calculator sliders — large touch targets (28px thumb) for
+   mobile use. Thumb colour comes from the brand tokens. */
+.fire-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-sage);
+  outline: none;
+}
+
+.fire-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-emerald);
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(16, 35, 62, 0.25);
+  cursor: pointer;
+}
+
+.fire-slider::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-emerald);
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(16, 35, 62, 0.25);
+  cursor: pointer;
+}
+
 /* Article body (MDX) — semantic elements styled from tokens only. */
 .mdx-content {
   font-size: 1.0625rem;

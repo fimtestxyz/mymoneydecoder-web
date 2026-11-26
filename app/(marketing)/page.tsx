@@ -5,6 +5,7 @@ import FeaturedArticles from "@/components/FeaturedArticles";
 import Journey from "@/components/Journey";
 import Founder from "@/components/Founder";
 import Newsletter from "@/components/Newsletter";
+import { SHOW_NEWSLETTER_ON_HOMEPAGE } from "@/config/site";
 import { organisationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
 import { SITE_DESCRIPTION } from "@/content/site";
 
@@ -20,6 +21,9 @@ export const metadata = pageMetadata({
  * Hero / Who This Is For / What is MyMoneyDecoder / Featured Wealth
  * Intelligence / Financial Freedom Journey / Meet the Founder /
  * Newsletter / Footer (the footer is rendered by the root layout).
+ * The Newsletter section shows only when SHOW_NEWSLETTER_ON_HOMEPAGE
+ * is true (config/site.ts); otherwise the hero carries the FIRE
+ * calculator call-to-action instead.
  */
 export default function HomePage() {
   return (
@@ -42,7 +46,7 @@ export default function HomePage() {
       <FeaturedArticles />
       <Journey />
       <Founder />
-      <Newsletter source="homepage" />
+      {SHOW_NEWSLETTER_ON_HOMEPAGE && <Newsletter source="homepage" />}
     </>
   );
 }
