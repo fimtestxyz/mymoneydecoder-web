@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/tools", "destination": "https://mymoneydecoder-calculators.vercel.app/" },
+    { "source": "/tools/", "destination": "https://mymoneydecoder-calculators.vercel.app/" },
+    { "source": "/tools/index.html", "destination": "https://mymoneydecoder-calculators.vercel.app/index.html" },
+    { "source": "/tools/assessment.html", "destination": "https://mymoneydecoder-calculators.vercel.app/assessment.html" },
+    { "source": "/tools/net-worth.html", "destination": "https://mymoneydecoder-calculators.vercel.app/net-worth.html" },
+    { "source": "/tools/passive-income.html", "destination": "https://mymoneydecoder-calculators.vercel.app/passive-income.html" },
+    { "source": "/tools/fire.html", "destination": "https://mymoneydecoder-calculators.vercel.app/fire.html" },
+    { "source": "/tools/report.html", "destination": "https://mymoneydecoder-calculators.vercel.app/report.html" },
+    { "source": "/tools/styles.css", "destination": "https://mymoneydecoder-calculators.vercel.app/styles.css" },
+    { "source": "/tools/calculators.js", "destination": "https://mymoneydecoder-calculators.vercel.app/calculators.js" },
+    { "source": "/tools/app.js", "destination": "https://mymoneydecoder-calculators.vercel.app/app.js" }
+  ]
+}
