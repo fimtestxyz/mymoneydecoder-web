@@ -605,7 +605,7 @@ export function topActions(
   if (fi < 90) {
     const saveMore = scenarioResults(inputs).find((s) => s.id === "save-more");
     const yearsEarlier =
-      projected !== null && saveMore?.projectedFreedomAge !== null
+      projected !== null && saveMore !== undefined && saveMore.projectedFreedomAge !== null
         ? projected - saveMore.projectedFreedomAge
         : 0;
     candidates.push({
@@ -676,7 +676,7 @@ export function topActions(
   if (lifestyle < 90) {
     const spendLess = scenarioResults(inputs).find((s) => s.id === "spend-less");
     const yearsEarlier =
-      projected !== null && spendLess?.projectedFreedomAge !== null
+      projected !== null && spendLess !== undefined && spendLess.projectedFreedomAge !== null
         ? projected - spendLess.projectedFreedomAge
         : 0;
     candidates.push({
