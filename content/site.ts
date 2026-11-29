@@ -99,19 +99,19 @@ export const TOOLS: Tool[] = [
     title: "Net Worth Decoder",
     description:
       "Who is financially healthy, and where does their wealth sit? Total, investable and liquid net worth, debt-to-asset ratio, allocation.",
-    href: "/tools/net-worth.html",
+    href: "/tools/net-worth",
   },
   {
     title: "FIRE & Freedom Planner",
     description:
       "When can you stop working? Lean, Coast, Barista, Traditional, Fat and Income-based FIRE — your number, your earliest age, your gap.",
-    href: "/tools/fire.html",
+    href: "/tools/fire",
   },
   {
     title: "Passive Income & Dividend Calculator",
     description:
       "Can your investments generate the income you need? Genuine dividends vs return of capital, reinvestment, coverage.",
-    href: "/tools/passive-income.html",
+    href: "/tools/passive-income",
   },
 ];
 
@@ -120,10 +120,10 @@ export const FOOTER_COLUMNS = [
     heading: "Publication",
     links: [
       { label: "Tools & Calculators", href: "/tools" },
-      { label: "About", href: "/my-story" },
+      { label: "About", href: "/about" },
       { label: "About Yumi", href: "/my-story" },
       { label: "Wealth Building", href: "/wealth-building" },
-      { label: "Contact", href: "/my-story" },
+      { label: "Contact", href: "/contact" },
     ],
   },
   {
@@ -163,7 +163,7 @@ export const FREEDOM_JOURNEY: FreedomStage[] = [
     title: "Understand",
     description:
       "See your net worth and where you stand today, without judgement and without guesswork.",
-    href: "/tools/net-worth.html",
+    href: "/tools/net-worth",
     linkLabel: "Decode your net worth →",
   },
   {
@@ -171,7 +171,7 @@ export const FREEDOM_JOURNEY: FreedomStage[] = [
     title: "Optimise",
     description:
       "Make your money work harder, and close the gap to financial freedom.",
-    href: "/tools/fire.html",
+    href: "/tools/fire",
     linkLabel: "Plan your FIRE number →",
   },
   {
@@ -217,7 +217,7 @@ export const ECOSYSTEM_TOOLS: EcosystemTool[] = [
     description:
       "Lean, Coast, Barista, Traditional and Fat FIRE — your number, your earliest age, your gap.",
     status: "live",
-    href: "/tools/fire.html",
+    href: "/tools/fire",
   },
   {
     title: "Portfolio Intelligence",
@@ -253,6 +253,13 @@ export const ECOSYSTEM_TOOLS: EcosystemTool[] = [
 
 export const FOUNDER_LINE =
   "Yumi shares her personal journey and educational perspectives; this is not financial advice.";
+
+/** Founder's personal Instagram — the "Follow the founder" link used
+    on /my-story, /contact and the footer. Distinct from the publication
+    account (@mymoneydecoder) in content/socials.json. */
+export const FOUNDER_INSTAGRAM_URL =
+  "https://www.instagram.com/yumi.moneydecoder";
+export const FOUNDER_INSTAGRAM_HANDLE = "@yumi.moneydecoder";
 
 export const PILLAR_INTROS: Record<PillarSlug, { title: string; intro: string }> = {
   "wealth-foundations": {

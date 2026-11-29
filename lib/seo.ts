@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_NAME, SITE_URL } from "@/content/site";
+import { FOUNDER_INSTAGRAM_URL, SITE_NAME, SITE_URL } from "@/content/site";
 import { configuredSocials } from "@/components/SocialIcons";
 import type { ArticleMeta } from "./mdx";
 
@@ -167,8 +167,14 @@ export function websiteJsonLd() {
   };
 }
 
-/** JSON-LD Person for the founder (used on /my-story). */
+/** JSON-LD Person for the founder (used on /my-story). sameAs lists
+    the founder's personal Instagram first, then the publication's
+    configured profiles. */
 export function personJsonLd() {
+  const sameAs = [
+    FOUNDER_INSTAGRAM_URL,
+    ...configuredSocials().map((profile) => profile.url),
+  ];
   return {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -177,6 +183,7 @@ export function personJsonLd() {
     jobTitle: "Founder, MyMoneyDecoder",
     description:
       "Former UOB banker and founder of MyMoneyDecoder, a wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Became a mother at 43 and writes about Fat FIRE and lifestyle freedom.",
+    sameAs,
     knowsAbout: [
       "Personal finance",
       "Financial independence",

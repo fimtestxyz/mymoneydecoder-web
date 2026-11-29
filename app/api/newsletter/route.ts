@@ -86,7 +86,7 @@ async function kitPost(
   return { ok: res.ok, status: res.status };
 }
 
-const SOURCES = new Set(["homepage", "article", "my-story"]);
+const SOURCES = new Set(["homepage", "article", "my-story", "contact", "footer"]);
 
 export async function POST(request: Request) {
   let body: unknown;

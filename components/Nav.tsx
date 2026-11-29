@@ -73,29 +73,41 @@ export default function Nav() {
           </li>
 
           <li ref={pillarsRef} className="relative">
-            <button
-              type="button"
-              aria-expanded={pillarsOpen}
-              aria-haspopup="true"
-              onClick={() => setPillarsOpen((value) => !value)}
-              className={`flex items-center gap-1 ${linkClassName(onPillarPage || pillarsOpen)}`}
-            >
-              Pillars
-              <svg
-                className={`h-3.5 w-3.5 transition-transform ${pillarsOpen ? "rotate-180" : ""}`}
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
+            {/* "Pillars" is a real link to the pillars index; the chevron
+                beside it opens the dropdown. A bare button was a dead
+                end for keyboard users and for search engines. */}
+            <span className="flex items-center gap-1">
+              <Link
+                href="/pillars"
+                aria-current={onPillarPage ? "page" : undefined}
+                className={linkClassName(onPillarPage)}
               >
-                <path
-                  d="M4 6l4 4 4-4"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
+                Pillars
+              </Link>
+              <button
+                type="button"
+                aria-expanded={pillarsOpen}
+                aria-haspopup="true"
+                aria-label="Show all pillars"
+                onClick={() => setPillarsOpen((value) => !value)}
+                className={linkClassName(onPillarPage || pillarsOpen)}
+              >
+                <svg
+                  className={`h-3.5 w-3.5 transition-transform ${pillarsOpen ? "rotate-180" : ""}`}
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 6l4 4 4-4"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </span>
             {pillarsOpen && (
               <ul className="absolute left-1/2 top-full z-50 mt-3 w-72 -translate-x-1/2 rounded-xl border border-sage bg-white py-2 shadow-lg">
                 {PILLARS.map((pillar) => (
@@ -123,7 +135,7 @@ export default function Nav() {
 
           {restLinks.map((link) => {
             // The Tools link stays active on the whole /tools hub, including
-            // the calculator pages (/tools/fire.html, /tools/fire-calculator).
+            // the calculator pages (/tools/fire, /tools/fire-calculator).
             const active =
               link.href === "/tools"
                 ? pathname === "/tools" || pathname.startsWith("/tools/")
@@ -167,9 +179,13 @@ export default function Nav() {
               </Link>
             </li>
             <li className="border-b border-sage py-3">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
+              <Link
+                href="/pillars"
+                className="text-xs font-bold uppercase tracking-[0.2em] text-gold"
+                onClick={() => setOpen(false)}
+              >
                 Pillars
-              </p>
+              </Link>
               <ul className="mt-1">
                 {PILLARS.map((pillar) => (
                   <li key={pillar.slug}>

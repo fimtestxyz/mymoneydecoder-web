@@ -624,9 +624,10 @@ export default function FreedomCalculator() {
             </li>
           </ul>
           <p className="mt-6 text-sm leading-relaxed text-slate">
-            Nothing you enter is stored or sent anywhere — the calculation
-            happens in your browser. These are illustrative estimates for
-            education, not a plan and not advice.
+            What you enter stays in your browser — the calculation
+            happens here, and your inputs are never sent to us. These are
+            illustrative estimates for education, not a plan and not
+            advice.
           </p>
         </section>
       )}

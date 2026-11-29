@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-type Source = "homepage" | "article" | "my-story";
+type Source = "homepage" | "article" | "my-story" | "contact" | "footer";
 
 type Status =
   | { kind: "idle" }
@@ -11,7 +11,21 @@ type Status =
   | { kind: "error"; message: string }
   | { kind: "coming-soon" };
 
-export default function Newsletter({ source = "homepage" }: { source?: Source }) {
+/**
+ * Newsletter signup — posts to /api/newsletter (Kit). Two variants:
+ * default (the full section used on the homepage, article pages,
+ * /my-story and /contact) and compact (the footer: same form and
+ * behaviour, smaller copy on the navy background).
+ * The form never pretends a signup worked: when the Kit keys are not
+ * configured the API returns 503 and the "coming soon" note shows.
+ */
+export default function Newsletter({
+  source = "homepage",
+  variant = "default",
+}: {
+  source?: Source;
+  variant?: "default" | "compact";
+}) {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -54,6 +68,107 @@ export default function Newsletter({ source = "homepage" }: { source?: Source })
 
   const canSubmit = consent && email.trim().length > 0;
 
+  // IDs are suffixed by variant: the footer (compact) and a page
+  // section (default) can render on the same page, and duplicate
+  // ids would break the label associations.
+  const emailId = `newsletter-email-${variant}`;
+  const consentId = `newsletter-consent-${variant}`;
+
+  const form = (
+    <form onSubmit={handleSubmit} className="mx-auto mt-8 max-w-md">
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <label htmlFor={emailId} className="sr-only">
+          Email address
+        </label>
+        <input
+          id={emailId}
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="Your email address"
+          disabled={status.kind === "loading"}
+          className="flex-1 rounded-full border border-sage bg-white px-5 py-3.5 text-sm text-navy placeholder:text-slate/50 focus:border-emerald focus:outline-none"
+        />
+        <button
+          type="submit"
+          disabled={status.kind === "loading" || !canSubmit}
+          className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 disabled:opacity-60"
+        >
+          {status.kind === "loading"
+            ? "Joining…"
+            : "Join the MyMoneyDecoder Newsletter"}
+        </button>
+      </div>
+      <label
+        htmlFor={consentId}
+        className={`mt-4 flex cursor-pointer items-start gap-2 text-left text-xs leading-relaxed ${
+          variant === "compact" ? "text-ivory/70" : "text-slate"
+        }`}
+      >
+        <input
+          id={consentId}
+          name="consent"
+          type="checkbox"
+          required
+          checked={consent}
+          onChange={(event) => setConsent(event.target.checked)}
+          disabled={status.kind === "loading"}
+          className="mt-0.5 shrink-0 accent-emerald"
+        />
+        <span>
+          I agree to receive email updates from MyMoneyDecoder. You will
+          get a confirmation email first — your subscription is only
+          active once you confirm. Unsubscribe anytime.
+        </span>
+      </label>
+    </form>
+  );
+
+  const successNote = (
+    <p
+      role="status"
+      className="mx-auto mt-8 max-w-md rounded-lg border border-emerald bg-white px-5 py-4 text-sm font-medium text-navy"
+    >
+      {status.kind === "success" && status.alreadySubscribed
+        ? "You are already on the list — please check your inbox to confirm your subscription."
+        : "Thank you — you are on the list. Watch your inbox for a confirmation email."}
+    </p>
+  );
+
+  if (variant === "compact") {
+    return (
+      <div className="mx-auto max-w-3xl text-center">
+        <h2 className="font-display text-2xl font-extrabold leading-tight text-ivory">
+          Get one email a week.
+        </h2>
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
+          Practical wealth insights and educational perspectives. No noise,
+          no hype. Unsubscribe anytime.
+        </p>
+        {status.kind === "success" ? (
+          successNote
+        ) : (
+          <>
+            {form}
+            {status.kind === "error" && (
+              <p role="alert" className="mt-4 text-sm font-medium text-ivory">
+                {status.message}
+              </p>
+            )}
+            {status.kind === "coming-soon" && (
+              <p role="status" className="mt-4 text-sm font-medium text-ivory">
+                The newsletter is coming soon — please check back.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
+
   return (
     <section aria-labelledby="newsletter-heading" className="bg-sage/40">
       <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-20">
@@ -69,74 +184,21 @@ export default function Newsletter({ source = "homepage" }: { source?: Source })
         </p>
 
         {status.kind === "success" ? (
-          <p
-            role="status"
-            className="mx-auto mt-8 max-w-md rounded-lg border border-emerald bg-white px-5 py-4 text-sm font-medium text-navy"
-          >
-            {status.alreadySubscribed
-              ? "You are already on the list — please check your inbox to confirm your subscription."
-              : "Thank you — you are on the list. Watch your inbox for a confirmation email."}
-          </p>
+          successNote
         ) : (
-          <form onSubmit={handleSubmit} className="mx-auto mt-8 max-w-md">
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <label htmlFor="newsletter-email" className="sr-only">
-                Email address
-              </label>
-              <input
-                id="newsletter-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="Your email address"
-                disabled={status.kind === "loading"}
-                className="flex-1 rounded-full border border-sage bg-white px-5 py-3.5 text-sm text-navy placeholder:text-slate/50 focus:border-emerald focus:outline-none"
-              />
-              <button
-                type="submit"
-                disabled={status.kind === "loading" || !canSubmit}
-                className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 disabled:opacity-60"
-              >
-                {status.kind === "loading"
-                  ? "Joining…"
-                  : "Join the MyMoneyDecoder Newsletter"}
-              </button>
-            </div>
-            <label
-              htmlFor="newsletter-consent"
-              className="mt-4 flex cursor-pointer items-start gap-2 text-left text-xs leading-relaxed text-slate"
-            >
-              <input
-                id="newsletter-consent"
-                name="consent"
-                type="checkbox"
-                required
-                checked={consent}
-                onChange={(event) => setConsent(event.target.checked)}
-                disabled={status.kind === "loading"}
-                className="mt-0.5 shrink-0 accent-emerald"
-              />
-              <span>
-                I agree to receive email updates from MyMoneyDecoder. You
-                will get a confirmation email first — your subscription is
-                only active once you confirm. Unsubscribe anytime.
-              </span>
-            </label>
-          </form>
-        )}
-
-        {status.kind === "error" && (
-          <p role="alert" className="mt-4 text-sm font-medium text-navy">
-            {status.message}
-          </p>
-        )}
-        {status.kind === "coming-soon" && (
-          <p role="status" className="mt-4 text-sm font-medium text-navy">
-            The newsletter is coming soon — please check back.
-          </p>
+          <>
+            {form}
+            {status.kind === "error" && (
+              <p role="alert" className="mt-4 text-sm font-medium text-navy">
+                {status.message}
+              </p>
+            )}
+            {status.kind === "coming-soon" && (
+              <p role="status" className="mt-4 text-sm font-medium text-navy">
+                The newsletter is coming soon — please check back.
+              </p>
+            )}
+          </>
         )}
         <p className="mt-4 text-xs text-slate/70">
           One email a week. Unsubscribe anytime.

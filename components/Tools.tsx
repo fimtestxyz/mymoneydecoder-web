@@ -16,7 +16,7 @@ export default function Tools() {
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-center leading-relaxed text-slate">
           Three calculators are live today — run your own numbers, in your
-          browser. Nothing is stored or sent anywhere.
+          browser. Your numbers stay in your browser.
         </p>
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

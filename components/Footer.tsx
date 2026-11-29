@@ -1,7 +1,14 @@
 import Link from "next/link";
 import Logo from "./Logo";
+import Newsletter from "./Newsletter";
 import SocialIcons from "./SocialIcons";
-import { FOOTER_COLUMNS, SITE_NAME, TAGLINE } from "@/content/site";
+import {
+  FOOTER_COLUMNS,
+  FOUNDER_INSTAGRAM_HANDLE,
+  FOUNDER_INSTAGRAM_URL,
+  SITE_NAME,
+  TAGLINE,
+} from "@/content/site";
 
 export default function Footer() {
   // Static year: Cache Components forbids new Date() during prerendering.
@@ -27,6 +34,16 @@ export default function Footer() {
               Singapore.
             </p>
             <SocialIcons />
+            <p className="mt-4 text-sm">
+              <a
+                href={FOUNDER_INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-ivory/80 transition-colors hover:text-ivory"
+              >
+                Follow Yumi on Instagram ({FOUNDER_INSTAGRAM_HANDLE}) →
+              </a>
+            </p>
           </div>
 
           <nav aria-label="Footer navigation" className="flex gap-16">
@@ -50,6 +67,10 @@ export default function Footer() {
               </div>
             ))}
           </nav>
+        </div>
+
+        <div className="mt-12 border-t border-ivory/15 pt-10">
+          <Newsletter source="footer" variant="compact" />
         </div>
 
         <div className="mt-10 border-t border-ivory/15 pt-6 text-xs leading-relaxed text-ivory/60">

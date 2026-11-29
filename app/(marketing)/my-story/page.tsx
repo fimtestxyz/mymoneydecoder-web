@@ -1,7 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import Newsletter from "@/components/Newsletter";
-import { FOUNDER_LINE } from "@/content/site";
+import {
+  FOUNDER_INSTAGRAM_HANDLE,
+  FOUNDER_INSTAGRAM_URL,
+  FOUNDER_LINE,
+} from "@/content/site";
 import { pageMetadata, personJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -30,6 +34,12 @@ export default function MyStoryPage() {
           <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
             From Banking to Building a Life of Freedom.
           </h1>
+          <p className="mt-5 text-lg leading-relaxed text-slate">
+            A former banker&apos;s answer to a simple problem: money is
+            rarely explained plainly. MyMoneyDecoder is where Yumi writes
+            down what she learned inside the bank — so readers can see
+            their own numbers clearly and design a life around them.
+          </p>
         </header>
 
         {/* Portrait of Yumi — the illustrated profile she supplied in
@@ -89,14 +99,48 @@ export default function MyStoryPage() {
           </p>
         </div>
 
-        <p className="mt-10">
+        {/* Follow the founder — the personal account, distinct from the
+            publication's @mymoneydecoder. */}
+        <section
+          aria-labelledby="follow-founder-heading"
+          className="mt-12 rounded-2xl bg-navy px-6 py-8 text-ivory sm:px-8"
+        >
+          <h2
+            id="follow-founder-heading"
+            className="font-display text-2xl font-extrabold leading-tight"
+          >
+            Follow the founder
+          </h2>
+          <p className="mt-3 leading-relaxed text-ivory/85">
+            Yumi shares founder updates and short money notes on Instagram
+            — the thinking behind the articles, in shorter form.
+          </p>
+          <p className="mt-6">
+            <a
+              href={FOUNDER_INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block rounded-full bg-gold px-7 py-3.5 font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
+            >
+              Follow {FOUNDER_INSTAGRAM_HANDLE} on Instagram →
+            </a>
+          </p>
+        </section>
+
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
           <Link
-            href="/wealth-intelligence"
-            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+            href="/tools/freedom-calculator"
+            className="shrink-0 whitespace-nowrap rounded-full bg-emerald px-7 py-3.5 text-center font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+          >
+            Calculate Your Freedom Score →
+          </Link>
+          <Link
+            href="/wealth-building"
+            className="rounded-full border border-sage bg-white px-7 py-3.5 text-center font-display text-base font-bold text-navy transition-colors hover:border-emerald hover:text-emerald"
           >
             Start reading
           </Link>
-        </p>
+        </div>
       </article>
       <Newsletter source="my-story" />
     </>

@@ -1,27 +1,138 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    { "source": "/index.html", "destination": "/tools", "permanent": true },
-    { "source": "/assessment.html", "destination": "/tools/assessment.html", "permanent": true },
-    { "source": "/fire.html", "destination": "/tools/fire.html", "permanent": true },
-    { "source": "/passive-income.html", "destination": "/tools/passive-income.html", "permanent": true },
-    { "source": "/net-worth.html", "destination": "/tools/net-worth.html", "permanent": true },
-    { "source": "/report.html", "destination": "/tools/report.html", "permanent": true }
+    {
+      "destination": "/tools",
+      "permanent": true,
+      "source": "/index.html"
+    },
+    {
+      "destination": "/tools/assessment",
+      "permanent": true,
+      "source": "/assessment.html"
+    },
+    {
+      "destination": "/tools/fire",
+      "permanent": true,
+      "source": "/fire.html"
+    },
+    {
+      "destination": "/tools/passive-income",
+      "permanent": true,
+      "source": "/passive-income.html"
+    },
+    {
+      "destination": "/tools/net-worth",
+      "permanent": true,
+      "source": "/net-worth.html"
+    },
+    {
+      "destination": "/tools/report",
+      "permanent": true,
+      "source": "/report.html"
+    },
+    {
+      "destination": "/tools/assessment",
+      "permanent": true,
+      "source": "/tools/assessment.html"
+    },
+    {
+      "destination": "/tools/fire",
+      "permanent": true,
+      "source": "/tools/fire.html"
+    },
+    {
+      "destination": "/tools/passive-income",
+      "permanent": true,
+      "source": "/tools/passive-income.html"
+    },
+    {
+      "destination": "/tools/net-worth",
+      "permanent": true,
+      "source": "/tools/net-worth.html"
+    },
+    {
+      "destination": "/tools/report",
+      "permanent": true,
+      "source": "/tools/report.html"
+    }
   ],
   "rewrites": [
-    { "source": "/styles.css", "destination": "https://mymoneydecoder-calculators.vercel.app/styles.css" },
-    { "source": "/calculators.js", "destination": "https://mymoneydecoder-calculators.vercel.app/calculators.js" },
-    { "source": "/app.js", "destination": "https://mymoneydecoder-calculators.vercel.app/app.js" },
-    { "source": "/tools", "destination": "https://mymoneydecoder-calculators.vercel.app/" },
-    { "source": "/tools/", "destination": "https://mymoneydecoder-calculators.vercel.app/" },
-    { "source": "/tools/index.html", "destination": "https://mymoneydecoder-calculators.vercel.app/index.html" },
-    { "source": "/tools/assessment.html", "destination": "https://mymoneydecoder-calculators.vercel.app/assessment.html" },
-    { "source": "/tools/net-worth.html", "destination": "https://mymoneydecoder-calculators.vercel.app/net-worth.html" },
-    { "source": "/tools/passive-income.html", "destination": "https://mymoneydecoder-calculators.vercel.app/passive-income.html" },
-    { "source": "/tools/fire.html", "destination": "https://mymoneydecoder-calculators.vercel.app/fire.html" },
-    { "source": "/tools/report.html", "destination": "https://mymoneydecoder-calculators.vercel.app/report.html" },
-    { "source": "/tools/styles.css", "destination": "https://mymoneydecoder-calculators.vercel.app/styles.css" },
-    { "source": "/tools/calculators.js", "destination": "https://mymoneydecoder-calculators.vercel.app/calculators.js" },
-    { "source": "/tools/app.js", "destination": "https://mymoneydecoder-calculators.vercel.app/app.js" }
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/styles.css",
+      "source": "/styles.css"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/calculators.js",
+      "source": "/calculators.js"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/app.js",
+      "source": "/app.js"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/",
+      "source": "/tools"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/",
+      "source": "/tools/"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/index.html",
+      "source": "/tools/index.html"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/assessment.html",
+      "source": "/tools/assessment"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/assessment.html",
+      "source": "/tools/assessment.html"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/net-worth.html",
+      "source": "/tools/net-worth"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/net-worth.html",
+      "source": "/tools/net-worth.html"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/passive-income.html",
+      "source": "/tools/passive-income"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/passive-income.html",
+      "source": "/tools/passive-income.html"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/fire.html",
+      "source": "/tools/fire"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/fire.html",
+      "source": "/tools/fire.html"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/report.html",
+      "source": "/tools/report"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/report.html",
+      "source": "/tools/report.html"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/styles.css",
+      "source": "/tools/styles.css"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/calculators.js",
+      "source": "/tools/calculators.js"
+    },
+    {
+      "destination": "https://mymoneydecoder-calculators.vercel.app/app.js",
+      "source": "/tools/app.js"
+    }
   ]
 }

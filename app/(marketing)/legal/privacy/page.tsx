@@ -40,6 +40,24 @@ export default function PrivacyPage() {
           browser extension. No cookie banner is shown.
         </p>
 
+        <h2>Calculators</h2>
+        <p>
+          The numbers you type into a calculator stay in your browser.
+          Every calculation happens on your device, and the export and
+          download files are generated locally — your inputs are never
+          sent to MyMoneyDecoder&apos;s servers, and they are never stored
+          by us.
+        </p>
+        <p>
+          One exception to be precise about: when a calculator finishes,
+          an anonymous analytics event records the computed result only —
+          for example a Freedom Score, Freedom Number and Freedom Age, or
+          a FIRE number and FIRE age — with no inputs, no name and no
+          identifier attached. That event goes to Google Analytics 4 via
+          Google Tag Manager (see Analytics above), so we can see how the
+          tools are used in aggregate. Nothing you type is ever sent.
+        </p>
+
         <h2>Newsletter</h2>
         <p>
           When a reader joins the newsletter, the email address entered is
@@ -68,6 +86,11 @@ export default function PrivacyPage() {
           noted here.
         </p>
         <p>26 November 2026: Google Tag Manager added (see Analytics).</p>
+        <p>
+          29 November 2026: calculator data clarified — inputs stay in
+          your browser; only anonymous computed results are recorded as
+          analytics events (see Calculators).
+        </p>
       </div>
     </article>
   );

@@ -926,7 +926,7 @@ export function ExportCard({
         </span>
       </div>
       <p className="mt-3 text-xs text-slate">
-        Your numbers stay in your browser — nothing is sent anywhere.
+        Your numbers stay in your browser.
       </p>
     </div>
   );

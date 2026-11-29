@@ -5,9 +5,10 @@
  */
 
 /**
- * Show the newsletter signup section on the homepage. When false, the
- * newsletter section is hidden and the hero shows the FIRE calculator
- * call-to-action instead (the calculator is the primary homepage
- * conversion). The newsletter itself still works on article pages.
+ * Show the newsletter signup section on the homepage. When true, the
+ * signup form appears after the founder section (and stays on article
+ * pages and /my-story). The form posts to /api/newsletter (Kit); if the
+ * Kit keys are not configured in Vercel it shows "coming soon" instead
+ * of pretending the signup worked.
  */
-export const SHOW_NEWSLETTER_ON_HOMEPAGE = false;
+export const SHOW_NEWSLETTER_ON_HOMEPAGE = true;
