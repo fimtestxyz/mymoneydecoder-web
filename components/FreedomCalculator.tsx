@@ -681,21 +681,16 @@ export default function FreedomCalculator() {
                 <label htmlFor="dependants" className={labelClass}>
                   Number of dependants
                 </label>
-                <input
-                  id="dependants"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  max={10}
-                  step={1}
-                  value={dependants}
-                  onChange={(e) =>
-                    setDependants(
-                      Math.min(10, Math.max(0, Number(e.target.value) || 0)),
-                    )
-                  }
-                  className={`${inputClass} mt-3`}
-                />
+                <div className="mt-3">
+                  <MoneyInput
+                    id="dependants"
+                    value={dependants}
+                    onChange={(v) =>
+                      setDependants(Math.min(10, Math.max(0, Math.round(v))))
+                    }
+                    ariaLabel="Number of dependants"
+                  />
+                </div>
               </div>
             </div>
             <div>
