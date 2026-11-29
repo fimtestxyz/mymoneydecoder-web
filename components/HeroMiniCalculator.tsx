@@ -1,0 +1,313 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import AnimatedNumber from "@/components/AnimatedNumber";
+import MoneyInput from "@/components/MoneyInput";
+import {
+  calculateFreedom,
+  type FreedomInputs,
+} from "@/lib/freedom-calculator";
+
+/**
+ * Hero mini-calculator — the Freedom Score example card, made interactive.
+ *
+ * Visitors edit three inputs (annual spending, current age, monthly
+ * savings) and see an instant Freedom Score / Freedom Number / Freedom
+ * Age snapshot, computed with the SAME calculateFreedom engine and the
+ * SAME assumptions as the full 6-step wizard — never a simplified side
+ * formula — so the preview and the full calculator can never disagree
+ * for the same inputs.
+ *
+ * First load shows the historic example figures exactly as before
+ * (72 / S$1,500,000 / 48, "Example — S$60,000 annual spending,
+ * Traditional FIRE"). NOTE, verified 2026-11-29 by running the real
+ * engine: those historic figures are the 25x FIRE-rule illustration,
+ * NOT engine output — calculateFreedom on this exact example gives
+ * score 36, S$1,513,711, age 53. The card therefore keeps showing the
+ * example untouched until a visitor edits any input, at which point it
+ * switches to live engine figures ("Your snapshot"). Do not "fix" the
+ * example to match the engine without a product decision — the
+ * first-load figures are the site's published example.
+ */
+
+// The published example figures (first load, untouched).
+export const HERO_EXAMPLE = {
+  score: 72,
+  freedomNumber: 1_500_000,
+  freedomAge: 48,
+} as const;
+
+// The three editable inputs and their defaults (the FIRE worked example).
+export const HERO_MINI_DEFAULTS = {
+  annualSpending: 60_000,
+  currentAge: 35,
+  monthlySavings: 3_000,
+} as const;
+
+export const HERO_MINI_RANGES = {
+  annualSpending: { min: 24_000, max: 180_000, step: 6_000 },
+  currentAge: { min: 25, max: 54, step: 1 },
+  monthlySavings: { min: 0, max: 10_000, step: 250 },
+} as const;
+
+// Fixed remainder of the hero example (FIRE worked example: S$500,000
+// invested, no property, no debt, no passive income; returns / inflation
+// / longevity as in config/freedom-assumptions.ts). Annual income is
+// derived as spending + savings, so the annual investment is exactly
+// the monthly savings x 12 — the same derivation the wizard uses.
+export const HERO_MINI_FIXED = {
+  targetFreedomAge: 55,
+  annualPassiveIncome: 0,
+  cash: 0,
+  investments: 500_000,
+  cpf: 0,
+  inflation: 0.03,
+  returnBefore: 0.06,
+  returnDuring: 0.05,
+  longevityAge: 90,
+} as const;
+
+/** Build the full engine inputs for a set of hero values. */
+export function heroInputsFor(
+  annualSpending: number,
+  currentAge: number,
+  monthlySavings: number,
+): FreedomInputs {
+  const annualInvestment = monthlySavings * 12;
+  return {
+    currentAge,
+    targetFreedomAge: HERO_MINI_FIXED.targetFreedomAge,
+    annualActiveIncome: annualSpending + annualInvestment,
+    annualPassiveIncome: HERO_MINI_FIXED.annualPassiveIncome,
+    annualCurrentSpending: annualSpending,
+    annualDesiredSpending: annualSpending,
+    essentialMonthlyExpenses: annualSpending / 12,
+    cash: HERO_MINI_FIXED.cash,
+    investments: HERO_MINI_FIXED.investments,
+    cpf: HERO_MINI_FIXED.cpf,
+    primaryResidenceValue: 0,
+    investmentPropertyValue: 0,
+    otherPropertyValue: 0,
+    businessValue: 0,
+    otherAssets: 0,
+    mortgage: 0,
+    otherLoans: 0,
+    creditCardDebt: 0,
+    otherLiabilities: 0,
+    inflation: HERO_MINI_FIXED.inflation,
+    returnBefore: HERO_MINI_FIXED.returnBefore,
+    returnDuring: HERO_MINI_FIXED.returnDuring,
+    longevityAge: HERO_MINI_FIXED.longevityAge,
+    annualInvestment,
+  };
+}
+
+export interface HeroSnapshot {
+  score: number;
+  freedomNumber: number;
+  freedomAge: number | null;
+}
+
+/** Live snapshot for a set of hero values, straight from the engine. */
+export function heroSnapshot(
+  annualSpending: number,
+  currentAge: number,
+  monthlySavings: number,
+): HeroSnapshot {
+  const result = calculateFreedom(
+    heroInputsFor(annualSpending, currentAge, monthlySavings),
+  );
+  return {
+    score: result.score.total,
+    freedomNumber: result.freedomNumber,
+    freedomAge: result.projectedFreedomAge,
+  };
+}
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+
+function HeroSliderField({
+  id,
+  label,
+  value,
+  min,
+  max,
+  step,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-3">
+        <label
+          htmlFor={id}
+          className="text-sm font-bold leading-tight text-navy"
+        >
+          {label}
+        </label>
+        <MoneyInput
+          id={`${id}-input`}
+          value={value}
+          onChange={(v) => onChange(clamp(v, min, max))}
+          ariaLabel={label}
+          className="relative w-32 shrink-0"
+          inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-1.5 pr-9 text-right text-base font-bold text-navy focus:border-emerald focus:outline-none"
+        />
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-label={label}
+        className="fire-slider mt-2 w-full"
+      />
+    </div>
+  );
+}
+
+export default function HeroMiniCalculator() {
+  const [spending, setSpending] = useState<number>(
+    HERO_MINI_DEFAULTS.annualSpending,
+  );
+  const [age, setAge] = useState<number>(HERO_MINI_DEFAULTS.currentAge);
+  const [savings, setSavings] = useState<number>(
+    HERO_MINI_DEFAULTS.monthlySavings,
+  );
+  const [touched, setTouched] = useState(false);
+
+  const live = useMemo(
+    () => heroSnapshot(spending, age, savings),
+    [spending, age, savings],
+  );
+  // Until the visitor edits anything, show the published example —
+  // first load is byte-for-byte the figures the site showed before.
+  const shown: HeroSnapshot = touched
+    ? live
+    : {
+        score: HERO_EXAMPLE.score,
+        freedomNumber: HERO_EXAMPLE.freedomNumber,
+        freedomAge: HERO_EXAMPLE.freedomAge,
+      };
+
+  const changeSpending = (value: number) => {
+    setSpending(
+      clamp(value, HERO_MINI_RANGES.annualSpending.min, HERO_MINI_RANGES.annualSpending.max),
+    );
+    setTouched(true);
+  };
+  const changeAge = (value: number) => {
+    setAge(
+      clamp(value, HERO_MINI_RANGES.currentAge.min, HERO_MINI_RANGES.currentAge.max),
+    );
+    setTouched(true);
+  };
+  const changeSavings = (value: number) => {
+    setSavings(
+      clamp(value, HERO_MINI_RANGES.monthlySavings.min, HERO_MINI_RANGES.monthlySavings.max),
+    );
+    setTouched(true);
+  };
+  const resetToExample = () => {
+    setSpending(HERO_MINI_DEFAULTS.annualSpending);
+    setAge(HERO_MINI_DEFAULTS.currentAge);
+    setSavings(HERO_MINI_DEFAULTS.monthlySavings);
+    setTouched(false);
+  };
+
+  return (
+    <div className="relative mt-4 rounded-2xl border border-sage bg-ivory px-6 py-5 text-navy shadow-xl sm:absolute sm:-bottom-6 sm:left-8 sm:mt-0 sm:right-auto sm:w-80">
+      <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+        {touched ? "Freedom Score · Your snapshot" : "Freedom Score · Example"}
+      </p>
+      <p className="mt-2 font-display text-4xl font-extrabold leading-none">
+        <AnimatedNumber value={shown.score} className="animated-number" />
+        <span className="text-xl text-slate">/100</span>
+      </p>
+      <p className="mt-3 text-sm leading-relaxed text-slate">
+        Freedom Number{" "}
+        <strong className="text-navy">
+          <AnimatedNumber
+            value={shown.freedomNumber}
+            format="sgd"
+            className="animated-number"
+          />
+        </strong>{" "}
+        · Freedom Age{" "}
+        <strong className="text-navy">
+          {shown.freedomAge === null ? (
+            "—"
+          ) : (
+            <AnimatedNumber
+              value={shown.freedomAge}
+              className="animated-number"
+            />
+          )}
+        </strong>
+      </p>
+      <div className="mt-4 space-y-4 border-t border-sage pt-4">
+        <HeroSliderField
+          id="hero-spending"
+          label="Annual spending (S$/yr)"
+          value={spending}
+          min={HERO_MINI_RANGES.annualSpending.min}
+          max={HERO_MINI_RANGES.annualSpending.max}
+          step={HERO_MINI_RANGES.annualSpending.step}
+          onChange={changeSpending}
+        />
+        <HeroSliderField
+          id="hero-age"
+          label="Current age"
+          value={age}
+          min={HERO_MINI_RANGES.currentAge.min}
+          max={HERO_MINI_RANGES.currentAge.max}
+          step={HERO_MINI_RANGES.currentAge.step}
+          onChange={changeAge}
+        />
+        <HeroSliderField
+          id="hero-savings"
+          label="Monthly savings (S$/mo)"
+          value={savings}
+          min={HERO_MINI_RANGES.monthlySavings.min}
+          max={HERO_MINI_RANGES.monthlySavings.max}
+          step={HERO_MINI_RANGES.monthlySavings.step}
+          onChange={changeSavings}
+        />
+      </div>
+      <p className="mt-4 text-xs leading-relaxed text-slate/80">
+        {touched
+          ? "Illustrative — based on your numbers above. The full calculator adds assets, income and assumptions."
+          : "Example — S$60,000 annual spending, Traditional FIRE."}
+      </p>
+      <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <Link
+          href="/tools/freedom-calculator"
+          className="text-sm font-semibold text-emerald hover:text-navy"
+        >
+          Get your score →
+        </Link>
+        {touched ? (
+          <button
+            type="button"
+            onClick={resetToExample}
+            className="text-xs font-semibold text-slate underline decoration-slate/50 underline-offset-2 hover:text-navy"
+          >
+            Reset to example
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import AnimatedNumber from "@/components/AnimatedNumber";
+import HeroMiniCalculator from "@/components/HeroMiniCalculator";
 import { PILLARS, TAGLINE } from "@/content/site";
 
 export default function Hero() {
@@ -32,7 +32,7 @@ export default function Hero() {
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/tools/freedom-calculator"
-                className="rounded-full bg-gold px-7 py-3.5 text-center font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
+                className="shrink-0 whitespace-nowrap rounded-full bg-gold px-7 py-3.5 text-center font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
               >
                 Calculate Your Freedom Score →
               </Link>
@@ -59,41 +59,11 @@ export default function Hero() {
                 className="aspect-[4/5] w-full object-cover"
               />
             </div>
-            {/* Freedom Score preview — example figures from the site's own
-                worked example (S$60,000 spending → S$1.5m at 4%, age 48);
-                the score itself is illustrative. */}
-            <div className="absolute -bottom-6 left-4 right-4 rounded-2xl border border-sage bg-ivory px-6 py-5 text-navy shadow-xl sm:left-8 sm:right-auto sm:w-80">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
-                Freedom Score · Example
-              </p>
-              <p className="mt-2 font-display text-4xl font-extrabold leading-none">
-                <AnimatedNumber value={72} className="animated-number" />
-                <span className="text-xl text-slate">/100</span>
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-slate">
-                Freedom Number{" "}
-                <strong className="text-navy">
-                  <AnimatedNumber
-                    value={1500000}
-                    format="sgd"
-                    className="animated-number"
-                  />
-                </strong>{" "}
-                · Freedom Age{" "}
-                <strong className="text-navy">
-                  <AnimatedNumber value={48} className="animated-number" />
-                </strong>
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate/80">
-                Example — S$60,000 annual spending, Traditional FIRE.
-              </p>
-              <Link
-                href="/tools/freedom-calculator"
-                className="mt-3 inline-block text-sm font-semibold text-emerald hover:text-navy"
-              >
-                Get your score →
-              </Link>
-            </div>
+            {/* Freedom Score mini-calculator — the example card, made
+                interactive: three inputs, instant snapshot from the same
+                engine as the full calculator. First load shows the
+                published example figures untouched (72 / S$1.5m / 48). */}
+            <HeroMiniCalculator />
           </div>
         </div>
       </div>
