@@ -63,6 +63,28 @@ export function ImageIcon({ className }: IconProps): JSX.Element {
   );
 }
 
+// Three circles joined by lines — share.
+export function ShareIcon({ className }: IconProps): JSX.Element {
+  return (
+    <Svg className={className}>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+    </Svg>
+  );
+}
+
+// Speech bubble — messaging / WhatsApp.
+export function MessageIcon({ className }: IconProps): JSX.Element {
+  return (
+    <Svg className={className}>
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </Svg>
+  );
+}
+
 // Circular arrow pointing back — reset / start again.
 export function ResetIcon({ className }: IconProps): JSX.Element {
   return (

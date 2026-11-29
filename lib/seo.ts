@@ -3,17 +3,32 @@ import { FOUNDER_INSTAGRAM_URL, SITE_NAME, SITE_URL } from "@/content/site";
 import { configuredSocials } from "@/components/SocialIcons";
 import type { ArticleMeta } from "./mdx";
 
-/** Open Graph image for an article: explicit ogImage, else the dynamic OG route. */
+/**
+ * Open Graph image for an article, as an ABSOLUTE URL (scrapers and
+ * the mandatory-OG gate both need absolute URLs, not site-relative
+ * paths): explicit ogImage first, else the hero photo — but only
+ * when its file actually exists (article.heroImageExists is the
+ * build-time fs check; a missing file must never be advertised) —
+ * else the dynamic /api/og route, which renders a branded 1200x630
+ * PNG for the article (verified live: 200 image/png).
+ */
 export function articleOgImage(article: ArticleMeta): string {
+  const absolute = (p: string): string => {
+    if (p.startsWith("http://") || p.startsWith("https://")) return p;
+    return `${SITE_URL}${p.startsWith("/") ? p : `/${p}`}`;
+  };
   if (article.ogImage && article.ogImage.trim() !== "") {
-    return article.ogImage;
+    return absolute(article.ogImage);
+  }
+  if (article.heroImage && article.heroImageExists) {
+    return absolute(article.heroImage);
   }
   const params = new URLSearchParams({
     title: article.title,
     category: article.pillar.replaceAll("-", " "),
     author: "Yumi",
   });
-  return `/api/og?${params.toString()}`;
+  return `${SITE_URL}/api/og?${params.toString()}`;
 }
 
 /**
@@ -58,19 +73,27 @@ export function pageMetadata({
 export function articleMetadata(article: ArticleMeta): Metadata {
   const url = `${SITE_URL}/articles/${article.slug}`;
   const ogImage = articleOgImage(article);
+  // Only the generated /api/og image has known 1200x630 dimensions;
+  // a real photo file must not claim them.
+  const isGenerated = ogImage.startsWith(`${SITE_URL}/api/og`);
   return {
     title: article.title,
     description: article.description,
     openGraph: {
       type: "article",
       url,
+      siteName: SITE_NAME,
       title: article.title,
       description: article.description,
       publishedTime: article.publishedAt,
-      modifiedTime: article.updatedAt,
+      ...(article.updatedAt !== article.publishedAt
+        ? { modifiedTime: article.updatedAt }
+        : {}),
       authors: ["Yumi"],
       tags: article.tags,
-      images: [{ url: ogImage, width: 1200, height: 630 }],
+      images: isGenerated
+        ? [{ url: ogImage, width: 1200, height: 630 }]
+        : [{ url: ogImage }],
     },
     twitter: {
       card: "summary_large_image",
@@ -116,9 +139,7 @@ export function articleJsonLd(article: ArticleMeta) {
     },
     datePublished: article.publishedAt,
     dateModified: article.updatedAt,
-    image: article.ogImage
-      ? `${SITE_URL}${article.ogImage}`
-      : `${SITE_URL}${articleOgImage(article)}`,
+    image: articleOgImage(article),
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": `${SITE_URL}/articles/${article.slug}`,

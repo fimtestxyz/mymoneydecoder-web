@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 import BarChart from "@/components/BarChart";
 import Disclaimer from "@/components/Disclaimer";
 import ArticleHeroImage from "@/components/ArticleHeroImage";
+import ArticleShareButton from "@/components/ArticleShareButton";
 import ArticleCard from "@/components/ArticleCard";
 import Newsletter from "@/components/Newsletter";
 import ReadingProgress from "@/components/ReadingProgress";
@@ -193,6 +194,10 @@ export default async function ArticlePage({
         </section>
       )}
     </article>
+    <ArticleShareButton
+      title={article.title}
+      url={`${SITE_URL}/articles/${article.slug}`}
+    />
     <Newsletter source="article" />
     </>
   );
