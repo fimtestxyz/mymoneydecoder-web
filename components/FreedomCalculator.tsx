@@ -485,7 +485,7 @@ export default function FreedomCalculator() {
     ];
     return {
       title: "My Freedom Plan",
-      filename: "My Freedom Plan — MyMoneyDecoder.txt",
+      filename: "My Freedom Plan — MyMoneyDecoder.html",
       lines,
     };
   }

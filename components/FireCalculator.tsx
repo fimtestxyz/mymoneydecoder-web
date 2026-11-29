@@ -262,7 +262,7 @@ export default function FireCalculator() {
     ];
     return {
       title: "My FIRE Plan",
-      filename: "My FIRE Plan — MyMoneyDecoder.txt",
+      filename: "My FIRE Plan — MyMoneyDecoder.html",
       lines,
     };
   }
