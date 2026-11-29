@@ -13,6 +13,8 @@ import { useEffect, useRef, useState } from "react";
  * brand header, calculator title, date, the lines, then the disclaimer.
  * Download is a self-contained branded HTML page (buildExportHtml);
  * Copy stays plain text (buildExportText) so it pastes cleanly.
+ * Download PNG renders the same summary onto a canvas at 2x scale
+ * (renderExportPng / downloadExportPng) — Canvas 2D only, no library.
  * Both builders parse the same `lines` shape with the same rules as
  * the plain-HTML calculators' buildSummaryHtml — keep them in sync.
  */
@@ -207,6 +209,532 @@ export function buildExportHtml(spec: ExportSpec): string {
   );
 }
 
+// ---- PNG export (Canvas 2D, no dependencies) ---------------------------
+// The same summary as buildExportHtml, drawn onto a canvas at 2x scale
+// with the same brand tokens. Layout is a single pass over the parsed
+// blocks: wrapping uses ctx.measureText, ops are collected with absolute
+// positions, the canvas is then sized to the measured height, and the
+// ops are drawn. Reuses parseExportLines, so PNG and HTML render
+// identical blocks — keep in sync with the plain-HTML calculators'
+// buildSummaryPng in app.js.
+export const PNG_EXPORT_WIDTH = 960;
+export const PNG_EXPORT_SCALE = 2;
+
+const PNG_FONT_FAMILY =
+  '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+const PNG_NAVY = "#10233E";
+const PNG_IVORY = "#F7F6F1";
+const PNG_GOLD = "#C5A66A";
+const PNG_SLATE = "#334155";
+const PNG_WHITE = "#FFFFFF";
+const PNG_SEPARATOR = "#E8E4DA";
+const PNG_FOOTER_LINE = "#DCE9E1";
+const PNG_PAD_X = 48;
+const PNG_CONTENT_W = 864;
+const PNG_CONTENT_RIGHT = PNG_PAD_X + PNG_CONTENT_W;
+const PNG_HEADER_H = 150;
+
+type PngOp =
+  | { kind: "rect"; x: number; y: number; w: number; h: number; fill: string }
+  | {
+      kind: "text";
+      x: number;
+      y: number;
+      text: string;
+      font: string;
+      fill: string;
+      alpha?: number;
+    };
+type PngRun = { text: string; bold: boolean };
+
+function pngFont(size: number, bold: boolean): string {
+  return `${bold ? "700 " : ""}${size}px ${PNG_FONT_FAMILY}`;
+}
+
+function pngMeasure(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  font: string,
+): number {
+  ctx.font = font;
+  return ctx.measureText(text).width;
+}
+
+// Greedy word wrap with bold-aware runs; a single word wider than the
+// line is hard-split by characters so nothing can overflow the canvas.
+function pngWrapRich(
+  ctx: CanvasRenderingContext2D,
+  runs: PngRun[],
+  fontSize: number,
+  maxWidth: number,
+): PngRun[][] {
+  const words: PngRun[] = [];
+  for (const run of runs) {
+    for (const w of run.text.split(/\s+/)) {
+      if (w !== "") words.push({ text: w, bold: run.bold });
+    }
+  }
+  const lines: PngRun[][] = [];
+  let line: PngRun[] = [];
+  let width = 0;
+  let wi = 0;
+  while (wi < words.length) {
+    const word = words[wi];
+    const font = pngFont(fontSize, word.bold);
+    const ww = pngMeasure(ctx, word.text, font);
+    if (line.length === 0 && ww > maxWidth) {
+      let rest = word.text;
+      while (rest !== "") {
+        let take = 0;
+        for (let k = 1; k <= rest.length; k++) {
+          if (pngMeasure(ctx, rest.slice(0, k), font) <= maxWidth) take = k;
+          else break;
+        }
+        if (take === 0) take = 1;
+        lines.push([{ text: rest.slice(0, take), bold: word.bold }]);
+        rest = rest.slice(take);
+      }
+      wi++;
+      continue;
+    }
+    const gap = line.length === 0 ? 0 : pngMeasure(ctx, " ", font);
+    if (line.length > 0 && width + gap + ww > maxWidth) {
+      lines.push(line);
+      line = [];
+      width = 0;
+      continue;
+    }
+    line.push(word);
+    width += (line.length === 1 ? 0 : gap) + ww;
+    wi++;
+  }
+  if (line.length > 0) lines.push(line);
+  return lines;
+}
+
+// Single-style wrap: one fillText per line.
+function pngWrap(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  fontSize: number,
+  bold: boolean,
+  maxWidth: number,
+): string[] {
+  return pngWrapRich(ctx, [{ text, bold }], fontSize, maxWidth).map((line) =>
+    line.map((w) => w.text).join(" "),
+  );
+}
+
+// Draw one wrapped rich line, grouping same-bold words into one fillText
+// per segment (bold label, then regular value).
+function pngDrawRichLine(
+  ctx: CanvasRenderingContext2D,
+  ops: PngOp[],
+  line: PngRun[],
+  x: number,
+  baselineY: number,
+  fontSize: number,
+  fill: string,
+): void {
+  let cx = x;
+  let i = 0;
+  while (i < line.length) {
+    const bold = line[i].bold;
+    let j = i;
+    let text = "";
+    while (j < line.length && line[j].bold === bold) {
+      text += (text === "" ? "" : " ") + line[j].text;
+      j++;
+    }
+    const font = pngFont(fontSize, bold);
+    if (text !== "") {
+      ops.push({ kind: "text", x: cx, y: baselineY, text, font, fill });
+    }
+    cx += pngMeasure(ctx, text, font);
+    if (j < line.length) {
+      cx += pngMeasure(ctx, " ", pngFont(fontSize, line[j].bold));
+    }
+    i = j;
+  }
+}
+
+// Lay out the summary into draw ops (rects + texts with absolute
+// positions) and the total height in logical pixels. The background and
+// header-band rects are prepended once the height is known.
+function buildPngOps(
+  ctx: CanvasRenderingContext2D,
+  title: string,
+  lines: string[],
+  date: string,
+): { ops: PngOp[]; height: number } {
+  const ops: PngOp[] = [];
+  const blocks = parseExportLines(lines);
+
+  // Header text (navy band + ivory page rects prepended at the end).
+  ops.push({
+    kind: "text",
+    x: PNG_PAD_X,
+    y: 62,
+    text: "MyMoneyDecoder",
+    font: pngFont(40, true),
+    fill: PNG_WHITE,
+  });
+  ops.push({
+    kind: "text",
+    x: PNG_PAD_X,
+    y: 94,
+    text: "Decode Money. Design Freedom.",
+    font: pngFont(20, false),
+    fill: PNG_WHITE,
+    alpha: 0.92,
+  });
+  ops.push({
+    kind: "text",
+    x: PNG_PAD_X,
+    y: 124,
+    text: "mymoneydecoder.com",
+    font: pngFont(17, false),
+    fill: PNG_GOLD,
+  });
+
+  let y = PNG_HEADER_H + 36;
+
+  // Title + date.
+  ops.push({
+    kind: "text",
+    x: PNG_PAD_X,
+    y: y + 34,
+    text: title,
+    font: pngFont(34, true),
+    fill: PNG_NAVY,
+  });
+  y += 46;
+  ops.push({
+    kind: "text",
+    x: PNG_PAD_X,
+    y: y + 17,
+    text: date,
+    font: pngFont(17, false),
+    fill: PNG_SLATE,
+  });
+  y += 26;
+  y += 24;
+
+  for (const block of blocks) {
+    if (block.kind === "results") {
+      const hasRows = block.rows.some((row) => "label" in row);
+      if (hasRows) {
+        const cardTop = y;
+        const cardOpIndex = ops.length;
+        const innerX = PNG_PAD_X + 24;
+        const innerRight = PNG_CONTENT_RIGHT - 24;
+        const innerW = innerRight - innerX;
+        y += 16;
+        for (let r = 0; r < block.rows.length; r++) {
+          const row = block.rows[r];
+          if ("label" in row) {
+            const labelLines = pngWrap(ctx, row.label, 20, true, 408);
+            let labelW = 0;
+            for (const l of labelLines) {
+              labelW = Math.max(
+                labelW,
+                pngMeasure(ctx, l, pngFont(20, true)),
+              );
+            }
+            const valueMaxW = Math.max(200, innerW - labelW - 24);
+            const valueLines = pngWrap(ctx, row.value, 20, false, valueMaxW);
+            const rowH =
+              Math.max(labelLines.length, valueLines.length) * 30;
+            for (let i = 0; i < labelLines.length; i++) {
+              if (labelLines[i] !== "") {
+                ops.push({
+                  kind: "text",
+                  x: innerX,
+                  y: y + 20 + i * 30,
+                  text: labelLines[i],
+                  font: pngFont(20, true),
+                  fill: PNG_NAVY,
+                });
+              }
+            }
+            for (let i = 0; i < valueLines.length; i++) {
+              if (valueLines[i] !== "") {
+                const w = pngMeasure(ctx, valueLines[i], pngFont(20, false));
+                ops.push({
+                  kind: "text",
+                  x: innerRight - w,
+                  y: y + 20 + i * 30,
+                  text: valueLines[i],
+                  font: pngFont(20, false),
+                  fill: PNG_NAVY,
+                });
+              }
+            }
+            y += rowH;
+          } else {
+            const paraLines = pngWrap(ctx, row.text, 20, false, innerW);
+            for (let i = 0; i < paraLines.length; i++) {
+              if (paraLines[i] !== "") {
+                ops.push({
+                  kind: "text",
+                  x: innerX,
+                  y: y + 20 + i * 30,
+                  text: paraLines[i],
+                  font: pngFont(20, false),
+                  fill: PNG_NAVY,
+                });
+              }
+            }
+            y += paraLines.length * 30;
+          }
+          if (r < block.rows.length - 1) {
+            y += 8;
+            ops.push({
+              kind: "rect",
+              x: innerX,
+              y,
+              w: innerW,
+              h: 1,
+              fill: PNG_SEPARATOR,
+            });
+            y += 8;
+          }
+        }
+        y += 16;
+        ops.splice(
+          cardOpIndex,
+          0,
+          {
+            kind: "rect",
+            x: PNG_PAD_X,
+            y: cardTop,
+            w: PNG_CONTENT_W,
+            h: y - cardTop,
+            fill: PNG_WHITE,
+          },
+          {
+            kind: "rect",
+            x: PNG_PAD_X,
+            y: cardTop,
+            w: 6,
+            h: y - cardTop,
+            fill: PNG_GOLD,
+          },
+        );
+        y += 28;
+      } else {
+        for (const row of block.rows) {
+          if (!("text" in row) || row.text === "") continue;
+          const paraLines = pngWrap(ctx, row.text, 20, false, PNG_CONTENT_W);
+          for (let i = 0; i < paraLines.length; i++) {
+            if (paraLines[i] !== "") {
+              ops.push({
+                kind: "text",
+                x: PNG_PAD_X,
+                y: y + 20 + i * 30,
+                text: paraLines[i],
+                font: pngFont(20, false),
+                fill: PNG_NAVY,
+              });
+            }
+          }
+          y += paraLines.length * 30 + 6;
+        }
+        y += 28;
+      }
+      continue;
+    }
+    // Section.
+    if (block.heading !== "") {
+      y += 12;
+      ops.push({
+        kind: "text",
+        x: PNG_PAD_X,
+        y: y + 24,
+        text: block.heading,
+        font: pngFont(24, true),
+        fill: PNG_NAVY,
+      });
+      y += 34;
+    }
+    for (const item of block.items) {
+      const runs: PngRun[] =
+        "label" in item
+          ? [
+              { text: `${item.label}:`, bold: true },
+              { text: ` ${item.value}`, bold: false },
+            ]
+          : [{ text: item.text, bold: false }];
+      const wrapped = pngWrapRich(ctx, runs, 19, PNG_CONTENT_W - 24);
+      for (let li = 0; li < wrapped.length; li++) {
+        const baselineY = y + 19 + li * 28;
+        if (li === 0) {
+          ops.push({
+            kind: "text",
+            x: PNG_PAD_X,
+            y: baselineY,
+            text: "•",
+            font: pngFont(19, false),
+            fill: PNG_NAVY,
+          });
+        }
+        pngDrawRichLine(ctx, ops, wrapped[li], PNG_PAD_X + 24, baselineY, 19, PNG_NAVY);
+      }
+      y += wrapped.length * 28 + 8;
+    }
+    y += 20;
+  }
+
+  // Footer.
+  y += 32;
+  ops.push({
+    kind: "rect",
+    x: PNG_PAD_X,
+    y,
+    w: PNG_CONTENT_W,
+    h: 1,
+    fill: PNG_FOOTER_LINE,
+  });
+  y += 20;
+  const disclaimerLines = pngWrap(ctx, EXPORT_DISCLAIMER, 16, false, PNG_CONTENT_W);
+  for (let i = 0; i < disclaimerLines.length; i++) {
+    if (disclaimerLines[i] !== "") {
+      ops.push({
+        kind: "text",
+        x: PNG_PAD_X,
+        y: y + 16 + i * 24,
+        text: disclaimerLines[i],
+        font: pngFont(16, false),
+        fill: PNG_SLATE,
+      });
+    }
+  }
+  y += disclaimerLines.length * 24;
+  y += 10;
+  ops.push({
+    kind: "text",
+    x: PNG_PAD_X,
+    y: y + 16,
+    text: `Generated on ${date} · mymoneydecoder.com`,
+    font: pngFont(16, false),
+    fill: PNG_SLATE,
+  });
+  y += 16;
+  y += 40;
+
+  ops.unshift(
+    {
+      kind: "rect",
+      x: 0,
+      y: 0,
+      w: PNG_EXPORT_WIDTH,
+      h: y,
+      fill: PNG_IVORY,
+    },
+    {
+      kind: "rect",
+      x: 0,
+      y: 0,
+      w: PNG_EXPORT_WIDTH,
+      h: PNG_HEADER_H,
+      fill: PNG_NAVY,
+    },
+  );
+  return { ops, height: y };
+}
+
+// Render the summary onto a caller-supplied canvas at 2x scale.
+// Returns false (never throws) when there is no 2D context.
+export function renderExportPng(
+  spec: ExportSpec,
+  canvas: HTMLCanvasElement,
+): boolean {
+  try {
+    if (!canvas || typeof canvas.getContext !== "function") return false;
+    const measureCtx = canvas.getContext("2d");
+    if (!measureCtx) return false;
+    const date = new Date().toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    const { ops, height } = buildPngOps(
+      measureCtx,
+      spec.title,
+      spec.lines,
+      date,
+    );
+    canvas.width = PNG_EXPORT_WIDTH * PNG_EXPORT_SCALE;
+    canvas.height = Math.ceil(height) * PNG_EXPORT_SCALE;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return false;
+    ctx.scale(PNG_EXPORT_SCALE, PNG_EXPORT_SCALE);
+    for (const op of ops) {
+      if (op.kind === "rect") {
+        ctx.fillStyle = op.fill;
+        ctx.fillRect(op.x, op.y, op.w, op.h);
+      } else {
+        ctx.font = op.font;
+        ctx.fillStyle = op.fill;
+        ctx.globalAlpha = op.alpha ?? 1;
+        ctx.fillText(op.text, op.x, op.y);
+        ctx.globalAlpha = 1;
+      }
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Download the summary as a PNG file (same Blob + anchor pattern as
+// downloadText). The filename is the HTML filename with .html → .png.
+export function downloadExportPng(spec: ExportSpec): Promise<boolean> {
+  return new Promise((resolve) => {
+    try {
+      if (typeof document === "undefined" || typeof Blob === "undefined") {
+        resolve(false);
+        return;
+      }
+      const canvas = document.createElement("canvas");
+      if (!renderExportPng(spec, canvas)) {
+        resolve(false);
+        return;
+      }
+      if (typeof canvas.toBlob !== "function") {
+        resolve(false);
+        return;
+      }
+      canvas.toBlob((blob) => {
+        try {
+          if (!blob) {
+            resolve(false);
+            return;
+          }
+          if (typeof window === "undefined") {
+            resolve(false);
+            return;
+          }
+          const filename = spec.filename.replace(/\.html$/, ".png");
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          window.setTimeout(() => window.URL.revokeObjectURL(url), 500);
+          resolve(true);
+        } catch {
+          resolve(false);
+        }
+      }, "image/png");
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
 export function downloadText(
   filename: string,
   text: string,
@@ -324,6 +852,16 @@ export function ExportCard({
     );
   }
 
+  async function handleDownloadPng() {
+    const spec = buildExport();
+    if (!spec) return;
+    const ok = await downloadExportPng(spec);
+    showNote(
+      ok ? "Downloaded ✓" : "Download did not start — try Download instead.",
+      !ok,
+    );
+  }
+
   function handleClearAll() {
     onClearAll();
     showNote("Cleared ✓");
@@ -353,6 +891,13 @@ export function ExportCard({
           className="rounded-full border border-sage bg-white px-7 py-3 font-display text-base font-bold text-navy transition-colors hover:border-navy"
         >
           Copy summary
+        </button>
+        <button
+          type="button"
+          onClick={handleDownloadPng}
+          className="rounded-full border border-sage bg-white px-7 py-3 font-display text-base font-bold text-navy transition-colors hover:border-navy"
+        >
+          Download PNG
         </button>
         <button
           type="button"
