@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Newsletter from "@/components/Newsletter";
+import { InstagramIcon } from "@/components/SocialIcons";
 import {
   FOUNDER_INSTAGRAM_HANDLE,
   FOUNDER_INSTAGRAM_URL,
@@ -120,9 +121,10 @@ export default function MyStoryPage() {
               href={FOUNDER_INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block rounded-full bg-gold px-7 py-3.5 font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-7 py-3.5 font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
             >
-              Follow {FOUNDER_INSTAGRAM_HANDLE} on Instagram →
+              <InstagramIcon className="h-5 w-5" />
+              Follow {FOUNDER_INSTAGRAM_HANDLE}
             </a>
           </p>
         </section>

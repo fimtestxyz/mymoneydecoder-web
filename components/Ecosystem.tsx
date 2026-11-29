@@ -37,36 +37,36 @@ export default function Ecosystem() {
             {liveTools.map((tool) => (
               <article
                 key={tool.title}
-                className="flex flex-col rounded-xl border border-ivory/15 bg-ivory/5 p-6 transition-colors duration-300 hover:border-gold/50"
+                className="flex flex-col rounded-xl border border-ivory/25 bg-ivory/10 p-6 transition-colors duration-300 hover:border-gold/50"
               >
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
                   Live
                 </p>
-                <h3 className="mt-3 font-display text-xl font-bold text-ivory">
+                <h3 className="mt-3 font-display text-2xl font-extrabold text-ivory">
                   {tool.title}
                 </h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-ivory/75">
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-ivory/85">
                   {tool.description}
                 </p>
                 {tool.href ? (
                   <Link
                     href={tool.href}
-                    className="mt-4 text-sm font-semibold text-emerald hover:text-ivory"
+                    className="mt-4 text-sm font-semibold text-gold hover:text-ivory"
                   >
                     Open →
                   </Link>
                 ) : null}
               </article>
             ))}
-            <article className="flex flex-col justify-between rounded-xl border border-gold/60 bg-gold/10 p-6">
+            <article className="flex flex-col justify-between rounded-xl border border-gold bg-gold/15 p-6">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
                   Start here
                 </p>
-                <h3 className="mt-3 font-display text-xl font-bold text-ivory">
+                <h3 className="mt-3 font-display text-2xl font-extrabold text-ivory">
                   Your Freedom Score
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ivory/80">
+                <p className="mt-2 text-sm leading-relaxed text-ivory/85">
                   Five minutes, your own numbers. The score is the front door
                   to everything else on this page.
                 </p>

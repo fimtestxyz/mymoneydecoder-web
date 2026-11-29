@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Logo from "./Logo";
 import Newsletter from "./Newsletter";
-import SocialIcons from "./SocialIcons";
+import SocialIcons, { InstagramIcon } from "./SocialIcons";
 import {
   FOOTER_COLUMNS,
   FOUNDER_INSTAGRAM_HANDLE,
@@ -42,9 +42,10 @@ export default function Footer() {
                 href={FOUNDER_INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-ivory/80 transition-colors hover:text-ivory"
+                className="inline-flex items-center gap-2 font-medium text-ivory/80 transition-colors hover:text-ivory"
               >
-                Follow Yumi on Instagram ({FOUNDER_INSTAGRAM_HANDLE}) →
+                <InstagramIcon className="h-5 w-5" />
+                {FOUNDER_INSTAGRAM_HANDLE}
               </a>
             </p>
           </div>

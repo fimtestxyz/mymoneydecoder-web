@@ -45,20 +45,23 @@ export default function Reveal({
   variant?: "rise" | "wipe";
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // The hidden state is armed only after mount, in a layout effect
+  // (before paint), so server-rendered / no-JS output is never stuck
+  // invisible: without JS the content is simply visible. Reduced motion
+  // never arms the hidden state at all. Once armed, the observer
+  // reveals once on intersect and never re-triggers.
+  const [armed, setArmed] = useState(false);
   const [visible, setVisible] = useState(false);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // Reduced motion needs no effect work: the CSS media query already
-    // forces .reveal/.reveal-wipe visible, so there is nothing to set.
-    // No observer (very old browser): show immediately. Deferred to a
-    // microtask so the update lands after the mount commit instead of
-    // cascading it.
+    if (prefersReducedMotion()) return;
     if (typeof IntersectionObserver === "undefined") {
       queueMicrotask(() => setVisible(true));
       return;
     }
+    setArmed(true);
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
@@ -81,7 +84,7 @@ export default function Reveal({
           ? ({ "--reveal-delay": `${delay}ms` } as React.CSSProperties)
           : undefined
       }
-      className={`${base}${visible ? " is-visible" : ""}${
+      className={`${armed ? base : ""}${visible ? " is-visible" : ""}${
         className ? ` ${className}` : ""
       }`}
     >

@@ -1,5 +1,6 @@
 import ContactForm from "@/components/ContactForm";
 import Newsletter from "@/components/Newsletter";
+import { InstagramIcon } from "@/components/SocialIcons";
 import {
   CONTACT_EMAIL,
   FOUNDER_INSTAGRAM_HANDLE,
@@ -70,8 +71,10 @@ export default function ContactPage() {
               href={FOUNDER_INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5"
             >
-              {FOUNDER_INSTAGRAM_HANDLE} on Instagram
+              <InstagramIcon className="h-4 w-4" />
+              {FOUNDER_INSTAGRAM_HANDLE}
             </a>{" "}
             — founder updates and short money notes — or send a direct
             message there.

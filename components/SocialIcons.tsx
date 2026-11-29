@@ -69,6 +69,21 @@ const FILLS: Record<"youtube" | "threads" | "x" | "linkedin" | "facebook", strin
   facebook: "#1877F2",
 };
 
+/**
+ * Flat single-colour Instagram glyph — the same simple-icons path as the
+ * gradient brand icon above, filled with currentColor so it inherits the
+ * link's text colour. Used for the icon-led "follow the founder" links
+ * (my-story button, footer, contact page): the icon says Instagram, so
+ * the link text is just the handle.
+ */
+export function InstagramIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg role="img" viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path d={PATHS.instagram} fill="currentColor" />
+    </svg>
+  );
+}
+
 /** Configured profiles only, in display order. */
 export function configuredSocials(): { key: SocialKey; label: string; url: string }[] {
   const data = socials as Record<SocialKey, SocialEntry>;
