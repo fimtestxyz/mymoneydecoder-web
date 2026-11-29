@@ -1,9 +1,10 @@
 import Hero from "@/components/Hero";
 import Audience from "@/components/Audience";
+import Journey from "@/components/Journey";
 import Pillars from "@/components/Pillars";
+import Ecosystem from "@/components/Ecosystem";
 import Tools from "@/components/Tools";
 import FeaturedArticles from "@/components/FeaturedArticles";
-import Journey from "@/components/Journey";
 import Founder from "@/components/Founder";
 import Newsletter from "@/components/Newsletter";
 import { SHOW_NEWSLETTER_ON_HOMEPAGE } from "@/config/site";
@@ -18,13 +19,13 @@ export const metadata = pageMetadata({
 });
 
 /**
- * Homepage — 9 sections in order:
- * Hero / Who This Is For / What is MyMoneyDecoder / Tools & Calculators /
- * Featured Wealth Intelligence / Financial Freedom Journey / Meet the
- * Founder / Newsletter / Footer (the footer is rendered by the root layout).
+ * Homepage — 10 sections in order:
+ * Hero / Who This Is For / The Freedom Journey / The Six Pillars /
+ * The Wealth Intelligence Ecosystem / Tools & Calculators /
+ * Featured Wealth Intelligence / Meet the Founder / Newsletter /
+ * Footer (the footer is rendered by the root layout).
  * The Newsletter section shows only when SHOW_NEWSLETTER_ON_HOMEPAGE
- * is true (config/site.ts); otherwise the hero carries the FIRE
- * calculator call-to-action instead.
+ * is true (config/site.ts).
  */
 export default function HomePage() {
   return (
@@ -43,10 +44,11 @@ export default function HomePage() {
       />
       <Hero />
       <Audience />
+      <Journey />
       <Pillars />
+      <Ecosystem />
       <Tools />
       <FeaturedArticles />
-      <Journey />
       <Founder />
       {SHOW_NEWSLETTER_ON_HOMEPAGE && <Newsletter source="homepage" />}
     </>

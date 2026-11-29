@@ -11,7 +11,7 @@ export const SITE_DESCRIPTION =
 
 export type PillarSlug =
   | "wealth-foundations"
-  | "wealth-intelligence"
+  | "wealth-building"
   | "fire-and-freedom"
   | "wealth-optimisation"
   | "wealth-preservation"
@@ -35,12 +35,12 @@ export const PILLARS: Pillar[] = [
     href: "/wealth-foundations",
   },
   {
-    slug: "wealth-intelligence",
+    slug: "wealth-building",
     number: "02",
     title: "Wealth Building",
     description:
-      "Grow and compound wealth through informed financial decisions.",
-    href: "/wealth-intelligence",
+      "How wealth grows: earning, saving, investing and compounding — the engine, explained from first principles.",
+    href: "/wealth-building",
   },
   {
     slug: "fire-and-freedom",
@@ -122,7 +122,7 @@ export const FOOTER_COLUMNS = [
       { label: "Tools & Calculators", href: "/tools" },
       { label: "About", href: "/my-story" },
       { label: "About Yumi", href: "/my-story" },
-      { label: "Wealth Intelligence", href: "/wealth-intelligence" },
+      { label: "Wealth Building", href: "/wealth-building" },
       { label: "Contact", href: "/my-story" },
     ],
   },
@@ -137,38 +137,119 @@ export const FOOTER_COLUMNS = [
   },
 ] as const;
 
-export const JOURNEY_STEPS = [
+export interface FreedomStage {
+  stage: string;
+  title: string;
+  description: string;
+  href: string;
+  linkLabel: string;
+}
+
+/**
+ * The Freedom Journey — the five-stage spine of the site. Each stage
+ * leads to the tool or pillar page where that stage happens.
+ */
+export const FREEDOM_JOURNEY: FreedomStage[] = [
   {
-    step: "01",
-    title: "Know your numbers",
-    description: "Income, spending, assets and liabilities — the starting point of every plan.",
+    stage: "01",
+    title: "Calculate",
+    description:
+      "Get your Freedom Score, Freedom Number and Freedom Age — in minutes, from your own numbers.",
+    href: "/tools/freedom-calculator",
+    linkLabel: "Calculate your score →",
   },
   {
-    step: "02",
-    title: "Understand your position",
-    description: "See where you stand today, without judgement and without guesswork.",
+    stage: "02",
+    title: "Understand",
+    description:
+      "See your net worth and where you stand today, without judgement and without guesswork.",
+    href: "/tools/net-worth.html",
+    linkLabel: "Decode your net worth →",
   },
   {
-    step: "03",
-    title: "Define desired lifestyle",
-    description: "Describe the life you want, in concrete terms, before choosing numbers.",
+    stage: "03",
+    title: "Optimise",
+    description:
+      "Make your money work harder, and close the gap to financial freedom.",
+    href: "/tools/fire.html",
+    linkLabel: "Plan your FIRE number →",
   },
   {
-    step: "04",
-    title: "Calculate FI target",
-    description: "Translate that lifestyle into a wealth target you can reason about.",
+    stage: "04",
+    title: "Protect",
+    description:
+      "Protect what you have built — risk, succession and the generations after you.",
+    href: "/wealth-preservation",
+    linkLabel: "Explore preservation →",
   },
   {
-    step: "05",
-    title: "Build and optimise",
-    description: "Grow wealth steadily and review how efficiently it is working.",
-  },
-  {
-    step: "06",
-    title: "Protect your future",
-    description: "Think about risk, succession and the generations after you.",
+    stage: "05",
+    title: "Design",
+    description:
+      "Design the life your wealth is for — what is the money for?",
+    href: "/life-and-money",
+    linkLabel: "Design your life →",
   },
 ] as const;
+
+export interface EcosystemTool {
+  title: string;
+  description: string;
+  status: "live" | "coming-soon";
+  href?: string;
+}
+
+/**
+ * The wealth-intelligence ecosystem — the tools MyMoneyDecoder is
+ * becoming. Only the live ones link anywhere yet; the rest show the
+ * direction, honestly labelled.
+ */
+export const ECOSYSTEM_TOOLS: EcosystemTool[] = [
+  {
+    title: "Freedom Score & Calculator",
+    description:
+      "Your Freedom Score, Freedom Number and Freedom Age — the signature MyMoneyDecoder experience.",
+    status: "live",
+    href: "/tools/freedom-calculator",
+  },
+  {
+    title: "FIRE & Retirement Planning",
+    description:
+      "Lean, Coast, Barista, Traditional and Fat FIRE — your number, your earliest age, your gap.",
+    status: "live",
+    href: "/tools/fire.html",
+  },
+  {
+    title: "Portfolio Intelligence",
+    description:
+      "See your portfolio clearly — allocation, concentration, and what is actually working.",
+    status: "coming-soon",
+  },
+  {
+    title: "Wealth Optimisation",
+    description:
+      "Make every dollar work harder — efficiency, tax and structure, in plain language.",
+    status: "coming-soon",
+  },
+  {
+    title: "Insurance & Protection",
+    description:
+      "The cover you need, nothing you don't — protection mapped to your real risks.",
+    status: "coming-soon",
+  },
+  {
+    title: "Banking & Product Comparisons",
+    description:
+      "Accounts, rates and products compared on what they actually pay you.",
+    status: "coming-soon",
+  },
+  {
+    title: "Wealth Preservation",
+    description:
+      "Succession, legacy and the generations after you — the quiet half of wealth.",
+    status: "coming-soon",
+  },
+];
 
 export const FOUNDER_LINE =
   "Yumi shares her personal journey and educational perspectives; this is not financial advice.";
@@ -179,10 +260,10 @@ export const PILLAR_INTROS: Record<PillarSlug, { title: string; intro: string }>
     intro:
       "Before portfolios and planning, the foundations: knowing the numbers, a cash buffer, CPF as the base layer, and protection against the events that undo plans. The unglamorous work that makes everything else possible.",
   },
-  "wealth-intelligence": {
-    title: "Wealth Intelligence",
+  "wealth-building": {
+    title: "Wealth Building",
     intro:
-      "Clear, sourced explanations of how wealth is built in Singapore — savings, compounding, and the systems behind the numbers. Educational reading, not advice.",
+      "How wealth is actually built in Singapore — earning, saving, investing and compounding. Clear, sourced explanations of the systems behind the numbers. Educational reading, not advice.",
   },
   "fire-and-freedom": {
     title: "FIRE & Freedom",
@@ -231,16 +312,16 @@ export const PILLAR_FAQS: Record<
         "CPF is the base layer of retirement income for most Singaporeans — CPF LIFE payouts from 65 — so understanding balances and the Full Retirement Sum is part of knowing where you stand.",
     },
   ],
-  "wealth-intelligence": [
+  "wealth-building": [
     {
-      question: "What is wealth intelligence?",
+      question: "How does compounding actually work?",
       answer:
-        "Wealth intelligence is the practice of understanding how money works — savings, compounding, and the systems behind them — so decisions are made with clarity rather than guesswork.",
+        "Compounding is growth on growth: returns earned in one year themselves earn returns in later years. The effect is small at first and large over decades, which is why time in the market matters more than timing it. Figures in our articles are illustrative, based on stated assumptions.",
     },
     {
-      question: "Is MyMoneyDecoder financial advice?",
+      question: "Where should I start building wealth?",
       answer:
-        "No. MyMoneyDecoder is a wealth intelligence publication and educational resource. Content is general educational information, not advice tailored to any individual reader.",
+        "Start with the foundations: know your numbers, hold a cash buffer, and understand CPF as the base layer. Then invest regularly into a diversified portfolio you can hold through market cycles — the right mix depends on your goals and risk tolerance.",
     },
     {
       question: "Where do the figures in articles come from?",
