@@ -55,6 +55,11 @@
       "destination": "/tools/report",
       "source": "/tools/report.html",
       "statusCode": 301
+    },
+    {
+      "destination": "/articles/srs-singapore-2026",
+      "source": "/srs-singapore-2026",
+      "statusCode": 301
     }
   ],
   "rewrites": [

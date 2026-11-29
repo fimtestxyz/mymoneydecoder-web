@@ -15,6 +15,8 @@ export type ArticleFrontmatter = {
   lastReviewed?: string;
   /** 3–5 takeaway bullets, shown in a box near the top of longer articles. */
   takeaways?: string[];
+  /** FAQ pairs, shown in the article body and emitted as FAQPage JSON-LD. */
+  faqs?: { question: string; answer: string }[];
   author: string;
   heroImage: string;
   ogImage: string;
@@ -88,6 +90,7 @@ export function getAllArticles(): Article[] {
 
 /** Article metadata only (no MDX body) — for index and hub pages. */
 export function getAllArticleMeta(): ArticleMeta[] {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- _content is omitted from the meta on purpose
   return getAllArticles().map(({ content: _content, ...meta }) => meta);
 }
 

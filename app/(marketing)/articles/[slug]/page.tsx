@@ -10,9 +10,23 @@ import ArticleCard from "@/components/ArticleCard";
 import Newsletter from "@/components/Newsletter";
 import ReadingProgress from "@/components/ReadingProgress";
 import Reveal, { RevealGroup } from "@/components/Reveal";
+import SrsCalculator from "@/components/SrsCalculator";
+import SrsCallout from "@/components/SrsCallout";
+import SrsClosing from "@/components/SrsClosing";
+import SrsDecisionFlow from "@/components/SrsDecisionFlow";
+import SrsDecisionTree from "@/components/SrsDecisionTree";
+import SrsFramework from "@/components/SrsFramework";
+import SrsJourneyInfographic from "@/components/SrsJourneyInfographic";
+import SrsPersonas from "@/components/SrsPersonas";
+import SrsTradeoff from "@/components/SrsTradeoff";
 import { PILLARS, SITE_URL } from "@/content/site";
 import { getAllArticles, getArticleBySlug, related } from "@/lib/mdx";
-import { articleJsonLd, articleMetadata, breadcrumbJsonLd } from "@/lib/seo";
+import {
+  articleJsonLd,
+  articleMetadata,
+  breadcrumbJsonLd,
+  faqPageJsonLd,
+} from "@/lib/seo";
 
 export async function generateStaticParams() {
   return getAllArticles().map((article) => ({ slug: article.slug }));
@@ -40,6 +54,15 @@ function formatDate(isoDate: string): string {
 
 const mdxComponents = {
   BarChart,
+  SrsCalculator,
+  SrsCallout,
+  SrsClosing,
+  SrsDecisionFlow,
+  SrsDecisionTree,
+  SrsFramework,
+  SrsJourneyInfographic,
+  SrsPersonas,
+  SrsTradeoff,
   a: ({ href, children }: { href?: string; children?: React.ReactNode }) => {
     const isExternal = href?.startsWith("http");
     return (
@@ -99,6 +122,14 @@ export default async function ArticlePage({
           ),
         }}
       />
+      {article.faqs && article.faqs.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqPageJsonLd(article.faqs)),
+          }}
+        />
+      )}
 
       <header>
         <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
