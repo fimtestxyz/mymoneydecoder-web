@@ -78,14 +78,48 @@ export const PILLARS: Pillar[] = [
 
 export const NAV_LINKS = [
   { label: "Home", href: "/" },
+  { label: "Tools", href: "/tools" },
   { label: "My Story", href: "/my-story" },
   { label: "Resources", href: "/articles" },
 ] as const;
+
+export interface Tool {
+  title: string;
+  description: string;
+  href: string;
+}
+
+/**
+ * Live calculators, shown on the homepage Tools section. Each links to its
+ * page on the /tools hub (a static app proxied under /tools via vercel.json
+ * rewrites — see the calculators repo for the pages themselves).
+ */
+export const TOOLS: Tool[] = [
+  {
+    title: "Net Worth Decoder",
+    description:
+      "Who is financially healthy, and where does their wealth sit? Total, investable and liquid net worth, debt-to-asset ratio, allocation.",
+    href: "/tools/net-worth.html",
+  },
+  {
+    title: "FIRE & Freedom Planner",
+    description:
+      "When can you stop working? Lean, Coast, Barista, Traditional, Fat and Income-based FIRE — your number, your earliest age, your gap.",
+    href: "/tools/fire.html",
+  },
+  {
+    title: "Passive Income & Dividend Calculator",
+    description:
+      "Can your investments generate the income you need? Genuine dividends vs return of capital, reinvestment, coverage.",
+    href: "/tools/passive-income.html",
+  },
+];
 
 export const FOOTER_COLUMNS = [
   {
     heading: "Publication",
     links: [
+      { label: "Tools & Calculators", href: "/tools" },
       { label: "About", href: "/my-story" },
       { label: "About Yumi", href: "/my-story" },
       { label: "Wealth Intelligence", href: "/wealth-intelligence" },

@@ -121,17 +121,25 @@ export default function Nav() {
             )}
           </li>
 
-          {restLinks.map((link) => (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                aria-current={pathname === link.href ? "page" : undefined}
-                className={linkClassName(pathname === link.href)}
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
+          {restLinks.map((link) => {
+            // The Tools link stays active on the whole /tools hub, including
+            // the calculator pages (/tools/fire.html, /tools/fire-calculator).
+            const active =
+              link.href === "/tools"
+                ? pathname === "/tools" || pathname.startsWith("/tools/")
+                : pathname === link.href;
+            return (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={linkClassName(active)}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
 
         <button
@@ -182,18 +190,26 @@ export default function Nav() {
                 ))}
               </ul>
             </li>
-            {restLinks.map((link) => (
-              <li key={link.href} className="border-b border-sage last:border-0">
-                <Link
-                  href={link.href}
-                  aria-current={pathname === link.href ? "page" : undefined}
-                  className="block py-3 text-base font-medium text-navy"
-                  onClick={() => setOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
+            {restLinks.map((link) => {
+              const active =
+                link.href === "/tools"
+                  ? pathname === "/tools" || pathname.startsWith("/tools/")
+                  : pathname === link.href;
+              return (
+                <li key={link.href} className="border-b border-sage last:border-0">
+                  <Link
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`block py-3 text-base font-medium ${
+                      active ? "text-emerald" : "text-navy"
+                    }`}
+                    onClick={() => setOpen(false)}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       )}
