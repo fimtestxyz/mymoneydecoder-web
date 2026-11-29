@@ -23,6 +23,11 @@ import {
 } from "@/lib/fire-calculator";
 import { trackCalculatorCompleted, trackCalculatorOpened } from "@/lib/analytics";
 import FireChart from "@/components/FireChart";
+import MoneyInput from "@/components/MoneyInput";
+import {
+  ExportCard,
+  type ExportSpec,
+} from "@/components/CalculatorExport";
 
 const DISCLAIMER =
   "This calculator provides illustrative estimates for educational purposes only. It does not constitute financial, investment, tax or legal advice.";
@@ -198,6 +203,70 @@ export default function FireCalculator() {
     if (targetFireAge <= clamped) setTargetFireAge(clamped + 1);
   }
 
+  // Clear all (ExportCard): reset every field to its default. The results
+  // recompute from the defaults; the user stays on the results step.
+  // (The custom-spending 90,000 and "comfortable" lifestyle are this
+  // component's own defaults, as in the useState calls above.)
+  function resetAll() {
+    setCurrentAge(FIRE_DEFAULTS.currentAge);
+    setTargetFireAge(FIRE_DEFAULTS.targetFireAge);
+    setInvestableAssets(FIRE_DEFAULTS.investableAssets);
+    setLifestyleId("comfortable");
+    setCustomSpending(90_000);
+    setAnnualInvestment(FIRE_DEFAULTS.annualInvestment);
+    setExpectedReturn(FIRE_DEFAULTS.expectedReturn);
+    setInflation(FIRE_DEFAULTS.inflation);
+    setWithdrawalRate(FIRE_DEFAULTS.withdrawalRate);
+    setCustomReturn(false);
+    setCustomWithdrawal(false);
+    setWhatIfExtraMonthly(WHAT_IFS.extraMonthlyInvestment);
+    setWhatIfSpendCut(WHAT_IFS.spendingReduction);
+    setWhatIfLaterYears(WHAT_IFS.retireLaterYears);
+  }
+
+  // Export (built fresh on every click, so it always reflects the numbers
+  // on screen right now). Inputs, key results and assumptions, every
+  // figure comma-formatted; the shared module adds the brand header,
+  // title, date and disclaimer.
+  function buildFireExport(): ExportSpec {
+    const lines: string[] = [
+      `Your Freedom Number: ${formatSGD(results.number)}`,
+      `Projected FIRE age: ${
+        results.fireAge !== null
+          ? `Age ${results.fireAge}${fireYear !== null ? ` · ${fireYear}` : ""}`
+          : "Not reached by 100"
+      }`,
+      `Freedom Gap at age ${targetFireAge}: ${
+        results.gap > 0 ? `${formatSGD(results.gap)} short` : "Covered"
+      }`,
+      `Funded so far: ${results.funded.toFixed(1)}% (${formatSGD(investableAssets)} of ${formatSGD(results.number)})`,
+      "",
+      "Your inputs:",
+      `- Age now: ${currentAge}; target FIRE age: ${targetFireAge}`,
+      `- Investable assets: ${formatSGD(investableAssets)}`,
+      `- Lifestyle: ${lifestyle.label} — ${
+        lifestyle.annualSpending !== null
+          ? `${formatSGD(lifestyle.annualSpending)} a year`
+          : `your own figure, ${formatSGD(customSpending)} a year`
+      }`,
+      `- Annual investment: ${formatSGD(annualInvestment)} a year`,
+      `- Expected return: ${formatPct(expectedReturn)} a year (before inflation)`,
+      `- Inflation: ${formatPct(inflation)} a year`,
+      `- Withdrawal rate: ${formatPct(withdrawalRate)} a year`,
+      "",
+      "Your assumptions:",
+      `- Expected return ${formatPct(expectedReturn)} a year before inflation; inflation ${formatPct(inflation)} a year; figures in today's dollars`,
+      `- You invest ${formatSGD(annualInvestment)} a year, every year until retirement`,
+      `- Withdrawal rate ${formatPct(withdrawalRate)} a year in retirement`,
+      `- CPF is not included; your home and other property equity are not included`,
+    ];
+    return {
+      title: "My FIRE Plan",
+      filename: "My FIRE Plan — MyMoneyDecoder.txt",
+      lines,
+    };
+  }
+
   const fireYear =
     results.fireAge !== null && currentYear !== null
       ? currentYear + (results.fireAge - currentAge)
@@ -311,17 +380,11 @@ export default function FireCalculator() {
             </p>
             <div className="mt-3 flex items-center gap-2">
               <span aria-hidden="true" className="text-lg font-bold text-navy">S$</span>
-              <input
+              <MoneyInput
                 id="assets"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                step={1000}
                 value={investableAssets}
-                onChange={(e) =>
-                  setInvestableAssets(Math.max(0, Number(e.target.value) || 0))
-                }
-                className="w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald focus:outline-none"
+                onChange={(v) => setInvestableAssets(v)}
+                ariaLabel="Liquid / investable assets, S$"
               />
             </div>
             <input
@@ -383,17 +446,11 @@ export default function FireCalculator() {
               </label>
               <div className="mt-3 flex items-center gap-2">
                 <span aria-hidden="true" className="text-lg font-bold text-navy">S$</span>
-                <input
+                <MoneyInput
                   id="custom-spending"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  step={1000}
                   value={customSpending}
-                  onChange={(e) =>
-                    setCustomSpending(Math.max(0, Number(e.target.value) || 0))
-                  }
-                  className="w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald focus:outline-none"
+                  onChange={(v) => setCustomSpending(v)}
+                  ariaLabel="Your annual retirement spending, S$ per year"
                 />
               </div>
             </div>
@@ -468,20 +525,16 @@ export default function FireCalculator() {
               </div>
               {customReturn && (
                 <div className="mt-3 flex items-center gap-2">
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    min={0}
-                    max={20}
-                    step={0.1}
-                    value={Number((expectedReturn * 100).toFixed(1))}
-                    onChange={(e) =>
-                      setExpectedReturn(
-                        Math.min(0.2, Math.max(0, (Number(e.target.value) || 0) / 100)),
-                      )
+                  <MoneyInput
+                    value={expectedReturn}
+                    onChange={(v) =>
+                      setExpectedReturn(Math.min(0.2, Math.max(0, v)))
                     }
-                    aria-label="Custom expected return, percent per year"
-                    className="w-32 rounded-lg border border-sage bg-white px-4 py-3 text-lg text-navy focus:border-emerald focus:outline-none"
+                    ariaLabel="Custom expected return, percent per year"
+                    toDisplay={(v) => Number((v * 100).toFixed(1))}
+                    fromDisplay={(v) => v / 100}
+                    className="relative w-32"
+                    inputClassName="w-32 rounded-lg border border-sage bg-white px-4 py-3 text-lg text-navy focus:border-emerald focus:outline-none"
                   />
                   <span className="text-navy">% per year</span>
                 </div>
@@ -545,20 +598,16 @@ export default function FireCalculator() {
               </div>
               {customWithdrawal && (
                 <div className="mt-3 flex items-center gap-2">
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    min={0.5}
-                    max={10}
-                    step={0.1}
-                    value={Number((withdrawalRate * 100).toFixed(1))}
-                    onChange={(e) =>
-                      setWithdrawalRate(
-                        Math.min(0.1, Math.max(0.005, (Number(e.target.value) || 0) / 100)),
-                      )
+                  <MoneyInput
+                    value={withdrawalRate}
+                    onChange={(v) =>
+                      setWithdrawalRate(Math.min(0.1, Math.max(0.005, v)))
                     }
-                    aria-label="Custom withdrawal rate, percent per year"
-                    className="w-32 rounded-lg border border-sage bg-white px-4 py-3 text-lg text-navy focus:border-emerald focus:outline-none"
+                    ariaLabel="Custom withdrawal rate, percent per year"
+                    toDisplay={(v) => Number((v * 100).toFixed(1))}
+                    fromDisplay={(v) => v / 100}
+                    className="relative w-32"
+                    inputClassName="w-32 rounded-lg border border-sage bg-white px-4 py-3 text-lg text-navy focus:border-emerald focus:outline-none"
                   />
                   <span className="text-navy">% per year</span>
                 </div>
@@ -865,6 +914,9 @@ export default function FireCalculator() {
               .
             </p>
           </div>
+
+          {/* Take your plan with you — export card, before the page Disclaimer */}
+          <ExportCard buildExport={buildFireExport} onClearAll={resetAll} />
         </section>
       )}
 

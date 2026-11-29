@@ -27,6 +27,11 @@ import {
   trackFreedomStepCompleted,
 } from "@/lib/analytics";
 import FreedomChart from "@/components/FreedomChart";
+import MoneyInput from "@/components/MoneyInput";
+import {
+  ExportCard,
+  type ExportSpec,
+} from "@/components/CalculatorExport";
 
 const DISCLAIMER =
   "This calculator provides illustrative estimates for educational purposes only. It does not constitute financial, investment, tax or legal advice.";
@@ -67,14 +72,12 @@ function MoneyField({
   value,
   onChange,
   hint,
-  step = 100,
 }: {
   id: string;
   label: string;
   value: number;
   onChange: (value: number) => void;
   hint?: string;
-  step?: number;
 }) {
   return (
     <div>
@@ -86,17 +89,11 @@ function MoneyField({
         <span aria-hidden="true" className="text-lg font-bold text-navy">
           S$
         </span>
-        <input
+        <MoneyInput
           id={id}
-          type="number"
-          inputMode="numeric"
-          min={0}
-          step={step}
           value={value}
-          onChange={(e) =>
-            onChange(Math.max(0, Number(e.target.value) || 0))
-          }
-          className={inputClass}
+          onChange={onChange}
+          ariaLabel={label}
         />
       </div>
     </div>
@@ -393,6 +390,106 @@ export default function FreedomCalculator() {
     setStep(next);
   }
 
+  // Clear all (ExportCard): reset every field to its default. The results
+  // recompute from the defaults; the user stays on the results step.
+  function resetAll() {
+    setCurrentAge(FREEDOM_DEFAULTS.currentAge);
+    setTargetFreedomAge(FREEDOM_DEFAULTS.targetFreedomAge);
+    setCountry("Singapore");
+    setMaritalStatus("Married / partnered");
+    setDependants(2);
+    setEmploymentStatus("Employed full-time");
+    setIncomePeriod("monthly");
+    setMonthlyTakeHome(FREEDOM_DEFAULTS.monthlyTakeHome);
+    setMonthlyOtherActive(FREEDOM_DEFAULTS.monthlyOtherActiveIncome);
+    setMonthlyDividends(FREEDOM_DEFAULTS.monthlyDividends);
+    setMonthlyInterest(FREEDOM_DEFAULTS.monthlyInterest);
+    setMonthlyRental(FREEDOM_DEFAULTS.monthlyRental);
+    setMonthlyBusiness(FREEDOM_DEFAULTS.monthlyBusiness);
+    setMonthlyOtherPassive(FREEDOM_DEFAULTS.monthlyOtherPassive);
+    setExpenseMode("known");
+    setKnownMonthly(FREEDOM_DEFAULTS.monthlyCurrentSpending);
+    setCategories(
+      Object.fromEntries(
+        EXPENSE_CATEGORIES.map((c) => [c.id, c.defaultMonthly]),
+      ),
+    );
+    setDesiredEdited(false);
+    setEssentialEdited(false);
+    setDesiredMonthly(FREEDOM_DEFAULTS.monthlyCurrentSpending);
+    setEssentialMonthly(FREEDOM_DEFAULTS.monthlyCurrentSpending);
+    setCash(FREEDOM_DEFAULTS.cash);
+    setInvestments(FREEDOM_DEFAULTS.investments);
+    setCpf(FREEDOM_DEFAULTS.cpf);
+    setPrimaryResidence(FREEDOM_DEFAULTS.primaryResidenceValue);
+    setInvestmentProperty(FREEDOM_DEFAULTS.investmentPropertyValue);
+    setOtherProperty(FREEDOM_DEFAULTS.otherPropertyValue);
+    setBusinessValue(FREEDOM_DEFAULTS.businessValue);
+    setOtherAssets(FREEDOM_DEFAULTS.otherAssets);
+    setMortgage(FREEDOM_DEFAULTS.mortgage);
+    setOtherLoans(FREEDOM_DEFAULTS.otherLoans);
+    setCreditCardDebt(FREEDOM_DEFAULTS.creditCardDebt);
+    setOtherLiabilities(FREEDOM_DEFAULTS.otherLiabilities);
+    setInflation(FREEDOM_DEFAULTS.inflation);
+    setReturnBefore(FREEDOM_DEFAULTS.returnBefore);
+    setReturnDuring(FREEDOM_DEFAULTS.returnDuring);
+    setLongevityAge(FREEDOM_DEFAULTS.longevityAge);
+    setPlanNoteShown(false);
+  }
+
+  // Export (built fresh on every click, so it always reflects the numbers
+  // on screen right now). Inputs, key results and assumptions, every
+  // figure comma-formatted; the shared module adds the brand header,
+  // title, date and disclaimer.
+  function buildFreedomExport(): ExportSpec {
+    const lines: string[] = [
+      `Your Freedom Score: ${results.score.total} / 100 — ${results.score.band.label}`,
+      `Freedom Number: ${formatSGD(results.freedomNumber)}`,
+      `Projected Freedom Age: ${
+        projectedAge !== null
+          ? `Age ${projectedAge}${freedomYear !== null ? ` · ${freedomYear}` : ""}`
+          : "Not reached by 100"
+      }`,
+      `Freedom Gap: ${
+        results.freedomGap > 0
+          ? `${formatSGD(results.freedomGap)} short`
+          : "Covered"
+      }`,
+      `Passive Income Coverage: ${Math.round(results.passiveCoverage * 100)}%`,
+      `Emergency Liquidity: ${
+        results.emergencyMonths === null
+          ? "—"
+          : `${results.emergencyMonths.toFixed(1)} months`
+      }`,
+      `Investable Assets: ${formatSGD(results.investableAssets)}`,
+      `Net Worth: ${formatSGD(results.netWorth)}`,
+      "",
+      "Your inputs:",
+      `- Age now: ${currentAge}; age you would like to be free: ${targetFreedomAge}`,
+      `- Country: ${country}; household: ${maritalStatus}; dependants: ${dependants}; employment: ${employmentStatus}`,
+      `- Monthly take-home income: ${formatSGD(monthlyTakeHome)}`,
+      `- Other active income: ${formatSGD(monthlyOtherActive)} a month`,
+      `- Passive income: dividends ${formatSGD(monthlyDividends)}, interest ${formatSGD(monthlyInterest)}, rental ${formatSGD(monthlyRental)}, business ${formatSGD(monthlyBusiness)}, other ${formatSGD(monthlyOtherPassive)} — ${formatSGD(monthlyPassive)} a month (${formatSGD(annualPassiveIncome)} a year)`,
+      `- Current monthly spending: ${formatSGD(monthlySpending)} a month (${formatSGD(annualCurrentSpending)} a year)${expenseMode === "estimate" ? " — estimated by category" : ""}`,
+      `- Desired spending after freedom: ${formatSGD(desiredMonthly)} a month`,
+      `- Essential monthly expenses: ${formatSGD(essentialMonthly)}`,
+      `- Cash: ${formatSGD(cash)}; investments: ${formatSGD(investments)}; CPF: ${formatSGD(cpf)}; other assets: ${formatSGD(otherAssets)}`,
+      `- Primary residence: ${formatSGD(primaryResidence)}; investment property: ${formatSGD(investmentProperty)}; other property: ${formatSGD(otherProperty)}; business value: ${formatSGD(businessValue)}`,
+      `- Mortgage: ${formatSGD(mortgage)}; other loans: ${formatSGD(otherLoans)}; credit card debt: ${formatSGD(creditCardDebt)}; other liabilities: ${formatSGD(otherLiabilities)}`,
+      `- Investable assets: ${formatSGD(results.investableAssets)}; total liabilities: ${formatSGD(results.totalLiabilities)}; net worth: ${formatSGD(results.netWorth)}`,
+      "",
+      "Your assumptions:",
+      `- Inflation ${formatPct(inflation)} a year; investment return ${formatPct(returnBefore)} a year before freedom, ${formatPct(returnDuring)} a year during freedom`,
+      `- Plan until age ${longevityAge}`,
+      `- You invest ${formatSGD(annualInvestment)} a year while working`,
+    ];
+    return {
+      title: "My Freedom Plan",
+      filename: "My Freedom Plan — MyMoneyDecoder.txt",
+      lines,
+    };
+  }
+
   const stepNumber = step === "results" ? 7 : step;
   const projectedAge = results.projectedFreedomAge;
   const freedomYear =
@@ -663,7 +760,6 @@ export default function FreedomCalculator() {
               value={incomeDisplay(monthlyTakeHome)}
               onChange={(v) => setMonthlyTakeHome(incomeFromDisplay(v))}
               hint="After tax and CPF."
-              step={100}
             />
             <MoneyField
               id="other-active"
@@ -671,7 +767,6 @@ export default function FreedomCalculator() {
               value={incomeDisplay(monthlyOtherActive)}
               onChange={(v) => setMonthlyOtherActive(incomeFromDisplay(v))}
               hint="Side income, bonuses averaged out, or anything else active."
-              step={100}
             />
             <div>
               <p className={labelClass}>Passive / recurring income</p>
@@ -781,17 +876,10 @@ export default function FreedomCalculator() {
                   <span aria-hidden="true" className="text-lg font-bold text-navy">
                     S$
                   </span>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    step={100}
+                  <MoneyInput
                     value={knownMonthly}
-                    onChange={(e) =>
-                      setKnownMonthly(Math.max(0, Number(e.target.value) || 0))
-                    }
-                    aria-label="Current monthly household spending, S$"
-                    className={inputClass}
+                    onChange={(v) => setKnownMonthly(v)}
+                    ariaLabel="Current monthly household spending, S$"
                   />
                 </div>
               </div>
@@ -839,20 +927,13 @@ export default function FreedomCalculator() {
                 <span aria-hidden="true" className="text-lg font-bold text-navy">
                   S$
                 </span>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  step={100}
+                <MoneyInput
                   value={desiredMonthly}
-                  onChange={(e) => {
+                  onChange={(v) => {
                     setDesiredEdited(true);
-                    setDesiredMonthly(
-                      Math.max(0, Number(e.target.value) || 0),
-                    );
+                    setDesiredMonthly(v);
                   }}
-                  aria-label="Expected monthly spending after financial freedom, S$"
-                  className={inputClass}
+                  ariaLabel="Expected monthly spending after financial freedom, S$"
                 />
               </div>
             </div>
@@ -865,7 +946,6 @@ export default function FreedomCalculator() {
                 setEssentialMonthly(v);
               }}
               hint="The must-pay part of your spending — housing, food, insurance and the like. Used to work out how many months your cash would cover."
-              step={100}
             />
             {annualCurrentSpending >
               annualActiveIncome + annualPassiveIncome && (
@@ -900,7 +980,6 @@ export default function FreedomCalculator() {
                   label="Cash"
                   value={cash}
                   onChange={setCash}
-                  step={1000}
                 />
                 <MoneyField
                   id="investments"
@@ -908,21 +987,18 @@ export default function FreedomCalculator() {
                   value={investments}
                   onChange={setInvestments}
                   hint="Singapore shares, overseas shares, ETFs, REITs, bonds and unit trusts combined."
-                  step={1000}
                 />
                 <MoneyField
                   id="cpf"
                   label="CPF"
                   value={cpf}
                   onChange={setCpf}
-                  step={1000}
                 />
                 <MoneyField
                   id="other-assets"
                   label="Other investments & assets"
                   value={otherAssets}
                   onChange={setOtherAssets}
-                  step={1000}
                 />
               </div>
             </div>
@@ -938,28 +1014,24 @@ export default function FreedomCalculator() {
                   label="Primary residence value"
                   value={primaryResidence}
                   onChange={setPrimaryResidence}
-                  step={1000}
                 />
                 <MoneyField
                   id="investment-property"
                   label="Investment property value"
                   value={investmentProperty}
                   onChange={setInvestmentProperty}
-                  step={1000}
                 />
                 <MoneyField
                   id="other-property"
                   label="Other property"
                   value={otherProperty}
                   onChange={setOtherProperty}
-                  step={1000}
                 />
                 <MoneyField
                   id="business-value"
                   label="Business value"
                   value={businessValue}
                   onChange={setBusinessValue}
-                  step={1000}
                 />
               </div>
             </div>
@@ -971,28 +1043,24 @@ export default function FreedomCalculator() {
                   label="Mortgage outstanding"
                   value={mortgage}
                   onChange={setMortgage}
-                  step={1000}
                 />
                 <MoneyField
                   id="other-loans"
                   label="Other loans"
                   value={otherLoans}
                   onChange={setOtherLoans}
-                  step={1000}
                 />
                 <MoneyField
                   id="credit-card"
                   label="Credit card / revolving debt"
                   value={creditCardDebt}
                   onChange={setCreditCardDebt}
-                  step={1000}
                 />
                 <MoneyField
                   id="other-liabilities"
                   label="Other liabilities"
                   value={otherLiabilities}
                   onChange={setOtherLiabilities}
-                  step={1000}
                 />
               </div>
             </div>
@@ -1514,6 +1582,12 @@ export default function FreedomCalculator() {
               </p>
             )}
           </div>
+
+          {/* Take your plan with you — export card, before the page Disclaimer */}
+          <ExportCard
+            buildExport={buildFreedomExport}
+            onClearAll={resetAll}
+          />
         </section>
       )}
 
