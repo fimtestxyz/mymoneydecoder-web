@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/styles.css", "destination": "https://mymoneydecoder-calculators.vercel.app/styles.css" },
+    { "source": "/calculators.js", "destination": "https://mymoneydecoder-calculators.vercel.app/calculators.js" },
+    { "source": "/app.js", "destination": "https://mymoneydecoder-calculators.vercel.app/app.js" },
     { "source": "/tools", "destination": "https://mymoneydecoder-calculators.vercel.app/" },
     { "source": "/tools/", "destination": "https://mymoneydecoder-calculators.vercel.app/" },
     { "source": "/tools/index.html", "destination": "https://mymoneydecoder-calculators.vercel.app/index.html" },
