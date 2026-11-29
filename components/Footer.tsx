@@ -33,7 +33,10 @@ export default function Footer() {
               affluent professionals and high-net-worth individuals in
               Singapore.
             </p>
-            <SocialIcons />
+            {/* Footer shows only Yumi's personal Instagram (@yumi.moneydecoder,
+                linked below) — the publication account is excluded here but
+                stays in content/socials.json and the JSON-LD sameAs list. */}
+            <SocialIcons exclude={["instagram"]} />
             <p className="mt-4 text-sm">
               <a
                 href={FOUNDER_INSTAGRAM_URL}

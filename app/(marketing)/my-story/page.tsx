@@ -135,7 +135,7 @@ export default function MyStoryPage() {
             Calculate Your Freedom Score →
           </Link>
           <Link
-            href="/wealth-building"
+            href="/articles"
             className="rounded-full border border-sage bg-white px-7 py-3.5 text-center font-display text-base font-bold text-navy transition-colors hover:border-emerald hover:text-emerald"
           >
             Start reading

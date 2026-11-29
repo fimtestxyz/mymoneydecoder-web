@@ -123,6 +123,14 @@ export default async function ArticlePage({
           <time dateTime={article.updatedAt}>
             {formatDate(article.updatedAt)}
           </time>
+          {article.lastReviewed && (
+            <>
+              {" · Last reviewed "}
+              <time dateTime={article.lastReviewed}>
+                {formatDate(article.lastReviewed)}
+              </time>
+            </>
+          )}
           {" · "}
           {article.readingTimeMinutes} min read
         </p>
@@ -136,6 +144,27 @@ export default async function ArticlePage({
           enters the viewport (40ms stagger when several enter together);
           h2 titles wipe in left to right instead. Same reveal system as
           the rest of the site; MDX itself is untouched. */}
+      {/* Key takeaways — only on longer articles that carry them in
+          frontmatter; the bullets summarise the article's own content. */}
+      {article.takeaways && article.takeaways.length > 0 && (
+        <section
+          aria-labelledby="key-takeaways"
+          className="mt-10 rounded-2xl border border-sage bg-ivory px-6 py-6 sm:px-8"
+        >
+          <h2
+            id="key-takeaways"
+            className="font-display text-xl font-extrabold text-navy"
+          >
+            Key takeaways
+          </h2>
+          <ul className="mt-4 list-disc space-y-2.5 pl-5 leading-relaxed text-slate">
+            {article.takeaways.map((takeaway) => (
+              <li key={takeaway}>{takeaway}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <RevealGroup className="mdx-content mt-10">
         <MDXRemote
           source={article.content}

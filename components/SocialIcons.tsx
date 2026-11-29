@@ -79,10 +79,20 @@ export function configuredSocials(): { key: SocialKey; label: string; url: strin
   }));
 }
 
-export default function SocialIcons() {
+export default function SocialIcons({
+  exclude = [],
+}: {
+  /** Platform keys to hide — the footer passes ["instagram"] so it shows
+      only Yumi's personal account (@yumi.moneydecoder, a text link in
+      Footer). The publication account stays in socials.json and in the
+      JSON-LD sameAs list. */
+  exclude?: SocialKey[];
+}) {
   // Unique gradient id per render, so two footers on one page never clash.
   const gradientId = useId();
-  const profiles = configuredSocials();
+  const profiles = configuredSocials().filter(
+    (profile) => !exclude.includes(profile.key),
+  );
   if (profiles.length === 0) return null;
 
   return (

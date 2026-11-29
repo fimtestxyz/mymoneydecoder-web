@@ -11,6 +11,10 @@ export type ArticleFrontmatter = {
   tags: string[];
   publishedAt: string;
   updatedAt: string;
+  /** Date the article's facts were last checked (CPF articles). Shown on the page when present. */
+  lastReviewed?: string;
+  /** 3–5 takeaway bullets, shown in a box near the top of longer articles. */
+  takeaways?: string[];
   author: string;
   heroImage: string;
   ogImage: string;

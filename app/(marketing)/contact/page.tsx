@@ -1,5 +1,7 @@
+import ContactForm from "@/components/ContactForm";
 import Newsletter from "@/components/Newsletter";
 import {
+  CONTACT_EMAIL,
   FOUNDER_INSTAGRAM_HANDLE,
   FOUNDER_INSTAGRAM_URL,
   SITE_URL,
@@ -9,7 +11,7 @@ import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Contact",
   description:
-    "How to reach MyMoneyDecoder: follow the founder on Instagram, or join the newsletter for weekly wealth insights.",
+    "How to reach MyMoneyDecoder: email us, follow the founder on Instagram, or join the newsletter for weekly wealth insights.",
   path: "/contact",
 });
 
@@ -40,9 +42,25 @@ export default function ContactPage() {
 
         <div className="mdx-content mt-10">
           <p>
-            Questions, corrections and conversation are welcome. The
-            fastest way to reach Yumi is on Instagram — and the newsletter
-            is the best place to follow along week by week.
+            Questions, corrections and conversation are welcome — by email
+            or on Instagram — and the newsletter is the best place to
+            follow along week by week.
+          </p>
+
+          <h2>Email</h2>
+          <p>
+            Email us at{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> — or
+            write below and your email app will open with the message
+            ready to send.
+          </p>
+          <p>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="inline-block rounded-full bg-gold px-6 py-3 font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
+            >
+              Email us →
+            </a>
           </p>
 
           <h2>Instagram</h2>
@@ -58,13 +76,9 @@ export default function ContactPage() {
             — founder updates and short money notes — or send a direct
             message there.
           </p>
-
-          <h2>Email</h2>
-          <p>
-            A contact email address is coming soon. Until then, Instagram
-            is the way to reach us.
-          </p>
         </div>
+
+        <ContactForm />
       </div>
       <Newsletter source="contact" />
     </>

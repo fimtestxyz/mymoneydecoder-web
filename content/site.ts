@@ -261,6 +261,9 @@ export const FOUNDER_INSTAGRAM_URL =
   "https://www.instagram.com/yumi.moneydecoder";
 export const FOUNDER_INSTAGRAM_HANDLE = "@yumi.moneydecoder";
 
+/** Contact email for the site — shown on /contact as a mailto link. */
+export const CONTACT_EMAIL = "mymoneydecoder@gmail.com";
+
 export const PILLAR_INTROS: Record<PillarSlug, { title: string; intro: string }> = {
   "wealth-foundations": {
     title: "Wealth Foundations",

@@ -3,58 +3,58 @@
   "redirects": [
     {
       "destination": "/tools",
-      "permanent": true,
-      "source": "/index.html"
+      "source": "/index.html",
+      "statusCode": 301
     },
     {
       "destination": "/tools/assessment",
-      "permanent": true,
-      "source": "/assessment.html"
+      "source": "/assessment.html",
+      "statusCode": 301
     },
     {
       "destination": "/tools/fire",
-      "permanent": true,
-      "source": "/fire.html"
+      "source": "/fire.html",
+      "statusCode": 301
     },
     {
       "destination": "/tools/passive-income",
-      "permanent": true,
-      "source": "/passive-income.html"
+      "source": "/passive-income.html",
+      "statusCode": 301
     },
     {
       "destination": "/tools/net-worth",
-      "permanent": true,
-      "source": "/net-worth.html"
+      "source": "/net-worth.html",
+      "statusCode": 301
     },
     {
       "destination": "/tools/report",
-      "permanent": true,
-      "source": "/report.html"
+      "source": "/report.html",
+      "statusCode": 301
     },
     {
       "destination": "/tools/assessment",
-      "permanent": true,
-      "source": "/tools/assessment.html"
+      "source": "/tools/assessment.html",
+      "statusCode": 301
     },
     {
       "destination": "/tools/fire",
-      "permanent": true,
-      "source": "/tools/fire.html"
+      "source": "/tools/fire.html",
+      "statusCode": 301
     },
     {
       "destination": "/tools/passive-income",
-      "permanent": true,
-      "source": "/tools/passive-income.html"
+      "source": "/tools/passive-income.html",
+      "statusCode": 301
     },
     {
       "destination": "/tools/net-worth",
-      "permanent": true,
-      "source": "/tools/net-worth.html"
+      "source": "/tools/net-worth.html",
+      "statusCode": 301
     },
     {
       "destination": "/tools/report",
-      "permanent": true,
-      "source": "/tools/report.html"
+      "source": "/tools/report.html",
+      "statusCode": 301
     }
   ],
   "rewrites": [

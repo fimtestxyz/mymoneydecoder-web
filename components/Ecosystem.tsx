@@ -2,7 +2,16 @@ import Link from "next/link";
 import { ECOSYSTEM_TOOLS } from "@/content/site";
 import Reveal from "@/components/Reveal";
 
+/**
+ * The platform section on the homepage. Only live tools get tiles; the
+ * tools still on the roadmap collapse into a single "On the roadmap"
+ * line below the grid — no "Coming soon" badges, no empty tiles.
+ */
 export default function Ecosystem() {
+  const liveTools = ECOSYSTEM_TOOLS.filter((tool) => tool.status === "live");
+  const roadmapTools = ECOSYSTEM_TOOLS.filter(
+    (tool) => tool.status !== "live",
+  );
   return (
     <section aria-labelledby="ecosystem-heading" className="bg-navy text-ivory">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
@@ -25,17 +34,13 @@ export default function Ecosystem() {
 
         <Reveal className="mt-12">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {ECOSYSTEM_TOOLS.map((tool) => (
+            {liveTools.map((tool) => (
               <article
                 key={tool.title}
                 className="flex flex-col rounded-xl border border-ivory/15 bg-ivory/5 p-6 transition-colors duration-300 hover:border-gold/50"
               >
-                <p
-                  className={`text-xs font-bold uppercase tracking-[0.2em] ${
-                    tool.status === "live" ? "text-emerald" : "text-gold"
-                  }`}
-                >
-                  {tool.status === "live" ? "Live" : "Coming soon"}
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+                  Live
                 </p>
                 <h3 className="mt-3 font-display text-xl font-bold text-ivory">
                   {tool.title}
@@ -50,11 +55,7 @@ export default function Ecosystem() {
                   >
                     Open →
                   </Link>
-                ) : (
-                  <p className="mt-4 text-sm font-medium text-ivory/50">
-                    In development
-                  </p>
-                )}
+                ) : null}
               </article>
             ))}
             <article className="flex flex-col justify-between rounded-xl border border-gold/60 bg-gold/10 p-6">
@@ -78,6 +79,14 @@ export default function Ecosystem() {
               </Link>
             </article>
           </div>
+          {roadmapTools.length > 0 && (
+            <p className="mt-8 text-center text-sm leading-relaxed text-ivory/70">
+              On the roadmap:{" "}
+              <span className="font-semibold text-ivory">
+                {roadmapTools.map((tool) => tool.title).join(" · ")}
+              </span>
+            </p>
+          )}
         </Reveal>
       </div>
     </section>
