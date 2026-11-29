@@ -30,8 +30,11 @@ function prefersReducedMotion(): boolean {
  * immediately.
  *
  * `delay` staggers this reveal behind a sibling (e.g. a heading wipe).
- * `variant="wipe"` swaps the rise for a left-to-right clip-path wipe
+ * `variant="wipe"` swaps the rise for a left-to-right slide
  * (section titles) — same once-only trigger, same reduced-motion rule.
+ * It is a transform slide, NOT a clip-path wipe: a fully clipped
+ * element never intersects, so IntersectionObserver would never fire
+ * and the heading would stay invisible (see globals.css).
  */
 export default function Reveal({
   children,

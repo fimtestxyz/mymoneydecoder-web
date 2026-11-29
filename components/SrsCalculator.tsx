@@ -161,7 +161,7 @@ export default function SrsCalculator() {
       <div className="bg-navy px-6 py-5 text-ivory sm:px-8">
         <h3
           id="srs-calculator-heading"
-          className="font-display text-2xl font-extrabold"
+          className="font-display text-2xl font-extrabold text-ivory"
         >
           Should I Max Out My SRS?
         </h3>

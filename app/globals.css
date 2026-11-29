@@ -209,19 +209,27 @@ body {
 }
 
 /* Heading wipe — section titles reveal left to right (350ms) instead of
-   rising. Same once-only trigger and reduced-motion rule as .reveal. */
+   rising. Same once-only trigger and reduced-motion rule as .reveal.
+   Implemented as a small horizontal slide, NOT a clip-path wipe:
+   clip-path: inset(0 100% 0 0) clips the element to zero width, and
+   IntersectionObserver clips the intersection rect by the target's own
+   clip-path — so a fully clipped element never intersects, the observer
+   never fires, is-visible is never added, and the heading stays at
+   opacity 0 forever. That hid every MDX h2 on every article page
+   (RevealGroup gives H2s this class). A transform does not zero the
+   intersection, so the observer fires normally. */
 .reveal-wipe {
   opacity: 0;
-  clip-path: inset(0 100% 0 0);
+  transform: translateX(-16px);
   transition:
     opacity 350ms ease,
-    clip-path 350ms ease-out;
+    transform 350ms ease-out;
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 .reveal-wipe.is-visible {
   opacity: 1;
-  clip-path: inset(0 0 0 0);
+  transform: none;
 }
 
 /* Reading progress — thin gold bar pinned to the top of the viewport.
@@ -317,7 +325,7 @@ body {
   }
   .reveal-wipe {
     opacity: 1;
-    clip-path: inset(0 0 0 0);
+    transform: none;
     transition: none;
   }
   .chart-line {

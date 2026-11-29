@@ -11,7 +11,7 @@ export default function SrsClosing() {
         id="srs-closing-heading"
         className="font-display text-2xl font-extrabold leading-tight text-navy"
       >
-        Decode Your Own Financial Freedom
+        Don&rsquo;t Max Out SRS Just Because You Can
       </h2>
       <p className="mt-4 leading-relaxed text-slate">
         Financial freedom isn&rsquo;t about squeezing every possible dollar
@@ -22,6 +22,9 @@ export default function SrsClosing() {
       <p className="mt-3 leading-relaxed text-slate">
         That&rsquo;s the difference between managing money and designing
         freedom.
+      </p>
+      <p className="mt-6 font-display text-lg font-extrabold leading-snug text-navy">
+        Decode Your Own Financial Freedom
       </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <Link

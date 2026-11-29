@@ -108,7 +108,7 @@ export default function MyStoryPage() {
         >
           <h2
             id="follow-founder-heading"
-            className="font-display text-2xl font-extrabold leading-tight"
+            className="font-display text-2xl font-extrabold leading-tight text-ivory"
           >
             Follow the founder
           </h2>

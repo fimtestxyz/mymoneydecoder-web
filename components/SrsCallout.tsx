@@ -18,7 +18,7 @@ export default function SrsCallout() {
       </p>
       <h2
         id="srs-callout-heading"
-        className="mt-4 font-display text-2xl font-extrabold leading-tight"
+        className="mt-4 font-display text-2xl font-extrabold leading-tight text-ivory"
       >
         Before You Max Out Your SRS…
       </h2>

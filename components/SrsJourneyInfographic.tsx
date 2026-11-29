@@ -36,7 +36,7 @@ export default function SrsJourneyInfographic() {
     >
       <h2
         id="srs-journey-heading"
-        className="font-display text-2xl font-extrabold leading-tight sm:text-3xl"
+        className="font-display text-2xl font-extrabold leading-tight text-ivory sm:text-3xl"
       >
         SRS Is More Than a Tax Decision
       </h2>

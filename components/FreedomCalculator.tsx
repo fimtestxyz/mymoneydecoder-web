@@ -1648,7 +1648,7 @@ export default function FreedomCalculator() {
 
           {/* Lead-gen CTA */}
           <div className="mt-4 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
-            <h3 className="font-display text-xl font-extrabold">
+            <h3 className="font-display text-xl font-extrabold text-ivory">
               Want to turn your Freedom Score into a plan?
             </h3>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
