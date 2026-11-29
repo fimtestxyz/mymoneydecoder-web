@@ -6,7 +6,7 @@
 
 - [Home](https://mymoneydecoder.com/)
 - [Wealth Foundations](https://mymoneydecoder.com/wealth-foundations) — The starting point: cash flow, emergency funds, CPF and the numbers every plan stands on.
-- [Wealth Building](https://mymoneydecoder.com/wealth-intelligence) — Grow and compound wealth through informed financial decisions.
+- [Wealth Building](https://mymoneydecoder.com/wealth-building) — How wealth grows: earning, saving, investing and compounding — the engine, explained from first principles.
 - [FIRE & Freedom](https://mymoneydecoder.com/fire-and-freedom) — Explore FIRE, Fat FIRE and the freedom to choose.
 - [Wealth Optimisation](https://mymoneydecoder.com/wealth-optimisation) — Understand portfolios, asset allocation and wealth efficiency.
 - [Wealth Preservation](https://mymoneydecoder.com/wealth-preservation) — Think about protecting wealth and planning for generations.
@@ -20,6 +20,7 @@
 
 ## Articles
 
+- [Should You Max Out Your SRS in 2026?](https://mymoneydecoder.com/articles/srs-singapore-2026) — FIRE & Freedom, published 2026-11-29, updated 2026-11-29
 - [Why Fat FIRE Is Really About Lifestyle Design](https://mymoneydecoder.com/articles/why-fat-fire-is-about-lifestyle-design) — FIRE & Freedom, published 2026-11-25, updated 2026-11-25
 - [When You Have Enough Money, What Are You Actually Optimising For?](https://mymoneydecoder.com/articles/when-you-have-enough-money-what-are-you-optimising-for) — Wealth Optimisation, published 2026-11-25, updated 2026-11-25
 - [What I Learned About Wealth After 20 Years in Banking](https://mymoneydecoder.com/articles/what-i-learned-about-wealth-after-20-years-in-banking) — Wealth Foundations, published 2026-11-25, updated 2026-11-25
