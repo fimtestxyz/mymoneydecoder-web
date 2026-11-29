@@ -1269,7 +1269,7 @@ export default function FreedomCalculator() {
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
                 <AnimatedNumber
                   value={results.freedomNumber}
-                  format={formatSGD}
+                  format="sgd"
                   easing="spring"
                   duration={600}
                   startOnView={false}
@@ -1317,7 +1317,7 @@ export default function FreedomCalculator() {
                   <>
                     <AnimatedNumber
                       value={results.freedomGap}
-                      format={formatSGD}
+                      format="sgd"
                       easing="spring"
                       duration={600}
                       startOnView={false}
@@ -1346,7 +1346,7 @@ export default function FreedomCalculator() {
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
                 <AnimatedNumber
                   value={Math.round(results.passiveCoverage * 100)}
-                  format={(n) => `${Math.round(n)}%`}
+                  format="percent"
                   easing="spring"
                   duration={600}
                   startOnView={false}
@@ -1369,7 +1369,7 @@ export default function FreedomCalculator() {
                 ) : (
                   <AnimatedNumber
                     value={results.emergencyMonths}
-                    format={(n) => `${n.toFixed(1)} months`}
+                    format="months"
                     easing="spring"
                     duration={600}
                     startOnView={false}
@@ -1392,7 +1392,7 @@ export default function FreedomCalculator() {
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
                 <AnimatedNumber
                   value={results.investableAssets}
-                  format={formatSGD}
+                  format="sgd"
                   easing="spring"
                   duration={600}
                   startOnView={false}
@@ -1411,7 +1411,7 @@ export default function FreedomCalculator() {
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
                 <AnimatedNumber
                   value={results.netWorth}
-                  format={formatSGD}
+                  format="sgd"
                   easing="spring"
                   duration={600}
                   startOnView={false}

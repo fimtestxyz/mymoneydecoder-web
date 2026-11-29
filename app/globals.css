@@ -2,8 +2,22 @@
 @config "../tailwind.config.ts";
 
 /* Brand tokens are defined once in lib/tokens.ts and exposed to Tailwind
-   through tailwind.config.ts. The @theme variables below are the generated
-   --color-* tokens; components reference them only via Tailwind classes. */
+   through tailwind.config.ts (utilities only). Tailwind v4 with @config
+   does NOT emit --color-* CSS variables, so every var(--color-*) reference
+   in raw CSS and SVG attributes (chart strokes, body, headings, slider
+   thumbs, reading progress) resolved to nothing and those paints went
+   invisible — the Freedom chart lines never rendered in production.
+   This :root block defines the variables for real; values MUST match
+   lib/tokens.ts exactly. Plain :root (not @theme) so the variables can
+   never be tree-shaken away. */
+:root {
+  --color-navy: #10233E;
+  --color-emerald: #18865B;
+  --color-ivory: #F7F6F1;
+  --color-sage: #DCE9E1;
+  --color-gold: #C5A66A;
+  --color-slate: #334155;
+}
 
 body {
   background-color: var(--color-ivory);

@@ -92,6 +92,32 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
+ * Serializable format keys — the `format` prop must stay a plain string,
+ * because server components (Hero) render AnimatedNumber and React Server
+ * Components forbid passing functions to client components. An inline
+ * `format={(n) => ...}` arrow in Hero broke the Vercel build while
+ * prerendering "/" (RSC serialization error), so formatting resolves
+ * inside this client component instead.
+ */
+export type NumberFormat = "plain" | "sgd" | "percent" | "percent1" | "months";
+
+export function formatNumber(format: NumberFormat, n: number): string {
+  switch (format) {
+    case "sgd":
+      return `S$${Math.round(n).toLocaleString("en-SG")}`;
+    case "percent":
+      return `${Math.round(n)}%`;
+    case "percent1":
+      return `${n.toFixed(1)}%`;
+    case "months":
+      return `${n.toFixed(1)} months`;
+    case "plain":
+    default:
+      return String(Math.round(n));
+  }
+}
+
+/**
  * A number that arrives instead of snapping.
  *
  * - Server render (and no-JS) shows the final value, so the figure is
@@ -109,14 +135,14 @@ function prefersReducedMotion(): boolean {
  */
 export default function AnimatedNumber({
   value,
-  format = (n: number) => String(Math.round(n)),
+  format = "plain",
   duration = 750,
   easing = "ease-out",
   startOnView = true,
   className,
 }: {
   value: number;
-  format?: (n: number) => string;
+  format?: NumberFormat;
   duration?: number;
   easing?: "ease-out" | "spring";
   startOnView?: boolean;
@@ -272,7 +298,7 @@ export default function AnimatedNumber({
 
   return (
     <span ref={ref} className={className}>
-      {format(displayed)}
+      {formatNumber(format, displayed)}
     </span>
   );
 }

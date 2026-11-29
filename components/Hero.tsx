@@ -75,9 +75,7 @@ export default function Hero() {
                 <strong className="text-navy">
                   <AnimatedNumber
                     value={1500000}
-                    format={(n) =>
-                      `S$${Math.round(n).toLocaleString("en-SG")}`
-                    }
+                    format="sgd"
                     className="animated-number"
                   />
                 </strong>{" "}

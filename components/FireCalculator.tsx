@@ -680,7 +680,7 @@ export default function FireCalculator() {
             <p className="mt-3 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
               <AnimatedNumber
                 value={results.number}
-                format={formatSGD}
+                format="sgd"
                 easing="spring"
                 duration={600}
                 startOnView={false}
@@ -732,7 +732,7 @@ export default function FireCalculator() {
                   <>
                     <AnimatedNumber
                       value={results.gap}
-                      format={formatSGD}
+                      format="sgd"
                       easing="spring"
                       duration={600}
                       startOnView={false}
@@ -757,7 +757,7 @@ export default function FireCalculator() {
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
                 <AnimatedNumber
                   value={results.funded}
-                  format={(n) => `${n.toFixed(1)}%`}
+                  format="percent1"
                   easing="spring"
                   duration={600}
                   startOnView={false}
