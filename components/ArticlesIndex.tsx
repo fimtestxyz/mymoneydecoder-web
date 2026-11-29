@@ -14,12 +14,21 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
   const [query, setQuery] = useState("");
   const [pillar, setPillar] = useState<PillarSlug | "all">("all");
   const [tag, setTag] = useState<string>("all");
+  const [tagsExpanded, setTagsExpanded] = useState(false);
 
   const allTags = useMemo(() => {
     const tags = new Set<string>();
     articles.forEach((article) => article.tags.forEach((t) => tags.add(t)));
     return [...tags].sort();
   }, [articles]);
+
+  // Too many label chips crowd the index — show the first few, with a
+  // "More topics" / "Fewer topics" toggle for the rest. "All labels" is
+  // always visible and is not counted in the six.
+  const COLLAPSED_TAG_COUNT = 6;
+  const visibleTags = tagsExpanded
+    ? allTags
+    : allTags.slice(0, COLLAPSED_TAG_COUNT);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -75,7 +84,7 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
           <button type="button" onClick={() => setTag("all")} className={chip(tag === "all")} aria-pressed={tag === "all"}>
             All labels
           </button>
-          {allTags.map((t) => (
+          {visibleTags.map((t) => (
             <button
               key={t}
               type="button"
@@ -86,6 +95,16 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
               {t}
             </button>
           ))}
+          {allTags.length > COLLAPSED_TAG_COUNT && (
+            <button
+              type="button"
+              onClick={() => setTagsExpanded((expanded) => !expanded)}
+              aria-expanded={tagsExpanded}
+              className="rounded-full px-3 py-1 text-sm font-semibold text-emerald hover:underline"
+            >
+              {tagsExpanded ? "Fewer topics" : "More topics"}
+            </button>
+          )}
         </div>
       )}
 
