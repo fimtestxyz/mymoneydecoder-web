@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import AnimatedNumber from "@/components/AnimatedNumber";
 import { PILLARS, TAGLINE } from "@/content/site";
 
 export default function Hero() {
@@ -66,12 +67,24 @@ export default function Hero() {
                 Freedom Score · Example
               </p>
               <p className="mt-2 font-display text-4xl font-extrabold leading-none">
-                72<span className="text-xl text-slate">/100</span>
+                <AnimatedNumber value={72} className="animated-number" />
+                <span className="text-xl text-slate">/100</span>
               </p>
               <p className="mt-3 text-sm leading-relaxed text-slate">
                 Freedom Number{" "}
-                <strong className="text-navy">S$1,500,000</strong> · Freedom
-                Age <strong className="text-navy">48</strong>
+                <strong className="text-navy">
+                  <AnimatedNumber
+                    value={1500000}
+                    format={(n) =>
+                      `S$${Math.round(n).toLocaleString("en-SG")}`
+                    }
+                    className="animated-number"
+                  />
+                </strong>{" "}
+                · Freedom Age{" "}
+                <strong className="text-navy">
+                  <AnimatedNumber value={48} className="animated-number" />
+                </strong>
               </p>
               <p className="mt-1 text-xs leading-relaxed text-slate/80">
                 Example — S$60,000 annual spending, Traditional FIRE.

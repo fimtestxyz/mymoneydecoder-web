@@ -887,7 +887,7 @@ export function ExportCard({
         <button
           type="button"
           onClick={handleDownload}
-          className="rounded-full bg-gold px-7 py-3 font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
+          className="rounded-full bg-gold px-7 py-3 font-display text-base font-bold text-navy pressable hover:bg-gold/85"
         >
           <DownloadIcon className="mr-2 inline-block align-[-3px]" />
           Download summary
@@ -895,7 +895,7 @@ export function ExportCard({
         <button
           type="button"
           onClick={handleCopy}
-          className="rounded-full border border-sage bg-white px-7 py-3 font-display text-base font-bold text-navy transition-colors hover:border-navy"
+          className="rounded-full border border-sage bg-white px-7 py-3 font-display text-base font-bold text-navy pressable hover:border-navy"
         >
           <CopyIcon className="mr-2 inline-block align-[-3px]" />
           Copy summary
@@ -903,7 +903,7 @@ export function ExportCard({
         <button
           type="button"
           onClick={handleDownloadPng}
-          className="rounded-full border border-sage bg-white px-7 py-3 font-display text-base font-bold text-navy transition-colors hover:border-navy"
+          className="rounded-full border border-sage bg-white px-7 py-3 font-display text-base font-bold text-navy pressable hover:border-navy"
         >
           <ImageIcon className="mr-2 inline-block align-[-3px]" />
           Download PNG
@@ -912,7 +912,7 @@ export function ExportCard({
           type="button"
           onClick={handleClearAll}
           title="Reset this calculator to its defaults"
-          className="rounded-full border border-sage/60 bg-transparent px-7 py-3 font-display text-base font-bold text-slate transition-colors hover:border-slate hover:text-navy"
+          className="rounded-full border border-sage/60 bg-transparent px-7 py-3 font-display text-base font-bold text-slate pressable hover:border-slate hover:text-navy"
         >
           <ResetIcon className="mr-2 inline-block align-[-3px]" />
           Clear all

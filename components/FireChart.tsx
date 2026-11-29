@@ -1,4 +1,12 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { YearPoint } from "@/lib/fire-calculator";
+
+// Isomorphic layout effect: arming the draw-in before paint, so the
+// line is never flashed fully drawn and then hidden.
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function formatCompact(value: number): string {
   if (value >= 1_000_000) return `S$${(value / 1_000_000).toFixed(1)}m`;
@@ -58,8 +66,42 @@ export default function FireChart({
     ]),
   ).sort((a, b) => a - b);
 
+  // Draw-in: the main projection line draws itself once when the chart
+  // enters the viewport (~800ms, CSS). The line starts fully visible
+  // (no dash) and is only hidden once this effect arms it — so no-JS,
+  // reduced-motion and old browsers all still see the complete chart.
+  // Grid, dashed Freedom-Number line, markers and labels stay static.
+  const figureRef = useRef<HTMLElement>(null);
+  const [armed, setArmed] = useState(false);
+  const [drawn, setDrawn] = useState(false);
+
+  useIsomorphicLayoutEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    if (typeof IntersectionObserver === "undefined") return;
+    const el = figureRef.current;
+    if (!el) return;
+    setArmed(true);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setDrawn(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <figure className="mt-4">
+    <figure ref={figureRef} className="mt-4">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
@@ -126,7 +168,7 @@ export default function FireChart({
           />
         )}
         {/* Portfolio line */}
-        <path d={line} fill="none" stroke="#18865B" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d={line} fill="none" stroke="#18865B" strokeWidth="2.5" strokeLinejoin="round" pathLength={1} className={armed ? (drawn ? "chart-line is-drawn" : "chart-line") : undefined} />
         {/* Current age dot */}
         <circle cx={x(currentAge)} cy={y(series[0]?.portfolio ?? 0)} r="5" fill="#10233E" stroke="#F7F6F1" strokeWidth="2" />
         {/* FIRE age dot */}

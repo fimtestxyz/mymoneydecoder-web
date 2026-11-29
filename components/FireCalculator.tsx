@@ -22,6 +22,7 @@ import {
   type FireInputs,
 } from "@/lib/fire-calculator";
 import { trackCalculatorCompleted, trackCalculatorOpened } from "@/lib/analytics";
+import AnimatedNumber from "@/components/AnimatedNumber";
 import FireChart from "@/components/FireChart";
 import MoneyInput from "@/components/MoneyInput";
 import {
@@ -72,6 +73,8 @@ function ageDeltaText(base: number | null, next: number | null): string {
 
 export default function FireCalculator() {
   const [step, setStep] = useState<Step>(1);
+  // The results shimmer plays once, the first time the results appear.
+  const [resultsShimmerDone, setResultsShimmerDone] = useState(false);
   const [currentAge, setCurrentAge] = useState<number>(FIRE_DEFAULTS.currentAge);
   const [targetFireAge, setTargetFireAge] = useState<number>(
     FIRE_DEFAULTS.targetFireAge,
@@ -197,6 +200,13 @@ export default function FireCalculator() {
       });
     }
   }, [step, results.number, results.fireAge, lifestyleId]);
+
+  // Single 300ms shimmer across the results panel on first appearance.
+  useEffect(() => {
+    if (step !== "results" || resultsShimmerDone) return;
+    const timer = setTimeout(() => setResultsShimmerDone(true), 350);
+    return () => clearTimeout(timer);
+  }, [step, resultsShimmerDone]);
 
   // Keep the target age after the current age.
   function changeCurrentAge(age: number) {
@@ -633,7 +643,13 @@ export default function FireCalculator() {
 
       {/* Results */}
       {step === "results" && (
-        <section aria-labelledby="results-heading" className="mt-8">
+        <section
+          aria-labelledby="results-heading"
+          className="relative mt-8 overflow-hidden"
+        >
+          {!resultsShimmerDone && (
+            <div aria-hidden="true" className="results-shimmer" />
+          )}
           <h2 id="results-heading" className="font-display text-2xl font-extrabold text-navy">
             Your illustrative results
           </h2>
@@ -662,7 +678,14 @@ export default function FireCalculator() {
               Your Freedom Number
             </p>
             <p className="mt-3 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
-              {formatSGD(results.number)}
+              <AnimatedNumber
+                value={results.number}
+                format={formatSGD}
+                easing="spring"
+                duration={600}
+                startOnView={false}
+                className="animated-number"
+              />
             </p>
             <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ivory/80">
               Based on your assumptions: {formatSGD(annualSpending)} a year ÷{" "}
@@ -678,11 +701,21 @@ export default function FireCalculator() {
                 Projected FIRE age
               </dt>
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                {results.fireAge !== null
-                  ? fireYear !== null
-                    ? `Age ${results.fireAge} · ${fireYear}`
-                    : `Age ${results.fireAge}`
-                  : "Not reached by 100"}
+                {results.fireAge !== null ? (
+                  <>
+                    Age{" "}
+                    <AnimatedNumber
+                      value={results.fireAge}
+                      easing="spring"
+                      duration={600}
+                      startOnView={false}
+                      className="animated-number"
+                    />
+                    {fireYear !== null ? ` · ${fireYear}` : ""}
+                  </>
+                ) : (
+                  "Not reached by 100"
+                )}
               </dd>
               <dd className="mt-1 text-sm text-slate">
                 {results.fireAge !== null
@@ -695,9 +728,21 @@ export default function FireCalculator() {
                 Freedom Gap at age {targetFireAge}
               </dt>
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                {results.gap > 0
-                  ? `${formatSGD(results.gap)} short`
-                  : "Covered"}
+                {results.gap > 0 ? (
+                  <>
+                    <AnimatedNumber
+                      value={results.gap}
+                      format={formatSGD}
+                      easing="spring"
+                      duration={600}
+                      startOnView={false}
+                      className="animated-number"
+                    />{" "}
+                    short
+                  </>
+                ) : (
+                  "Covered"
+                )}
               </dd>
               <dd className="mt-1 text-sm text-slate">
                 {results.gap > 0
@@ -710,7 +755,14 @@ export default function FireCalculator() {
                 Funded so far
               </dt>
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                {results.funded.toFixed(1)}%
+                <AnimatedNumber
+                  value={results.funded}
+                  format={(n) => `${n.toFixed(1)}%`}
+                  easing="spring"
+                  duration={600}
+                  startOnView={false}
+                  className="animated-number"
+                />
               </dd>
               <dd className="mt-1 text-sm text-slate">
                 {formatSGD(investableAssets)} of {formatSGD(results.number)}.
@@ -724,8 +776,10 @@ export default function FireCalculator() {
                 aria-label="Percentage of the Freedom Number funded so far"
               >
                 <div
-                  className="h-full rounded-full bg-emerald"
-                  style={{ width: `${results.funded}%` }}
+                  className="funded-bar h-full rounded-full bg-emerald"
+                  style={{
+                    transform: `scaleX(${Math.min(1, Math.max(0, results.funded / 100))})`,
+                  }}
                 />
               </div>
             </div>
@@ -946,7 +1000,7 @@ export default function FireCalculator() {
                   : ((step - 1) as Exclude<Step, "results">),
               )
             }
-            className="rounded-full border border-sage bg-white px-7 py-3.5 font-display text-base font-bold text-navy transition-colors hover:border-navy"
+            className="rounded-full border border-sage bg-white px-7 py-3.5 font-display text-base font-bold text-navy pressable hover:border-navy"
           >
             <ChevronLeftIcon className="mr-2 inline-block align-[-3px]" />
             Back
@@ -958,7 +1012,7 @@ export default function FireCalculator() {
             onClick={() =>
               setStep(step === 4 ? "results" : ((step + 1) as Step))
             }
-            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 sm:ml-auto"
+            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory pressable hover:bg-emerald/85 sm:ml-auto"
           >
             {step === 4 ? "See your results" : "Continue"}
             <ChevronRightIcon className="ml-2 inline-block align-[-3px]" />
@@ -967,7 +1021,7 @@ export default function FireCalculator() {
           <button
             type="button"
             onClick={() => setStep(1)}
-            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 sm:ml-auto"
+            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory pressable hover:bg-emerald/85 sm:ml-auto"
           >
             <ResetIcon className="mr-2 inline-block align-[-3px]" />
             Start again

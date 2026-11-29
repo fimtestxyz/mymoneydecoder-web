@@ -1,5 +1,7 @@
 import Link from "next/link";
 import ArticleCard from "@/components/ArticleCard";
+import ReadingProgress from "@/components/ReadingProgress";
+import Reveal from "@/components/Reveal";
 import type { Pillar, PillarSlug } from "@/content/site";
 import { PILLAR_FAQS, PILLAR_INTROS, SITE_URL } from "@/content/site";
 import { getArticlesByPillar } from "@/lib/mdx";
@@ -12,6 +14,7 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <ReadingProgress />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -41,18 +44,20 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
       </header>
 
       {articles.length > 0 ? (
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {articles.map((article) => (
-            <ArticleCard key={article.slug} article={article} />
-          ))}
-        </div>
+        <Reveal className="mt-12">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {articles.map((article) => (
+              <ArticleCard key={article.slug} article={article} />
+            ))}
+          </div>
+        </Reveal>
       ) : (
         <p className="mt-12 rounded-xl border border-sage bg-white p-6 text-slate">
           Articles in this pillar are on the way. In the meantime, browse the
           full list in{" "}
           <Link
             href="/articles"
-            className="font-medium text-emerald underline underline-offset-2"
+            className="content-link font-medium"
           >
             Resources
           </Link>
@@ -61,13 +66,16 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
       )}
 
       <section aria-labelledby="faq-heading" className="mt-16 max-w-3xl">
-        <h2
-          id="faq-heading"
-          className="font-display text-2xl font-extrabold text-navy"
-        >
-          Frequently asked questions
-        </h2>
-        <dl className="mt-6 space-y-6">
+        <Reveal variant="wipe">
+          <h2
+            id="faq-heading"
+            className="font-display text-2xl font-extrabold text-navy"
+          >
+            Frequently asked questions
+          </h2>
+        </Reveal>
+        <Reveal delay={80}>
+          <dl className="mt-6 space-y-6">
           {faqs.map((faq) => (
             <div key={faq.question}>
               <dt className="font-display text-lg font-bold text-navy">
@@ -76,7 +84,8 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
               <dd className="mt-1 leading-relaxed text-slate">{faq.answer}</dd>
             </div>
           ))}
-        </dl>
+          </dl>
+        </Reveal>
       </section>
     </div>
   );

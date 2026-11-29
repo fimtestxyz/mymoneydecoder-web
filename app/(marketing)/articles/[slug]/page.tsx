@@ -7,6 +7,8 @@ import Disclaimer from "@/components/Disclaimer";
 import ArticleHeroImage from "@/components/ArticleHeroImage";
 import ArticleCard from "@/components/ArticleCard";
 import Newsletter from "@/components/Newsletter";
+import ReadingProgress from "@/components/ReadingProgress";
+import Reveal, { RevealGroup } from "@/components/Reveal";
 import { PILLARS, SITE_URL } from "@/content/site";
 import { getAllArticles, getArticleBySlug, related } from "@/lib/mdx";
 import { articleJsonLd, articleMetadata, breadcrumbJsonLd } from "@/lib/seo";
@@ -73,6 +75,7 @@ export default async function ArticlePage({
 
   return (
     <>
+    <ReadingProgress />
     <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
       <script
         type="application/ld+json"
@@ -129,24 +132,30 @@ export default async function ArticlePage({
         <ArticleHeroImage article={article} />
       </div>
 
-      <div className="mdx-content mt-10">
+      {/* Article body — each top-level block fades and rises once as it
+          enters the viewport (40ms stagger when several enter together);
+          h2 titles wipe in left to right instead. Same reveal system as
+          the rest of the site; MDX itself is untouched. */}
+      <RevealGroup className="mdx-content mt-10">
         <MDXRemote
           source={article.content}
           options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
           components={mdxComponents}
         />
-      </div>
+      </RevealGroup>
 
       <Disclaimer />
 
       {relatedArticles.length > 0 && (
         <section aria-labelledby="keep-reading" className="mt-14">
-          <h2
-            id="keep-reading"
-            className="font-display text-2xl font-extrabold text-navy"
-          >
-            Keep reading
-          </h2>
+          <Reveal variant="wipe">
+            <h2
+              id="keep-reading"
+              className="font-display text-2xl font-extrabold text-navy"
+            >
+              Keep reading
+            </h2>
+          </Reveal>
           <div className="mt-6 grid gap-6 sm:grid-cols-2">
             {relatedArticles.map((relatedArticle) => (
               <ArticleCard key={relatedArticle.slug} article={relatedArticle} />

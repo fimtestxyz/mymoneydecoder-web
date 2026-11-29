@@ -26,6 +26,7 @@ import {
   trackFreedomPlanClicked,
   trackFreedomStepCompleted,
 } from "@/lib/analytics";
+import AnimatedNumber from "@/components/AnimatedNumber";
 import FreedomChart from "@/components/FreedomChart";
 import MoneyInput from "@/components/MoneyInput";
 import {
@@ -152,6 +153,8 @@ function SliderField({
 
 export default function FreedomCalculator() {
   const [step, setStep] = useState<Step>(1);
+  // The results shimmer plays once, the first time the results appear.
+  const [resultsShimmerDone, setResultsShimmerDone] = useState(false);
 
   // Step 2 — Personal
   const [currentAge, setCurrentAge] = useState<number>(
@@ -379,6 +382,13 @@ export default function FreedomCalculator() {
       });
     }
   }, [step, results]);
+
+  // Single 300ms shimmer across the results panel on first appearance.
+  useEffect(() => {
+    if (step !== "results" || resultsShimmerDone) return;
+    const timer = setTimeout(() => setResultsShimmerDone(true), 350);
+    return () => clearTimeout(timer);
+  }, [step, resultsShimmerDone]);
 
   function changeCurrentAge(age: number) {
     const clamped = Math.min(
@@ -1186,7 +1196,13 @@ export default function FreedomCalculator() {
 
       {/* Results */}
       {step === "results" && (
-        <section aria-labelledby="results-heading" className="mt-8">
+        <section
+          aria-labelledby="results-heading"
+          className="relative mt-8 overflow-hidden"
+        >
+          {!resultsShimmerDone && (
+            <div aria-hidden="true" className="results-shimmer" />
+          )}
           <h2
             id="results-heading"
             className="font-display text-2xl font-extrabold text-navy"
@@ -1220,7 +1236,13 @@ export default function FreedomCalculator() {
               Your Freedom Score
             </p>
             <p className="mt-3 font-display text-6xl font-extrabold tracking-tight sm:text-7xl">
-              {results.score.total}
+              <AnimatedNumber
+                value={results.score.total}
+                easing="spring"
+                duration={600}
+                startOnView={false}
+                className="animated-number"
+              />
               <span className="text-3xl text-ivory/70"> / 100</span>
             </p>
             <p className="mt-2 font-display text-xl font-bold text-gold">
@@ -1245,7 +1267,14 @@ export default function FreedomCalculator() {
                 Freedom Number
               </dt>
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                {formatSGD(results.freedomNumber)}
+                <AnimatedNumber
+                  value={results.freedomNumber}
+                  format={formatSGD}
+                  easing="spring"
+                  duration={600}
+                  startOnView={false}
+                  className="animated-number"
+                />
               </dd>
               <dd className="mt-1 text-sm text-slate">
                 Present value of the spending your passive income does not
@@ -1257,11 +1286,21 @@ export default function FreedomCalculator() {
                 Projected Freedom Age
               </dt>
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                {projectedAge !== null
-                  ? freedomYear !== null
-                    ? `Age ${projectedAge} · ${freedomYear}`
-                    : `Age ${projectedAge}`
-                  : "Not reached by 100"}
+                {projectedAge !== null ? (
+                  <>
+                    Age{" "}
+                    <AnimatedNumber
+                      value={projectedAge}
+                      easing="spring"
+                      duration={600}
+                      startOnView={false}
+                      className="animated-number"
+                    />
+                    {freedomYear !== null ? ` · ${freedomYear}` : ""}
+                  </>
+                ) : (
+                  "Not reached by 100"
+                )}
               </dd>
               <dd className="mt-1 text-sm text-slate">
                 {projectedAge !== null
@@ -1274,9 +1313,21 @@ export default function FreedomCalculator() {
                 Freedom Gap
               </dt>
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                {results.freedomGap > 0
-                  ? `${formatSGD(results.freedomGap)} short`
-                  : "Covered"}
+                {results.freedomGap > 0 ? (
+                  <>
+                    <AnimatedNumber
+                      value={results.freedomGap}
+                      format={formatSGD}
+                      easing="spring"
+                      duration={600}
+                      startOnView={false}
+                      className="animated-number"
+                    />{" "}
+                    short
+                  </>
+                ) : (
+                  "Covered"
+                )}
               </dd>
               <dd className="mt-1 text-sm text-slate">
                 {results.freedomGap > 0
@@ -1293,7 +1344,14 @@ export default function FreedomCalculator() {
                 Passive Income Coverage
               </dt>
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                {Math.round(results.passiveCoverage * 100)}%
+                <AnimatedNumber
+                  value={Math.round(results.passiveCoverage * 100)}
+                  format={(n) => `${Math.round(n)}%`}
+                  easing="spring"
+                  duration={600}
+                  startOnView={false}
+                  className="animated-number"
+                />
               </dd>
               <dd className="mt-1 text-sm text-slate">
                 Your recurring income of {formatSGD(annualPassiveIncome)} a
@@ -1306,9 +1364,18 @@ export default function FreedomCalculator() {
                 Emergency Liquidity
               </dt>
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                {results.emergencyMonths === null
-                  ? "—"
-                  : `${results.emergencyMonths.toFixed(1)} months`}
+                {results.emergencyMonths === null ? (
+                  "—"
+                ) : (
+                  <AnimatedNumber
+                    value={results.emergencyMonths}
+                    format={(n) => `${n.toFixed(1)} months`}
+                    easing="spring"
+                    duration={600}
+                    startOnView={false}
+                    className="animated-number"
+                  />
+                )}
               </dd>
               <dd className="mt-1 text-sm text-slate">
                 Your cash of {formatSGD(cash)} covers{" "}
@@ -1323,7 +1390,14 @@ export default function FreedomCalculator() {
                 Investable Assets
               </dt>
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                {formatSGD(results.investableAssets)}
+                <AnimatedNumber
+                  value={results.investableAssets}
+                  format={formatSGD}
+                  easing="spring"
+                  duration={600}
+                  startOnView={false}
+                  className="animated-number"
+                />
               </dd>
               <dd className="mt-1 text-sm text-slate">
                 {results.fundedPercent.toFixed(1)}% of your Freedom Number.
@@ -1335,7 +1409,14 @@ export default function FreedomCalculator() {
                 Net Worth
               </dt>
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                {formatSGD(results.netWorth)}
+                <AnimatedNumber
+                  value={results.netWorth}
+                  format={formatSGD}
+                  easing="spring"
+                  duration={600}
+                  startOnView={false}
+                  className="animated-number"
+                />
               </dd>
               <dd className="mt-1 text-sm text-slate">
                 Total assets {formatSGD(results.totalAssets)} minus total
@@ -1613,7 +1694,7 @@ export default function FreedomCalculator() {
                   : ((step - 1) as Exclude<Step, "results">),
               )
             }
-            className="rounded-full border border-sage bg-white px-7 py-3.5 font-display text-base font-bold text-navy transition-colors hover:border-navy"
+            className="rounded-full border border-sage bg-white px-7 py-3.5 font-display text-base font-bold text-navy pressable hover:border-navy"
           >
             <ChevronLeftIcon className="mr-2 inline-block align-[-3px]" />
             Back
@@ -1625,7 +1706,7 @@ export default function FreedomCalculator() {
             onClick={() =>
               goTo(step === 6 ? "results" : ((step + 1) as Step))
             }
-            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 sm:ml-auto"
+            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory pressable hover:bg-emerald/85 sm:ml-auto"
           >
             {step === 1
               ? "Calculate My Freedom Score"
@@ -1638,7 +1719,7 @@ export default function FreedomCalculator() {
           <button
             type="button"
             onClick={() => setStep(1)}
-            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 sm:ml-auto"
+            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory pressable hover:bg-emerald/85 sm:ml-auto"
           >
             <ResetIcon className="mr-2 inline-block align-[-3px]" />
             Start again
