@@ -25,6 +25,11 @@ import { trackCalculatorCompleted, trackCalculatorOpened } from "@/lib/analytics
 import FireChart from "@/components/FireChart";
 import MoneyInput from "@/components/MoneyInput";
 import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ResetIcon,
+} from "@/components/icons";
+import {
   ExportCard,
   type ExportSpec,
 } from "@/components/CalculatorExport";
@@ -225,9 +230,9 @@ export default function FireCalculator() {
   }
 
   // Export (built fresh on every click, so it always reflects the numbers
-  // on screen right now). Inputs, key results and assumptions, every
-  // figure comma-formatted; the shared module adds the brand header,
-  // title, date and disclaimer.
+  // on screen right now). Results first, then one section per wizard
+  // step, every figure comma-formatted; the shared module adds the
+  // brand header, title, date and disclaimer.
   function buildFireExport(): ExportSpec {
     const lines: string[] = [
       `Your Freedom Number: ${formatSGD(results.number)}`,
@@ -241,20 +246,29 @@ export default function FireCalculator() {
       }`,
       `Funded so far: ${results.funded.toFixed(1)}% (${formatSGD(investableAssets)} of ${formatSGD(results.number)})`,
       "",
-      "Your inputs:",
+      // One section per wizard step, in step order — the download
+      // lists what the user saw on screen, step by step, after the
+      // results. Step 4 holds both its inputs and the assumptions
+      // notes, which restate those same inputs; same bullets and
+      // values as before, regrouped.
+      "Step 1 — Your ages:",
       `- Age now: ${currentAge}; target FIRE age: ${targetFireAge}`,
+      "",
+      "Step 2 — Your assets:",
       `- Investable assets: ${formatSGD(investableAssets)}`,
+      "",
+      "Step 3 — Your lifestyle:",
       `- Lifestyle: ${lifestyle.label} — ${
         lifestyle.annualSpending !== null
           ? `${formatSGD(lifestyle.annualSpending)} a year`
           : `your own figure, ${formatSGD(customSpending)} a year`
       }`,
+      "",
+      "Step 4 — Your assumptions:",
       `- Annual investment: ${formatSGD(annualInvestment)} a year`,
       `- Expected return: ${formatPct(expectedReturn)} a year (before inflation)`,
       `- Inflation: ${formatPct(inflation)} a year`,
       `- Withdrawal rate: ${formatPct(withdrawalRate)} a year`,
-      "",
-      "Your assumptions:",
       `- Expected return ${formatPct(expectedReturn)} a year before inflation; inflation ${formatPct(inflation)} a year; figures in today's dollars`,
       `- You invest ${formatSGD(annualInvestment)} a year, every year until retirement`,
       `- Withdrawal rate ${formatPct(withdrawalRate)} a year in retirement`,
@@ -934,7 +948,8 @@ export default function FireCalculator() {
             }
             className="rounded-full border border-sage bg-white px-7 py-3.5 font-display text-base font-bold text-navy transition-colors hover:border-navy"
           >
-            ← Back
+            <ChevronLeftIcon className="mr-2 inline-block align-[-3px]" />
+            Back
           </button>
         )}
         {step !== "results" ? (
@@ -945,7 +960,8 @@ export default function FireCalculator() {
             }
             className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 sm:ml-auto"
           >
-            {step === 4 ? "See your results →" : "Continue →"}
+            {step === 4 ? "See your results" : "Continue"}
+            <ChevronRightIcon className="ml-2 inline-block align-[-3px]" />
           </button>
         ) : (
           <button
@@ -953,6 +969,7 @@ export default function FireCalculator() {
             onClick={() => setStep(1)}
             className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 sm:ml-auto"
           >
+            <ResetIcon className="mr-2 inline-block align-[-3px]" />
             Start again
           </button>
         )}

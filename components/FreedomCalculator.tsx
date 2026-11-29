@@ -29,6 +29,11 @@ import {
 import FreedomChart from "@/components/FreedomChart";
 import MoneyInput from "@/components/MoneyInput";
 import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ResetIcon,
+} from "@/components/icons";
+import {
   ExportCard,
   type ExportSpec,
 } from "@/components/CalculatorExport";
@@ -438,9 +443,9 @@ export default function FreedomCalculator() {
   }
 
   // Export (built fresh on every click, so it always reflects the numbers
-  // on screen right now). Inputs, key results and assumptions, every
-  // figure comma-formatted; the shared module adds the brand header,
-  // title, date and disclaimer.
+  // on screen right now). Results first, then one section per wizard
+  // step, every figure comma-formatted; the shared module adds the
+  // brand header, title, date and disclaimer.
   function buildFreedomExport(): ExportSpec {
     const lines: string[] = [
       `Your Freedom Score: ${results.score.total} / 100 — ${results.score.band.label}`,
@@ -464,21 +469,31 @@ export default function FreedomCalculator() {
       `Investable Assets: ${formatSGD(results.investableAssets)}`,
       `Net Worth: ${formatSGD(results.netWorth)}`,
       "",
-      "Your inputs:",
+      // One section per wizard step that holds data (Step 1 Intro has
+      // no inputs, so it is skipped), in step order — the download
+      // lists what the user saw on screen, step by step, after the
+      // results. Same bullets and values as before, regrouped.
+      "Step 2 — Personal:",
       `- Age now: ${currentAge}; age you would like to be free: ${targetFreedomAge}`,
       `- Country: ${country}; household: ${maritalStatus}; dependants: ${dependants}; employment: ${employmentStatus}`,
+      "",
+      "Step 3 — Income:",
       `- Monthly take-home income: ${formatSGD(monthlyTakeHome)}`,
       `- Other active income: ${formatSGD(monthlyOtherActive)} a month`,
       `- Passive income: dividends ${formatSGD(monthlyDividends)}, interest ${formatSGD(monthlyInterest)}, rental ${formatSGD(monthlyRental)}, business ${formatSGD(monthlyBusiness)}, other ${formatSGD(monthlyOtherPassive)} — ${formatSGD(monthlyPassive)} a month (${formatSGD(annualPassiveIncome)} a year)`,
+      "",
+      "Step 4 — Expenses:",
       `- Current monthly spending: ${formatSGD(monthlySpending)} a month (${formatSGD(annualCurrentSpending)} a year)${expenseMode === "estimate" ? " — estimated by category" : ""}`,
       `- Desired spending after freedom: ${formatSGD(desiredMonthly)} a month`,
       `- Essential monthly expenses: ${formatSGD(essentialMonthly)}`,
+      "",
+      "Step 5 — Assets & liabilities:",
       `- Cash: ${formatSGD(cash)}; investments: ${formatSGD(investments)}; CPF: ${formatSGD(cpf)}; other assets: ${formatSGD(otherAssets)}`,
       `- Primary residence: ${formatSGD(primaryResidence)}; investment property: ${formatSGD(investmentProperty)}; other property: ${formatSGD(otherProperty)}; business value: ${formatSGD(businessValue)}`,
       `- Mortgage: ${formatSGD(mortgage)}; other loans: ${formatSGD(otherLoans)}; credit card debt: ${formatSGD(creditCardDebt)}; other liabilities: ${formatSGD(otherLiabilities)}`,
       `- Investable assets: ${formatSGD(results.investableAssets)}; total liabilities: ${formatSGD(results.totalLiabilities)}; net worth: ${formatSGD(results.netWorth)}`,
       "",
-      "Your assumptions:",
+      "Step 6 — Assumptions:",
       `- Inflation ${formatPct(inflation)} a year; investment return ${formatPct(returnBefore)} a year before freedom, ${formatPct(returnDuring)} a year during freedom`,
       `- Plan until age ${longevityAge}`,
       `- You invest ${formatSGD(annualInvestment)} a year while working`,
@@ -1600,7 +1615,8 @@ export default function FreedomCalculator() {
             }
             className="rounded-full border border-sage bg-white px-7 py-3.5 font-display text-base font-bold text-navy transition-colors hover:border-navy"
           >
-            ← Back
+            <ChevronLeftIcon className="mr-2 inline-block align-[-3px]" />
+            Back
           </button>
         )}
         {step !== "results" ? (
@@ -1612,10 +1628,11 @@ export default function FreedomCalculator() {
             className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 sm:ml-auto"
           >
             {step === 1
-              ? "Calculate My Freedom Score →"
+              ? "Calculate My Freedom Score"
               : step === 6
-                ? "See your results →"
-                : "Continue →"}
+                ? "See your results"
+                : "Continue"}
+            <ChevronRightIcon className="ml-2 inline-block align-[-3px]" />
           </button>
         ) : (
           <button
@@ -1623,6 +1640,7 @@ export default function FreedomCalculator() {
             onClick={() => setStep(1)}
             className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 sm:ml-auto"
           >
+            <ResetIcon className="mr-2 inline-block align-[-3px]" />
             Start again
           </button>
         )}

@@ -1,6 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {
+  CopyIcon,
+  DownloadIcon,
+  ImageIcon,
+  ResetIcon,
+} from "./icons";
 
 /**
  * Shared export helpers + ExportCard for the native calculators.
@@ -883,6 +889,7 @@ export function ExportCard({
           onClick={handleDownload}
           className="rounded-full bg-gold px-7 py-3 font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
         >
+          <DownloadIcon className="mr-2 inline-block align-[-3px]" />
           Download summary
         </button>
         <button
@@ -890,6 +897,7 @@ export function ExportCard({
           onClick={handleCopy}
           className="rounded-full border border-sage bg-white px-7 py-3 font-display text-base font-bold text-navy transition-colors hover:border-navy"
         >
+          <CopyIcon className="mr-2 inline-block align-[-3px]" />
           Copy summary
         </button>
         <button
@@ -897,6 +905,7 @@ export function ExportCard({
           onClick={handleDownloadPng}
           className="rounded-full border border-sage bg-white px-7 py-3 font-display text-base font-bold text-navy transition-colors hover:border-navy"
         >
+          <ImageIcon className="mr-2 inline-block align-[-3px]" />
           Download PNG
         </button>
         <button
@@ -905,6 +914,7 @@ export function ExportCard({
           title="Reset this calculator to its defaults"
           className="rounded-full border border-sage/60 bg-transparent px-7 py-3 font-display text-base font-bold text-slate transition-colors hover:border-slate hover:text-navy"
         >
+          <ResetIcon className="mr-2 inline-block align-[-3px]" />
           Clear all
         </button>
         <span
