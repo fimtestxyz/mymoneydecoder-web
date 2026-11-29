@@ -48,7 +48,7 @@ export default function Hero() {
             </p>
           </div>
 
-          <div className="relative">
+          <div className="flex flex-col gap-6">
             <div className="overflow-hidden rounded-2xl">
               <Image
                 src="/images/hero-freedom.jpg"
@@ -56,7 +56,7 @@ export default function Hero() {
                 width={1120}
                 height={2240}
                 priority
-                className="aspect-[4/5] w-full object-cover"
+                className="aspect-[4/3] w-full object-cover object-center"
               />
             </div>
             {/* Freedom Score mini-calculator — the example card, made

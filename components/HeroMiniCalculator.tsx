@@ -228,7 +228,7 @@ export default function HeroMiniCalculator() {
   };
 
   return (
-    <div className="relative mt-4 rounded-2xl border border-sage bg-ivory px-6 py-5 text-navy shadow-xl sm:absolute sm:-bottom-6 sm:left-8 sm:mt-0 sm:right-auto sm:w-80">
+    <div className="mt-6 w-full rounded-2xl border border-sage bg-ivory px-6 py-5 text-navy shadow-xl">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
         {touched ? "Freedom Score · Your snapshot" : "Freedom Score · Example"}
       </p>
