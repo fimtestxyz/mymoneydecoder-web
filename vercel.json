@@ -83,7 +83,7 @@
       "source": "/tools/index.html"
     },
     {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/assessment.html",
+      "destination": "https://mymoneydecoder-calculators.vercel.app/tools/assessment",
       "source": "/tools/assessment"
     },
     {
@@ -91,7 +91,7 @@
       "source": "/tools/assessment.html"
     },
     {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/net-worth.html",
+      "destination": "https://mymoneydecoder-calculators.vercel.app/tools/net-worth",
       "source": "/tools/net-worth"
     },
     {
@@ -99,7 +99,7 @@
       "source": "/tools/net-worth.html"
     },
     {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/passive-income.html",
+      "destination": "https://mymoneydecoder-calculators.vercel.app/tools/passive-income",
       "source": "/tools/passive-income"
     },
     {
@@ -107,7 +107,7 @@
       "source": "/tools/passive-income.html"
     },
     {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/fire.html",
+      "destination": "https://mymoneydecoder-calculators.vercel.app/tools/fire",
       "source": "/tools/fire"
     },
     {
@@ -115,7 +115,7 @@
       "source": "/tools/fire.html"
     },
     {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/report.html",
+      "destination": "https://mymoneydecoder-calculators.vercel.app/tools/report",
       "source": "/tools/report"
     },
     {
