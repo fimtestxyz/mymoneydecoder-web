@@ -3,15 +3,16 @@
 Living specification for [mymoneydecoder.com](https://mymoneydecoder.com).
 Stack: Next.js App Router + TypeScript + Tailwind, MDX articles in
 `/content/articles`, Vercel hosting, Kit newsletter via one API route,
-Vercel Analytics (cookieless). Repo: `fimtestxyz/mymoneydecoder-web`
+Vercel Analytics (cookieless) + Google Tag Manager (GTM-MFWKD462) loading GA4 (G-ST8N6D4NQ6). Repo: `fimtestxyz/mymoneydecoder-web`
 (private). Live site: https://mymoneydecoder-web.vercel.app (production
 alias) and https://mymoneydecoder.com (custom domain).
 
 Hard rules (violation = reject): no "AI-powered" / "personalised advice"
 language; no specific product recommendations, target returns, "you should"
 directives, or tax/legal advice; no database, no auth, no user accounts;
-static site + one newsletter API route only; no third-party tracking beyond
-Vercel Analytics; no stock photography (real photos of Yumi only); brand
+static site + one newsletter API route only; third-party tracking limited to
+Vercel Analytics and Google Tag Manager / GA4, as disclosed in the privacy
+page (see docs/ga4-linkedin.md); no stock photography (real photos of Yumi only); brand
 tokens only, no hard-coded hex in components; content changes in `/content/`
 only; every article page renders the disclaimer component and links to
 `/editorial-policy`.
