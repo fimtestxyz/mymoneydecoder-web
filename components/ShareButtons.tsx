@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CopyIcon, MessageIcon } from "@/components/icons";
-import { LinkedInIcon } from "@/components/SocialIcons";
+import { LinkedInIcon, WhatsAppIcon } from "@/components/SocialIcons";
 import { trackShareClick } from "@/lib/analytics";
 import {
   copyTextToClipboard,
@@ -26,8 +26,10 @@ import {
  * a new tab, so tracking never blocks the share.
  *
  * Variants: "buttons" (default — pill buttons, used inline on
- * article pages) and "links" (small text links, used on article
- * cards so their layout does not change).
+ * article pages) and "links" (icon-only round buttons, used on
+ * article cards on /articles so sharing is recognisable at a glance
+ * without text labels — each icon has an accessible label and a
+ * hover tooltip).
  */
 export default function ShareButtons({
   title,
@@ -76,34 +78,44 @@ export default function ShareButtons({
 
   if (variant === "links") {
     return (
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div
+        className="mt-3 flex items-center gap-2"
+        role="group"
+        aria-label={`Share ${title}`}
+      >
         <a
           href={linkedinHref}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => fireShare("linkedin")}
-          className="inline-flex w-fit items-center gap-1 text-xs font-semibold text-emerald hover:text-navy"
+          title={`Share ${title} on LinkedIn`}
           aria-label={`Share ${title} on LinkedIn`}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald"
         >
-          Share on LinkedIn ↗
+          <LinkedInIcon className="h-5 w-5 shrink-0" />
         </a>
         <a
           href={whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => fireShare("whatsapp")}
-          className="inline-flex w-fit items-center gap-1 text-xs font-semibold text-emerald hover:text-navy"
+          title={`Share ${title} on WhatsApp`}
           aria-label={`Share ${title} on WhatsApp`}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald"
         >
-          Share on WhatsApp ↗
+          <WhatsAppIcon className="h-5 w-5 shrink-0" />
         </a>
         <button
           type="button"
           onClick={copyLink}
           aria-live="polite"
-          className="inline-flex w-fit items-center gap-1 text-xs font-semibold text-emerald hover:text-navy"
+          title={copied ? "Link copied" : "Copy link"}
+          aria-label={copied ? "Link copied" : `Copy link to ${title}`}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white text-navy hover:border-emerald"
         >
-          {copied ? "Copied!" : "Copy link"}
+          <CopyIcon
+            className={`h-4 w-4 shrink-0 ${copied ? "text-emerald" : ""}`}
+          />
         </button>
       </div>
     );

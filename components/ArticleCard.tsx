@@ -41,8 +41,8 @@ export default function ArticleCard({ article }: { article: ArticleMeta }) {
           {" · "}
           {article.readingTimeMinutes} min read
         </p>
-        {/* Share links — same shared builders and share_click tracking
-            as the article pages (lib/share.ts), in the card's text-link
+        {/* Share icons — same shared builders and share_click tracking
+            as the article pages (lib/share.ts), in the card's icon-only
             layout: LinkedIn, WhatsApp and Copy link. */}
         <ShareButtons
           title={article.title}
