@@ -1,0 +1,151 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { CopyIcon, MessageIcon } from "@/components/icons";
+import { LinkedInIcon } from "@/components/SocialIcons";
+import { trackShareClick } from "@/lib/analytics";
+import {
+  copyTextToClipboard,
+  linkedinShareUrl,
+  shouldFireShareClick,
+  whatsappShareUrl,
+  type ShareLocation,
+  type SharePlatform,
+} from "@/lib/share";
+
+/**
+ * Reusable share buttons — LinkedIn, WhatsApp and Copy Link — for
+ * every article, with no per-article configuration: the article page
+ * template passes title / canonical URL / slug once, and every
+ * article gets the same buttons automatically.
+ *
+ * Tracking: each share action fires share_click exactly once per
+ * platform per page view (shouldFireShareClick in lib/share.ts is
+ * shared across the top, bottom and floating buttons on one page).
+ * The dataLayer push is synchronous, and LinkedIn / WhatsApp open in
+ * a new tab, so tracking never blocks the share.
+ *
+ * Variants: "buttons" (default — pill buttons, used inline on
+ * article pages) and "links" (small text links, used on article
+ * cards so their layout does not change).
+ */
+export default function ShareButtons({
+  title,
+  url,
+  articleSlug,
+  location,
+  variant = "buttons",
+}: {
+  title: string;
+  url: string;
+  articleSlug?: string;
+  location: ShareLocation;
+  variant?: "buttons" | "links";
+}) {
+  const [copied, setCopied] = useState(false);
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimer.current) clearTimeout(resetTimer.current);
+    };
+  }, []);
+
+  const fireShare = (platform: SharePlatform) => {
+    if (!shouldFireShareClick(platform, url)) return;
+    trackShareClick({
+      platform,
+      article_slug: articleSlug ?? null,
+      article_title: title,
+      content_url: url,
+      location,
+    });
+  };
+
+  const copyLink = async () => {
+    const ok = await copyTextToClipboard(url);
+    if (!ok) return;
+    fireShare("copy_link");
+    setCopied(true);
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    resetTimer.current = setTimeout(() => setCopied(false), 2000);
+  };
+
+  const linkedinHref = linkedinShareUrl(url);
+  const whatsappHref = whatsappShareUrl(title, url);
+
+  if (variant === "links") {
+    return (
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <a
+          href={linkedinHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => fireShare("linkedin")}
+          className="inline-flex w-fit items-center gap-1 text-xs font-semibold text-emerald hover:text-navy"
+          aria-label={`Share ${title} on LinkedIn`}
+        >
+          Share on LinkedIn ↗
+        </a>
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => fireShare("whatsapp")}
+          className="inline-flex w-fit items-center gap-1 text-xs font-semibold text-emerald hover:text-navy"
+          aria-label={`Share ${title} on WhatsApp`}
+        >
+          Share on WhatsApp ↗
+        </a>
+        <button
+          type="button"
+          onClick={copyLink}
+          aria-live="polite"
+          className="inline-flex w-fit items-center gap-1 text-xs font-semibold text-emerald hover:text-navy"
+        >
+          {copied ? "Copied!" : "Copy link"}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="flex flex-wrap items-center gap-2"
+      role="group"
+      aria-label={`Share ${title}`}
+    >
+      <a
+        href={linkedinHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => fireShare("linkedin")}
+        aria-label={`Share ${title} on LinkedIn`}
+        className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald"
+      >
+        <LinkedInIcon className="h-4 w-4 shrink-0" />
+        LinkedIn
+      </a>
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => fireShare("whatsapp")}
+        aria-label={`Share ${title} on WhatsApp`}
+        className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald"
+      >
+        <MessageIcon className="h-4 w-4 shrink-0 text-emerald" />
+        WhatsApp
+      </a>
+      <button
+        type="button"
+        onClick={copyLink}
+        aria-live="polite"
+        className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald"
+      >
+        <CopyIcon className="h-4 w-4 shrink-0" />
+        {copied ? "Copied!" : "Copy link"}
+      </button>
+    </div>
+  );
+}

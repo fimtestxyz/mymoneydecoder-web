@@ -1,0 +1,83 @@
+/**
+ * Share helpers — the single source of truth for every share link on
+ * the site, so articles, cards and the floating button can never drift
+ * apart (same LinkedIn / WhatsApp URLs, same copy fallback).
+ *
+ * LinkedIn sharing needs no profile URL: it is the share-offsite
+ * endpoint with the canonical article URL as the only parameter.
+ * The publication has no LinkedIn profile configured
+ * (content/socials.json: linkedin is null) and none is invented here.
+ */
+
+export type SharePlatform = "linkedin" | "whatsapp" | "copy_link";
+
+export type ShareLocation =
+  | "article-top"
+  | "article-bottom"
+  | "floating"
+  | "card";
+
+export function linkedinShareUrl(url: string): string {
+  return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+}
+
+export function whatsappShareUrl(title: string, url: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
+}
+
+/**
+ * Copy text to the clipboard: Clipboard API first, textarea +
+ * execCommand fallback for older browsers. Returns true only when
+ * the copy actually happened, so the UI never shows "Copied!" on a
+ * failed copy.
+ */
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to the textarea method.
+  }
+  try {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Once-per-platform-per-page-view guard for share_click.
+ *
+ * Every ShareButtons / floating-button instance on the same article
+ * shares this guard (keyed by platform + canonical URL), so a top
+ * and a bottom button on one article cannot double-count the same
+ * share. The guard resets when the URL changes (a different article
+ * or card), and a full page load starts with an empty guard.
+ */
+const firedShareKeys = new Set<string>();
+let firedShareUrl: string | null = null;
+
+export function shouldFireShareClick(
+  platform: SharePlatform,
+  contentUrl: string,
+): boolean {
+  if (contentUrl !== firedShareUrl) {
+    firedShareKeys.clear();
+    firedShareUrl = contentUrl;
+  }
+  const key = `${platform}:${contentUrl}`;
+  if (firedShareKeys.has(key)) return false;
+  firedShareKeys.add(key);
+  return true;
+}

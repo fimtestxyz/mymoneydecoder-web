@@ -84,6 +84,20 @@ export function InstagramIcon({ className = "h-5 w-5" }: { className?: string })
   );
 }
 
+/**
+ * LinkedIn brand glyph (same simple-icons path as the footer icon),
+ * in LinkedIn blue. Reused by the share buttons — no icon font, no
+ * extra dependency. The share endpoint needs no profile URL, so this
+ * icon is usable even though no LinkedIn profile is configured.
+ */
+export function LinkedInIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg role="img" viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path d={PATHS.linkedin} fill="#0A66C2" />
+    </svg>
+  );
+}
+
 /** Configured profiles only, in display order. */
 export function configuredSocials(): { key: SocialKey; label: string; url: string }[] {
   const data = socials as Record<SocialKey, SocialEntry>;

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ArticleHeroImage from "./ArticleHeroImage";
+import ShareButtons from "./ShareButtons";
 import { SITE_URL } from "@/content/site";
 import type { ArticleMeta } from "@/lib/mdx";
 
@@ -40,17 +41,16 @@ export default function ArticleCard({ article }: { article: ArticleMeta }) {
           {" · "}
           {article.readingTimeMinutes} min read
         </p>
-        <a
-          href={`https://wa.me/?text=${encodeURIComponent(
-            `${article.title} ${SITE_URL}/articles/${article.slug}`,
-          )}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-3 inline-flex w-fit items-center gap-1 text-xs font-semibold text-emerald hover:text-navy"
-          aria-label={`Share ${article.title} on WhatsApp`}
-        >
-          Share on WhatsApp ↗
-        </a>
+        {/* Share links — same shared builders and share_click tracking
+            as the article pages (lib/share.ts), in the card's text-link
+            layout: LinkedIn, WhatsApp and Copy link. */}
+        <ShareButtons
+          title={article.title}
+          url={`${SITE_URL}/articles/${article.slug}`}
+          articleSlug={article.slug}
+          location="card"
+          variant="links"
+        />
       </div>
     </article>
   );

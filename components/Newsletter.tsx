@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { trackNewsletterSignup } from "@/lib/analytics";
 
 type Source = "homepage" | "article" | "my-story" | "contact" | "footer";
 
@@ -48,6 +49,13 @@ export default function Newsletter({
       if (res.status === 503 || data?.comingSoon) {
         setStatus({ kind: "coming-soon" });
       } else if (res.ok) {
+        // newsletter_signup fires ONLY here — a successful signup.
+        // 503 (coming soon) and errors above never reach this branch,
+        // so they are never counted as signups.
+        trackNewsletterSignup({
+          source,
+          already_subscribed: Boolean(data?.alreadySubscribed),
+        });
         setStatus({
           kind: "success",
           alreadySubscribed: Boolean(data?.alreadySubscribed),

@@ -15,11 +15,11 @@ import {
 } from "@/config/freedom-assumptions";
 import {
   calculateFreedom,
-  portfolioAtAge,
   projectPortfolio,
   type FreedomInputs,
 } from "@/lib/freedom-calculator";
 import {
+  isValidFreedomResult,
   trackFreedomCalculatorCompleted,
   trackFreedomCalculatorOpened,
   trackFreedomCalculatorStarted,
@@ -267,10 +267,17 @@ export default function FreedomCalculator() {
 
   const [planNoteShown, setPlanNoteShown] = useState(false);
   const completedTracked = useRef(false);
+  // Current year is read client-side only: reading it during render
+  // would bake the prerender date into the static page. Deferred to
+  // the next frame (not a synchronous setState in the effect body),
+  // so it runs after the first paint, as before.
   const [currentYear, setCurrentYear] = useState<number | null>(null);
 
   useEffect(() => {
-    setCurrentYear(new Date().getFullYear());
+    const frame = requestAnimationFrame(() =>
+      setCurrentYear(new Date().getFullYear()),
+    );
+    return () => cancelAnimationFrame(frame);
   }, []);
   useEffect(() => {
     trackFreedomCalculatorOpened();
@@ -288,13 +295,16 @@ export default function FreedomCalculator() {
     expenseMode === "known" ? knownMonthly : estimatedMonthly;
 
   // Desired and essential spending default to current spending until the
-  // user changes them directly.
-  useEffect(() => {
-    if (!desiredEdited) setDesiredMonthly(monthlySpending);
-  }, [monthlySpending, desiredEdited]);
-  useEffect(() => {
-    if (!essentialEdited) setEssentialMonthly(monthlySpending);
-  }, [monthlySpending, essentialEdited]);
+  // user changes them directly. Adjusted during render, not in an
+  // effect: React re-renders immediately with the synced value and
+  // bails out when it is unchanged, so this cannot loop — and the
+  // figures below in this same render always see the synced values.
+  if (!desiredEdited && desiredMonthly !== monthlySpending) {
+    setDesiredMonthly(monthlySpending);
+  }
+  if (!essentialEdited && essentialMonthly !== monthlySpending) {
+    setEssentialMonthly(monthlySpending);
+  }
 
   const monthlyPassive =
     monthlyDividends +
@@ -338,7 +348,6 @@ export default function FreedomCalculator() {
       longevityAge,
       annualInvestment,
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       currentAge,
       targetFreedomAge,
@@ -372,15 +381,25 @@ export default function FreedomCalculator() {
     [engineInputs],
   );
 
+  // Complete fires once per run, and only on genuine success:
+  // step === "results" AND the results are finite/valid (the
+  // validity gate lives in trackFreedomCalculatorCompleted in
+  // lib/analytics.ts — an invalid result fires nothing, legacy
+  // events included). resetAll() below deliberately does NOT reset
+  // completedTracked: it keeps the user on the results step, so
+  // clearing the form must not re-fire a completion.
   useEffect(() => {
-    if (step === "results" && !completedTracked.current) {
-      completedTracked.current = true;
-      trackFreedomCalculatorCompleted({
-        freedom_score: results.score.total,
-        freedom_number: Math.round(results.freedomNumber),
-        freedom_age: results.projectedFreedomAge,
-      });
-    }
+    if (step !== "results" || completedTracked.current) return;
+    const params = {
+      freedom_score: results.score.total,
+      freedom_number: Math.round(results.freedomNumber),
+      freedom_age: results.projectedFreedomAge,
+    };
+    // Only mark the run as tracked once the result is valid — an
+    // invalid first render must not burn the single completion.
+    if (!isValidFreedomResult(params)) return;
+    completedTracked.current = true;
+    trackFreedomCalculatorCompleted(params);
   }, [step, results]);
 
   // Single 300ms shimmer across the results panel on first appearance.
@@ -529,7 +548,6 @@ export default function FreedomCalculator() {
     () => projectPortfolio(engineInputs, chartEnd),
     [engineInputs, chartEnd],
   );
-  const portfolioAtTarget = portfolioAtAge(engineInputs, targetFreedomAge);
   const incomePeriodLabel = incomePeriod === "monthly" ? "month" : "year";
 
   // Income fields are stored monthly; this converts for display and back.

@@ -1,26 +1,36 @@
 /**
  * Analytics — thin wrapper over the GTM dataLayer installed in
- * app/layout.tsx. Safe to call during render or in effects: it no-ops
- * on the server and when GTM has not loaded yet.
+ * app/layout.tsx (container GTM-MFWKD462, GA4 G-ST8N6D4NQ6). Safe to
+ * call during render or in effects: it no-ops on the server and when
+ * GTM has not loaded yet. No second GTM/gtag snippet is added
+ * anywhere — this file only pushes to the existing dataLayer.
  *
- * V1 calculator events:
- * - calculator_opened: the calculator page was viewed.
- * - calculator_completed: the user reached the results dashboard.
- *   Carries fire_number, fire_age and lifestyle as parameters, so
- *   average Freedom Number, average FIRE age and the most-selected
- *   lifestyle can be read from GA4 event-parameter reports.
+ * Canonical GA4 event names (see docs/ga4-linkedin.md for the
+ * GTM → GA4 mapping and the strict trigger for each):
+ * - freedom_calculator_start / freedom_calculator_complete — the
+ *   Freedom Calculator journey. Legacy names calculator_started /
+ *   calculator_completed (and freedom_score_generated) still fire
+ *   alongside, once each, so existing GTM tags keep working.
+ *   freedom_calculator_complete fires ONLY on genuine success
+ *   (results are finite and valid — see
+ *   trackFreedomCalculatorCompleted); it is never fired twice for
+ *   one run (completedTracked ref in FreedomCalculator.tsx).
+ * - article_view — once per article per page load.
+ * - scroll_75 — once per article per page load, at >=75% of the
+ *   article body (ArticleAnalytics).
+ * - cta_click — a call-to-action click. Carries cta_id, cta_label,
+ *   destination and location.
+ * - newsletter_signup — ONLY on a successful /api/newsletter
+ *   response (res.ok). Never on 503 (coming soon) or on an error.
+ * - share_click — a share action. Carries platform, article_slug,
+ *   article_title, content_url and location. Fires at most once per
+ *   platform per page view (shouldFireShareClick in lib/share.ts).
  *
- * Freedom Calculator (V1) events — same dataLayer, same conventions:
- * - calculator_started: the user began the Freedom Calculator from its
- *   intro step.
- * - step_completed: the user finished a step. Carries the step number.
- * - calculator_completed: the user reached the Freedom results. Carries
- *   freedom_score, freedom_number and freedom_age.
- * - freedom_score_generated: the Freedom Score was generated. Carries
- *   the same parameters as calculator_completed.
- * - paid_product_clicked: the user clicked "Build My Freedom Plan".
- * No financial inputs are ever sent with an event.
+ * No financial inputs are ever sent with an event — only computed
+ * results (freedom_score, freedom_number, freedom_age).
  */
+
+import type { ShareLocation, SharePlatform } from "./share";
 
 export function trackEvent(
   event: string,
@@ -51,6 +61,8 @@ export function trackFreedomCalculatorOpened(): void {
 }
 
 export function trackFreedomCalculatorStarted(): void {
+  // Canonical name first, legacy name alongside — each exactly once.
+  trackEvent("freedom_calculator_start");
   trackEvent("calculator_started");
 }
 
@@ -58,15 +70,84 @@ export function trackFreedomStepCompleted(step: number): void {
   trackEvent("step_completed", { step });
 }
 
+export function isValidFreedomResult(params: {
+  freedom_score: number;
+  freedom_number: number;
+  freedom_age: number | null;
+}): boolean {
+  return (
+    Number.isFinite(params.freedom_score) &&
+    params.freedom_score >= 0 &&
+    params.freedom_score <= 100 &&
+    Number.isFinite(params.freedom_number) &&
+    params.freedom_number >= 0 &&
+    (params.freedom_age === null ||
+      (Number.isFinite(params.freedom_age) &&
+        params.freedom_age >= 18 &&
+        params.freedom_age <= 100))
+  );
+}
+
 export function trackFreedomCalculatorCompleted(params: {
   freedom_score: number;
   freedom_number: number;
   freedom_age: number | null;
 }): void {
+  // Strict success-only gate: an invalid / non-finite result (a
+  // calculation that did not actually complete) must never count as
+  // a completion — in GA4 or in the legacy events either.
+  if (!isValidFreedomResult(params)) return;
+  trackEvent("freedom_calculator_complete", params);
   trackEvent("calculator_completed", params);
   trackEvent("freedom_score_generated", params);
 }
 
 export function trackFreedomPlanClicked(): void {
   trackEvent("paid_product_clicked");
+  trackCtaClick({
+    cta_id: "build-freedom-plan",
+    cta_label: "Build My Freedom Plan",
+    destination: "/tools/freedom-calculator",
+    location: "freedom-calculator-results",
+  });
+}
+
+export function trackArticleView(params: {
+  article_slug: string;
+  article_title: string;
+}): void {
+  trackEvent("article_view", params);
+}
+
+export function trackArticleScroll75(params: {
+  article_slug: string;
+  article_title: string;
+}): void {
+  trackEvent("scroll_75", params);
+}
+
+export function trackCtaClick(params: {
+  cta_id: string;
+  cta_label: string;
+  destination: string;
+  location: string;
+}): void {
+  trackEvent("cta_click", params);
+}
+
+export function trackNewsletterSignup(params: {
+  source: string;
+  already_subscribed: boolean;
+}): void {
+  trackEvent("newsletter_signup", params);
+}
+
+export function trackShareClick(params: {
+  platform: SharePlatform;
+  article_slug: string | null;
+  article_title: string;
+  content_url: string;
+  location: ShareLocation;
+}): void {
+  trackEvent("share_click", params);
 }

@@ -109,10 +109,15 @@ export default function FireCalculator() {
 
   const completedTracked = useRef(false);
   // Current year is read client-side only: reading it during render
-  // would bake the prerender date into the static page.
+  // would bake the prerender date into the static page. Deferred to
+  // the next frame (not a synchronous setState in the effect body),
+  // so it runs after the first paint, as before.
   const [currentYear, setCurrentYear] = useState<number | null>(null);
   useEffect(() => {
-    setCurrentYear(new Date().getFullYear());
+    const frame = requestAnimationFrame(() =>
+      setCurrentYear(new Date().getFullYear()),
+    );
+    return () => cancelAnimationFrame(frame);
   }, []);
   useEffect(() => {
     trackCalculatorOpened();

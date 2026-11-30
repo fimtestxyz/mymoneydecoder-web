@@ -6,6 +6,8 @@ import BarChart from "@/components/BarChart";
 import Disclaimer from "@/components/Disclaimer";
 import ArticleHeroImage from "@/components/ArticleHeroImage";
 import ArticleShareButton from "@/components/ArticleShareButton";
+import ArticleAnalytics from "@/components/ArticleAnalytics";
+import ShareButtons from "@/components/ShareButtons";
 import ArticleCard from "@/components/ArticleCard";
 import Newsletter from "@/components/Newsletter";
 import ReadingProgress from "@/components/ReadingProgress";
@@ -100,6 +102,7 @@ export default async function ArticlePage({
   return (
     <>
     <ReadingProgress />
+    <ArticleAnalytics slug={article.slug} title={article.title} />
     <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
       <script
         type="application/ld+json"
@@ -168,6 +171,18 @@ export default async function ArticlePage({
         </p>
       </header>
 
+      {/* Share buttons (top) — from the page template, so every
+          article gets LinkedIn / WhatsApp / Copy Link automatically;
+          no per-article configuration. */}
+      <div className="mt-6">
+        <ShareButtons
+          title={article.title}
+          url={`${SITE_URL}/articles/${article.slug}`}
+          articleSlug={article.slug}
+          location="article-top"
+        />
+      </div>
+
       <div className="mt-8">
         <ArticleHeroImage article={article} />
       </div>
@@ -207,6 +222,17 @@ export default async function ArticlePage({
 
       <Disclaimer />
 
+      {/* Share buttons (bottom) — same component as the top, after the
+          article body and before the newsletter. */}
+      <div className="mt-10">
+        <ShareButtons
+          title={article.title}
+          url={`${SITE_URL}/articles/${article.slug}`}
+          articleSlug={article.slug}
+          location="article-bottom"
+        />
+      </div>
+
       {relatedArticles.length > 0 && (
         <section aria-labelledby="keep-reading" className="mt-14">
           <Reveal variant="wipe">
@@ -228,6 +254,7 @@ export default async function ArticlePage({
     <ArticleShareButton
       title={article.title}
       url={`${SITE_URL}/articles/${article.slug}`}
+      articleSlug={article.slug}
     />
     <Newsletter source="article" />
     </>
