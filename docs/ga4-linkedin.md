@@ -68,6 +68,7 @@ is the only remaining double-counting risk.
 | `paid_product_clicked` (legacy) | `paid_product_clicked` | — | Same moment as the Freedom Plan `cta_click`. |
 | `newsletter_signup` | `newsletter_signup` | `source` (`homepage` \| `article` \| `my-story` \| `contact` \| `footer`), `already_subscribed` (boolean) | **Only** on `res.ok` from `/api/newsletter` (`Newsletter.tsx`). 503 (coming soon) and errors never fire it. |
 | `share_click` | `share_click` | `platform` (`linkedin` \| `whatsapp` \| `copy_link`), `article_slug` (null on non-article surfaces), `article_title`, `content_url`, `location` (`article-top` \| `article-bottom` \| `floating` \| `card`) | At most once per platform per page view per canonical URL (`shouldFireShareClick` in `lib/share.ts`, shared by the top, bottom, floating and card buttons). The dataLayer push is synchronous and LinkedIn/WhatsApp open in a new tab, so tracking never blocks the share. |
+| `share_mymoneydecoder_click` | `share_mymoneydecoder_click` | `share_method` (`native_share` \| `fallback` \| `copy_link` \| `linkedin` \| `whatsapp` \| `email`), `page_location`, `page_section` (`share_freedom`) | One event per interaction — **no** once-per-platform guard (unlike `share_click`): every interaction fires, because the "Share the Freedom" section has a single CTA and repeat shares are real distribution (`trackShareFreedom` in `lib/analytics.ts`, deliberately not using `shouldFireShareClick`). `fallback` fires when the primary CTA reveals the inline fallback row (no native share available); `native_share` fires when the native sheet resolves — a cancelled sheet fires nothing. |
 
 **No financial inputs in any event.** Only computed results
 (`freedom_score`, `freedom_number`, `freedom_age`) are sent, as
@@ -107,7 +108,8 @@ Do these in GA4 (Admin) for property G-ST8N6D4NQ6:
    above, or the parameter will not be available in reports:
    `article_slug`, `article_title`, `freedom_age`, `step`,
    `cta_id`, `cta_label`, `destination`, `location`, `platform`,
-   `content_url`, `source`, `already_subscribed`.
+   `content_url`, `source`, `already_subscribed`, `share_method`,
+   `page_location`, `page_section`.
 4. **Custom metrics** (same place, Event scope): `freedom_score`,
    `freedom_number`. (GA4 can then average them.)
 5. **DebugView** — see §5 before calling anything "verified".
@@ -201,6 +203,17 @@ not a tracking bug.
      card) → one `share_click` per platform; clicking the same
      platform again on the same page must **not** fire a second
      `share_click`.
+   - On the homepage "Share the Freedom" section: with native share
+     available, one `share_mymoneydecoder_click`
+     (`share_method: native_share`, `page_location: /`,
+     `page_section: share_freedom`) when the sheet resolves, and
+     none if the sheet is cancelled; without native share, one
+     `share_mymoneydecoder_click` (`share_method: fallback`) when
+     the fallback row appears, then one per fallback action
+     (`copy_link` on a successful copy, `linkedin` / `whatsapp` /
+     `email` on click). Repeat clicks fire again — there is no
+     once-per-platform guard on this event, and it must never
+     appear as `share_click`.
    - Run the Freedom Calculator to results → one
      `freedom_calculator_start`, one `freedom_calculator_complete`
      (valid score/number/age), one `calculator_completed`, one

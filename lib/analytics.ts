@@ -25,6 +25,10 @@
  * - share_click — a share action. Carries platform, article_slug,
  *   article_title, content_url and location. Fires at most once per
  *   platform per page view (shouldFireShareClick in lib/share.ts).
+ * - share_mymoneydecoder_click — the "Share the Freedom" homepage
+ *   section. Carries share_method, page_location and page_section.
+ *   Fires once per interaction with NO once-per-platform guard
+ *   (see trackShareFreedom): repeat shares are real distribution.
  *
  * No financial inputs are ever sent with an event — only computed
  * results (freedom_score, freedom_number, freedom_age).
@@ -150,4 +154,32 @@ export function trackShareClick(params: {
   location: ShareLocation;
 }): void {
   trackEvent("share_click", params);
+}
+
+export type ShareFreedomMethod =
+  | "native_share"
+  | "fallback"
+  | "copy_link"
+  | "linkedin"
+  | "whatsapp"
+  | "email";
+
+/**
+ * "Share the Freedom" homepage section (ShareFreedom.tsx).
+ *
+ * Deliberately NOT guarded by lib/share.ts's shouldFireShareClick:
+ * that guard exists because one article carries several share
+ * buttons for the same platform, and a top + bottom click would
+ * double-count one share. This section has a single CTA, so every
+ * interaction is a real share attempt and repeat shares are real
+ * distribution — each one fires exactly once. A cancelled native
+ * sheet fires nothing (the component never calls this for it).
+ * This is a separate event from share_click, not a reuse of it.
+ */
+export function trackShareFreedom(params: {
+  share_method: ShareFreedomMethod;
+  page_location: string;
+  page_section: string;
+}): void {
+  trackEvent("share_mymoneydecoder_click", params);
 }
