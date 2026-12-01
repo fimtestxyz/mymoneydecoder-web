@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AGE_LIMITS,
   ASSUMPTION_LIMITS,
@@ -38,6 +39,11 @@ import {
   ExportCard,
   type ExportSpec,
 } from "@/components/CalculatorExport";
+import { buildCarryForwardPayload } from "@/lib/blueprint-questionnaire/carryforward";
+import {
+  CARRYFORWARD_KEY,
+  writeStorage,
+} from "@/lib/blueprint-questionnaire/storage";
 
 const DISCLAIMER =
   "This calculator provides illustrative estimates for educational purposes only. It does not constitute financial, investment, tax or legal advice.";
@@ -152,6 +158,7 @@ function SliderField({
 }
 
 export default function FreedomCalculator() {
+  const router = useRouter();
   const [step, setStep] = useState<Step>(1);
   // The results shimmer plays once, the first time the results appear.
   const [resultsShimmerDone, setResultsShimmerDone] = useState(false);
@@ -1670,25 +1677,75 @@ export default function FreedomCalculator() {
               Want to turn your Freedom Score into a plan?
             </h3>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
-              The MyMoneyDecoder Freedom Plan will build on this score. For
-              now, the calculator is free — re-run it any time your numbers
-              change.
+              The Freedom Blueprint builds on this score — your answers
+              carry forward, so you don&apos;t re-enter them.
+            </p>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ivory/80">
+              Save your answers on this device to continue to the Blueprint
             </p>
             <button
               type="button"
               onClick={() => {
                 trackFreedomPlanClicked();
-                setPlanNoteShown(true);
+                const payload = buildCarryForwardPayload({
+                  currentAge,
+                  targetFreedomAge,
+                  longevityAge,
+                  country,
+                  maritalStatus,
+                  dependants,
+                  employmentStatus,
+                  monthlyTakeHome,
+                  monthlyOtherActive,
+                  monthlyDividends,
+                  monthlyInterest,
+                  monthlyRental,
+                  monthlyBusiness,
+                  monthlyOtherPassive,
+                  expenseMode,
+                  knownMonthly,
+                  categories,
+                  desiredMonthly,
+                  essentialMonthly,
+                  cash,
+                  investments,
+                  cpf,
+                  primaryResidence,
+                  investmentProperty,
+                  otherProperty,
+                  businessValue,
+                  otherAssets,
+                  mortgage,
+                  otherLoans,
+                  creditCardDebt,
+                  otherLiabilities,
+                  inflation,
+                  returnBefore,
+                  returnDuring,
+                  freeResults: {
+                    freedomScore: results.score.total,
+                    freedomNumber: Math.round(results.freedomNumber),
+                    projectedFreedomAge: results.projectedFreedomAge,
+                  },
+                });
+                // The consent line above is shown before anything is
+                // written. If the write fails, stay here and say so —
+                // never navigate with nothing carried forward.
+                if (writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload))) {
+                  router.push("/tools/freedom-blueprint");
+                } else {
+                  setPlanNoteShown(true);
+                }
               }}
               className="mt-5 rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
             >
-              Build My Freedom Plan
+              Continue to your Blueprint
             </button>
             {planNoteShown && (
               <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
-                Thanks — the Freedom Plan is not available yet. Your score
-                above is yours to keep, and you can re-run the calculator
-                whenever your situation changes.
+                We couldn&apos;t save your answers on this device, so they
+                won&apos;t carry forward — you can still start the Blueprint
+                and enter them there.
               </p>
             )}
           </div>

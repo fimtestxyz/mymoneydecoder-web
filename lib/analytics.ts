@@ -29,6 +29,10 @@
  *   section. Carries share_method, page_location and page_section.
  *   Fires once per interaction with NO once-per-platform guard
  *   (see trackShareFreedom): repeat shares are real distribution.
+ * - blueprint_started / blueprint_step_completed /
+ *   blueprint_reviewed — the Freedom Blueprint questionnaire
+ *   (Phase 2). Carries step numbers and computed results only
+ *   (freedom_date_label, score_total); never financial inputs.
  *
  * No financial inputs are ever sent with an event — only computed
  * results (freedom_score, freedom_number, freedom_age).
@@ -110,10 +114,44 @@ export function trackFreedomPlanClicked(): void {
   trackEvent("paid_product_clicked");
   trackCtaClick({
     cta_id: "build-freedom-plan",
-    cta_label: "Build My Freedom Plan",
+    cta_label: "Continue to your Blueprint",
     destination: "/tools/freedom-calculator",
     location: "freedom-calculator-results",
   });
+}
+
+/**
+ * Freedom Blueprint questionnaire events (Phase 2). Same pattern as
+ * the free-calculator helpers above: thin dataLayer pushes, no
+ * financial inputs in any event — only step numbers and computed
+ * results (freedom_date_label, score_total). These are NEW GA4 event
+ * names; a GTM tag/trigger mapping for them is a follow-up (the
+ * existing freedom_calculator_* triggers will not catch them).
+ */
+export function trackBlueprintStarted(): void {
+  trackEvent("blueprint_started");
+}
+
+export function trackBlueprintStepCompleted(step: number): void {
+  trackEvent("blueprint_step_completed", { step });
+}
+
+export function trackBlueprintReviewed(params: {
+  freedom_date_label: string;
+  score_total: number;
+}): void {
+  // Fire only on a genuine ok:true engine result, mirroring
+  // trackFreedomCalculatorCompleted's success-only gate.
+  if (
+    typeof params.freedom_date_label !== "string" ||
+    params.freedom_date_label === "" ||
+    !Number.isFinite(params.score_total) ||
+    params.score_total < 0 ||
+    params.score_total > 100
+  ) {
+    return;
+  }
+  trackEvent("blueprint_reviewed", params);
 }
 
 export function trackArticleView(params: {
