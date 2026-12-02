@@ -8,7 +8,13 @@ import Disclaimer from "@/components/Disclaimer";
 import ArticleHeroImage from "@/components/ArticleHeroImage";
 import ArticleShareButton from "@/components/ArticleShareButton";
 import ArticleAnalytics from "@/components/ArticleAnalytics";
+import ArticleCtas from "@/components/ArticleCtas";
+import ArticleDiscussion from "@/components/ArticleDiscussion";
+import ArticleFeedback from "@/components/ArticleFeedback";
+import FreedomChecklistVisual from "@/components/FreedomChecklistVisual";
+import SalaryVsIncomeVisual from "@/components/SalaryVsIncomeVisual";
 import ShareButtons from "@/components/ShareButtons";
+import SixPillarsVisual from "@/components/SixPillarsVisual";
 import ArticleCard from "@/components/ArticleCard";
 import Newsletter from "@/components/Newsletter";
 import ReadingProgress from "@/components/ReadingProgress";
@@ -22,8 +28,14 @@ import SrsFramework from "@/components/SrsFramework";
 import SrsJourneyInfographic from "@/components/SrsJourneyInfographic";
 import SrsPersonas from "@/components/SrsPersonas";
 import SrsTradeoff from "@/components/SrsTradeoff";
+import TableOfContents from "@/components/TableOfContents";
 import { PILLARS, SITE_URL } from "@/content/site";
-import { getAllArticles, getArticleBySlug, related } from "@/lib/mdx";
+import {
+  getAllArticles,
+  getArticleBySlug,
+  related,
+  relatedWithPriority,
+} from "@/lib/mdx";
 import {
   articleJsonLd,
   articleMetadata,
@@ -56,8 +68,12 @@ function formatDate(isoDate: string): string {
 }
 
 const mdxComponents = {
+  ArticleCtas,
   BarChart,
   BuffettClosing,
+  FreedomChecklistVisual,
+  SalaryVsIncomeVisual,
+  SixPillarsVisual,
   SrsCalculator,
   SrsCallout,
   SrsClosing,
@@ -96,16 +112,37 @@ export default async function ArticlePage({
   const article = getArticleBySlug(slug);
   if (!article) notFound();
 
-  const relatedArticles = related(slug, 2);
+  // Related articles: an explicit frontmatter priority list shows
+  // three (named articles first, only ones that exist); otherwise
+  // the standard same-pillar-first two.
+  const relatedArticles =
+    article.relatedSlugs && article.relatedSlugs.length > 0
+      ? relatedWithPriority(slug, article.relatedSlugs, 3)
+      : related(slug, 2);
   const pillarTitle =
     PILLARS.find((p) => p.slug === article.pillar)?.title ??
     article.pillar.replaceAll("-", " ");
+  const authorName = article.authorName?.trim() || "Yumi";
 
   return (
     <>
     <ReadingProgress />
-    <ArticleAnalytics slug={article.slug} title={article.title} />
-    <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+    <ArticleAnalytics
+      slug={article.slug}
+      title={article.title}
+      category={article.pillar}
+    />
+    <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="lg:flex lg:gap-12">
+        {/* Desktop table of contents — sticky in the left aside.
+            Mobile gets the collapsible inline version inside the
+            article instead (see below). */}
+        <aside className="hidden shrink-0 lg:block lg:w-60 lg:pt-14">
+          <div className="sticky top-24">
+            <TableOfContents variant="sidebar" />
+          </div>
+        </aside>
+    <article className="mx-auto w-full max-w-3xl py-14">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -142,7 +179,7 @@ export default async function ArticlePage({
             href={`/${article.pillar}`}
             className="hover:text-navy"
           >
-            {article.pillar.replaceAll("-", " ")}
+            {pillarTitle}
           </Link>
         </p>
         <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
@@ -152,7 +189,7 @@ export default async function ArticlePage({
           {article.description}
         </p>
         <p className="mt-5 text-sm text-slate/70">
-          By Yumi · Published{" "}
+          By {authorName} · Published{" "}
           <time dateTime={article.publishedAt}>
             {formatDate(article.publishedAt)}
           </time>
@@ -188,6 +225,10 @@ export default async function ArticlePage({
       <div className="mt-8">
         <ArticleHeroImage article={article} />
       </div>
+
+      {/* Mobile table of contents — collapsible, above the body.
+          Desktop uses the sticky sidebar aside instead. */}
+      <TableOfContents variant="inline" />
 
       {/* Article body — each top-level block fades and rises once as it
           enters the viewport (40ms stagger when several enter together);
@@ -235,6 +276,20 @@ export default async function ArticlePage({
         />
       </div>
 
+      {/* Reader feedback and discussion — only on articles that opt
+          in via frontmatter (feedback / discussion). */}
+      {article.feedback && (
+        <ArticleFeedback
+          slug={article.slug}
+          title={article.title}
+          category={article.pillar}
+        />
+      )}
+
+      {article.discussion && (
+        <ArticleDiscussion slug={article.slug} title={article.title} />
+      )}
+
       {relatedArticles.length > 0 && (
         <section aria-labelledby="keep-reading" className="mt-14">
           <Reveal variant="wipe">
@@ -245,7 +300,11 @@ export default async function ArticlePage({
               Keep reading
             </h2>
           </Reveal>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2">
+          <div
+            className={`mt-6 grid gap-6 sm:grid-cols-2 ${
+              relatedArticles.length > 2 ? "lg:grid-cols-3" : ""
+            }`}
+          >
             {relatedArticles.map((relatedArticle) => (
               <ArticleCard key={relatedArticle.slug} article={relatedArticle} />
             ))}
@@ -253,6 +312,8 @@ export default async function ArticlePage({
         </section>
       )}
     </article>
+      </div>
+    </div>
     <ArticleShareButton
       title={article.title}
       url={`${SITE_URL}/articles/${article.slug}`}

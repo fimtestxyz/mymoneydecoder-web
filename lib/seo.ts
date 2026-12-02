@@ -76,8 +76,12 @@ export function articleMetadata(article: ArticleMeta): Metadata {
   // Only the generated /api/og image has known 1200x630 dimensions;
   // a real photo file must not claim them.
   const isGenerated = ogImage.startsWith(`${SITE_URL}/api/og`);
+  // seoTitle is a shorter, search-facing <title>; the H1 stays the
+  // article's own title. Open Graph / Twitter keep the H1 title so
+  // the shared card matches the page a reader sees.
+  const pageTitle = article.seoTitle?.trim() || article.title;
   return {
-    title: article.title,
+    title: pageTitle,
     description: article.description,
     openGraph: {
       type: "article",
@@ -89,7 +93,7 @@ export function articleMetadata(article: ArticleMeta): Metadata {
       ...(article.updatedAt !== article.publishedAt
         ? { modifiedTime: article.updatedAt }
         : {}),
-      authors: ["Yumi"],
+      authors: [article.authorName?.trim() || "Yumi"],
       tags: article.tags,
       images: isGenerated
         ? [{ url: ogImage, width: 1200, height: 630 }]
@@ -129,7 +133,7 @@ export function articleJsonLd(article: ArticleMeta) {
     inLanguage: "en-SG",
     author: {
       "@type": "Person",
-      name: "Yumi",
+      name: article.authorName?.trim() || "Yumi",
       url: `${SITE_URL}/my-story`,
     },
     publisher: {

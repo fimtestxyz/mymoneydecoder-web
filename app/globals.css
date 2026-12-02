@@ -94,6 +94,9 @@ body {
   font-weight: 700;
   margin-top: 2.5rem;
   margin-bottom: 1rem;
+  /* Anchor offset for table-of-contents links: the fixed reading
+     progress bar and header must not cover the heading. */
+  scroll-margin-top: 6rem;
 }
 
 .mdx-content h3 {

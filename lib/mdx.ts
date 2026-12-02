@@ -18,6 +18,26 @@ export type ArticleFrontmatter = {
   /** FAQ pairs, shown in the article body and emitted as FAQPage JSON-LD. */
   faqs?: { question: string; answer: string }[];
   author: string;
+  /**
+   * Display name shown as the byline and in Article JSON-LD.
+   * Defaults to "Yumi" when absent.
+   */
+  authorName?: string;
+  /**
+   * SEO <title> override. When absent, the H1 title is used as the
+   * page title (existing behaviour for all articles).
+   */
+  seoTitle?: string;
+  /**
+   * Related articles to show first, in order, by slug. Slugs that do
+   * not match a published article are skipped; the list is then
+   * filled with the standard same-pillar-first related articles.
+   */
+  relatedSlugs?: string[];
+  /** Show the reader discussion section (comments). Default false. */
+  discussion?: boolean;
+  /** Show the "Was this article helpful?" feedback buttons. Default false. */
+  feedback?: boolean;
   heroImage: string;
   ogImage: string;
   disclaimer: boolean;
@@ -118,6 +138,33 @@ export function related(slug: string, count = 2): ArticleMeta[] {
   );
   const rest = others.filter((article) => article.pillar !== current.pillar);
   return [...samePillar, ...rest].slice(0, count);
+}
+
+/**
+ * Related articles with an explicit priority list (frontmatter
+ * relatedSlugs): the named articles first, in order — but only ones
+ * that actually exist as published articles. Unknown slugs are
+ * skipped silently, never rendered as broken cards; the list is then
+ * filled with the standard same-pillar-first related articles.
+ */
+export function relatedWithPriority(
+  slug: string,
+  prioritySlugs: string[],
+  count = 3,
+): ArticleMeta[] {
+  const all = getAllArticleMeta();
+  const bySlug = new Map(all.map((article) => [article.slug, article]));
+  const picked: ArticleMeta[] = [];
+  for (const priority of prioritySlugs) {
+    if (priority === slug) continue;
+    const article = bySlug.get(priority);
+    if (article && !picked.includes(article)) picked.push(article);
+  }
+  if (picked.length >= count) return picked.slice(0, count);
+  const filler = related(slug, count).filter(
+    (article) => !picked.includes(article),
+  );
+  return [...picked, ...filler].slice(0, count);
 }
 
 /** Reading time for an arbitrary body of text. */

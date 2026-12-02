@@ -17,7 +17,13 @@
  *   one run (completedTracked ref in FreedomCalculator.tsx).
  * - article_view — once per article per page load.
  * - scroll_75 — once per article per page load, at >=75% of the
- *   article body (ArticleAnalytics).
+ *   article body (ArticleAnalytics). article_scroll_50 and
+ *   article_scroll_90 fire the same way at their marks.
+ * - article_feedback — "Was this article helpful?" (once per load).
+ * - article_comment_start / article_comment_submit — the reader
+ *   discussion form (start once per load; submit only on a 201).
+ * - freedom_calculator_click / freedom_blueprint_click — article
+ *   CTA clicks, each also firing the generic cta_click alongside.
  * - cta_click — a call-to-action click. Carries cta_id, cta_label,
  *   destination and location.
  * - newsletter_signup — ONLY on a successful /api/newsletter
@@ -166,6 +172,86 @@ export function trackArticleScroll75(params: {
   article_title: string;
 }): void {
   trackEvent("scroll_75", params);
+}
+
+/**
+ * Article scroll-depth events (Article Development Specification §8).
+ * Same once-per-load pattern as scroll_75; the 50% and 90% marks are
+ * separate events so GTM can map them independently. All three carry
+ * the article title and category — no PII, ever.
+ */
+export function trackArticleScroll50(params: {
+  article_slug: string;
+  article_title: string;
+  article_category: string;
+}): void {
+  trackEvent("article_scroll_50", params);
+}
+
+export function trackArticleScroll90(params: {
+  article_slug: string;
+  article_title: string;
+  article_category: string;
+}): void {
+  trackEvent("article_scroll_90", params);
+}
+
+/** "Was this article helpful?" — fires once per page load. */
+export function trackArticleFeedback(params: {
+  article_slug: string;
+  article_title: string;
+  article_category: string;
+  helpful: boolean;
+}): void {
+  trackEvent("article_feedback", params);
+}
+
+/** Reader discussion — start fires once per page load, on first focus. */
+export function trackArticleCommentStart(params: {
+  article_slug: string;
+  article_title: string;
+}): void {
+  trackEvent("article_comment_start", params);
+}
+
+/** Reader discussion — only on a 201 accepted submission. */
+export function trackArticleCommentSubmit(params: {
+  article_slug: string;
+  article_title: string;
+}): void {
+  trackEvent("article_comment_submit", params);
+}
+
+/** Article CTA clicks (Specification §7/§8) — distinct from the
+    generic cta_click so the calculator and Blueprint funnels can be
+    measured per article. Both also fire cta_click for the existing
+    generic funnel. */
+export function trackFreedomCalculatorClick(params: {
+  article_slug: string;
+  article_title: string;
+  cta_placement: string;
+}): void {
+  trackEvent("freedom_calculator_click", params);
+  trackCtaClick({
+    cta_id: "freedom-calculator-article",
+    cta_label: "Calculate Your Freedom Score",
+    destination: "/tools/freedom-calculator",
+    location: params.cta_placement,
+  });
+}
+
+export function trackFreedomBlueprintClick(params: {
+  article_slug: string;
+  article_title: string;
+  cta_placement: string;
+}): void {
+  trackEvent("freedom_blueprint_click", params);
+  trackCtaClick({
+    cta_id: "freedom-blueprint-article",
+    cta_label: "Explore the Freedom Blueprint",
+    destination: "/tools/freedom-blueprint",
+    location: params.cta_placement,
+  });
 }
 
 export function trackCtaClick(params: {
