@@ -9,7 +9,7 @@
  * (content/socials.json: linkedin is null) and none is invented here.
  */
 
-export type SharePlatform = "linkedin" | "whatsapp" | "copy_link";
+export type SharePlatform = "linkedin" | "whatsapp" | "facebook" | "x" | "copy_link";
 
 export type ShareLocation =
   | "article-top"
@@ -23,6 +23,19 @@ export function linkedinShareUrl(url: string): string {
 
 export function whatsappShareUrl(title: string, url: string): string {
   return `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
+}
+
+/**
+ * Facebook and X share endpoints. Like LinkedIn, neither needs a
+ * profile URL: Facebook's sharer takes the canonical article URL,
+ * and X's intent endpoint takes the title plus the URL.
+ */
+export function facebookShareUrl(url: string): string {
+  return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+}
+
+export function xShareUrl(title: string, url: string): string {
+  return `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
 }
 
 /**

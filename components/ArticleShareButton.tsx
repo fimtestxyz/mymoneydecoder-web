@@ -2,13 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CopyIcon, MessageIcon, ShareIcon } from "@/components/icons";
-import { LinkedInIcon } from "@/components/SocialIcons";
+import {
+  FacebookIcon,
+  LinkedInIcon,
+  XIcon,
+} from "@/components/SocialIcons";
 import { trackShareClick } from "@/lib/analytics";
 import {
   copyTextToClipboard,
+  facebookShareUrl,
   linkedinShareUrl,
   shouldFireShareClick,
   whatsappShareUrl,
+  xShareUrl,
   type SharePlatform,
 } from "@/lib/share";
 
@@ -116,6 +122,28 @@ export default function ArticleShareButton({
           >
             <MessageIcon className="h-5 w-5 shrink-0" />
             WhatsApp
+          </a>
+          <a
+            href={facebookShareUrl(url)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => fireShare("facebook")}
+            aria-label={`Share ${title} on Facebook`}
+            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
+          >
+            <FacebookIcon className="h-5 w-5 shrink-0" />
+            Facebook
+          </a>
+          <a
+            href={xShareUrl(title, url)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => fireShare("x")}
+            aria-label={`Share ${title} on X`}
+            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
+          >
+            <XIcon className="h-5 w-5 shrink-0" />
+            X
           </a>
           <button
             type="button"

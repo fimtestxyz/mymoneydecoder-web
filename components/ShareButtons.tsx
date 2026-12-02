@@ -2,13 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CopyIcon, MessageIcon } from "@/components/icons";
-import { LinkedInIcon, WhatsAppIcon } from "@/components/SocialIcons";
+import {
+  FacebookIcon,
+  LinkedInIcon,
+  WhatsAppIcon,
+  XIcon,
+} from "@/components/SocialIcons";
 import { trackShareClick } from "@/lib/analytics";
 import {
   copyTextToClipboard,
+  facebookShareUrl,
   linkedinShareUrl,
   shouldFireShareClick,
   whatsappShareUrl,
+  xShareUrl,
   type ShareLocation,
   type SharePlatform,
 } from "@/lib/share";
@@ -75,6 +82,8 @@ export default function ShareButtons({
 
   const linkedinHref = linkedinShareUrl(url);
   const whatsappHref = whatsappShareUrl(title, url);
+  const facebookHref = facebookShareUrl(url);
+  const xHref = xShareUrl(title, url);
 
   if (variant === "links") {
     return (
@@ -104,6 +113,28 @@ export default function ShareButtons({
           className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald"
         >
           <WhatsAppIcon className="h-5 w-5 shrink-0" />
+        </a>
+        <a
+          href={facebookHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => fireShare("facebook")}
+          title={`Share ${title} on Facebook`}
+          aria-label={`Share ${title} on Facebook`}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald"
+        >
+          <FacebookIcon className="h-5 w-5 shrink-0" />
+        </a>
+        <a
+          href={xHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => fireShare("x")}
+          title={`Share ${title} on X`}
+          aria-label={`Share ${title} on X`}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald"
+        >
+          <XIcon className="h-5 w-5 shrink-0" />
         </a>
         <button
           type="button"
@@ -148,6 +179,28 @@ export default function ShareButtons({
       >
         <MessageIcon className="h-4 w-4 shrink-0 text-emerald" />
         WhatsApp
+      </a>
+      <a
+        href={facebookHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => fireShare("facebook")}
+        aria-label={`Share ${title} on Facebook`}
+        className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald"
+      >
+        <FacebookIcon className="h-4 w-4 shrink-0" />
+        Facebook
+      </a>
+      <a
+        href={xHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => fireShare("x")}
+        aria-label={`Share ${title} on X`}
+        className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald"
+      >
+        <XIcon className="h-4 w-4 shrink-0" />
+        X
       </a>
       <button
         type="button"

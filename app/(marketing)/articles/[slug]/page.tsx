@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import BarChart from "@/components/BarChart";
+import BuffettClosing from "@/components/BuffettClosing";
 import Disclaimer from "@/components/Disclaimer";
 import ArticleHeroImage from "@/components/ArticleHeroImage";
 import ArticleShareButton from "@/components/ArticleShareButton";
@@ -56,6 +57,7 @@ function formatDate(isoDate: string): string {
 
 const mdxComponents = {
   BarChart,
+  BuffettClosing,
   SrsCalculator,
   SrsCallout,
   SrsClosing,

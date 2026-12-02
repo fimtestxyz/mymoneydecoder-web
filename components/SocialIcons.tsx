@@ -114,6 +114,33 @@ export function WhatsAppIcon({ className = "h-5 w-5" }: { className?: string }) 
   );
 }
 
+/**
+ * Facebook brand glyph (simple-icons, CC0), in Facebook blue.
+ * Reused by the share buttons. The sharer endpoint needs no
+ * profile URL, so this icon is usable even though no Facebook
+ * profile is configured.
+ */
+export function FacebookIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg role="img" viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path d={PATHS.facebook} fill="#1877F2" />
+    </svg>
+  );
+}
+
+/**
+ * X brand glyph (simple-icons, CC0). The footer renders it in white
+ * on the dark background; the share buttons render it in black, so
+ * it stays visible on the light button surface.
+ */
+export function XIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg role="img" viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path d={PATHS.x} fill="#000000" />
+    </svg>
+  );
+}
+
 /** Configured profiles only, in display order. */
 export function configuredSocials(): { key: SocialKey; label: string; url: string }[] {
   const data = socials as Record<SocialKey, SocialEntry>;
