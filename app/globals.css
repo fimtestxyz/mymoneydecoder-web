@@ -49,6 +49,40 @@ body {
   color: var(--color-navy);
 }
 
+/* Mobile filter sheet (articles index) — slides up from the bottom. */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes backdrop-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sheet-up {
+  animation: sheet-up 0.25s ease-out;
+}
+
+.sheet-backdrop {
+  animation: backdrop-fade 0.2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-up,
+  .sheet-backdrop {
+    animation: none;
+  }
+}
+
 /* FIRE calculator sliders — large touch targets (28px thumb) for
    mobile use. Thumb colour comes from the brand tokens. */
 .fire-slider {

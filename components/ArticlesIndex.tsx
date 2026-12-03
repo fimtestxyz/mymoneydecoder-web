@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ArticleCard from "@/components/ArticleCard";
 import { PILLARS, type PillarSlug } from "@/content/site";
 import type { ArticleMeta } from "@/lib/mdx";
@@ -9,12 +9,19 @@ import type { ArticleMeta } from "@/lib/mdx";
  * Articles index with search and labelling (pillar + tag filters).
  * Client-side only — the list is small, so filtering runs in the browser
  * with no extra requests.
+ *
+ * On mobile the search + filters live behind one styled button that opens
+ * a slide-up sheet (bottom sheet) with a Reset button; on md+ the
+ * controls stay inline as before.
  */
 export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] }) {
   const [query, setQuery] = useState("");
   const [pillar, setPillar] = useState<PillarSlug | "all">("all");
   const [tag, setTag] = useState<string>("all");
   const [tagsExpanded, setTagsExpanded] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const allTags = useMemo(() => {
     const tags = new Set<string>();
@@ -41,6 +48,39 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
     });
   }, [articles, query, pillar, tag]);
 
+  const activeCount =
+    (query.trim() ? 1 : 0) + (pillar !== "all" ? 1 : 0) + (tag !== "all" ? 1 : 0);
+
+  const resetFilters = () => {
+    setQuery("");
+    setPillar("all");
+    setTag("all");
+  };
+
+  const closeSheet = () => setSheetOpen(false);
+
+  // Lock body scroll while the sheet is open; focus the search input.
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    searchRef.current?.focus();
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      triggerRef.current?.focus();
+    };
+  }, [sheetOpen]);
+
+  // Escape closes the sheet.
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeSheet();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [sheetOpen]);
+
   const chip = (active: boolean) =>
     `rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
       active
@@ -48,18 +88,19 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
         : "border-sage bg-white text-navy hover:border-emerald"
     }`;
 
-  return (
-    <div>
-      <label htmlFor="article-search" className="sr-only">
+  const filterControls = (searchId: string) => (
+    <>
+      <label htmlFor={searchId} className="sr-only">
         Search articles
       </label>
       <input
-        id="article-search"
+        id={searchId}
+        ref={searchId === "article-search-sheet" ? searchRef : undefined}
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Search articles…"
-        className="w-full max-w-md rounded-lg border border-sage bg-white px-4 py-2 text-navy placeholder:text-slate/60 focus:border-emerald focus:outline-none"
+        className="w-full rounded-lg border border-sage bg-white px-4 py-2 text-navy placeholder:text-slate/60 focus:border-emerald focus:outline-none"
       />
 
       <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by pillar">
@@ -105,6 +146,98 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
               {tagsExpanded ? "Fewer topics" : "More topics"}
             </button>
           )}
+        </div>
+      )}
+    </>
+  );
+
+  return (
+    <div>
+      {/* Desktop: inline controls, unchanged. */}
+      <div className="hidden md:block">{filterControls("article-search")}</div>
+
+      {/* Mobile: one styled button that opens the slide-up sheet. */}
+      <div className="md:hidden">
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setSheetOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={sheetOpen}
+          className="flex w-full items-center justify-between rounded-xl border border-sage bg-white px-4 py-3 text-left font-medium text-navy shadow-sm transition-colors hover:border-emerald active:bg-ivory"
+        >
+          <span className="flex items-center gap-2.5">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-5 w-5 text-emerald"
+            >
+              <path d="M4 5h16" />
+              <path d="M7 12h10" />
+              <path d="M10 19h4" />
+            </svg>
+            Search &amp; filter
+          </span>
+          {activeCount > 0 ? (
+            <span className="rounded-full bg-emerald px-2.5 py-0.5 text-xs font-bold text-ivory">
+              {activeCount} active
+            </span>
+          ) : (
+            <span aria-hidden="true" className="text-slate">
+              ›
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Mobile slide-up sheet. */}
+      {sheetOpen && (
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Search and filter articles">
+          <button
+            type="button"
+            aria-label="Close search and filter"
+            onClick={closeSheet}
+            className="sheet-backdrop absolute inset-0 bg-navy/50"
+          />
+          <div className="sheet-up absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-3xl bg-ivory px-5 pb-6 pt-3 shadow-2xl">
+            <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-sage" />
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-xl font-bold text-navy">Search &amp; filter</h2>
+              <button
+                type="button"
+                onClick={closeSheet}
+                aria-label="Close"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-2xl leading-none text-slate hover:bg-sage/50"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="mt-4">{filterControls("article-search-sheet")}</div>
+
+            <div className="mt-6 flex gap-3 border-t border-sage pt-4">
+              <button
+                type="button"
+                onClick={resetFilters}
+                disabled={activeCount === 0}
+                className="flex-1 rounded-xl border border-sage bg-white px-4 py-3 font-medium text-navy transition-colors hover:border-emerald disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={closeSheet}
+                className="flex-1 rounded-xl bg-emerald px-4 py-3 font-bold text-ivory transition-colors hover:bg-navy"
+              >
+                Show {filtered.length} {filtered.length === 1 ? "article" : "articles"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
