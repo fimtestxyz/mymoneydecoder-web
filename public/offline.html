@@ -57,5 +57,52 @@
       <a class="button" href="/">Back to MyMoneyDecoder</a>
       <p class="note">Check your connection and try again.</p>
     </main>
+    <script>
+      // The button must never silently show this same page again. When
+      // offline, go to "/" only if the homepage is saved on this device;
+      // otherwise say so, and load the homepage by itself as soon as the
+      // connection comes back.
+      var btn = document.querySelector("a.button");
+      var note = document.querySelector(".note");
+      var originalLabel = btn.textContent;
+      var originalNote = note.textContent;
+      var restoreTimer = null;
+
+      function showStillOffline() {
+        note.textContent =
+          "Still offline — this page will load MyMoneyDecoder as soon as your connection is back.";
+        btn.textContent = "Still offline — tap to retry";
+        clearTimeout(restoreTimer);
+        restoreTimer = setTimeout(function () {
+          btn.textContent = originalLabel;
+          note.textContent = originalNote;
+        }, 3000);
+      }
+
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (navigator.onLine) {
+          location.href = "/";
+          return;
+        }
+        // Offline: only navigate when the homepage is actually saved,
+        // otherwise the worker can only answer with this page again.
+        if ("caches" in window) {
+          caches
+            .match("/")
+            .then(function (cached) {
+              if (cached) location.href = "/";
+              else showStillOffline();
+            })
+            .catch(showStillOffline);
+        } else {
+          showStillOffline();
+        }
+      });
+
+      window.addEventListener("online", function () {
+        location.href = "/";
+      });
+    </script>
   </body>
 </html>

@@ -7,8 +7,11 @@
  * - Images, fonts and other same-origin GETs: stale-while-revalidate.
  * - /api/* (comments etc.): never intercepted — always network, so a
  *   comment POST can never be served from or written to the cache.
- * - Only the offline page is precached, so the worker installs even if an
- *   icon is still being uploaded.
+ * - Only the offline page and the homepage are precached, so the worker
+ *   installs even if an icon is still being uploaded. The homepage is
+ *   precached because the offline page's button points at it.
+ * - The page the user is currently on is cached on request (the first
+ *   load happens before the worker controls the page).
  */
 
 const CACHE_VERSION = "mmd-v1";
@@ -18,10 +21,29 @@ const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
+    Promise.all([
+      caches
+        .open(STATIC_CACHE)
+        .then((cache) => cache.addAll([OFFLINE_URL])),
+      // The offline page's button points at "/", so save the homepage for
+      // offline use too — the first visit happens before this worker
+      // controls the page, so the fetch handler never sees it. Best
+      // effort: a failed fetch must not fail the install.
+      caches
+        .open(PAGES_CACHE)
+        .then((cache) => cache.add("/").catch(() => {})),
+    ]).then(() => self.skipWaiting()),
+  );
+});
+
+// The entry page loads before this worker controls it, so the page asks
+// the worker to save it for offline reading once the worker is ready.
+self.addEventListener("message", (event) => {
+  if (!event.data || event.data.type !== "cache-page") return;
+  event.waitUntil(
     caches
-      .open(STATIC_CACHE)
-      .then((cache) => cache.addAll([OFFLINE_URL]))
-      .then(() => self.skipWaiting()),
+      .open(PAGES_CACHE)
+      .then((cache) => cache.add(event.data.url).catch(() => {})),
   );
 });
 
