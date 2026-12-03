@@ -152,44 +152,46 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
   );
 
   return (
-    <div>
+    // Bottom padding on mobile so the floating button never covers the
+    // last article card.
+    <div className="pb-24 md:pb-0">
       {/* Desktop: inline controls, unchanged. */}
       <div className="hidden md:block">{filterControls("article-search")}</div>
 
-      {/* Mobile: one styled button that opens the slide-up sheet. */}
-      <div className="md:hidden">
+      {/* Mobile: floating button that opens the slide-up sheet. It stays
+          pinned to the bottom of the viewport while scrolling, and hides
+          while the sheet is open (the sheet's backdrop covers it). */}
+      <div
+        className={`pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 justify-center md:hidden ${
+          sheetOpen ? "hidden" : "flex"
+        }`}
+      >
         <button
           ref={triggerRef}
           type="button"
           onClick={() => setSheetOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={sheetOpen}
-          className="flex w-full items-center justify-between rounded-xl border border-sage bg-white px-4 py-3 text-left font-medium text-navy shadow-sm transition-colors hover:border-emerald active:bg-ivory"
+          className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-navy px-5 py-3 font-semibold text-ivory shadow-xl transition-colors hover:bg-emerald active:bg-emerald"
         >
-          <span className="flex items-center gap-2.5">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-5 w-5 text-emerald"
-            >
-              <path d="M4 5h16" />
-              <path d="M7 12h10" />
-              <path d="M10 19h4" />
-            </svg>
-            Search &amp; filter
-          </span>
-          {activeCount > 0 ? (
-            <span className="rounded-full bg-emerald px-2.5 py-0.5 text-xs font-bold text-ivory">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-5 w-5"
+          >
+            <path d="M4 5h16" />
+            <path d="M7 12h10" />
+            <path d="M10 19h4" />
+          </svg>
+          Search &amp; filter
+          {activeCount > 0 && (
+            <span className="rounded-full bg-emerald px-2 py-0.5 text-xs font-bold text-ivory">
               {activeCount} active
-            </span>
-          ) : (
-            <span aria-hidden="true" className="text-slate">
-              ›
             </span>
           )}
         </button>
