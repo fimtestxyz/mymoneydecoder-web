@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/react";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, TAGLINE } from "@/content/site";
 import "./globals.css";
 
@@ -23,6 +24,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  manifest: "/manifest.webmanifest",
   title: {
     default: `${SITE_NAME} — ${TAGLINE}`,
     template: `%s — ${SITE_NAME}`,
@@ -45,6 +47,10 @@ export const metadata: Metadata = {
   icons: {
     icon: [{ url: "/favicon.png", type: "image/png" }],
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#10233E",
 };
 
 export default function RootLayout({
@@ -77,6 +83,7 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
         <Footer />
         <Analytics />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );
