@@ -21,7 +21,14 @@ import {
   projectedFireAge,
   type FireInputs,
 } from "@/lib/fire-calculator";
-import { trackCalculatorCompleted, trackCalculatorOpened } from "@/lib/analytics";
+import {
+  isValidFireResult,
+  trackCalculatorCompleted,
+  trackCalculatorOpened,
+  trackFireCalculatorResultViewed,
+  trackFireCalculatorStarted,
+  trackFireStepCompleted,
+} from "@/lib/analytics";
 import AnimatedNumber from "@/components/AnimatedNumber";
 import FireChart from "@/components/FireChart";
 import MoneyInput from "@/components/MoneyInput";
@@ -108,6 +115,8 @@ export default function FireCalculator() {
   );
 
   const completedTracked = useRef(false);
+  const startedTracked = useRef(false);
+  const resultViewTracked = useRef(false);
   // Current year is read client-side only: reading it during render
   // would bake the prerender date into the static page. Deferred to
   // the next frame (not a synchronous setState in the effect body),
@@ -195,16 +204,51 @@ export default function FireCalculator() {
     inflation,
   ]);
 
+  // Complete fires once per run, and only on genuine success:
+  // step === "results" AND the results are finite/valid (the
+  // validity gate lives in trackCalculatorCompleted in
+  // lib/analytics.ts — an invalid result fires nothing, legacy
+  // events included; previously there was no gate here at all).
+  // calculator_result_view fires once on first entry to results,
+  // regardless of validity — the user saw the results, even if the
+  // numbers did not validate as a completion.
   useEffect(() => {
-    if (step === "results" && !completedTracked.current) {
-      completedTracked.current = true;
-      trackCalculatorCompleted({
-        fire_number: Math.round(results.number),
-        fire_age: results.fireAge,
-        lifestyle: lifestyleId,
-      });
+    if (step !== "results") return;
+    if (!resultViewTracked.current) {
+      resultViewTracked.current = true;
+      trackFireCalculatorResultViewed();
     }
+    if (completedTracked.current) return;
+    const params = {
+      fire_number: Math.round(results.number),
+      fire_age: results.fireAge,
+      lifestyle: lifestyleId,
+    };
+    // Only mark the run as tracked once the result is valid — an
+    // invalid first render must not burn the single completion.
+    if (!isValidFireResult(params)) return;
+    completedTracked.current = true;
+    trackCalculatorCompleted(params);
   }, [step, results.number, results.fireAge, lifestyleId]);
+
+  // Step navigation — the single funnel through which every step
+  // move goes (Continue and Back). Leaving a numbered step fires
+  // calculator_step_complete (+ legacy step_completed) with the
+  // direction; leaving step 1 also fires calculator_start once.
+  // "Start again" from results uses raw setStep(1) below: a reset,
+  // not a step move, so it fires nothing.
+  function goToStep(next: Step) {
+    if (typeof step === "number") {
+      const direction: "forward" | "back" =
+        next === "results" || next > step ? "forward" : "back";
+      trackFireStepCompleted(step, direction);
+    }
+    if (step === 1 && !startedTracked.current) {
+      startedTracked.current = true;
+      trackFireCalculatorStarted();
+    }
+    setStep(next);
+  }
 
   // Single 300ms shimmer across the results panel on first appearance.
   useEffect(() => {
@@ -989,7 +1033,11 @@ export default function FireCalculator() {
           </div>
 
           {/* Take your plan with you — export card, before the page Disclaimer */}
-          <ExportCard buildExport={buildFireExport} onClearAll={resetAll} />
+          <ExportCard
+            buildExport={buildFireExport}
+            onClearAll={resetAll}
+            calculatorType="comprehensive"
+          />
         </section>
       )}
 
@@ -999,7 +1047,7 @@ export default function FireCalculator() {
           <button
             type="button"
             onClick={() =>
-              setStep(
+              goToStep(
                 step === "results"
                   ? 4
                   : ((step - 1) as Exclude<Step, "results">),
@@ -1015,7 +1063,7 @@ export default function FireCalculator() {
           <button
             type="button"
             onClick={() =>
-              setStep(step === 4 ? "results" : ((step + 1) as Step))
+              goToStep(step === 4 ? "results" : ((step + 1) as Step))
             }
             className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory pressable hover:bg-emerald/85 sm:ml-auto"
           >

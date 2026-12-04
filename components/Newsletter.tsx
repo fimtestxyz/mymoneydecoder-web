@@ -14,9 +14,10 @@ type Status =
 
 /**
  * Newsletter signup — posts to /api/newsletter (Kit). Two variants:
- * default (the full section used on the homepage, article pages,
- * /my-story and /contact) and compact (the footer: same form and
- * behaviour, smaller copy on the navy background).
+ * default (the full section used on the homepage only) and compact
+ * (the footer: same form and behaviour, smaller copy on the navy
+ * background). Article pages, /my-story and /contact do not mount
+ * this form — the footer variant covers those pages.
  * The form never pretends a signup worked: when the Kit keys are not
  * configured the API returns 503 and the "coming soon" note shows.
  */
@@ -51,7 +52,8 @@ export default function Newsletter({
       } else if (res.ok) {
         // newsletter_signup fires ONLY here — a successful signup.
         // 503 (coming soon) and errors above never reach this branch,
-        // so they are never counted as signups.
+        // so they are never counted as signups. The GA4 recommended
+        // sign_up fires alongside it, from the same helper.
         trackNewsletterSignup({
           source,
           already_subscribed: Boolean(data?.alreadySubscribed),

@@ -40,10 +40,13 @@ export default function ArticleShareButton({
   title,
   url,
   articleSlug,
+  articleCategory,
 }: {
   title: string;
   url: string;
   articleSlug?: string;
+  /** Pillar slug — carried on the article_share alias event. */
+  articleCategory?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -83,6 +86,7 @@ export default function ArticleShareButton({
       platform,
       article_slug: articleSlug ?? null,
       article_title: title,
+      article_category: articleCategory,
       content_url: url,
       location: "floating",
     });

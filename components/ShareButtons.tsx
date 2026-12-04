@@ -42,12 +42,15 @@ export default function ShareButtons({
   title,
   url,
   articleSlug,
+  articleCategory,
   location,
   variant = "buttons",
 }: {
   title: string;
   url: string;
   articleSlug?: string;
+  /** Pillar slug — carried on the article_share alias event. */
+  articleCategory?: string;
   location: ShareLocation;
   variant?: "buttons" | "links";
 }) {
@@ -66,6 +69,7 @@ export default function ShareButtons({
       platform,
       article_slug: articleSlug ?? null,
       article_title: title,
+      article_category: articleCategory,
       content_url: url,
       location,
     });

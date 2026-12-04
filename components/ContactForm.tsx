@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { CONTACT_EMAIL } from "@/content/site";
+import { trackFormSubmit } from "@/lib/analytics";
 
 /**
  * Build a mailto URL for the contact form. Pure function, unit-tested.
@@ -24,6 +25,11 @@ export default function ContactForm() {
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!message.trim()) return;
+    // form_submit means the visitor submitted the form and the mailto
+    // link was opened — it does NOT mean the email was sent. Delivery
+    // is unverified: the message is composed in the visitor's own
+    // email app, and nothing is sent from this site.
+    trackFormSubmit({ form_id: "contact" });
     window.location.href = buildContactMailto(name, message);
     setOpened(true);
   }

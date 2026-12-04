@@ -1,7 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import MoneyInput from "@/components/MoneyInput";
+import {
+  SRS_CALCULATOR_TYPE,
+  SRS_CALCULATOR_VERSION,
+  trackCalculatorStart,
+  trackCalculatorView,
+} from "@/lib/analytics";
 import {
   SRS_LIMITS,
   SRS_PRESCRIBED_AGE,
@@ -104,6 +110,41 @@ export default function SrsCalculator() {
   const [targetFireAge, setTargetFireAge] = useState(50);
   const [monthlyExpenses, setMonthlyExpenses] = useState(5_000);
   const [investableAssets, setInvestableAssets] = useState(300_000);
+  const startedTracked = useRef(false);
+  const firstInputRun = useRef(true);
+
+  // Analytics: a view on mount, a start on the first edit of any
+  // input (the effect below skips its first run, so mounting does
+  // not count as a start). No step/complete events — this is a
+  // single-screen verdict widget, not a wizard. No inputs are sent.
+  useEffect(() => {
+    trackCalculatorView({
+      calculator_type: SRS_CALCULATOR_TYPE,
+      calculator_version: SRS_CALCULATOR_VERSION,
+    });
+  }, []);
+  useEffect(() => {
+    if (firstInputRun.current) {
+      firstInputRun.current = false;
+      return;
+    }
+    if (startedTracked.current) return;
+    startedTracked.current = true;
+    trackCalculatorStart({
+      calculator_type: SRS_CALCULATOR_TYPE,
+      calculator_version: SRS_CALCULATOR_VERSION,
+    });
+  }, [
+    age,
+    status,
+    annualIncome,
+    existingReliefs,
+    chargeableIncome,
+    contribution,
+    targetFireAge,
+    monthlyExpenses,
+    investableAssets,
+  ]);
 
   const statusCap = SRS_LIMITS[status];
 

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   trackArticleCommentStart,
   trackArticleCommentSubmit,
+  trackFormSubmit,
 } from "@/lib/analytics";
 
 type ApprovedComment = {
@@ -116,6 +117,12 @@ export default function ArticleDiscussion({
         setStatus({ kind: "coming-soon" });
       } else if (res.status === 201) {
         trackArticleCommentSubmit({
+          article_slug: slug,
+          article_title: title,
+        });
+        // GA4 standard form_submit alongside the article-specific event.
+        trackFormSubmit({
+          form_id: "article-comment",
           article_slug: slug,
           article_title: title,
         });

@@ -23,8 +23,9 @@ import {
   isValidFreedomResult,
   trackFreedomCalculatorCompleted,
   trackFreedomCalculatorOpened,
+  trackFreedomCalculatorResultViewed,
   trackFreedomCalculatorStarted,
-  trackFreedomPlanClicked,
+  trackFreedomReportPreview,
   trackFreedomStepCompleted,
 } from "@/lib/analytics";
 import AnimatedNumber from "@/components/AnimatedNumber";
@@ -274,6 +275,8 @@ export default function FreedomCalculator() {
 
   const [planNoteShown, setPlanNoteShown] = useState(false);
   const completedTracked = useRef(false);
+  const startedTracked = useRef(false);
+  const resultViewTracked = useRef(false);
   // Current year is read client-side only: reading it during render
   // would bake the prerender date into the static page. Deferred to
   // the next frame (not a synchronous setState in the effect body),
@@ -395,8 +398,16 @@ export default function FreedomCalculator() {
   // events included). resetAll() below deliberately does NOT reset
   // completedTracked: it keeps the user on the results step, so
   // clearing the form must not re-fire a completion.
+  // calculator_result_view fires once on first entry to results,
+  // regardless of validity — the user saw the results, even if the
+  // numbers did not validate as a completion.
   useEffect(() => {
-    if (step !== "results" || completedTracked.current) return;
+    if (step !== "results") return;
+    if (!resultViewTracked.current) {
+      resultViewTracked.current = true;
+      trackFreedomCalculatorResultViewed();
+    }
+    if (completedTracked.current) return;
     const params = {
       freedom_score: results.score.total,
       freedom_number: Math.round(results.freedomNumber),
@@ -425,10 +436,27 @@ export default function FreedomCalculator() {
     if (targetFreedomAge <= clamped) setTargetFreedomAge(clamped + 1);
   }
 
+  // Step navigation — the single funnel for Continue. Leaving a
+  // numbered step fires calculator_step_complete (+ legacy
+  // step_completed) with the direction; leaving step 1 also fires
+  // calculator_start once per page load. Back uses goBack() below
+  // so back-steps are tracked too (previously raw setStep, invisible).
+  // "Start again" from results uses raw setStep(1): a reset, not a
+  // step move, so it fires nothing.
   function goTo(next: Step) {
-    if (typeof step === "number") trackFreedomStepCompleted(step);
-    if (step === 1) trackFreedomCalculatorStarted();
+    if (typeof step === "number") trackFreedomStepCompleted(step, "forward");
+    if (step === 1 && !startedTracked.current) {
+      startedTracked.current = true;
+      trackFreedomCalculatorStarted();
+    }
     setStep(next);
+  }
+
+  function goBack() {
+    if (typeof step === "number") trackFreedomStepCompleted(step, "back");
+    setStep(
+      step === "results" ? 6 : ((step - 1) as Exclude<Step, "results">),
+    );
   }
 
   // Clear all (ExportCard): reset every field to its default. The results
@@ -1686,7 +1714,7 @@ export default function FreedomCalculator() {
             <button
               type="button"
               onClick={() => {
-                trackFreedomPlanClicked();
+                trackFreedomReportPreview();
                 const payload = buildCarryForwardPayload({
                   currentAge,
                   targetFreedomAge,
@@ -1754,6 +1782,7 @@ export default function FreedomCalculator() {
           <ExportCard
             buildExport={buildFreedomExport}
             onClearAll={resetAll}
+            calculatorType="simple"
           />
         </section>
       )}
@@ -1763,13 +1792,7 @@ export default function FreedomCalculator() {
         {step !== 1 && (
           <button
             type="button"
-            onClick={() =>
-              setStep(
-                step === "results"
-                  ? 6
-                  : ((step - 1) as Exclude<Step, "results">),
-              )
-            }
+            onClick={() => goBack()}
             className="rounded-full border border-sage bg-white px-7 py-3.5 font-display text-base font-bold text-navy pressable hover:border-navy"
           >
             <ChevronLeftIcon className="mr-2 inline-block align-[-3px]" />

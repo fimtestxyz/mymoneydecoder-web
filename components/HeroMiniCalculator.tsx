@@ -1,6 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  HERO_MINI_CALCULATOR_TYPE,
+  HERO_MINI_CALCULATOR_VERSION,
+  trackCalculatorStart,
+  trackCalculatorView,
+} from "@/lib/analytics";
 import Link from "next/link";
 import AnimatedNumber from "@/components/AnimatedNumber";
 import MoneyInput from "@/components/MoneyInput";
@@ -187,6 +193,27 @@ export default function HeroMiniCalculator() {
     HERO_MINI_DEFAULTS.monthlySavings,
   );
   const [touched, setTouched] = useState(false);
+  const startedTracked = useRef(false);
+
+  // Analytics: a view on mount, a start on the first edit (the
+  // existing `touched` flag is the start signal). No step/complete
+  // events — this is a live snapshot, not a wizard: there is no
+  // result step to complete, and the numbers shown are the published
+  // example until the visitor edits. No inputs are ever sent.
+  useEffect(() => {
+    trackCalculatorView({
+      calculator_type: HERO_MINI_CALCULATOR_TYPE,
+      calculator_version: HERO_MINI_CALCULATOR_VERSION,
+    });
+  }, []);
+  useEffect(() => {
+    if (!touched || startedTracked.current) return;
+    startedTracked.current = true;
+    trackCalculatorStart({
+      calculator_type: HERO_MINI_CALCULATOR_TYPE,
+      calculator_version: HERO_MINI_CALCULATOR_VERSION,
+    });
+  }, [touched]);
 
   const live = useMemo(
     () => heroSnapshot(spending, age, savings),

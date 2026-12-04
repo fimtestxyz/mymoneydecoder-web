@@ -5,57 +5,103 @@
  * GTM has not loaded yet. No second GTM/gtag snippet is added
  * anywhere — this file only pushes to the existing dataLayer.
  *
- * Canonical GA4 event names (see docs/ga4-linkedin.md for the
- * GTM → GA4 mapping and the strict trigger for each):
- * - freedom_calculator_start / freedom_calculator_complete — the
- *   Freedom Calculator journey. Legacy names calculator_started /
- *   calculator_completed (and freedom_score_generated) still fire
- *   alongside, once each, so existing GTM tags keep working.
- *   freedom_calculator_complete fires ONLY on genuine success
- *   (results are finite and valid — see
- *   trackFreedomCalculatorCompleted); it is never fired twice for
- *   one run (completedTracked ref in FreedomCalculator.tsx).
- * - article_view — once per article per page load.
- * - scroll_75 — once per article per page load, at >=75% of the
- *   article body (ArticleAnalytics). article_scroll_50 and
- *   article_scroll_90 fire the same way at their marks.
- * - article_feedback — "Was this article helpful?" (once per load).
- * - article_comment_start / article_comment_submit — the reader
- *   discussion form (start once per load; submit only on a 201).
- * - freedom_calculator_click / freedom_blueprint_click — article
- *   CTA clicks, each also firing the generic cta_click alongside.
- * - cta_click — a call-to-action click. Carries cta_id, cta_label,
- *   destination and location.
- * - newsletter_signup — ONLY on a successful /api/newsletter
- *   response (res.ok). Never on 503 (coming soon) or on an error.
- * - share_click — a share action. Carries platform, article_slug,
- *   article_title, content_url and location. Fires at most once per
- *   platform per page view (shouldFireShareClick in lib/share.ts).
- * - share_mymoneydecoder_click — the "Share the Freedom" homepage
- *   section. Carries share_method, page_location and page_section.
- *   Fires once per interaction with NO once-per-platform guard
- *   (see trackShareFreedom): repeat shares are real distribution.
- * - blueprint_started / blueprint_step_completed /
- *   blueprint_reviewed — the Freedom Blueprint questionnaire
- *   (Phase 2). Carries step numbers and computed results only
- *   (freedom_date_label, score_total); never financial inputs.
- * - calculator_start / calculator_complete / calculator_reset —
- *   the S$500K Cash Allocation Planner (MDX-embedded). Carries
- *   calculator_id ("cash-allocation") and article_slug on every
- *   event; calculator_complete also carries a coarse
- *   calculator_amount_range bucket (under-100k / 100k-500k /
- *   500k-1m / over-1m) — NEVER the user's exact amount.
- *   calculator_complete fires ONLY on a genuine valid allocation
- *   (percentages sum to 100 and all amounts finite), once per page
- *   load, after the user has interacted (see
- *   trackCashAllocationCompleted and the completedTracked ref in
- *   CashAllocationPlanner.tsx).
+ * dataLayer stub (G3): app/layout.tsx initialises
+ * `window.dataLayer = window.dataLayer || []` in an inline script
+ * placed BEFORE the GTM script (the same stub sets the Consent Mode
+ * v2 defaults). Events pushed before gtm.js runs are therefore
+ * queued in the array, not dropped. trackEvent still guards against
+ * a missing dataLayer as a safety net.
  *
- * No financial inputs are ever sent with an event — only computed
- * results (freedom_score, freedom_number, freedom_age).
+ * Calculator identity (G5): every calculator event carries
+ * `calculator_type` + `calculator_version` (+ `completion_status`
+ * where it applies). Mapping:
+ *   Freedom calculator  -> calculator_type "simple",       version "1.0"
+ *   FIRE calculator     -> calculator_type "comprehensive", version "1.0"
+ *   Cash planner        -> calculator_type "cash-allocation", version "1.0"
+ *                          (calculator_id "cash-allocation" kept alongside)
+ *   SRS calculator      -> calculator_type "srs",          version "1.0"
+ *   Hero mini-calculator-> calculator_type "hero-mini",    version "1.0"
+ * completion_status: "started" on calculator_start,
+ * "in_progress" on calculator_step_complete, "completed" on
+ * calculator_complete / calculator_result_view.
+ *
+ * Legacy names (transition dual-fire): during the GTM migration the
+ * new GA4 standard name fires first and the legacy name fires
+ * alongside, once each, so existing GTM tags keep working — e.g.
+ * calculator_start + freedom_calculator_start + calculator_started.
+ * The tester can assert the exact dual-fire set per event below.
+ * One deliberate exception: `paid_product_clicked` is GONE. It
+ * misnamed the free Blueprint CTA as a paid-product click; it is
+ * replaced by `calculator_report_preview` (see
+ * trackFreedomReportPreview) and must not be re-added — there is
+ * still no paid product. Do not treat its absence as a missing event.
+ *
+ * Privacy (G7): NO exact dollar amount is sent any more. The old
+ * params `freedom_number` / `fire_number` (exact rounded S$ values)
+ * and `freedom_age` / `fire_age` (exact projected ages) are no
+ * longer pushed by ANY event — legacy names included. They are
+ * replaced by the coarse buckets below; the old names are recorded
+ * here so historical GA4 data stays interpretable. No typed input
+ * is ever sent with an event — only computed results, bucketed.
+ *   calculator_amount_range: under-100k / 100k-500k / 500k-1m / over-1m
+ *   *_age_decade: 20s / 30s / 40s / 50s / 60s / 70s / 80+
+ * freedom_score (0-100) and lifestyle (lean/comfortable/fat/custom)
+ * are coarse already and are sent as-is.
+ *
+ * Internal traffic (G12): a visit to any URL with `?internal=1`
+ * sets a localStorage flag (see components/AnalyticsTrackers.tsx);
+ * `?internal=0` clears it. trackEvent attaches
+ * `internal_traffic: true` to every code-pushed event while the
+ * flag is set. The GTM GA4 config tag's initial page_view cannot
+ * carry this marker from code — the GA4-side IP/data filter is a
+ * GTM/GA4-Admin step (see G14 in the implementation report).
+ *
+ * Monetisation (G9): report_preview / begin_checkout / purchase /
+ * report_download exist as functions below, but they are DORMANT —
+ * no checkout or paid product exists in the repo, so nothing calls
+ * them. trackPurchase additionally requires a confirmed payment
+ * (payment_confirmed: true + a non-empty transaction_id); it never
+ * fires from a button click. Do not wire these to any UI until a
+ * real checkout exists.
+ *
+ * Consent (G12): Consent Mode v2, defaults DENIED, set by the
+ * inline stub in app/layout.tsx before GTM loads. The banner
+ * (components/ConsentBanner.tsx) pushes the update via
+ * pushConsentUpdate below. Accept grants analytics + ads;
+ * Decline leaves everything denied.
+ *
+ * GTM-side requirements this code cannot enforce (verify in GTM):
+ * exactly ONE GA4 config tag and NO history-change pageview tag
+ * (the code-side page_view in AnalyticsTrackers would otherwise
+ * double-count); one GA4 event tag per dataLayer event name;
+ * custom dimensions registered for every param used here.
  */
 
 import type { ShareLocation, SharePlatform } from "./share";
+
+/* ------------------------------------------------------------------ */
+/* dataLayer plumbing                                                  */
+/* ------------------------------------------------------------------ */
+
+const INTERNAL_TRAFFIC_KEY = "mmd-internal";
+
+/** Test-device marker: `?internal=1` sets it, `?internal=0` clears it. */
+export function setInternalTrafficFlag(enabled: boolean): void {
+  try {
+    if (enabled) window.localStorage.setItem(INTERNAL_TRAFFIC_KEY, "1");
+    else window.localStorage.removeItem(INTERNAL_TRAFFIC_KEY);
+  } catch {
+    // Storage unavailable (private mode) — marker simply not set.
+  }
+}
+
+export function isInternalTraffic(): boolean {
+  try {
+    return window.localStorage.getItem(INTERNAL_TRAFFIC_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export function trackEvent(
   event: string,
@@ -66,32 +112,389 @@ export function trackEvent(
     window as unknown as { dataLayer?: unknown[] }
   ).dataLayer;
   if (!Array.isArray(dataLayer)) return;
-  dataLayer.push({ event, ...params });
+  // The internal-traffic marker rides on every code-pushed event.
+  // (The GTM config tag's initial page_view cannot carry it — see
+  // the header note; that half is a GA4-Admin filter.)
+  const extra =
+    isInternalTraffic() && !params?.internal_traffic
+      ? { internal_traffic: true }
+      : {};
+  dataLayer.push({ event, ...params, ...extra });
 }
 
+/* ------------------------------------------------------------------ */
+/* Consent Mode v2 (G12)                                               */
+/* ------------------------------------------------------------------ */
+
+export type ConsentChoice = "granted" | "denied";
+
+const CONSENT_STORAGE_KEY = "mmd-consent";
+
+export function getStoredConsentChoice(): ConsentChoice | null {
+  try {
+    const value = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+    return value === "granted" || value === "denied" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export function storeConsentChoice(choice: ConsentChoice): void {
+  try {
+    window.localStorage.setItem(CONSENT_STORAGE_KEY, choice);
+  } catch {
+    // Storage unavailable — the banner will ask again next visit.
+  }
+}
+
+/**
+ * Push a Consent Mode v2 default/update through the `gtag` stub
+ * defined by the inline script in app/layout.tsx (the stub queues
+ * onto window.dataLayer). If the stub is somehow absent, define it
+ * here first so the consent signal is never lost.
+ */
+export function pushConsent(
+  command: "default" | "update",
+  state: {
+    analytics_storage: ConsentChoice;
+    ad_storage: ConsentChoice;
+    ad_user_data: ConsentChoice;
+    ad_personalization: ConsentChoice;
+  },
+): void {
+  if (typeof window === "undefined") return;
+  const w = window as unknown as {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+  };
+  if (typeof w.gtag !== "function") {
+    w.dataLayer = w.dataLayer || [];
+    w.gtag = (...args: unknown[]) => {
+      (w.dataLayer as unknown[]).push(args);
+    };
+  }
+  w.gtag("consent", command, state);
+}
+
+/** Banner choice -> consent update. Accept grants analytics + ads. */
+export function pushConsentUpdate(choice: ConsentChoice): void {
+  const granted = choice === "granted";
+  pushConsent("update", {
+    analytics_storage: granted ? "granted" : "denied",
+    ad_storage: granted ? "granted" : "denied",
+    ad_user_data: granted ? "granted" : "denied",
+    ad_personalization: granted ? "granted" : "denied",
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Standard GA4 events (G1, G4, G10, G11)                              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * page_view on App Router soft navigation (G1). Fired by
+ * components/AnalyticsTrackers.tsx on pathname/search change,
+ * SKIPPING the initial mount — the initial load's page_view comes
+ * from the GTM GA4 config tag. GTM must therefore have exactly one
+ * GA4 config tag and NO history-change pageview tag, or soft-nav
+ * page_views will double-count.
+ */
+export function trackPageView(params: {
+  page_location: string;
+  page_title: string;
+}): void {
+  trackEvent("page_view", params);
+}
+
+/** GA4 standard scroll event — site-wide, at 90% of the page (G4).
+ *  Article pages ALSO fire the article-scoped article_scroll_90;
+ *  both are kept on purpose (page scope vs article-body scope). */
+export function trackScroll(params: {
+  percent_scrolled: number;
+  page_location: string;
+}): void {
+  trackEvent("scroll", params);
+}
+
+/**
+ * GA4 standard click event — generic outbound links (G4/G11).
+ * Fired by a delegated document listener in AnalyticsTrackers for
+ * external <a href="http..."> links, excluding this site's own
+ * domain. Code-side, not GTM: one mechanism, not both.
+ */
+export function trackOutboundClick(params: {
+  link_url: string;
+  link_domain: string;
+}): void {
+  trackEvent("click", params);
+}
+
+/**
+ * GA4 standard file_download (G4/G10). Calculator exports are Blob
+ * downloads with no real URL, so link_url is omitted there and the
+ * file_name is the download filename. External file links (e.g. a
+ * .pdf in an article) pass their href as link_url.
+ */
+export function trackFileDownload(params: {
+  file_name: string;
+  file_extension: string;
+  link_url?: string;
+  /** Calculator exports only — which calculator the file came from. */
+  calculator_type?: CalculatorType;
+}): void {
+  trackEvent("file_download", params);
+}
+
+/** GA4 standard form_submit. form_id values in use: "article-comment",
+ *  "contact" (mailto — see ContactForm: the click opens the
+ *  visitor's own email app; delivery is UNVERIFIED, the event only
+ *  means the form was submitted). */
+export function trackFormSubmit(params: {
+  form_id: string;
+  article_slug?: string;
+  article_title?: string;
+}): void {
+  trackEvent("form_submit", params);
+}
+
+/* ------------------------------------------------------------------ */
+/* Calculator identity + privacy buckets (G5, G7)                      */
+/* ------------------------------------------------------------------ */
+
+export type CalculatorType =
+  | "simple"
+  | "comprehensive"
+  | "cash-allocation"
+  | "srs"
+  | "hero-mini";
+
+export const FREEDOM_CALCULATOR_TYPE: CalculatorType = "simple";
+export const FIRE_CALCULATOR_TYPE: CalculatorType = "comprehensive";
+export const CASH_ALLOCATION_CALCULATOR_TYPE: CalculatorType =
+  "cash-allocation";
+export const SRS_CALCULATOR_TYPE: CalculatorType = "srs";
+export const HERO_MINI_CALCULATOR_TYPE: CalculatorType = "hero-mini";
+
+export const FREEDOM_CALCULATOR_VERSION = "1.0";
+export const FIRE_CALCULATOR_VERSION = "1.0";
+export const CASH_ALLOCATION_CALCULATOR_VERSION = "1.0";
+export const SRS_CALCULATOR_VERSION = "1.0";
+export const HERO_MINI_CALCULATOR_VERSION = "1.0";
+
+export type CalculatorCompletionStatus =
+  | "started"
+  | "in_progress"
+  | "completed";
+
+/** Coarse bucket for a computed dollar amount — never the exact amount. */
+export type CalculatorAmountRange =
+  | "under-100k"
+  | "100k-500k"
+  | "500k-1m"
+  | "over-1m";
+
+export function calculatorAmountRange(
+  amount: number,
+): CalculatorAmountRange {
+  if (!Number.isFinite(amount) || amount < 100_000) return "under-100k";
+  if (amount < 500_000) return "100k-500k";
+  if (amount < 1_000_000) return "500k-1m";
+  return "over-1m";
+}
+
+/** Coarse decade bucket for a projected age — never the exact age. */
+export type ProjectedAgeDecade =
+  | "20s"
+  | "30s"
+  | "40s"
+  | "50s"
+  | "60s"
+  | "70s"
+  | "80+";
+
+export function projectedAgeDecade(
+  age: number | null,
+): ProjectedAgeDecade | null {
+  if (age === null || !Number.isFinite(age)) return null;
+  if (age < 30) return "20s";
+  if (age < 40) return "30s";
+  if (age < 50) return "40s";
+  if (age < 60) return "50s";
+  if (age < 70) return "60s";
+  if (age < 80) return "70s";
+  return "80+";
+}
+
+/* ------------------------------------------------------------------ */
+/* Standard calculator events (G5)                                     */
+/* ------------------------------------------------------------------ */
+
+export function trackCalculatorView(params: {
+  calculator_type: CalculatorType;
+  calculator_version: string;
+}): void {
+  trackEvent("calculator_view", params);
+}
+
+export function trackCalculatorStart(params: {
+  calculator_type: CalculatorType;
+  calculator_version: string;
+}): void {
+  trackEvent("calculator_start", {
+    ...params,
+    completion_status: "started" satisfies CalculatorCompletionStatus,
+  });
+}
+
+export function trackCalculatorStepComplete(params: {
+  calculator_type: CalculatorType;
+  calculator_version: string;
+  step: number;
+  /** "forward" on Continue, "back" on Back — both count as a step move. */
+  step_direction?: "forward" | "back";
+}): void {
+  trackEvent("calculator_step_complete", {
+    ...params,
+    completion_status: "in_progress" satisfies CalculatorCompletionStatus,
+  });
+}
+
+export function trackCalculatorResultView(params: {
+  calculator_type: CalculatorType;
+  calculator_version: string;
+}): void {
+  trackEvent("calculator_result_view", {
+    ...params,
+    completion_status: "completed" satisfies CalculatorCompletionStatus,
+  });
+}
+
+export function trackCalculatorReportPreview(params: {
+  calculator_type: CalculatorType;
+  calculator_version: string;
+}): void {
+  trackEvent("calculator_report_preview", params);
+}
+
+/* ------------------------------------------------------------------ */
+/* FIRE calculator                                                     */
+/* ------------------------------------------------------------------ */
+
+/** Calculator view: new name first, legacy `calculator_opened` alongside. */
 export function trackCalculatorOpened(): void {
+  trackCalculatorView({
+    calculator_type: FIRE_CALCULATOR_TYPE,
+    calculator_version: FIRE_CALCULATOR_VERSION,
+  });
   trackEvent("calculator_opened");
 }
 
+/** Start: fires once, when the user leaves step 1 (see FireCalculator). */
+export function trackFireCalculatorStarted(): void {
+  trackCalculatorStart({
+    calculator_type: FIRE_CALCULATOR_TYPE,
+    calculator_version: FIRE_CALCULATOR_VERSION,
+  });
+  // Legacy names alongside — each exactly once.
+  trackEvent("fire_calculator_start");
+  trackEvent("calculator_started");
+}
+
+export function trackFireStepCompleted(
+  step: number,
+  stepDirection: "forward" | "back" = "forward",
+): void {
+  trackCalculatorStepComplete({
+    calculator_type: FIRE_CALCULATOR_TYPE,
+    calculator_version: FIRE_CALCULATOR_VERSION,
+    step,
+    step_direction: stepDirection,
+  });
+  trackEvent("step_completed", { step });
+}
+
+export function isValidFireResult(params: {
+  fire_number: number;
+  fire_age: number | null;
+}): boolean {
+  return (
+    Number.isFinite(params.fire_number) &&
+    params.fire_number >= 0 &&
+    (params.fire_age === null ||
+      (Number.isFinite(params.fire_age) &&
+        params.fire_age >= 18 &&
+        params.fire_age <= 100))
+  );
+}
+
+/**
+ * FIRE completion. Strict success-only gate (mirrors Freedom's):
+ * a non-finite result never counts as a completion.
+ *
+ * PRIVACY: the exact values are bucketed BEFORE sending — the
+ * legacy param names `fire_number` / `fire_age` are NOT sent any
+ * more (they carried exact rounded S$ / exact ages before this
+ * change). The legacy event name `calculator_completed` fires with
+ * the same bucketed params as the new name.
+ */
 export function trackCalculatorCompleted(params: {
   fire_number: number;
   fire_age: number | null;
   lifestyle: string;
 }): void {
-  trackEvent("calculator_completed", params);
+  if (!isValidFireResult(params)) return;
+  const bucketed = {
+    calculator_type: FIRE_CALCULATOR_TYPE,
+    calculator_version: FIRE_CALCULATOR_VERSION,
+    completion_status: "completed" satisfies CalculatorCompletionStatus,
+    calculator_amount_range: calculatorAmountRange(params.fire_number),
+    fire_age_decade: projectedAgeDecade(params.fire_age),
+    lifestyle: params.lifestyle,
+  };
+  trackEvent("calculator_complete", bucketed);
+  trackEvent("calculator_completed", bucketed);
 }
 
+export function trackFireCalculatorResultViewed(): void {
+  trackCalculatorResultView({
+    calculator_type: FIRE_CALCULATOR_TYPE,
+    calculator_version: FIRE_CALCULATOR_VERSION,
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Freedom calculator                                                  */
+/* ------------------------------------------------------------------ */
+
+/** Calculator view: new name first, legacy `calculator_opened` alongside. */
 export function trackFreedomCalculatorOpened(): void {
+  trackCalculatorView({
+    calculator_type: FREEDOM_CALCULATOR_TYPE,
+    calculator_version: FREEDOM_CALCULATOR_VERSION,
+  });
   trackEvent("calculator_opened");
 }
 
 export function trackFreedomCalculatorStarted(): void {
-  // Canonical name first, legacy name alongside — each exactly once.
+  trackCalculatorStart({
+    calculator_type: FREEDOM_CALCULATOR_TYPE,
+    calculator_version: FREEDOM_CALCULATOR_VERSION,
+  });
+  // Canonical + legacy names alongside — each exactly once.
   trackEvent("freedom_calculator_start");
   trackEvent("calculator_started");
 }
 
-export function trackFreedomStepCompleted(step: number): void {
+export function trackFreedomStepCompleted(
+  step: number,
+  stepDirection: "forward" | "back" = "forward",
+): void {
+  trackCalculatorStepComplete({
+    calculator_type: FREEDOM_CALCULATOR_TYPE,
+    calculator_version: FREEDOM_CALCULATOR_VERSION,
+    step,
+    step_direction: stepDirection,
+  });
   trackEvent("step_completed", { step });
 }
 
@@ -113,6 +516,16 @@ export function isValidFreedomResult(params: {
   );
 }
 
+/**
+ * Freedom completion. Strict success-only gate (see
+ * isValidFreedomResult): an invalid / non-finite result fires
+ * nothing, legacy events included.
+ *
+ * PRIVACY: the exact values are bucketed BEFORE sending — the
+ * legacy param names `freedom_number` / `freedom_age` are NOT sent
+ * any more (they carried exact rounded S$ / exact ages before this
+ * change). All four event names below carry the same bucketed params.
+ */
 export function trackFreedomCalculatorCompleted(params: {
   freedom_score: number;
   freedom_number: number;
@@ -122,13 +535,40 @@ export function trackFreedomCalculatorCompleted(params: {
   // calculation that did not actually complete) must never count as
   // a completion — in GA4 or in the legacy events either.
   if (!isValidFreedomResult(params)) return;
-  trackEvent("freedom_calculator_complete", params);
-  trackEvent("calculator_completed", params);
-  trackEvent("freedom_score_generated", params);
+  const bucketed = {
+    calculator_type: FREEDOM_CALCULATOR_TYPE,
+    calculator_version: FREEDOM_CALCULATOR_VERSION,
+    completion_status: "completed" satisfies CalculatorCompletionStatus,
+    freedom_score: params.freedom_score,
+    calculator_amount_range: calculatorAmountRange(params.freedom_number),
+    freedom_age_decade: projectedAgeDecade(params.freedom_age),
+  };
+  trackEvent("calculator_complete", bucketed);
+  trackEvent("freedom_calculator_complete", bucketed);
+  trackEvent("calculator_completed", bucketed);
+  trackEvent("freedom_score_generated", bucketed);
 }
 
-export function trackFreedomPlanClicked(): void {
-  trackEvent("paid_product_clicked");
+export function trackFreedomCalculatorResultViewed(): void {
+  trackCalculatorResultView({
+    calculator_type: FREEDOM_CALCULATOR_TYPE,
+    calculator_version: FREEDOM_CALCULATOR_VERSION,
+  });
+}
+
+/**
+ * Freedom results CTA — "Want to turn your Freedom Score into a
+ * plan?" (Continue to your Blueprint). This opens the FREE Blueprint
+ * questionnaire, not a purchase: the event is
+ * `calculator_report_preview`, and the old misleading name
+ * `paid_product_clicked` is deliberately NOT fired any more. The
+ * generic cta_click fires alongside, as before.
+ */
+export function trackFreedomReportPreview(): void {
+  trackCalculatorReportPreview({
+    calculator_type: FREEDOM_CALCULATOR_TYPE,
+    calculator_version: FREEDOM_CALCULATOR_VERSION,
+  });
   trackCtaClick({
     cta_id: "build-freedom-plan",
     cta_label: "Continue to your Blueprint",
@@ -144,6 +584,10 @@ export function trackFreedomPlanClicked(): void {
  * results (freedom_date_label, score_total). These are NEW GA4 event
  * names; a GTM tag/trigger mapping for them is a follow-up (the
  * existing freedom_calculator_* triggers will not catch them).
+ *
+ * Deliberately left out of the calculator_* standardisation: the
+ * Blueprint is a questionnaire, not a calculator, so its step
+ * events keep their own names.
  */
 export function trackBlueprintStarted(): void {
   trackEvent("blueprint_started");
@@ -171,16 +615,34 @@ export function trackBlueprintReviewed(params: {
   trackEvent("blueprint_reviewed", params);
 }
 
+/* ------------------------------------------------------------------ */
+/* Articles (G2, G6)                                                   */
+/* ------------------------------------------------------------------ */
+
 export function trackArticleView(params: {
   article_slug: string;
   article_title: string;
+  article_category: string;
 }): void {
   trackEvent("article_view", params);
+}
+
+/**
+ * article_engaged — the reader has spent 30s on the article with
+ * the tab visible (cumulative visible time; see ArticleAnalytics).
+ */
+export function trackArticleEngaged(params: {
+  article_slug: string;
+  article_title: string;
+  article_category: string;
+}): void {
+  trackEvent("article_engaged", params);
 }
 
 export function trackArticleScroll75(params: {
   article_slug: string;
   article_title: string;
+  article_category: string;
 }): void {
   trackEvent("scroll_75", params);
 }
@@ -274,21 +736,62 @@ export function trackCtaClick(params: {
   trackEvent("cta_click", params);
 }
 
+/* ------------------------------------------------------------------ */
+/* Newsletter (G8)                                                     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Newsletter signup — ONLY on a successful /api/newsletter
+ * response (res.ok). Never on 503 (coming soon) or on an error.
+ * Fires the GA4 recommended `sign_up` (method "kit_double_optin":
+ * the API creates the subscriber as inactive so Kit sends the
+ * double opt-in confirmation email — verified in
+ * app/api/newsletter/route.ts) alongside the legacy
+ * `newsletter_signup`.
+ */
 export function trackNewsletterSignup(params: {
   source: string;
   already_subscribed: boolean;
 }): void {
   trackEvent("newsletter_signup", params);
+  trackEvent("sign_up", {
+    method: "kit_double_optin",
+    source: params.source,
+    already_subscribed: params.already_subscribed,
+  });
 }
+
+/* ------------------------------------------------------------------ */
+/* Sharing (G6)                                                        */
+/* ------------------------------------------------------------------ */
 
 export function trackShareClick(params: {
   platform: SharePlatform;
   article_slug: string | null;
   article_title: string;
+  article_category?: string;
   content_url: string;
   location: ShareLocation;
 }): void {
-  trackEvent("share_click", params);
+  trackEvent("share_click", {
+    platform: params.platform,
+    article_slug: params.article_slug,
+    article_title: params.article_title,
+    content_url: params.content_url,
+    location: params.location,
+  });
+  // GA4 standard alias: article_share, with the required params
+  // (article_title, article_category, page_location). Fires
+  // alongside share_click until GTM tags are migrated.
+  trackEvent("article_share", {
+    article_title: params.article_title,
+    article_category: params.article_category ?? "",
+    page_location:
+      typeof window !== "undefined" ? window.location.href : "",
+    platform: params.platform,
+    article_slug: params.article_slug,
+    content_url: params.content_url,
+  });
 }
 
 export type ShareFreedomMethod =
@@ -319,6 +822,10 @@ export function trackShareFreedom(params: {
   trackEvent("share_mymoneydecoder_click", params);
 }
 
+/* ------------------------------------------------------------------ */
+/* S$500K Cash Allocation Planner (G5)                                 */
+/* ------------------------------------------------------------------ */
+
 /**
  * S$500K Cash Allocation Planner events (MDX-embedded).
  *
@@ -330,24 +837,20 @@ export function trackShareFreedom(params: {
  * amounts finite); `calculator_reset` fires on each Reset click.
  * No exact financial amount is ever sent — the completion carries
  * only a coarse amount-range bucket (see
- * cashAllocationAmountRange), alongside article_slug.
+ * calculatorAmountRange), alongside article_slug.
+ * All three events now also carry calculator_type
+ * ("cash-allocation") + calculator_version so the planner shares
+ * the same param shape as the FIRE / Freedom calculators.
  */
 export const CASH_ALLOCATION_CALCULATOR_ID = "cash-allocation";
 
-export type CashAllocationAmountRange =
-  | "under-100k"
-  | "100k-500k"
-  | "500k-1m"
-  | "over-1m";
+export type CashAllocationAmountRange = CalculatorAmountRange;
 
 /** Coarse bucket for a cash total — never the user's exact amount. */
 export function cashAllocationAmountRange(
   amount: number,
 ): CashAllocationAmountRange {
-  if (!Number.isFinite(amount) || amount < 100_000) return "under-100k";
-  if (amount < 500_000) return "100k-500k";
-  if (amount < 1_000_000) return "500k-1m";
-  return "over-1m";
+  return calculatorAmountRange(amount);
 }
 
 export function trackCashAllocationStarted(params: {
@@ -355,6 +858,9 @@ export function trackCashAllocationStarted(params: {
 }): void {
   trackEvent("calculator_start", {
     calculator_id: CASH_ALLOCATION_CALCULATOR_ID,
+    calculator_type: CASH_ALLOCATION_CALCULATOR_TYPE,
+    calculator_version: CASH_ALLOCATION_CALCULATOR_VERSION,
+    completion_status: "started" satisfies CalculatorCompletionStatus,
     ...params,
   });
 }
@@ -390,6 +896,9 @@ export function trackCashAllocationCompleted(params: {
   if (!isValidCashAllocationCompletion(params)) return;
   trackEvent("calculator_complete", {
     calculator_id: CASH_ALLOCATION_CALCULATOR_ID,
+    calculator_type: CASH_ALLOCATION_CALCULATOR_TYPE,
+    calculator_version: CASH_ALLOCATION_CALCULATOR_VERSION,
+    completion_status: "completed" satisfies CalculatorCompletionStatus,
     article_slug: params.article_slug,
     calculator_amount_range: params.calculator_amount_range,
   });
@@ -400,6 +909,69 @@ export function trackCashAllocationReset(params: {
 }): void {
   trackEvent("calculator_reset", {
     calculator_id: CASH_ALLOCATION_CALCULATOR_ID,
+    calculator_type: CASH_ALLOCATION_CALCULATOR_TYPE,
+    calculator_version: CASH_ALLOCATION_CALCULATOR_VERSION,
     ...params,
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* Monetisation — DORMANT (G9)                                         */
+/*                                                                     */
+/* These functions exist so a future paid-reports checkout can call   */
+/* them, but NOTHING calls them today: there is no checkout, no paid   */
+/* product and no payment provider in the repo. Do not wire them to    */
+/* any button or page until a real checkout exists, and never fire     */
+/* `purchase` from a click — only after a confirmed successful         */
+/* payment (trackPurchase enforces this: payment_confirmed must be    */
+/* true and transaction_id non-empty, or nothing fires).               */
+/* ------------------------------------------------------------------ */
+
+export function trackReportPreview(params: {
+  item_id: string;
+  item_name: string;
+}): void {
+  trackEvent("report_preview", params);
+}
+
+export function trackBeginCheckout(params: {
+  item_id: string;
+  item_name: string;
+  value: number;
+  currency: "SGD";
+}): void {
+  trackEvent("begin_checkout", params);
+}
+
+export function trackPurchase(params: {
+  transaction_id: string;
+  value: number;
+  currency: "SGD";
+  item_name: string;
+  item_id: string;
+  /**
+   * MUST be true, set only after the payment provider confirms the
+   * payment succeeded. Passing false (or omitting it) fires nothing.
+   */
+  payment_confirmed: boolean;
+}): void {
+  if (!params.payment_confirmed) return;
+  if (
+    typeof params.transaction_id !== "string" ||
+    params.transaction_id === "" ||
+    !Number.isFinite(params.value)
+  ) {
+    return;
+  }
+  const { payment_confirmed: _confirmed, ...ga4Params } = params;
+  void _confirmed;
+  trackEvent("purchase", ga4Params);
+}
+
+export function trackReportDownload(params: {
+  item_id: string;
+  item_name: string;
+  transaction_id?: string;
+}): void {
+  trackEvent("report_download", params);
 }

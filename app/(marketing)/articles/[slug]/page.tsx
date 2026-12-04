@@ -129,6 +129,7 @@ export default async function ArticlePage({
     <>
     <ReadingProgress />
     <ArticleAnalytics
+      key={article.slug}
       slug={article.slug}
       title={article.title}
       category={article.pillar}
@@ -219,6 +220,7 @@ export default async function ArticlePage({
           title={article.title}
           url={`${SITE_URL}/articles/${article.slug}`}
           articleSlug={article.slug}
+          articleCategory={article.pillar}
           location="article-top"
         />
       </div>
@@ -273,6 +275,7 @@ export default async function ArticlePage({
           title={article.title}
           url={`${SITE_URL}/articles/${article.slug}`}
           articleSlug={article.slug}
+          articleCategory={article.pillar}
           location="article-bottom"
         />
       </div>
@@ -319,6 +322,7 @@ export default async function ArticlePage({
       title={article.title}
       url={`${SITE_URL}/articles/${article.slug}`}
       articleSlug={article.slug}
+      articleCategory={article.pillar}
     />
     </>
   );

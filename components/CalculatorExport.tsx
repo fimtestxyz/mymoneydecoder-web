@@ -7,6 +7,10 @@ import {
   ImageIcon,
   ResetIcon,
 } from "./icons";
+import {
+  trackFileDownload,
+  type CalculatorType,
+} from "@/lib/analytics";
 
 /**
  * Shared export helpers + ExportCard for the native calculators.
@@ -808,9 +812,16 @@ export async function copyText(text: string): Promise<boolean> {
 export function ExportCard({
   buildExport,
   onClearAll,
+  calculatorType,
 }: {
   buildExport: () => ExportSpec | null;
   onClearAll: () => void;
+  /**
+   * Which calculator this card belongs to (e.g. "comprehensive" for
+   * FIRE, "simple" for Freedom) — carried on the file_download event
+   * so exports are attributable. The cash planner has no ExportCard.
+   */
+  calculatorType?: CalculatorType;
 }) {
   const [note, setNote] = useState("");
   const [noteError, setNoteError] = useState(false);
@@ -832,6 +843,15 @@ export function ExportCard({
     }, 3500);
   }
 
+  /** file_download fires only when the download actually started. */
+  function trackExportDownload(spec: ExportSpec, extension: string) {
+    trackFileDownload({
+      file_name: spec.filename,
+      file_extension: extension,
+      ...(calculatorType ? { calculator_type: calculatorType } : {}),
+    });
+  }
+
   function handleDownload() {
     const spec = buildExport();
     if (!spec) return;
@@ -842,6 +862,7 @@ export function ExportCard({
         "text/html;charset=utf-8",
       )
     ) {
+      trackExportDownload(spec, "html");
       showNote("Downloaded ✓");
     } else {
       showNote("Download did not start — try Copy instead.", true);
@@ -862,6 +883,7 @@ export function ExportCard({
     const spec = buildExport();
     if (!spec) return;
     const ok = await downloadExportPng(spec);
+    if (ok) trackExportDownload(spec, "png");
     showNote(
       ok ? "Downloaded ✓" : "Download did not start — try Download instead.",
       !ok,

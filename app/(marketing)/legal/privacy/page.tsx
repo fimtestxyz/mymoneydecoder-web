@@ -37,7 +37,16 @@ export default function PrivacyPage() {
           page views and interaction events such as scrolling, outbound
           clicks, form submissions and downloads, and it may set cookies in
           your browser. You can block it with your browser settings or a
-          browser extension. No cookie banner is shown.
+          browser extension.
+        </p>
+        <p>
+          Before you choose, analytics runs with consent denied: Google
+          Analytics may send cookieless pings but sets no analytics
+          cookies. A cookie banner at the bottom of the page asks you to
+          accept or decline. Accepting allows analytics cookies (and
+          advertising storage); declining leaves everything denied. Your
+          choice is remembered on your device, so the banner does not ask
+          again.
         </p>
 
         <h2>Calculators</h2>
@@ -51,11 +60,15 @@ export default function PrivacyPage() {
         <p>
           One exception to be precise about: when a calculator finishes,
           an anonymous analytics event records the computed result only —
-          for example a Freedom Score, Freedom Number and Freedom Age, or
-          a FIRE number and FIRE age — with no inputs, no name and no
-          identifier attached. That event goes to Google Analytics 4 via
-          Google Tag Manager (see Analytics above), so we can see how the
-          tools are used in aggregate. Nothing you type is ever sent.
+          for example a Freedom Score, a coarse range for the Freedom
+          Number (under S$100,000, S$100,000–500,000, S$500,000–1
+          million, or over S$1 million) and the decade of the projected
+          Freedom Age (for example 50s), or the same ranges for a FIRE
+          number and FIRE age — with no inputs, no name and no identifier
+          attached. The exact figures are never sent. That event goes to
+          Google Analytics 4 via Google Tag Manager (see Analytics
+          above), so we can see how the tools are used in aggregate.
+          Nothing you type is ever sent.
         </p>
 
         <h2>Newsletter</h2>
@@ -90,6 +103,13 @@ export default function PrivacyPage() {
           29 November 2026: calculator data clarified — inputs stay in
           your browser; only anonymous computed results are recorded as
           analytics events (see Calculators).
+        </p>
+        <p>
+          4 December 2026: cookie consent banner added — analytics now
+          runs with consent denied until you accept (see Analytics); and
+          calculator results are recorded only as coarse ranges (an
+          amount range and an age decade), never as exact figures (see
+          Calculators).
         </p>
       </div>
     </article>
