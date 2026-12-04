@@ -21,6 +21,28 @@ export function linkedinShareUrl(url: string): string {
   return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
 }
 
+/**
+ * Tag a site URL for sharing: appends utm_source=share, preserving
+ * any query string already on the URL, and leaving an existing
+ * utm_source untouched. Used by ShareFreedom so every share of the
+ * homepage carries the tag (native sheet, WhatsApp, and any other
+ * share URL in that section).
+ */
+export function withUtmSource(url: string): string {
+  try {
+    const parsed = new URL(url);
+    if (!parsed.searchParams.has("utm_source")) {
+      parsed.searchParams.set("utm_source", "share");
+    }
+    return parsed.toString();
+  } catch {
+    // Relative URL (or otherwise unparseable): append by hand.
+    if (/[?&]utm_source=/.test(url)) return url;
+    const separator = url.includes("?") ? "&" : "?";
+    return `${url}${separator}utm_source=share`;
+  }
+}
+
 export function whatsappShareUrl(title: string, url: string): string {
   return `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
 }

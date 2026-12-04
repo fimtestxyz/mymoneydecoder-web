@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import Newsletter from "@/components/Newsletter";
 import { InstagramIcon } from "@/components/SocialIcons";
 import {
   FOUNDER_INSTAGRAM_HANDLE,
@@ -144,7 +143,6 @@ export default function MyStoryPage() {
           </Link>
         </div>
       </article>
-      <Newsletter source="my-story" />
     </>
   );
 }

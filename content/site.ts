@@ -90,28 +90,34 @@ export interface Tool {
 }
 
 /**
- * Live calculators, shown on the homepage Tools section. Each links to its
- * page on the /tools hub (a static app proxied under /tools via vercel.json
- * rewrites — see the calculators repo for the pages themselves).
+ * Live calculators, shown on the homepage Tools section. Each links
+ * to its page on this site (app/tools/*) — the three Next.js tools
+ * live today. The legacy calculators app
+ * (mymoneydecoder-calculators.vercel.app, reached via vercel.json
+ * rewrites under /tools/net-worth, /tools/fire and
+ * /tools/passive-income) is NOT listed here: those pages predate
+ * the Next.js tools and are not part of the merged section.
+ * Descriptions are shortened from each tool page's metadata
+ * description — nothing invented.
  */
 export const TOOLS: Tool[] = [
   {
-    title: "Net Worth Decoder",
+    title: "FIRE & Freedom Calculator",
     description:
-      "Who is financially healthy, and where does their wealth sit? Total, investable and liquid net worth, debt-to-asset ratio, allocation.",
-    href: "/tools/net-worth",
+      "Estimate your Freedom Number and timeline, based on your own assumptions. Illustrative and educational — not financial advice.",
+    href: "/tools/fire-calculator",
   },
   {
-    title: "FIRE & Freedom Planner",
+    title: "Freedom Calculator",
     description:
-      "When can you stop working? Lean, Coast, Barista, Traditional, Fat and Income-based FIRE — your number, your earliest age, your gap.",
-    href: "/tools/fire",
+      "Get your Freedom Score, Freedom Number and projected Freedom Age — an illustrative, educational tool based on your own assumptions.",
+    href: "/tools/freedom-calculator",
   },
   {
-    title: "Passive Income & Dividend Calculator",
+    title: "Freedom Blueprint",
     description:
-      "Can your investments generate the income you need? Genuine dividends vs return of capital, reinvestment, coverage.",
-    href: "/tools/passive-income",
+      "An 8-step questionnaire that turns your Freedom Score into a plan, with a full review of your inputs and assumptions before payment. Illustrative, educational — not financial advice.",
+    href: "/tools/freedom-blueprint",
   },
 ];
 
@@ -192,63 +198,21 @@ export const FREEDOM_JOURNEY: FreedomStage[] = [
   },
 ] as const;
 
-export interface EcosystemTool {
+export interface RoadmapTool {
   title: string;
-  description: string;
-  status: "live" | "coming-soon";
-  href?: string;
 }
 
 /**
- * The wealth-intelligence ecosystem — the tools MyMoneyDecoder is
- * becoming. Only the live ones link anywhere yet; the rest show the
- * direction, honestly labelled.
+ * The roadmap — tools still to come, shown as a single line under
+ * the live tools on the homepage. Titles only, and never a live
+ * pillar name: Wealth Foundations, Wealth Building, FIRE & Freedom,
+ * Wealth Optimisation, Wealth Preservation, Life & Money are all
+ * live pillars and must not appear here.
  */
-export const ECOSYSTEM_TOOLS: EcosystemTool[] = [
-  {
-    title: "Freedom Score & Calculator",
-    description:
-      "Your Freedom Score, Freedom Number and Freedom Age — the signature MyMoneyDecoder experience.",
-    status: "live",
-    href: "/tools/freedom-calculator",
-  },
-  {
-    title: "FIRE & Retirement Planning",
-    description:
-      "Lean, Coast, Barista, Traditional and Fat FIRE — your number, your earliest age, your gap.",
-    status: "live",
-    href: "/tools/fire",
-  },
-  {
-    title: "Portfolio Intelligence",
-    description:
-      "See your portfolio clearly — allocation, concentration, and what is actually working.",
-    status: "coming-soon",
-  },
-  {
-    title: "Wealth Optimisation",
-    description:
-      "Make every dollar work harder — efficiency, tax and structure, in plain language.",
-    status: "coming-soon",
-  },
-  {
-    title: "Insurance & Protection",
-    description:
-      "The cover you need, nothing you don't — protection mapped to your real risks.",
-    status: "coming-soon",
-  },
-  {
-    title: "Banking & Product Comparisons",
-    description:
-      "Accounts, rates and products compared on what they actually pay you.",
-    status: "coming-soon",
-  },
-  {
-    title: "Wealth Preservation",
-    description:
-      "Succession, legacy and the generations after you — the quiet half of wealth.",
-    status: "coming-soon",
-  },
+export const ROADMAP_TOOLS: RoadmapTool[] = [
+  { title: "Portfolio Intelligence" },
+  { title: "Insurance & Protection" },
+  { title: "Banking & Product Comparisons" },
 ];
 
 export const FOUNDER_LINE =

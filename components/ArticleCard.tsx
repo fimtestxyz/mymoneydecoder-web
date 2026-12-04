@@ -1,7 +1,5 @@
 import Link from "next/link";
 import ArticleHeroImage from "./ArticleHeroImage";
-import ShareButtons from "./ShareButtons";
-import { SITE_URL } from "@/content/site";
 import type { ArticleMeta } from "@/lib/mdx";
 
 function formatDate(isoDate: string): string {
@@ -41,16 +39,6 @@ export default function ArticleCard({ article }: { article: ArticleMeta }) {
           {" · "}
           {article.readingTimeMinutes} min read
         </p>
-        {/* Share icons — same shared builders and share_click tracking
-            as the article pages (lib/share.ts), in the card's icon-only
-            layout: LinkedIn, WhatsApp and Copy link. */}
-        <ShareButtons
-          title={article.title}
-          url={`${SITE_URL}/articles/${article.slug}`}
-          articleSlug={article.slug}
-          location="card"
-          variant="links"
-        />
       </div>
     </article>
   );

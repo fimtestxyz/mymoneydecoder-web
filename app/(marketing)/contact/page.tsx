@@ -1,5 +1,4 @@
 import ContactForm from "@/components/ContactForm";
-import Newsletter from "@/components/Newsletter";
 import { InstagramIcon } from "@/components/SocialIcons";
 import {
   CONTACT_EMAIL,
@@ -83,7 +82,6 @@ export default function ContactPage() {
 
         <ContactForm />
       </div>
-      <Newsletter source="contact" />
     </>
   );
 }

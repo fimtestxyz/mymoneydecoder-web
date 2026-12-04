@@ -17,7 +17,6 @@ import SalaryVsIncomeVisual from "@/components/SalaryVsIncomeVisual";
 import ShareButtons from "@/components/ShareButtons";
 import SixPillarsVisual from "@/components/SixPillarsVisual";
 import ArticleCard from "@/components/ArticleCard";
-import Newsletter from "@/components/Newsletter";
 import ReadingProgress from "@/components/ReadingProgress";
 import Reveal, { RevealGroup } from "@/components/Reveal";
 import SrsCalculator from "@/components/SrsCalculator";
@@ -321,7 +320,6 @@ export default async function ArticlePage({
       url={`${SITE_URL}/articles/${article.slug}`}
       articleSlug={article.slug}
     />
-    <Newsletter source="article" />
     </>
   );
 }

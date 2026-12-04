@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Logo from "./Logo";
-import Newsletter from "./Newsletter";
+import FooterNewsletter from "./FooterNewsletter";
 import SocialIcons, { InstagramIcon } from "./SocialIcons";
 import {
   FOOTER_COLUMNS,
@@ -73,9 +73,7 @@ export default function Footer() {
           </nav>
         </div>
 
-        <div className="mt-12 border-t border-ivory/15 pt-10">
-          <Newsletter source="footer" variant="compact" />
-        </div>
+        <FooterNewsletter />
 
         <div className="mt-10 border-t border-ivory/15 pt-6 text-xs leading-relaxed text-ivory/60">
           <p>

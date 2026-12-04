@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TOOLS } from "@/content/site";
+import { ROADMAP_TOOLS, TOOLS } from "@/content/site";
 
 export default function Tools() {
   return (
@@ -15,8 +15,7 @@ export default function Tools() {
           Your wealth. Your numbers. Your freedom.
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-center leading-relaxed text-slate">
-          Three calculators are live today — run your own numbers, in your
-          browser. Your numbers stay in your browser.
+          Three tools are live today. Your numbers stay in your browser.
         </p>
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -44,6 +43,13 @@ export default function Tools() {
             </article>
           ))}
         </div>
+
+        <p className="mt-8 text-center text-sm leading-relaxed text-slate">
+          On the roadmap:{" "}
+          <span className="font-semibold text-navy">
+            {ROADMAP_TOOLS.map((tool) => tool.title).join(" · ")}
+          </span>
+        </p>
 
         <div className="mt-10 text-center">
           <Link

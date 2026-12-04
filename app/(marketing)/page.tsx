@@ -2,7 +2,6 @@ import Hero from "@/components/Hero";
 import Audience from "@/components/Audience";
 import Journey from "@/components/Journey";
 import Pillars from "@/components/Pillars";
-import Ecosystem from "@/components/Ecosystem";
 import Tools from "@/components/Tools";
 import FeaturedArticles from "@/components/FeaturedArticles";
 import ShareFreedom from "@/components/ShareFreedom";
@@ -20,14 +19,17 @@ export const metadata = pageMetadata({
 });
 
 /**
- * Homepage — 10 sections in order:
+ * Homepage — 9 sections in order:
  * Hero / Who This Is For / The Freedom Journey / The Six Pillars /
- * The Wealth Intelligence Ecosystem / Tools & Calculators /
- * Featured Wealth Intelligence / Share the Freedom / Meet the
- * Founder / Newsletter / Footer (the footer is rendered by the
- * root layout). Share the Freedom sits after the content/insights
- * step (FeaturedArticles) and before the closing trust + final-CTA
- * zone (Founder + Newsletter).
+ * Tools & Calculators / Featured Wealth Intelligence /
+ * Share the Freedom / Meet the Founder / Newsletter / Footer (the
+ * footer is rendered by the root layout). The former Platform
+ * (Ecosystem) section was merged into Tools & Calculators in the
+ * 2026-12-04 homepage cleanup — the three live tools live there
+ * now, each once, with the roadmap as a single line. Share the
+ * Freedom sits after the content/insights step (FeaturedArticles)
+ * and before the closing trust + final-CTA zone (Founder +
+ * Newsletter).
  * The Newsletter section shows only when SHOW_NEWSLETTER_ON_HOMEPAGE
  * is true (config/site.ts).
  */
@@ -50,7 +52,6 @@ export default function HomePage() {
       <Audience />
       <Journey />
       <Pillars />
-      <Ecosystem />
       <Tools />
       <FeaturedArticles />
       <ShareFreedom />
