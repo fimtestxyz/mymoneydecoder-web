@@ -62,7 +62,7 @@ export default function Hero() {
                 width={1120}
                 height={2240}
                 priority
-                className="aspect-[4/3] w-full object-cover object-center"
+                className="aspect-[4/3] w-full object-cover object-[center_25%]"
               />
             </div>
             {/* Freedom Score mini-calculator — the example card, made

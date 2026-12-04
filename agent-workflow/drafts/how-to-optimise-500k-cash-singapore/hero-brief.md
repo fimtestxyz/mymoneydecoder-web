@@ -26,3 +26,8 @@ No article-specific photo of Yumi has been supplied for this article, and the si
 ## Alt text / caption
 
 The template renders the hero with `alt={article.title}`. No caption is needed: the image carries no information the article does not also state in words. No text is rendered inside the image.
+
+## Update — 4 Dec 2026 (user request, after publishing)
+- User asked for a different hero image that suits the article, and for the homepage hero to show the woman's full face (aesthetic rule: never crop a head out of frame).
+- Article hero swapped to `/images/freedom-lifestyle.jpg` (heroImage + ogImage, in the published file and this draft). It is an existing site asset already used in `components/Journey.tsx` — a woman at ease in a bright home, which suits the article's opening theme ("what the money is for" — the life the cash enables) better than the Marina Bay walk. No new stock/AI image was introduced. In the template's 16/9 crop the woman's head and face sit fully inside the frame (verified by screenshot).
+- Homepage hero (`components/Hero.tsx`) keeps `/images/hero-freedom.jpg` but the crop moved from `object-center` to `object-[center_25%]`, so the 4:3 window sits higher on the portrait and her full face is inside the frame (verified by screenshot at 390px and 1280px).
