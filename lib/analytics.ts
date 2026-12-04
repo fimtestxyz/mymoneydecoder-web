@@ -39,6 +39,17 @@
  *   blueprint_reviewed — the Freedom Blueprint questionnaire
  *   (Phase 2). Carries step numbers and computed results only
  *   (freedom_date_label, score_total); never financial inputs.
+ * - calculator_start / calculator_complete / calculator_reset —
+ *   the S$500K Cash Allocation Planner (MDX-embedded). Carries
+ *   calculator_id ("cash-allocation") and article_slug on every
+ *   event; calculator_complete also carries a coarse
+ *   calculator_amount_range bucket (under-100k / 100k-500k /
+ *   500k-1m / over-1m) — NEVER the user's exact amount.
+ *   calculator_complete fires ONLY on a genuine valid allocation
+ *   (percentages sum to 100 and all amounts finite), once per page
+ *   load, after the user has interacted (see
+ *   trackCashAllocationCompleted and the completedTracked ref in
+ *   CashAllocationPlanner.tsx).
  *
  * No financial inputs are ever sent with an event — only computed
  * results (freedom_score, freedom_number, freedom_age).
@@ -306,4 +317,89 @@ export function trackShareFreedom(params: {
   page_section: string;
 }): void {
   trackEvent("share_mymoneydecoder_click", params);
+}
+
+/**
+ * S$500K Cash Allocation Planner events (MDX-embedded).
+ *
+ * Same thin dataLayer-push pattern as the other calculators, with the
+ * strict once-per-run discipline: `calculator_start` fires once per
+ * page load on the user's first edit; `calculator_complete` fires
+ * once per page load, only on a genuine valid allocation (see
+ * isValidCashAllocationCompletion — percentages sum to 100 and all
+ * amounts finite); `calculator_reset` fires on each Reset click.
+ * No exact financial amount is ever sent — the completion carries
+ * only a coarse amount-range bucket (see
+ * cashAllocationAmountRange), alongside article_slug.
+ */
+export const CASH_ALLOCATION_CALCULATOR_ID = "cash-allocation";
+
+export type CashAllocationAmountRange =
+  | "under-100k"
+  | "100k-500k"
+  | "500k-1m"
+  | "over-1m";
+
+/** Coarse bucket for a cash total — never the user's exact amount. */
+export function cashAllocationAmountRange(
+  amount: number,
+): CashAllocationAmountRange {
+  if (!Number.isFinite(amount) || amount < 100_000) return "under-100k";
+  if (amount < 500_000) return "100k-500k";
+  if (amount < 1_000_000) return "500k-1m";
+  return "over-1m";
+}
+
+export function trackCashAllocationStarted(params: {
+  article_slug: string;
+}): void {
+  trackEvent("calculator_start", {
+    calculator_id: CASH_ALLOCATION_CALCULATOR_ID,
+    ...params,
+  });
+}
+
+export function isValidCashAllocationCompletion(params: {
+  article_slug: string;
+  calculator_amount_range: CashAllocationAmountRange;
+  /** Sum of the user's percentages; must be exactly 100. */
+  percentage_total: number;
+}): boolean {
+  return (
+    typeof params.article_slug === "string" &&
+    params.article_slug !== "" &&
+    (params.calculator_amount_range === "under-100k" ||
+      params.calculator_amount_range === "100k-500k" ||
+      params.calculator_amount_range === "500k-1m" ||
+      params.calculator_amount_range === "over-1m") &&
+    Number.isFinite(params.percentage_total) &&
+    Math.abs(params.percentage_total - 100) < 1e-9
+  );
+}
+
+export function trackCashAllocationCompleted(params: {
+  article_slug: string;
+  calculator_amount_range: CashAllocationAmountRange;
+  /** Sum of the user's percentages; must be exactly 100. */
+  percentage_total: number;
+}): void {
+  // Strict success-only gate: an incomplete or invalid allocation
+  // (percentages not summing to 100) must never count as a
+  // completion. percentage_total is a gate input only — it is not
+  // forwarded to GA4.
+  if (!isValidCashAllocationCompletion(params)) return;
+  trackEvent("calculator_complete", {
+    calculator_id: CASH_ALLOCATION_CALCULATOR_ID,
+    article_slug: params.article_slug,
+    calculator_amount_range: params.calculator_amount_range,
+  });
+}
+
+export function trackCashAllocationReset(params: {
+  article_slug: string;
+}): void {
+  trackEvent("calculator_reset", {
+    calculator_id: CASH_ALLOCATION_CALCULATOR_ID,
+    ...params,
+  });
 }
