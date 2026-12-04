@@ -89,6 +89,7 @@ From `Spec.md` — every agent reads it before starting:
   directives, or tax/legal advice.
 - No database, auth, accounts; content in `/content/` only.
 - No tracking beyond Vercel Analytics; no cookie banner.
+- Every article gets a hero visual auto-generated to fit its own topic — no article ships with the generic branded placeholder, and no image is reused across articles (rule: `hero-visual-rule.md`).
 - No stock photography; real photos of Yumi only (user supplies);
   no AI-generated faces.
 - Brand tokens only; disclaimer + `/editorial-policy` link on every
@@ -114,6 +115,7 @@ blocker that stopped it.
 
 - `README.md` — this file (design).
 - `roles.md` — the six role cards + the gate.
+- `hero-visual-rule.md` — the article hero visual rule (generation, palette, constraints).
 - `styles.json` — configurable article styles.
 - `acceptance-test.md` — the last-gate checklist.
 - `drafts/` — accepted drafts (created by runs, never by hand).
