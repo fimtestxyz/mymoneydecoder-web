@@ -49,15 +49,21 @@ describe("hero vs full calculator parity", () => {
     }
   });
 
-  it("first-load example equals the v2 engine output for the defaults (19 / S$1,500,000 / 51)", () => {
+  it("first-load example equals the v2 engine output for the defaults (provisional 8 / S$1,500,000 / no projected age)", () => {
+    // Calc-fix (2026-12-05): the hero no longer fabricates a S$500,000
+    // asset balance or zero balances for inputs it never asks about,
+    // so the first-load figures changed legitimately: only
+    // Accumulation is calculable (37.5% savings rate → 75 × 10% = 8),
+    // the FI status is Insufficient Information and there is no
+    // projected Freedom Age until assets are provided.
     const snap = heroSnapshot(
       HERO_MINI_DEFAULTS.monthlySpending * 12,
       HERO_MINI_DEFAULTS.currentAge,
       HERO_MINI_DEFAULTS.monthlySavings,
     );
-    expect(snap.score).toBe(19);
+    expect(snap.score).toBe(8);
     expect(snap.freedomNumber).toBe(1_500_000);
-    expect(snap.freedomAge).toBe(51);
+    expect(snap.freedomAge).toBeNull();
     // …and the full engine agrees with the snapshot, not just the constants.
     const direct = heroResultV2(
       HERO_MINI_DEFAULTS.monthlySpending * 12,
@@ -66,9 +72,12 @@ describe("hero vs full calculator parity", () => {
     );
     expect(snap.score).toBe(direct.score.total);
     expect(direct.score.band.label).toBe("Early Financial Journey");
-    expect(direct.dimensions.every((d) => d.status === "complete")).toBe(
-      true,
-    );
+    expect(direct.score.provisional).toBe(true);
+    expect(direct.score.definitive).toBe(false);
+    expect(direct.fiStatus.status).toBe("insufficient-information");
+    expect(
+      direct.dimensions.filter((d) => d.status === "complete").map((d) => d.id),
+    ).toEqual(["accumulation"]);
   });
 
   it("hero defaults document the five mapping defaults", () => {
@@ -77,28 +86,38 @@ describe("hero vs full calculator parity", () => {
     expect(inputs.annualRetirementExpenses).toBe(60_000);
     expect(inputs.annualEssentialExpenses).toBe(60_000);
     expect(inputs.annualCurrentExpenses).toBe(60_000);
-    // S$500,000 lump assigned to the ETFs bucket, display-only.
-    expect(inputs.etfs).toBe(500_000);
+    // Calc-fix: no asset balance is fabricated — every asset, CPF,
+    // debt and passive-income input the hero never asks about is
+    // MISSING (null), not zero and not a S$500,000 lump sum.
+    expect(inputs.cash).toBeNull();
+    expect(inputs.etfs).toBeNull();
+    expect(inputs.cpf.oa).toBeNull();
+    expect(inputs.bankInterest).toBeNull();
+    expect(inputs.otherLiabilities).toBeNull();
+    expect(inputs.monthlyDebtPayments).toBeNull();
+    // Monthly savings is the monthly investment contribution.
+    expect(inputs.monthlyInvestmentContribution).toBe(3_000);
     // Withdrawal rate 4%.
     expect(inputs.withdrawalRate).toBe(0.04);
     // Real return ≈ 2.91% (6% nominal less 3% inflation).
     expect(inputs.realReturnBeforeFreedom).toBeCloseTo(0.029126, 5);
-    // Complete-retirement scenario, S$0.
+    // No scenario income is provided, so Flexibility is provisional.
     expect(inputs.selectedScenario).toBe("complete-retirement");
-    expect(inputs.scenarioIncomes["complete-retirement"]).toBe(0);
+    expect(inputs.scenarioIncomes["complete-retirement"]).toBeUndefined();
   });
 });
 
 describe("component sum equals the overall score", () => {
-  it("sums to the total for the hero defaults (all dimensions complete)", () => {
+  it("sums to the total for the hero defaults (only accumulation calculable)", () => {
     const result = heroResultV2(60_000, 35, 3_000);
     expect(componentSum(result)).toBe(result.score.total);
-    // 33.33 × 0.35 + 0 × 0.25 + 0 × 0.20 + 75 × 0.10 + 0 × 0.10 = 19.17 → 19
+    // 75 × 0.10 = 7.5 → 8; every other dimension is provisional (null).
     const contributions = Object.fromEntries(
       result.dimensions.map((d) => [d.id, (d.score ?? 0) * d.weight]),
     );
-    expect(contributions["financial-progress"]).toBeCloseTo(11.67, 1);
+    expect(contributions["financial-progress"]).toBe(0);
     expect(contributions["accumulation"]).toBeCloseTo(7.5, 1);
+    expect(result.score.total).toBe(8);
   });
 
   it("sums to the total with a provisional (null) dimension contributing 0", () => {
@@ -127,6 +146,10 @@ describe("component sum equals the overall score", () => {
       annualCurrentExpenses: 60_000,
       // Fully covered: accessible capital far above the Freedom Number,
       // passive income covering all spending, 12+ months of reserves.
+      // Scenario income is supplied explicitly here: the hero mapping
+      // no longer provides it (calc-fix), so this test states its own
+      // premise instead of inheriting it from the hero.
+      scenarioIncomes: { "complete-retirement": 0 },
       cash: 60_000,
       savings: 60_000,
       fixedDeposits: 60_000,
@@ -146,11 +169,12 @@ describe("component sum equals the overall score", () => {
 describe("strongest dimension", () => {
   it("returns the highest-scoring complete dimension alongside weakest", () => {
     const result = heroResultV2(60_000, 35, 3_000);
-    // Accumulation 75 is the highest; Passive Income 0 the lowest.
+    // Calc-fix: only Accumulation is calculable for the hero defaults,
+    // so it is both the strongest and the weakest complete dimension.
     expect(result.score.strongest?.id).toBe("accumulation");
     expect(result.score.strongest?.score).toBeCloseTo(75, 5);
-    expect(result.score.weakest?.id).toBe("passive-income");
-    expect(result.score.weakest?.score).toBe(0);
+    expect(result.score.weakest?.id).toBe("accumulation");
+    expect(result.score.weakest?.score).toBeCloseTo(75, 5);
   });
 
   it("is null when no dimension is calculable", () => {

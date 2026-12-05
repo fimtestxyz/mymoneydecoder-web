@@ -12,20 +12,30 @@
  *    The hero asks one spending figure; v2 scores the three separately,
  *    so the hero assumes they are the same. A full-calculator user who
  *    splits them differently will get a different score by design.
- * 2. The S$500,000 invested lump sum has no v2 bucket — it is assigned
- *    to the ETFs bucket as a documented display-only choice. Every
- *    listed-investment bucket sums identically into `listedInvestments`,
- *    so the score is unaffected by which bucket is chosen.
- * 3. Withdrawal rate 4% — the v2 default; the hero has no
+ * 2. The hero does NOT ask about assets, CPF, property, debt or
+ *    passive income, so every one of those inputs is passed as MISSING
+ *    (null) — never as zero (calc-fix, 2026-12-05). The old mapping
+ *    passed explicit zeros plus a S$500,000 lump sum assigned to ETFs;
+ *    under the missing-state rules that fabricated an asset balance
+ *    and produced a projected age from a capital figure the user never
+ *    entered. Now the hero returns a provisional score, FI status
+ *    "Insufficient Information" and an uncalculable projected age
+ *    until the user provides assets in the full calculator. The hero's
+ *    visual presentation of those states is a UI-phase job.
+ * 3. Monthly savings IS the monthly investment contribution (the
+ *    amount actually invested each month), passed through as
+ *    `monthlyInvestmentContribution`. Annual income is derived as
+ *    spending + savings — i.e. the hero treats the stated savings as
+ *    the whole monthly surplus, so the contribution matches the
+ *    surplus exactly and there is no mismatch to report.
+ * 4. Withdrawal rate 4% — the v2 default; the hero has no
  *    withdrawal-rate control.
- * 4. Real return ≈ 2.91% — nominal 6% less inflation 3%, converted
+ * 5. Real return ≈ 2.91% — nominal 6% less inflation 3%, converted
  *    exactly as the wizard does: (1 + 0.06) / (1 + 0.03) − 1.
- * 5. Complete-retirement scenario with S$0 expected recurring income —
- *    the wizard's own default scenario, with an explicit 0 so
- *    Flexibility scores 0 complete rather than provisional.
- *
- * All other v2 inputs are the hero's explicit fixed zeros (no cash,
- * no CPF, no property, no debt, no passive income) or null (not asked).
+ * 6. No scenario income is provided, so Flexibility is provisional
+ *    (supplementary — it does not block a definitive score, but the
+ *    hero score is not definitive anyway: Financial Progress, Passive
+ *    Income and Resilience are all incomplete).
  *
  * Assumption values (inflation, nominal return, longevity) are imported
  * from `config/freedom-assumptions.ts` (`FREEDOM_DEFAULTS`) — never
@@ -33,9 +43,10 @@
  * silently desync the hero from the wizard.
  *
  * At the defaults (S$5,000 monthly spending, age 35, S$3,000 monthly
- * savings) the v2 engine gives score 19, Freedom Number S$1,500,000
- * and projected Freedom Age 51, all five dimensions complete, band
- * "Early Financial Journey". Those are the figures the hero shows on
+ * savings) the v2 engine gives a provisional score of 8 (only
+ * Accumulation is calculable: 37.5% savings rate → 75 × 10%), Freedom
+ * Number S$1,500,000, FI status Insufficient Information and no
+ * projected Freedom Age. Those are the figures the hero shows on
  * first load — computed live from the engine, never hardcoded.
  */
 import {
@@ -71,19 +82,19 @@ export const HERO_MINI_RANGES = {
   monthlySavings: { min: 0, max: 10_000, step: 250 },
 } as const;
 
-// Fixed remainder of the hero example (FIRE worked example: S$500,000
-// invested, no property, no debt, no passive income; returns / inflation
-// / longevity as in config/freedom-assumptions.ts, imported — not
+// Fixed remainder of the hero example (returns / inflation /
+// longevity as in config/freedom-assumptions.ts, imported — not
 // literals — so the hero cannot drift from the wizard). Annual income is
-// derived as spending + savings, so the annual investment is exactly
-// the monthly savings x 12 — the same derivation the wizard uses.
-// NOTE: `returnDuring` has no v2 role (the v2 Freedom Number is
-// expenses ÷ withdrawal rate, not a present value), so it is not part
-// of the v2 mapping; it stays in FREEDOM_DEFAULTS for the FIRE
-// calculator, which still uses it.
+// derived as spending + savings, so the monthly savings figure is both
+// the surplus and the monthly investment contribution — the same
+// derivation the wizard uses. NOTE: `returnDuring` has no v2 role (the
+// v2 Freedom Number is expenses ÷ withdrawal rate, not a present
+// value), so it is not part of the v2 mapping; it stays in
+// FREEDOM_DEFAULTS for the FIRE calculator, which still uses it.
+// NOTE (calc-fix): the old S$500,000 invested lump sum is gone — the
+// hero never asks about assets, so no asset balance is fabricated.
 export const HERO_MINI_FIXED = {
   targetFreedomAge: 55,
-  investments: 500_000,
   inflation: FREEDOM_DEFAULTS.inflation,
   returnBefore: FREEDOM_DEFAULTS.returnBefore,
   longevityAge: FREEDOM_DEFAULTS.longevityAge,
@@ -98,8 +109,10 @@ export function heroRealReturn(): number {
 
 /**
  * Build the full v2 engine inputs for a set of hero values. All money
- * is annual, S$. `null` = not asked; `0` = the hero's explicit fixed
- * zero (so the dimension scores 0 complete, not provisional).
+ * is annual, S$. `null` = not asked (missing); the hero passes MISSING
+ * for every asset, CPF, property, debt and passive-income input it does
+ * not ask about (calc-fix) — it never fabricates a zero balance or a
+ * lump sum. Monthly savings is the monthly investment contribution.
  */
 export function heroInputsForV2(
   annualSpending: number,
@@ -112,44 +125,43 @@ export function heroInputsForV2(
     targetFreedomAge: HERO_MINI_FIXED.targetFreedomAge,
     longevityAge: HERO_MINI_FIXED.longevityAge,
     annualIncomeAfterTax: annualSpending + annualInvestment,
+    monthlyInvestmentContribution: monthlySavings,
     annualRetirementExpenses: annualSpending,
     annualEssentialExpenses: annualSpending,
     annualCurrentExpenses: annualSpending,
-    cash: 0,
-    savings: 0,
-    fixedDeposits: 0,
-    otherLiquidDeposits: 0,
+    cash: null,
+    savings: null,
+    fixedDeposits: null,
+    otherLiquidDeposits: null,
     sgStocks: null,
     overseasStocks: null,
-    // The S$500,000 lump sum has no v2 bucket: assigned to ETFs as a
-    // documented display-only choice (see module header).
-    etfs: HERO_MINI_FIXED.investments,
+    etfs: null,
     reits: null,
     bonds: null,
     unitTrusts: null,
     otherMarketableSecurities: null,
     cpf: {
-      oa: 0,
-      sa: 0,
-      ra: 0,
-      ma: 0,
+      oa: null,
+      sa: null,
+      ra: null,
+      ma: null,
       lifeMonthlyPayout: null,
       lifeCommencementAge: null,
     },
     properties: [],
-    otherAssets: 0,
-    otherLiabilities: 0,
-    monthlyDebtPayments: 0,
-    bankInterest: 0,
-    bondInterest: 0,
-    sustainableDividends: 0,
-    sustainableReitDistributions: 0,
-    otherRecurringPassiveIncome: 0,
+    otherAssets: null,
+    otherLiabilities: null,
+    monthlyDebtPayments: null,
+    bankInterest: null,
+    bondInterest: null,
+    sustainableDividends: null,
+    sustainableReitDistributions: null,
+    otherRecurringPassiveIncome: null,
     grossDistributions: null,
     returnOfCapital: null,
     withdrawalRate: DEFAULT_WITHDRAWAL_RATE,
     realReturnBeforeFreedom: heroRealReturn(),
-    scenarioIncomes: { "complete-retirement": 0 },
+    scenarioIncomes: {},
     selectedScenario: "complete-retirement",
   };
 }

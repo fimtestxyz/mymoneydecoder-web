@@ -59,6 +59,20 @@
  * `null` means "not provided" (missing); `0` means "provided as zero".
  * The engine never auto-zeroes a skipped optional input.
  *
+ * Calc-fix (2026-12-05): a missing asset balance is not a zero
+ * balance. It makes the FI status "Insufficient Information" and the
+ * projected Freedom Age uncalculable (with the exact message
+ * "Unable to calculate projected Freedom Age — please provide current
+ * accessible investable assets"). Monthly investment contribution is a
+ * SEPARATE input from monthly surplus (income − expenses); when it is
+ * provided the projected-age simulation invests exactly that amount
+ * each year, never the surplus. The overall score is definitive only
+ * when every required dimension is populated (see
+ * definitiveScoreAssessment); a partial score is provisional, its
+ * missing weights are never redistributed, and each dimension reports
+ * its own completeness (complete / incomplete / not-applicable) and its
+ * weighted contribution to the total.
+ *
  * Rounding: no intermediate rounding anywhere. Component scores are
  * returned unrounded (clamped 0–100); only the overall score is rounded
  * to the nearest integer. Display rounding (nearest dollar) is a UI
@@ -154,6 +168,18 @@ export interface FreedomScoreV2Inputs {
   /** Annual take-home + other after-tax income, S$, or null. */
   annualIncomeAfterTax: number | null;
 
+  /* Monthly cash flow — the surplus actually invested is a SEPARATE
+   * figure from the surplus itself (calc-fix). Monthly surplus =
+   * monthly income − monthly expenses. Monthly investment
+   * contribution is what the user actually invests each month; it is
+   * NOT the surplus, and the projected-age simulation uses it (not the
+   * surplus) when it is provided. `null` = not provided (missing);
+   * `0` = provided as zero (investing nothing). Optional so existing
+   * callers (the wizard, which has no such field yet) keep compiling:
+   * absent means missing, and the simulation falls back to the derived
+   * annual net investment (income + passive − current expenses). */
+  monthlyInvestmentContribution?: number | null;
+
   /* Expenses — annual */
   /** Annual spending the user wants after freedom, S$, or null. */
   annualRetirementExpenses: number | null;
@@ -224,6 +250,15 @@ export interface FreedomScoreV2Inputs {
 
 export type DimensionStatus = "complete" | "provisional" | "not-applicable";
 
+/** Completeness vocabulary (calc-fix): "provisional" reads as
+ * "incomplete" here — the dimension could not be calculated because
+ * inputs are missing. Kept separate from `status` so the UI can use
+ * the plain words complete / incomplete / not-applicable. */
+export type DimensionCompleteness =
+  | "complete"
+  | "incomplete"
+  | "not-applicable";
+
 export interface DimensionResult {
   id:
     | "financial-progress"
@@ -237,6 +272,12 @@ export interface DimensionResult {
   /** Component score 0–100, or null when it cannot be calculated. */
   score: number | null;
   status: DimensionStatus;
+  /** Plain-words completeness: complete / incomplete / not-applicable. */
+  completeness: DimensionCompleteness;
+  /** Weighted contribution to the overall score: (score ?? 0) × weight.
+   *  A missing dimension contributes 0 — its weight is never
+   *  redistributed. The contributions sum to the overall total. */
+  contribution: number;
   /** Input names the user still needs to provide for this dimension. */
   missingInputs: string[];
   /** Human-readable reason when provisional or not-applicable. */
@@ -302,10 +343,102 @@ export interface ProjectedFreedomAgeV2 {
     freedomNumber: number | null;
     realReturn: number | null;
     annualNetInvestmentAtStart: number | null;
+    /** The monthly investment contribution the projection invested,
+     *  or null when none was provided (derived flow was used instead). */
+    monthlyInvestmentContribution: number | null;
     cpfLifeAnnualPayout: number | null;
     cpfLifeCommencementAge: number | null;
     plannedSaleProceeds: { age: number; amount: number }[];
   };
+}
+
+/** Current FI status, assessed from ASSETS only — never from flow
+ * (calc-fix). A high savings rate or a large surplus alone never
+ * classifies anyone as independent, and missing assets never classify
+ * anyone as unprepared. */
+export type FiStatusId =
+  | "achieved"
+  | "approaching"
+  | "building"
+  | "insufficient-information";
+
+/** Freedom Ratio ≥ this value (and below 1) counts as Approaching.
+ * Chosen because half the Freedom Number is a meaningful, commonly
+ * used milestone: the user has funded half of retirement spending
+ * from assets. Below it the gap is still material, so it is Building.
+ * Documented here and used consistently in freedomFiStatusV2. */
+export const FI_APPROACHING_THRESHOLD = 0.5;
+
+export interface FreedomFiStatus {
+  status: FiStatusId;
+  label: string;
+  /** accessibleInvestableAssets / Freedom Number, or null when either is missing. */
+  freedomRatio: number | null;
+  accessibleInvestableAssets: number | null;
+  freedomNumber: number | null;
+  /** Annual retirement expenses (monthly × 12), S$, or null. */
+  annualRetirementExpenses: number | null;
+  /** The Approaching threshold actually applied (0.5). */
+  approachingThreshold: number;
+  /** Why this status was assigned. */
+  reason: string;
+}
+
+/** How the monthly investment contribution compares with the monthly
+ * surplus (income − expenses). */
+export type ContributionMismatchStatus =
+  | "match"
+  | "investing-more-than-surplus"
+  | "part-of-surplus-not-invested"
+  | "not-comparable"
+  | "not-provided";
+
+export interface ContributionMismatch {
+  status: ContributionMismatchStatus;
+  /** contribution − surplus, S$ per month, or null when not comparable. */
+  monthlyDifference: number | null;
+  /** Plain explanation of the mismatch, or null when not provided. */
+  explanation: string | null;
+}
+
+/** Monthly cash flow: surplus, savings rate and the separate
+ * investment contribution, plus the message shown when assets are
+ * missing (calc-fix). */
+export interface FlowSummary {
+  /** Annual income after tax / 12, or null. */
+  monthlyIncomeAfterTax: number | null;
+  /** Annual current expenses / 12, or null. */
+  monthlyCurrentExpenses: number | null;
+  /** Monthly income − monthly expenses, or null when either is missing. */
+  monthlySurplus: number | null;
+  /** Annual surplus (income − current expenses), or null. */
+  annualSurplus: number | null;
+  /** The separate monthly investment contribution, or null (missing). */
+  monthlyInvestmentContribution: number | null;
+  /** The contribution annualised, or null. */
+  annualInvestmentContribution: number | null;
+  contributionMismatch: ContributionMismatch;
+  /** Set when income and expenses are provided but no accessible
+   * assets were: the surplus shows the ability to accumulate, the
+   * annual surplus figure, and a prompt to provide cash and
+   * investments before any FI assessment. Null otherwise. */
+  assetsMissingMessage: string | null;
+}
+
+/** Overall assessment completeness (calc-fix). `definitive` is true
+ * only when every required dimension is populated; see
+ * definitiveScoreAssessment for what counts as required. */
+export interface ScoreCompleteness {
+  /** True only when every required dimension is complete. */
+  definitive: boolean;
+  /** Dimension ids that must be complete for a definitive score. */
+  requiredDimensions: DimensionResult["id"][];
+  /** Required dimensions that are not complete. */
+  missingRequiredDimensions: DimensionResult["id"][];
+  /** Dimensions that are provisional or not-applicable but do not
+   * block a definitive score (e.g. accumulation for a zero-income
+   * user, flexibility when no scenario income was provided). */
+  supplementaryIncompleteDimensions: DimensionResult["id"][];
 }
 
 export interface FreedomScoreV2Result {
@@ -416,6 +549,14 @@ export interface FreedomScoreV2Result {
     band: ScoreBandV2;
     /** True when any dimension is provisional or not-applicable. */
     provisional: boolean;
+    /** True only when every required dimension is complete (see
+     * `completeness`). A definitive score is final for the inputs
+     * given; a non-definitive total is provisional and not comparable
+     * with a definitive one. */
+    definitive: boolean;
+    /** Assessment completeness: which dimensions are required for a
+     * definitive score and which of those are still missing. */
+    completeness: ScoreCompleteness;
     provisionalDimensions: string[];
     /** Every input still missing across all dimensions. */
     missingInputs: string[];
@@ -424,6 +565,12 @@ export interface FreedomScoreV2Result {
     /** Highest-scoring calculable dimension, or null when none is calculable. */
     strongest: DimensionResult | null;
   };
+
+  /* Monthly cash flow — surplus vs the separate investment contribution */
+  flow: FlowSummary;
+
+  /* Current FI status, from assets only — never from flow */
+  fiStatus: FreedomFiStatus;
 
   /* Flexibility scenarios */
   flexibility: {
@@ -568,6 +715,7 @@ export function validateFreedomScoreV2Inputs(
   // Money fields.
   const money: [string, number | null | undefined][] = [
     ["annualIncomeAfterTax", inputs.annualIncomeAfterTax],
+    ["monthlyInvestmentContribution", inputs.monthlyInvestmentContribution],
     ["annualRetirementExpenses", inputs.annualRetirementExpenses],
     ["annualEssentialExpenses", inputs.annualEssentialExpenses],
     ["annualCurrentExpenses", inputs.annualCurrentExpenses],
@@ -876,6 +1024,216 @@ export function annualNetInvestmentV2(
 }
 
 /* ------------------------------------------------------------------ */
+/* Calc-fix: monthly surplus, contribution mismatch, FI status,       */
+/* definitive-score completeness                                       */
+/* ------------------------------------------------------------------ */
+
+/** Monthly surplus = monthly income after tax − monthly expenses, or null when either is missing. */
+export function monthlySurplusV2(
+  annualIncomeAfterTax: number | null,
+  annualCurrentExpenses: number | null,
+): number | null {
+  if (!isProvided(annualIncomeAfterTax)) return null;
+  if (!isProvided(annualCurrentExpenses)) return null;
+  return (annualIncomeAfterTax - annualCurrentExpenses) / 12;
+}
+
+const formatSgd = (value: number): string =>
+  `S$${Math.round(value).toLocaleString("en-SG")}`;
+
+/**
+ * Compare the monthly investment contribution with the monthly
+ * surplus. The contribution is a separate figure from the surplus:
+ * contribution > surplus means the user is investing more than their
+ * surplus (the extra comes from somewhere not entered here — savings,
+ * passive income or other sources); contribution < surplus means part
+ * of the surplus is not invested. A difference within one cent counts
+ * as a match (monthly figures are derived from annual ones, so exact
+ * binary equality is not reliable).
+ */
+export function contributionMismatchV2(
+  monthlyInvestmentContribution: number | null | undefined,
+  monthlySurplus: number | null,
+): ContributionMismatch {
+  if (!isProvided(monthlyInvestmentContribution))
+    return { status: "not-provided", monthlyDifference: null, explanation: null };
+  if (!isProvided(monthlySurplus))
+    return {
+      status: "not-comparable",
+      monthlyDifference: null,
+      explanation:
+        "A monthly investment contribution was provided, but income or expenses were not, so it cannot be compared with the monthly surplus.",
+    };
+  const difference = monthlyInvestmentContribution - monthlySurplus;
+  if (Math.abs(difference) < 0.01)
+    return {
+      status: "match",
+      monthlyDifference: difference,
+      explanation: `Your monthly investment of ${formatSgd(monthlyInvestmentContribution)} matches your monthly surplus of ${formatSgd(monthlySurplus)}.`,
+    };
+  if (difference > 0)
+    return {
+      status: "investing-more-than-surplus",
+      monthlyDifference: difference,
+      explanation: `You invest ${formatSgd(monthlyInvestmentContribution)} a month but your monthly surplus is ${formatSgd(monthlySurplus)} — ${formatSgd(difference)} a month more than the surplus from income less expenses. The extra may come from savings, passive income or other sources not entered here.`,
+    };
+  return {
+    status: "part-of-surplus-not-invested",
+    monthlyDifference: difference,
+    explanation: `You invest ${formatSgd(monthlyInvestmentContribution)} a month of a ${formatSgd(monthlySurplus)} monthly surplus — ${formatSgd(-difference)} a month of the surplus is not invested.`,
+  };
+}
+
+/**
+ * Current FI status, from ASSETS only — never from flow (calc-fix).
+ *
+ * - Achieved: accessible investable assets ≥ Freedom Number.
+ * - Approaching: Freedom Ratio ≥ FI_APPROACHING_THRESHOLD (0.5) but
+ *   below 1 — half the Freedom Number is funded, a meaningful
+ *   milestone; the remaining gap is still material.
+ * - Building: Freedom Ratio below 0.5 (including an explicit zero
+ *   asset balance — a provided zero is a real answer, not missing).
+ * - Insufficient Information: accessible assets OR annual retirement
+ *   expenses are missing. Missing is never treated as zero, so a
+ *   missing balance can never produce Building, and a high savings
+ *   rate or surplus alone can never produce Achieved.
+ *
+ * The status is always "subject to assumptions": the Freedom Number
+ * rests on the selected withdrawal rate and the retirement expenses
+ * entered.
+ */
+export function freedomFiStatusV2(
+  accessibleInvestableAssets: number | null,
+  annualRetirementExpenses: number | null,
+  withdrawalRate: WithdrawalRate,
+): FreedomFiStatus {
+  const freedomNumber =
+    isProvided(annualRetirementExpenses) && annualRetirementExpenses > 0
+      ? annualRetirementExpenses / withdrawalRate
+      : isProvided(annualRetirementExpenses) && annualRetirementExpenses === 0
+        ? 0
+        : null;
+  if (!isProvided(accessibleInvestableAssets) || !isProvided(freedomNumber)) {
+    const missing = [
+      ...(!isProvided(accessibleInvestableAssets)
+        ? ["accessible investable assets"]
+        : []),
+      ...(!isProvided(annualRetirementExpenses)
+        ? ["annual retirement expenses"]
+        : []),
+    ];
+    return {
+      status: "insufficient-information",
+      label: "Insufficient Information",
+      freedomRatio: null,
+      accessibleInvestableAssets,
+      freedomNumber,
+      annualRetirementExpenses,
+      approachingThreshold: FI_APPROACHING_THRESHOLD,
+      reason: `Financial independence cannot be assessed yet — missing: ${missing.join(", ")}. Provide your cash and investments and your retirement expenses before any FI assessment.`,
+    };
+  }
+  const freedomRatio =
+    freedomNumber <= 0 ? (accessibleInvestableAssets > 0 ? 1 : 0) : accessibleInvestableAssets / freedomNumber;
+  if (freedomRatio >= 1)
+    return {
+      status: "achieved",
+      label: "Financial Independence Achieved",
+      freedomRatio,
+      accessibleInvestableAssets,
+      freedomNumber,
+      annualRetirementExpenses,
+      approachingThreshold: FI_APPROACHING_THRESHOLD,
+      reason: `Accessible investable assets of ${formatSgd(accessibleInvestableAssets)} meet or exceed the Freedom Number of ${formatSgd(freedomNumber)} (Freedom Ratio ${freedomRatio.toFixed(2)}) under the selected withdrawal rate of ${(withdrawalRate * 100).toFixed(1)}%. This is subject to the assumptions entered — it describes the position today, not a guarantee.`,
+    };
+  if (freedomRatio >= FI_APPROACHING_THRESHOLD)
+    return {
+      status: "approaching",
+      label: "Approaching Financial Independence",
+      freedomRatio,
+      accessibleInvestableAssets,
+      freedomNumber,
+      annualRetirementExpenses,
+      approachingThreshold: FI_APPROACHING_THRESHOLD,
+      reason: `Accessible investable assets of ${formatSgd(accessibleInvestableAssets)} cover ${(freedomRatio * 100).toFixed(0)}% of the Freedom Number of ${formatSgd(freedomNumber)} — at least half funded, but not yet reached.`,
+    };
+  return {
+    status: "building",
+    label: "Building Towards Financial Independence",
+    freedomRatio,
+    accessibleInvestableAssets,
+    freedomNumber,
+    annualRetirementExpenses,
+    approachingThreshold: FI_APPROACHING_THRESHOLD,
+    reason: `Accessible investable assets of ${formatSgd(accessibleInvestableAssets)} cover ${(freedomRatio * 100).toFixed(0)}% of the Freedom Number of ${formatSgd(freedomNumber)} — less than half funded, so there is still a material gap to close.`,
+  };
+}
+
+/**
+ * What counts as a "required" dimension for a definitive overall
+ * score (calc-fix decision, documented here so the UI can rely on it):
+ *
+ * - Financial Progress, Passive Income and Resilience are ALWAYS
+ *   required: they are the asset, income and buffer facts the
+ *   assessment rests on. If any of them is incomplete, the score is
+ *   provisional — never final, never comparable with a definitive
+ *   score.
+ * - Accumulation is required when annual income is provided and above
+ *   zero. When income is exactly zero the dimension is NOT APPLICABLE
+ *   (financially independent / retired — there is no employment income
+ *   to save from) and does not block a definitive score; its 10%
+ *   weight is not redistributed, so such a score caps at 90. When
+ *   income is missing, accumulation is required-but-missing and blocks.
+ * - Flexibility is required only when the user has provided scenario
+ *   income for the selected scenario (they engaged with it). When no
+ *   scenario income was provided it is supplementary: it does not
+ *   block a definitive score, but it is listed in
+ *   `supplementaryIncompleteDimensions` so the UI can still show it
+ *   as incomplete.
+ *
+ * A definitive score is therefore final for the inputs given — it is
+ * NOT the same as `score.provisional`, which stays true whenever ANY
+ * dimension (including a supplementary or not-applicable one) is not
+ * complete, preserving the v2 behaviour that a partial weighted sum is
+ * a floor, not a validated score.
+ */
+export function definitiveScoreAssessment(
+  inputs: FreedomScoreV2Inputs,
+  dimensions: DimensionResult[],
+): ScoreCompleteness {
+  const byId = new Map(dimensions.map((d) => [d.id, d]));
+  const required: DimensionResult["id"][] = [
+    "financial-progress",
+    "passive-income",
+    "resilience",
+  ];
+  // Accumulation: required when there is income to save from.
+  if (isProvided(inputs.annualIncomeAfterTax) && inputs.annualIncomeAfterTax > 0)
+    required.push("accumulation");
+  else if (!isProvided(inputs.annualIncomeAfterTax))
+    required.push("accumulation");
+  // Flexibility: required only when scenario income was provided.
+  const selectedIncome =
+    inputs.scenarioIncomes?.[inputs.selectedScenario] ?? null;
+  if (isProvided(selectedIncome)) required.push("flexibility");
+
+  const missingRequired = required.filter(
+    (id) => byId.get(id)?.status !== "complete",
+  );
+  const supplementaryIncomplete = dimensions
+    .filter(
+      (d) => !required.includes(d.id) && d.status !== "complete",
+    )
+    .map((d) => d.id);
+  return {
+    definitive: missingRequired.length === 0,
+    requiredDimensions: required,
+    missingRequiredDimensions: missingRequired,
+    supplementaryIncompleteDimensions: supplementaryIncomplete,
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Score bands (spec §11)                                              */
 /* ------------------------------------------------------------------ */
 
@@ -987,6 +1345,9 @@ export function dimensionScoresV2(
     weight: FREEDOM_SCORE_V2_WEIGHTS.financialProgress,
     score: fpScore,
     status: fpMissing.length > 0 ? "provisional" : "complete",
+    completeness: fpMissing.length > 0 ? "incomplete" : "complete",
+    contribution:
+      (fpScore ?? 0) * FREEDOM_SCORE_V2_WEIGHTS.financialProgress,
     missingInputs: fpMissing,
     reason:
       fpMissing.length > 0
@@ -1010,6 +1371,9 @@ export function dimensionScoresV2(
     weight: FREEDOM_SCORE_V2_WEIGHTS.passiveIncome,
     score: piScore,
     status: piMissing.length > 0 ? "provisional" : "complete",
+    completeness: piMissing.length > 0 ? "incomplete" : "complete",
+    contribution:
+      (piScore ?? 0) * FREEDOM_SCORE_V2_WEIGHTS.passiveIncome,
     missingInputs: piMissing,
     reason:
       piMissing.length > 0
@@ -1037,6 +1401,8 @@ export function dimensionScoresV2(
     weight: FREEDOM_SCORE_V2_WEIGHTS.resilience,
     score: resScore,
     status: resMissing.length > 0 ? "provisional" : "complete",
+    completeness: resMissing.length > 0 ? "incomplete" : "complete",
+    contribution: (resScore ?? 0) * FREEDOM_SCORE_V2_WEIGHTS.resilience,
     missingInputs: resMissing,
     reason:
       resMissing.length > 0
@@ -1074,6 +1440,13 @@ export function dimensionScoresV2(
     weight: FREEDOM_SCORE_V2_WEIGHTS.accumulation,
     score: accScore,
     status: accStatus,
+    completeness:
+      accStatus === "complete"
+        ? "complete"
+        : accStatus === "not-applicable"
+          ? "not-applicable"
+          : "incomplete",
+    contribution: (accScore ?? 0) * FREEDOM_SCORE_V2_WEIGHTS.accumulation,
     missingInputs: accMissing,
     reason: accReason,
   });
@@ -1118,6 +1491,9 @@ export function dimensionScoresV2(
     weight: FREEDOM_SCORE_V2_WEIGHTS.flexibility,
     score: flexScore,
     status: flexMissing.length > 0 ? "provisional" : "complete",
+    completeness: flexMissing.length > 0 ? "incomplete" : "complete",
+    contribution:
+      (flexScore ?? 0) * FREEDOM_SCORE_V2_WEIGHTS.flexibility,
     missingInputs: flexMissing,
     reason:
       flexMissing.length > 0
@@ -1178,16 +1554,29 @@ export function flexibilityScenariosV2(
  * the longevity age (capped at 100):
  *   portfolio(age+1) = portfolio(age) × (1 + realReturn)
  *                    + netInvestment(age)
- * where netInvestment(age) = annualIncomeAfterTax
+ * where, when a monthly investment contribution is provided (calc-fix),
+ * netInvestment(age) is exactly that contribution annualised, plus CPF
+ * LIFE annual payout from its commencement age only — the surplus is
+ * NEVER used as the contribution. When no contribution is provided,
+ * netInvestment(age) = annualIncomeAfterTax
  *   + sustainablePassiveIncome
  *   + CPF LIFE annual payout (from its commencement age only)
  *   − annualCurrentExpenses (falling back to annualRetirementExpenses
  *   when current expenses are not provided), and
  *   portfolio starts at accessibleInvestableAssets.
  * Planned property sales add netSaleProceeds at the planned age, and
- * that property's net rental stops from that age (the property is sold).
+ * that property's net rental stops from that age (the property is sold)
+ * — in the derived-flow path only; in the contribution path the annual
+ * addition is the user-stated contribution, so there is no rental to
+ * remove.
  * The first age at which portfolio ≥ Freedom Number is the projected
  * age. Already covered today → the current age.
+ *
+ * Calc-fix: when starting capital is MISSING (not zero — an explicit
+ * zero is a real answer and simulates from zero), the projected age is
+ * uncalculable: age null with the exact message "Unable to calculate
+ * projected Freedom Age — please provide current accessible investable
+ * assets". A missing balance is never substituted with zero.
  *
  * The Freedom Number here is the fixed multiple
  * annualRetirementExpenses / withdrawalRate (spec §5) — it does not
@@ -1219,15 +1608,26 @@ export function projectedFreedomAgeV2(
       amount: p.netSaleProceeds as number,
     }))
     .sort((a, b) => a.age - b.age);
+  // Calc-fix: the separate monthly investment contribution, when
+  // provided, is the future contribution — never the surplus. When it
+  // is missing, fall back to the derived annual net investment so
+  // existing callers without the field keep their behaviour.
+  const monthlyContribution = inputs.monthlyInvestmentContribution ?? null;
+  const annualContribution = isProvided(monthlyContribution)
+    ? monthlyContribution * 12
+    : null;
+  const derivedAnnualNetInvestment = annualNetInvestmentV2(
+    inputs.annualIncomeAfterTax,
+    derived.sustainablePassiveIncome,
+    inputs.annualCurrentExpenses ?? inputs.annualRetirementExpenses,
+  );
   const assumptions = {
     startingAccessibleCapital: derived.accessibleInvestableAssets,
     freedomNumber: derived.freedomNumber,
     realReturn: inputs.realReturnBeforeFreedom,
-    annualNetInvestmentAtStart: annualNetInvestmentV2(
-      inputs.annualIncomeAfterTax,
-      derived.sustainablePassiveIncome,
-      inputs.annualCurrentExpenses ?? inputs.annualRetirementExpenses,
-    ),
+    annualNetInvestmentAtStart:
+      annualContribution ?? derivedAnnualNetInvestment,
+    monthlyInvestmentContribution: monthlyContribution,
     cpfLifeAnnualPayout: cpfLifeAnnual,
     cpfLifeCommencementAge: inputs.cpf?.lifeCommencementAge ?? null,
     plannedSaleProceeds: saleProceeds,
@@ -1246,7 +1646,7 @@ export function projectedFreedomAgeV2(
     );
   if (!isProvided(derived.accessibleInvestableAssets))
     return notProjected(
-      "Not yet projected — no liquid assets or listed investments were provided, so there is no starting capital to project from.",
+      "Unable to calculate projected Freedom Age — please provide current accessible investable assets",
     );
   if (!isProvided(inputs.realReturnBeforeFreedom))
     return notProjected(
@@ -1266,10 +1666,14 @@ export function projectedFreedomAgeV2(
   const baseIncome =
     (inputs.annualIncomeAfterTax ?? 0) +
     (derived.sustainablePassiveIncome ?? 0);
+  // Annual flow before CPF LIFE: the stated contribution when provided,
+  // otherwise the derived income + passive − expenses.
+  const annualFlowBeforeCpf =
+    annualContribution ?? (baseIncome - expenses);
   const hasPositiveFlow =
-    baseIncome - expenses > 0 ||
+    annualFlowBeforeCpf > 0 ||
     (isProvided(cpfLifeAnnual) &&
-      baseIncome + cpfLifeAnnual - expenses > 0) ||
+      annualFlowBeforeCpf + cpfLifeAnnual > 0) ||
     saleProceeds.length > 0;
   if (!hasPositiveFlow)
     return notProjected(
@@ -1280,23 +1684,32 @@ export function projectedFreedomAgeV2(
   const lastAge = Math.min(inputs.longevityAge - 1, 100);
   let portfolio = derived.accessibleInvestableAssets;
   for (let age = inputs.currentAge + 1; age <= lastAge; age += 1) {
-    let income = baseIncome;
-    if (
+    const cpfLifeThisYear =
       isProvided(cpfLifeAnnual) &&
       isProvided(inputs.cpf?.lifeCommencementAge) &&
       age >= inputs.cpf.lifeCommencementAge
-    )
-      income += cpfLifeAnnual;
-    // A sold property stops earning rent from the sale age.
-    for (const p of derived.propertyResults) {
-      if (
-        isProvided(p.plannedSaleAge) &&
-        age >= p.plannedSaleAge &&
-        p.annualNetRental !== 0
-      )
-        income -= p.annualNetRental;
+        ? cpfLifeAnnual
+        : 0;
+    let addition: number;
+    if (isProvided(annualContribution)) {
+      // Contribution path: invest exactly the stated contribution each
+      // year, plus CPF LIFE from its commencement age. The surplus is
+      // never substituted here.
+      addition = annualContribution + cpfLifeThisYear;
+    } else {
+      let income = baseIncome + cpfLifeThisYear;
+      // A sold property stops earning rent from the sale age.
+      for (const p of derived.propertyResults) {
+        if (
+          isProvided(p.plannedSaleAge) &&
+          age >= p.plannedSaleAge &&
+          p.annualNetRental !== 0
+        )
+          income -= p.annualNetRental;
+      }
+      addition = income - expenses;
     }
-    portfolio = portfolio * (1 + r) + (income - expenses);
+    portfolio = portfolio * (1 + r) + addition;
     if (portfolio < 0) portfolio = 0;
     for (const sale of saleProceeds) {
       if (sale.age === age) portfolio += sale.amount;
@@ -1328,7 +1741,11 @@ export function projectedFreedomAgeV2(
  * NOT redistributed, rounded to the nearest integer. The result is
  * flagged provisional whenever any dimension is provisional or
  * not-applicable, with the missing inputs listed so the UI can offer
- * completion and recalculation.
+ * completion and recalculation. Calc-fix: `score.definitive` is true
+ * only when every required dimension is complete (see
+ * definitiveScoreAssessment); a non-definitive total must not be shown
+ * as a final score. `fiStatus` assesses FI from assets only, and
+ * `flow` carries the surplus / investment-contribution comparison.
  */
 export function calculateFreedomScoreV2(
   inputs: FreedomScoreV2Inputs,
@@ -1441,6 +1858,59 @@ export function calculateFreedomScoreV2(
     savingsRate,
   });
 
+  // Calc-fix: monthly cash flow — surplus vs the separate investment
+  // contribution — and the assets-missing message. The surplus shows
+  // the ability to accumulate assets; it is never an FI verdict.
+  const monthlyIncome =
+    isProvided(inputs.annualIncomeAfterTax)
+      ? inputs.annualIncomeAfterTax / 12
+      : null;
+  const monthlyExpenses =
+    isProvided(inputs.annualCurrentExpenses)
+      ? inputs.annualCurrentExpenses / 12
+      : null;
+  const monthlySurplus = monthlySurplusV2(
+    inputs.annualIncomeAfterTax,
+    inputs.annualCurrentExpenses,
+  );
+  const annualSurplus =
+    isProvided(inputs.annualIncomeAfterTax) &&
+    isProvided(inputs.annualCurrentExpenses)
+      ? inputs.annualIncomeAfterTax - inputs.annualCurrentExpenses
+      : null;
+  const monthlyContribution = inputs.monthlyInvestmentContribution ?? null;
+  const assetsMissingMessage =
+    isProvided(monthlySurplus) && !isProvided(accessible)
+      ? monthlySurplus > 0
+        ? `Your monthly surplus of ${formatSgd(monthlySurplus)} (${formatSgd(annualSurplus as number)} a year) shows you can build assets over time, but no accessible assets were provided, so financial independence cannot be assessed yet. Add your cash and investments to see where you stand.`
+        : `No accessible assets were provided, so financial independence cannot be assessed yet — your annual surplus is ${formatSgd(annualSurplus as number)}. Add your cash and investments to see where you stand.`
+      : null;
+  const flow: FlowSummary = {
+    monthlyIncomeAfterTax: monthlyIncome,
+    monthlyCurrentExpenses: monthlyExpenses,
+    monthlySurplus,
+    annualSurplus,
+    monthlyInvestmentContribution: monthlyContribution,
+    annualInvestmentContribution: isProvided(monthlyContribution)
+      ? monthlyContribution * 12
+      : null,
+    contributionMismatch: contributionMismatchV2(
+      monthlyContribution,
+      monthlySurplus,
+    ),
+    assetsMissingMessage,
+  };
+
+  // Calc-fix: current FI status from assets only — never from flow.
+  const fiStatus = freedomFiStatusV2(
+    accessible,
+    inputs.annualRetirementExpenses,
+    inputs.withdrawalRate,
+  );
+
+  // Calc-fix: definitive only when every required dimension is complete.
+  const completeness = definitiveScoreAssessment(inputs, dimensions);
+
   // Overall: weighted sum over calculable dimensions only; missing
   // dimensions contribute 0 and weights are NOT redistributed.
   const total = clamp(
@@ -1547,11 +2017,15 @@ export function calculateFreedomScoreV2(
       total,
       band: scoreBandForV2(total),
       provisional: provisionalDimensions.length > 0,
+      definitive: completeness.definitive,
+      completeness,
       provisionalDimensions: provisionalDimensions.map((d) => d.id),
       missingInputs,
       weakest,
       strongest,
     },
+    flow,
+    fiStatus,
     flexibility: {
       selectedScenario: inputs.selectedScenario,
       scenarios: flexibilityScenariosV2(inputs, sustainable),
