@@ -54,6 +54,12 @@ export const HERO_MINI_DEFAULTS = {
 } as const;
 
 export const HERO_MINI_RANGES = {
+  // Monthly spending has NO maximum: the typed input accepts any value
+  // >= min (see `unboundedInput` below), and the range slider's max
+  // extends as the value grows (see `dynamicMax` below). The `max`
+  // here is only the slider's starting drag range (2,000–15,000) and
+  // the unit by which that range extends (5,000 at a time, via
+  // `dynamicMaxBase` on the field).
   monthlySpending: { min: 2_000, max: 15_000, step: 500 },
   currentAge: { min: 25, max: 54, step: 1 },
   // Monthly savings has NO maximum: the typed input accepts any value
@@ -161,6 +167,8 @@ function HeroSliderField({
   onChange,
   unboundedInput,
   dynamicMax,
+  dynamicMaxBase,
+  onBlur,
 }: {
   id: string;
   label: string;
@@ -170,20 +178,40 @@ function HeroSliderField({
   step: number;
   onChange: (value: number) => void;
   /**
-   * When true, the typed number field has no maximum (only the min
-   * floor applies).
+   * When true, the typed number field has no maximum: the typed value
+   * is passed through exactly as typed. The min floor is NOT applied
+   * per keystroke — flooring here corrupts fresh entry (the first digit
+   * below the minimum snaps the display back to the minimum via the
+   * MoneyInput sync effect, and the remaining digits append to it:
+   * typing 25,000 into spending produced 20,005,000). The minimum is
+   * enforced on blur (see `onBlur`) and at the engine boundary instead.
    */
   unboundedInput?: boolean;
   /**
+   * Called when the typed field loses focus (after MoneyInput's own
+   * blur formatting). Used to enforce the minimum once typing is
+   * finished, e.g. spending snaps back up to 2,000 on blur.
+   */
+  onBlur?: () => void;
+  /**
    * When true, the range slider's max is dynamic: the smallest
-   * multiple of `max` strictly greater than the current value, so
-   * dragging to the end extends the range by one more `max` instead
-   * of stopping. At values below `max` the slider still runs
-   * [min, max], unchanged.
+   * multiple of the extension base strictly greater than the current
+   * value (never below `max`), so dragging to the end extends the
+   * range by one more base instead of stopping. At values below
+   * `max` the slider still runs [min, max], unchanged.
    */
   dynamicMax?: boolean;
+  /**
+   * The unit by which a dynamic slider max extends (defaults to
+   * `max`). Spending extends by 5,000 so the range grows in
+   * monthly-spending-sized steps rather than jumping by the full
+   * initial 15,000 range.
+   */
+  dynamicMaxBase?: number;
 }) {
-  const sliderMax = dynamicMax ? nextMultipleAbove(value, max) : max;
+  const sliderMax = dynamicMax
+    ? Math.max(max, nextMultipleAbove(value, dynamicMaxBase ?? max))
+    : max;
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
@@ -197,8 +225,9 @@ function HeroSliderField({
           id={`${id}-input`}
           value={value}
           onChange={(v) =>
-            onChange(unboundedInput ? Math.max(v, min) : clamp(v, min, max))
+            onChange(unboundedInput ? v : clamp(v, min, max))
           }
+          onBlur={onBlur}
           ariaLabel={label}
           className="relative w-32 shrink-0"
           inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-1.5 pr-9 text-right text-base font-bold text-navy focus:border-emerald focus:outline-none"
@@ -252,9 +281,16 @@ export default function HeroMiniCalculator() {
 
   // Monthly spending is converted to annual (x 12) at the engine
   // boundary, so the engine receives exactly the annual spending it
-  // received before this change.
+  // received before this change. The 2,000 minimum is enforced here
+  // (a half-typed value below it is floored for the calculation) and
+  // on blur — never per keystroke, which would corrupt fresh entry.
   const live = useMemo(
-    () => heroSnapshot(monthlySpending * 12, age, savings),
+    () =>
+      heroSnapshot(
+        Math.max(monthlySpending, HERO_MINI_RANGES.monthlySpending.min) * 12,
+        age,
+        savings,
+      ),
     [monthlySpending, age, savings],
   );
   // Until the visitor edits anything, show the published example —
@@ -267,10 +303,14 @@ export default function HeroMiniCalculator() {
         freedomAge: HERO_EXAMPLE.freedomAge,
       };
 
+  // No maximum on monthly spending, and no per-keystroke floor either:
+  // flooring here corrupts fresh keyboard entry (the first digit below
+  // 2,000 snaps the display back to 2,000 and the remaining digits
+  // append to it — typing 25,000 produced 20,005,000). The value is
+  // stored exactly as typed; the 2,000 minimum is enforced on blur
+  // and at the engine boundary (`live` above) instead.
   const changeSpending = (value: number) => {
-    setMonthlySpending(
-      clamp(value, HERO_MINI_RANGES.monthlySpending.min, HERO_MINI_RANGES.monthlySpending.max),
-    );
+    setMonthlySpending(value);
     setTouched(true);
   };
   const changeAge = (value: number) => {
@@ -330,6 +370,14 @@ export default function HeroMiniCalculator() {
           max={HERO_MINI_RANGES.monthlySpending.max}
           step={HERO_MINI_RANGES.monthlySpending.step}
           onChange={changeSpending}
+          unboundedInput
+          dynamicMax
+          dynamicMaxBase={5_000}
+          onBlur={() =>
+            setMonthlySpending((v) =>
+              Math.max(v, HERO_MINI_RANGES.monthlySpending.min),
+            )
+          }
         />
         <HeroSliderField
           id="hero-age"

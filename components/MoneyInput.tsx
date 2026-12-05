@@ -67,6 +67,12 @@ type MoneyInputProps = {
   /** Floor for the value; the × and typing both respect it (default 0). */
   min?: number;
   placeholder?: string;
+  /**
+   * Called after the blur formatting, for callers that need to enforce
+   * something once typing is finished (e.g. a minimum that must not be
+   * applied per keystroke, which would corrupt fresh entry).
+   */
+  onBlur?: () => void;
 };
 
 export default function MoneyInput({
@@ -80,6 +86,7 @@ export default function MoneyInput({
   fromDisplay = (v) => v,
   min = 0,
   placeholder,
+  onBlur,
 }: MoneyInputProps) {
   // Display text, kept in step with the DOM value (see the note above).
   // It only drives the × visibility; the input itself is uncontrolled.
@@ -138,6 +145,7 @@ export default function MoneyInput({
     const formatted = fmtInput(input.value.replace(/[^0-9.\-]/g, ""));
     if (formatted !== input.value) input.value = formatted;
     setText(formatted);
+    onBlur?.();
   }
 
   function handleClear() {
