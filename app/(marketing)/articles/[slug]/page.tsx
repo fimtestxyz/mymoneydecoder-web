@@ -6,6 +6,7 @@ import BarChart from "@/components/BarChart";
 import CashAllocationPlanner from "@/components/CashAllocationPlanner";
 import BuffettClosing from "@/components/BuffettClosing";
 import Disclaimer from "@/components/Disclaimer";
+import EditorialTransparency from "@/components/EditorialTransparency";
 import ArticleHeroImage from "@/components/ArticleHeroImage";
 import ArticleShareButton from "@/components/ArticleShareButton";
 import ArticleAnalytics from "@/components/ArticleAnalytics";
@@ -61,7 +62,7 @@ export async function generateMetadata({
 function formatDate(isoDate: string): string {
   return new Date(`${isoDate}T00:00:00+08:00`).toLocaleDateString("en-SG", {
     day: "numeric",
-    month: "long",
+    month: "short",
     year: "numeric",
     timeZone: "Asia/Singapore",
   });
@@ -123,7 +124,6 @@ export default async function ArticlePage({
   const pillarTitle =
     PILLARS.find((p) => p.slug === article.pillar)?.title ??
     article.pillar.replaceAll("-", " ");
-  const authorName = article.authorName?.trim() || "Yumi";
 
   return (
     <>
@@ -190,20 +190,21 @@ export default async function ArticlePage({
         <p className="mt-5 text-lg leading-relaxed text-slate">
           {article.description}
         </p>
+        {/* Article metadata — displayed author is always the editorial
+            team, never an individual byline. "Updated" appears only
+            when the article has a real substantive update (updatedAt
+            differs from publishedAt); no review date is shown. */}
         <p className="mt-5 text-sm text-slate/70">
-          By {authorName} · Published{" "}
+          By MyMoneyDecoder Editorial · Editorial oversight: Founder ·
+          Published{" "}
           <time dateTime={article.publishedAt}>
             {formatDate(article.publishedAt)}
           </time>
-          {" · Updated "}
-          <time dateTime={article.updatedAt}>
-            {formatDate(article.updatedAt)}
-          </time>
-          {article.lastReviewed && (
+          {article.updatedAt !== article.publishedAt && (
             <>
-              {" · Last reviewed "}
-              <time dateTime={article.lastReviewed}>
-                {formatDate(article.lastReviewed)}
+              {" · Updated "}
+              <time dateTime={article.updatedAt}>
+                {formatDate(article.updatedAt)}
               </time>
             </>
           )}
@@ -293,6 +294,9 @@ export default async function ArticlePage({
       {article.discussion && (
         <ArticleDiscussion slug={article.slug} title={article.title} />
       )}
+
+      {/* Editorial transparency — directly before related articles. */}
+      <EditorialTransparency />
 
       {relatedArticles.length > 0 && (
         <section aria-labelledby="keep-reading" className="mt-14">

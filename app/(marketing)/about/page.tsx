@@ -68,13 +68,24 @@ export default function AboutPage() {
           <li>Tax or legal advice.</li>
         </ul>
 
-        <h2>How content is produced</h2>
+        <h2>Our Editorial Approach</h2>
         <p>
-          Every article is written by the founder and reviewed against its
-          cited sources before publication. Figures are checked against
-          the source at the time of writing, and the source is linked so
-          readers can verify it. Where a figure is an illustration, the
-          article says so. Corrections are made openly. The full standards
+          Every MyMoneyDecoder article is developed under the editorial
+          direction of our founder, drawing on banking experience,
+          independent research and original financial analysis.
+        </p>
+        <p>
+          We use AI-assisted tools where appropriate to support research,
+          drafting and refinement. All published content undergoes
+          editorial review, including checks on factual accuracy, source
+          reliability and relevance to Singapore&apos;s financial
+          landscape.
+        </p>
+        <p>
+          Our aim is to provide readers with practical, thoughtful and
+          transparent financial insights. We distinguish factual
+          information from opinions and assumptions, and review
+          time-sensitive information when necessary. The full standards
           are in the{" "}
           <Link href="/legal/editorial-policy">Editorial Policy</Link>.
         </p>

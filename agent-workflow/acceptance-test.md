@@ -20,6 +20,10 @@ source, a rule the topic itself breaks) is a blocker.
 ## B. Content rules (hard rules from Spec.md)
 
 - [ ] No "AI-powered" or "personalised advice" language anywhere.
+  ("AI-assisted tools" is approved wording, but only in the
+  Editorial Policy / "Our Editorial Approach" copy and the
+  article-level Editorial Transparency disclosure — never in an
+  article body, title or SEO description.)
 - [ ] No specific product recommendations, no target returns.
 - [ ] No "you should" directives, no tax or legal advice.
 - [ ] No "you must" / "you need to" instructions about money.
@@ -69,3 +73,33 @@ source, a rule the topic itself breaks) is a blocker.
 - [ ] The tone is empathetic and exploratory; nothing shames or
   pressures the reader.
 - [ ] The takeaway is clear in one sentence.
+
+## G. Editorial transparency & source verification
+
+Applies to every new article and every substantive update. The
+article template renders the Editorial Transparency disclosure
+automatically — the draft itself must never add its own version,
+and must never label itself AI-generated in a title or description.
+
+- [ ] Every cited source exists and supports the claim it is
+  cited for (open each link; do not trust a remembered URL).
+- [ ] Official Singapore sources come first where relevant: MAS,
+  CPF Board, IRAS, HDB and other government publications.
+- [ ] Every numerical calculation, interest rate, financial limit
+  and regulatory statement is verified against its source at the
+  time of writing — not carried over from an earlier draft.
+- [ ] Assumptions are identified as assumptions and kept distinct
+  from confirmed facts in the text.
+- [ ] Time-sensitive information (rates, deadlines, scheme rules)
+  is flagged in the draft for periodic review.
+- [ ] Charts and tables use consistent definitions and dates
+  across the article.
+- [ ] No blanket claim that the article was personally written by
+  the founder. The displayed author is always "MyMoneyDecoder
+  Editorial" with "Editorial oversight: Founder" (frontmatter
+  `author` stays `yumi` — it is the editorial owner, not the
+  byline).
+- [ ] Dates are real: `publishedAt` is the actual publication
+  date. `updatedAt` differs from `publishedAt` only when the
+  article received a substantive update — never set a new review
+  or update date for a trivial edit, and never invent a date.
