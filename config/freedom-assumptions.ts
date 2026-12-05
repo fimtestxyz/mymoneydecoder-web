@@ -105,3 +105,37 @@ export const EXPENSE_CATEGORIES: ExpenseCategory[] = [
  * engine (lib/freedom-calculator.ts) as calculation constants, so there
  * is a single source of truth for them.
  */
+
+/* ------------------------------------------------------------------ */
+/* Freedom Score v2 (lib/freedom-score-v2.ts)                          */
+/* ------------------------------------------------------------------ */
+
+/** Supported withdrawal rates for the v2 Freedom Number (spec §5). */
+export const WITHDRAWAL_RATE_OPTIONS = [0.025, 0.03, 0.035, 0.04] as const;
+
+/** Default withdrawal rate: 4% (spec §5). */
+export const DEFAULT_WITHDRAWAL_RATE = 0.04 as const;
+
+/** Five-dimension weights for the v2 Freedom Score (spec §2): 35/25/20/10/10. */
+export const FREEDOM_SCORE_V2_WEIGHTS = {
+  financialProgress: 0.35,
+  passiveIncome: 0.25,
+  resilience: 0.2,
+  accumulation: 0.1,
+  flexibility: 0.1,
+} as const;
+
+/** Target emergency-fund size for a full resilience score: 12 months. */
+export const RESILIENCE_TARGET_MONTHS = 12;
+
+/** Savings rate that earns a full accumulation score: 50% of after-tax income. */
+export const ACCUMULATION_REFERENCE_RATE = 0.5;
+
+/** Flexibility scenarios (spec §10): each carries its own expected recurring income. */
+export const FLEXIBILITY_SCENARIOS = [
+  { id: "full-time", label: "Full-time work" },
+  { id: "part-time", label: "Part-time work" },
+  { id: "self-employment", label: "Self-employment" },
+  { id: "career-break", label: "Career break" },
+  { id: "complete-retirement", label: "Complete retirement" },
+] as const;
