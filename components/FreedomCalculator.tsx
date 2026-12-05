@@ -1683,7 +1683,7 @@ export default function FreedomCalculator() {
             </ul>
             <p className="mt-4 text-sm leading-relaxed text-slate">
               <Link
-                href="/tools/fire-calculator"
+                href="/tools/fire"
                 className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
               >
                 Compare with the simpler FIRE calculator

@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
         destination: "/wealth-building",
         permanent: true,
       },
+      // The FIRE calculator moved from /tools/fire-calculator to
+      // /tools/fire (2026-12-05 tools batch).
+      {
+        source: "/tools/fire-calculator",
+        destination: "/tools/fire",
+        permanent: true,
+      },
     ];
   },
   turbopack: {

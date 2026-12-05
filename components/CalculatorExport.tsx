@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   CopyIcon,
@@ -947,8 +948,17 @@ export function ExportCard({
           {note}
         </span>
       </div>
-      <p className="mt-3 text-xs text-slate">
-        Your numbers stay in your browser.
+      <p className="mt-3 text-xs leading-relaxed text-slate">
+        Your inputs stay in your browser and are not sent to us. Some
+        calculators record anonymous results, such as a score or broad
+        range, for analytics. See our{" "}
+        <Link
+          href="/legal/privacy"
+          className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+        >
+          Privacy Policy
+        </Link>
+        .
       </p>
     </div>
   );

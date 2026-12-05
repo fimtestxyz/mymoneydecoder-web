@@ -12,9 +12,9 @@
  * read once on entry) → draft persistence (`mmd-blueprint-draft-v1`,
  * saved on every change) → validation-gated steps → review screen
  * that computes from the SAME result object the PDF will later use
- * (calculateBlueprint on the mapped inputs). Payment is Phase 4: the
- * review screen ends the flow with a plain note, no checkout button
- * and no fake checkout.
+ * (calculateBlueprint on the mapped inputs). The Blueprint is free:
+ * the review screen ends the flow with a plain note — no payment,
+ * no checkout.
  *
  * Copy rules: no "you should" directives, no buy/sell/hold
  * recommendations anywhere. All figures are illustrative projections
@@ -23,6 +23,7 @@
 
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   BLUEPRINT_EXPENSE_CATEGORIES,
@@ -661,10 +662,17 @@ export default function BlueprintQuestionnaire() {
                       Store my answers on this device to generate my report.
                     </strong>{" "}
                     My answers are saved in this browser so I can come back
-                    to them; nothing is sent to MyMoneyDecoder until I
-                    choose to purchase in the pilot. This is separate from
-                    newsletter emails — I am not signing up for emails by
-                    continuing.
+                    to them. Your inputs stay in your browser and are not
+                    sent to us. Some calculators record anonymous results,
+                    such as a score or broad range, for analytics. See our{" "}
+                    <Link
+                      href="/legal/privacy"
+                      className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                    >
+                      Privacy Policy
+                    </Link>
+                    . This is separate from newsletter emails — I am not
+                    signing up for emails by continuing.
                   </span>
                 </label>
                 {errorFor("consentGiven") ? (
@@ -1888,7 +1896,7 @@ export default function BlueprintQuestionnaire() {
             <Section
               id="review-heading"
               title="Review your plan"
-              intro="Check everything before payment. Edit any section — the figures below recompute from the same calculation the report will use."
+              intro="Check everything before you finish. Edit any section — the figures below recompute from the same calculation the report will use."
             >
               {!review ? (
                 <p className="text-base text-slate">
@@ -2102,14 +2110,12 @@ export default function BlueprintQuestionnaire() {
 
                   <div className="rounded-2xl border border-gold/60 bg-gold/10 px-6 py-6">
                     <h3 className="font-display text-lg font-extrabold text-navy">
-                      Payment comes next in the pilot
+                      Your Blueprint is free
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-slate">
-                      Checkout is not part of this step yet — it arrives in
-                      the next phase of the pilot. Nothing has been charged,
-                      and no payment details have been collected. Your
-                      answers are saved on this device, so you can come back
-                      and pick up here when checkout opens.
+                      There is nothing to pay and no checkout. Your answers
+                      are saved on this device, so you can come back and
+                      pick up here any time.
                     </p>
                     <p className="mt-2 text-sm leading-relaxed text-slate">
                       These figures are illustrative projections from your

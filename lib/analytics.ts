@@ -21,6 +21,8 @@
  *                          (calculator_id "cash-allocation" kept alongside)
  *   SRS calculator      -> calculator_type "srs",          version "1.0"
  *   Hero mini-calculator-> calculator_type "hero-mini",    version "1.0"
+ *   Net Worth Decoder   -> calculator_type "net-worth",    version "1.0"
+ *   Passive Income Calc -> calculator_type "passive-income", version "1.0"
  * completion_status: "started" on calculator_start,
  * "in_progress" on calculator_step_complete, "completed" on
  * calculator_complete / calculator_result_view.
@@ -266,7 +268,9 @@ export type CalculatorType =
   | "comprehensive"
   | "cash-allocation"
   | "srs"
-  | "hero-mini";
+  | "hero-mini"
+  | "net-worth"
+  | "passive-income";
 
 export const FREEDOM_CALCULATOR_TYPE: CalculatorType = "simple";
 export const FIRE_CALCULATOR_TYPE: CalculatorType = "comprehensive";
@@ -274,6 +278,9 @@ export const CASH_ALLOCATION_CALCULATOR_TYPE: CalculatorType =
   "cash-allocation";
 export const SRS_CALCULATOR_TYPE: CalculatorType = "srs";
 export const HERO_MINI_CALCULATOR_TYPE: CalculatorType = "hero-mini";
+export const NET_WORTH_CALCULATOR_TYPE: CalculatorType = "net-worth";
+export const PASSIVE_INCOME_CALCULATOR_TYPE: CalculatorType =
+  "passive-income";
 
 export const FREEDOM_CALCULATOR_VERSION = "1.0";
 export const FIRE_CALCULATOR_VERSION = "1.0";

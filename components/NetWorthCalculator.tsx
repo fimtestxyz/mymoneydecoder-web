@@ -1,0 +1,577 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  NET_WORTH_CALCULATOR_TYPE,
+  NET_WORTH_CALCULATOR_VERSION,
+  NET_WORTH_DEFAULTS,
+  NET_WORTH_DEFINITIONS,
+  NET_WORTH_DRAFT_KEY,
+} from "@/config/net-worth-assumptions";
+import {
+  calculateNetWorth,
+  type NetWorthInputs,
+} from "@/lib/net-worth-calculator";
+import {
+  calculatorAmountRange,
+  trackEvent,
+} from "@/lib/analytics";
+import MoneyInput from "@/components/MoneyInput";
+
+const DISCLAIMER =
+  "This calculator provides illustrative estimates for educational purposes only, based on the figures and assumptions you entered. It does not constitute financial, investment, tax or legal advice.";
+
+function formatSGD(value: number): string {
+  return `S$${Math.round(value).toLocaleString("en-SG")}`;
+}
+
+const labelClass = "font-display text-base font-bold text-navy";
+const hintClass = "mt-1 text-sm text-slate";
+const sectionClass = "mt-6 space-y-8";
+
+function MoneyField({
+  id,
+  label,
+  value,
+  onChange,
+  hint,
+}: {
+  id: string;
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  hint?: string;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className={labelClass}>
+        {label}
+      </label>
+      {hint ? <p className={hintClass}>{hint}</p> : null}
+      <div className="mt-3 flex items-center gap-2">
+        <span aria-hidden="true" className="text-lg font-bold text-navy">
+          S$
+        </span>
+        <MoneyInput
+          id={id}
+          value={value}
+          onChange={onChange}
+          ariaLabel={label}
+        />
+      </div>
+    </div>
+  );
+}
+
+type Draft = NetWorthInputs & { saveDraft: boolean };
+
+function readDraft(): Draft | null {
+  try {
+    const raw = window.localStorage.getItem(NET_WORTH_DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<Draft>;
+    const numeric = (v: unknown): number =>
+      typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : 0;
+    return {
+      cashSavings: numeric(parsed.cashSavings),
+      cpf: numeric(parsed.cpf),
+      investments: numeric(parsed.investments),
+      propertyValue: numeric(parsed.propertyValue),
+      otherAssets: numeric(parsed.otherAssets),
+      homeLoan: numeric(parsed.homeLoan),
+      otherLoans: numeric(parsed.otherLoans),
+      creditCardDebt: numeric(parsed.creditCardDebt),
+      saveDraft: parsed.saveDraft === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export default function NetWorthCalculator() {
+  const [cashSavings, setCashSavings] = useState<number>(
+    NET_WORTH_DEFAULTS.cashSavings,
+  );
+  const [cpf, setCpf] = useState<number>(NET_WORTH_DEFAULTS.cpf);
+  const [investments, setInvestments] = useState<number>(
+    NET_WORTH_DEFAULTS.investments,
+  );
+  const [propertyValue, setPropertyValue] = useState<number>(
+    NET_WORTH_DEFAULTS.propertyValue,
+  );
+  const [otherAssets, setOtherAssets] = useState<number>(
+    NET_WORTH_DEFAULTS.otherAssets,
+  );
+  const [homeLoan, setHomeLoan] = useState<number>(
+    NET_WORTH_DEFAULTS.homeLoan,
+  );
+  const [otherLoans, setOtherLoans] = useState<number>(
+    NET_WORTH_DEFAULTS.otherLoans,
+  );
+  const [creditCardDebt, setCreditCardDebt] = useState<number>(
+    NET_WORTH_DEFAULTS.creditCardDebt,
+  );
+  const [showResults, setShowResults] = useState(false);
+  // Draft saving is opt-in and off by default. Nothing is stored
+  // until the reader ticks the box.
+  const [saveDraft, setSaveDraft] = useState(false);
+  const [draftLoaded, setDraftLoaded] = useState(false);
+  const [draftExists, setDraftExists] = useState(false);
+  const startedTracked = useRef(false);
+  const completedTracked = useRef(false);
+  const resultViewTracked = useRef(false);
+
+  // Analytics: calculator_view on mount, following the Freedom
+  // calculator pattern (new name first, legacy `calculator_opened`
+  // alongside). NOTE: lib/analytics.ts's CalculatorType union does
+  // not include "net-worth" and that file is outside this task's
+  // scope, so the events are fired with the generic trackEvent
+  // instead of the typed helpers — same event names and params,
+  // with calculator_type "net-worth" and version "1.0".
+  useEffect(() => {
+    trackEvent("calculator_view", {
+      calculator_type: NET_WORTH_CALCULATOR_TYPE,
+      calculator_version: NET_WORTH_CALCULATOR_VERSION,
+    });
+    trackEvent("calculator_opened");
+  }, []);
+
+  // Restore an opt-in draft, if one was saved on this device.
+  useEffect(() => {
+    const draft = readDraft();
+    if (draft) {
+      setCashSavings(draft.cashSavings);
+      setCpf(draft.cpf);
+      setInvestments(draft.investments);
+      setPropertyValue(draft.propertyValue);
+      setOtherAssets(draft.otherAssets);
+      setHomeLoan(draft.homeLoan);
+      setOtherLoans(draft.otherLoans);
+      setCreditCardDebt(draft.creditCardDebt);
+      setSaveDraft(true);
+      setDraftExists(true);
+    }
+    setDraftLoaded(true);
+  }, []);
+
+  const engineInputs: NetWorthInputs = useMemo(
+    () => ({
+      cashSavings,
+      cpf,
+      investments,
+      propertyValue,
+      otherAssets,
+      homeLoan,
+      otherLoans,
+      creditCardDebt,
+    }),
+    [
+      cashSavings,
+      cpf,
+      investments,
+      propertyValue,
+      otherAssets,
+      homeLoan,
+      otherLoans,
+      creditCardDebt,
+    ],
+  );
+
+  const results = useMemo(
+    () => calculateNetWorth(engineInputs),
+    [engineInputs],
+  );
+
+  // Persist the draft only while the reader has opted in.
+  useEffect(() => {
+    if (!draftLoaded) return;
+    try {
+      if (saveDraft) {
+        window.localStorage.setItem(
+          NET_WORTH_DRAFT_KEY,
+          JSON.stringify({ ...engineInputs, saveDraft: true }),
+        );
+        setDraftExists(true);
+      }
+    } catch {
+      // Storage unavailable (private mode) — the draft simply is not kept.
+    }
+  }, [draftLoaded, saveDraft, engineInputs]);
+
+  // calculator_start fires once per page load, on the first edit.
+  function trackStartedOnce() {
+    if (startedTracked.current) return;
+    startedTracked.current = true;
+    trackEvent("calculator_start", {
+      calculator_type: NET_WORTH_CALCULATOR_TYPE,
+      calculator_version: NET_WORTH_CALCULATOR_VERSION,
+      completion_status: "started",
+    });
+    trackEvent("calculator_started");
+  }
+
+  function handleChange(
+    setter: (value: number) => void,
+  ): (value: number) => void {
+    return (value: number) => {
+      trackStartedOnce();
+      setter(value);
+    };
+  }
+
+  // Completion fires once per run, and only on a genuine result:
+  // the reader clicked "See my net worth" with at least one figure
+  // entered. The amount is bucketed before sending — no exact
+  // dollar figure and no typed input ever leaves the browser.
+  function seeResults() {
+    setShowResults(true);
+    if (!resultViewTracked.current) {
+      resultViewTracked.current = true;
+      trackEvent("calculator_result_view", {
+        calculator_type: NET_WORTH_CALCULATOR_TYPE,
+        calculator_version: NET_WORTH_CALCULATOR_VERSION,
+        completion_status: "completed",
+      });
+    }
+    if (completedTracked.current) return;
+    if (results.isEmpty) return;
+    completedTracked.current = true;
+    const bucketed = {
+      calculator_type: NET_WORTH_CALCULATOR_TYPE,
+      calculator_version: NET_WORTH_CALCULATOR_VERSION,
+      completion_status: "completed",
+      calculator_amount_range: calculatorAmountRange(results.netWorth),
+    };
+    trackEvent("calculator_complete", bucketed);
+    trackEvent("calculator_completed", bucketed);
+  }
+
+  function clearAll() {
+    setCashSavings(NET_WORTH_DEFAULTS.cashSavings);
+    setCpf(NET_WORTH_DEFAULTS.cpf);
+    setInvestments(NET_WORTH_DEFAULTS.investments);
+    setPropertyValue(NET_WORTH_DEFAULTS.propertyValue);
+    setOtherAssets(NET_WORTH_DEFAULTS.otherAssets);
+    setHomeLoan(NET_WORTH_DEFAULTS.homeLoan);
+    setOtherLoans(NET_WORTH_DEFAULTS.otherLoans);
+    setCreditCardDebt(NET_WORTH_DEFAULTS.creditCardDebt);
+    setShowResults(false);
+    // A fresh run after clearing can complete again.
+    completedTracked.current = false;
+    resultViewTracked.current = false;
+  }
+
+  function deleteSavedEntries() {
+    try {
+      window.localStorage.removeItem(NET_WORTH_DRAFT_KEY);
+    } catch {
+      // Storage unavailable — there is nothing to delete.
+    }
+    setSaveDraft(false);
+    setDraftExists(false);
+  }
+
+  const assetRows: { label: string; value: number }[] = [
+    { label: "Cash & savings", value: results.inputs.cashSavings },
+    { label: "CPF", value: results.inputs.cpf },
+    { label: "Investments", value: results.inputs.investments },
+    { label: "Property", value: results.inputs.propertyValue },
+    { label: "Other assets", value: results.inputs.otherAssets },
+  ];
+
+  return (
+    <div>
+      {/* Assets */}
+      <section aria-labelledby="assets-heading" className="mt-8">
+        <h2
+          id="assets-heading"
+          className="font-display text-2xl font-extrabold text-navy"
+        >
+          What do you own?
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate">
+          Enter current values as best you know them. Leave anything that
+          does not apply at S$0.
+        </p>
+        <div className={sectionClass}>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <MoneyField
+              id="cash-savings"
+              label="Cash & savings"
+              value={cashSavings}
+              onChange={handleChange(setCashSavings)}
+              hint="Bank accounts and cash on hand."
+            />
+            <MoneyField
+              id="cpf"
+              label="CPF balances"
+              value={cpf}
+              onChange={handleChange(setCpf)}
+              hint="Ordinary, Special and MediSave balances combined."
+            />
+            <MoneyField
+              id="investments"
+              label="Investments"
+              value={investments}
+              onChange={handleChange(setInvestments)}
+              hint="Shares, ETFs, REITs, bonds and funds combined."
+            />
+            <MoneyField
+              id="property-value"
+              label="Property value"
+              value={propertyValue}
+              onChange={handleChange(setPropertyValue)}
+              hint="Your home and any other property, at current value."
+            />
+            <MoneyField
+              id="other-assets"
+              label="Other assets"
+              value={otherAssets}
+              onChange={handleChange(setOtherAssets)}
+              hint="Anything else of value that could be turned into cash within days."
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Liabilities */}
+      <section aria-labelledby="liabilities-heading" className="mt-10">
+        <h2
+          id="liabilities-heading"
+          className="font-display text-2xl font-extrabold text-navy"
+        >
+          What do you owe?
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate">
+          Enter what is still outstanding, not the original loan amount.
+        </p>
+        <div className={sectionClass}>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <MoneyField
+              id="home-loan"
+              label="Home loan / mortgage"
+              value={homeLoan}
+              onChange={handleChange(setHomeLoan)}
+              hint="Outstanding balance on your home loan."
+            />
+            <MoneyField
+              id="other-loans"
+              label="Other loans"
+              value={otherLoans}
+              onChange={handleChange(setOtherLoans)}
+              hint="Car, personal, study and similar loans combined."
+            />
+            <MoneyField
+              id="credit-card-debt"
+              label="Credit cards & other debts"
+              value={creditCardDebt}
+              onChange={handleChange(setCreditCardDebt)}
+              hint="Credit card balances and other short-term debts."
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Running totals */}
+      <dl className="mt-8 grid gap-3 rounded-xl border border-sage bg-white px-5 py-4 sm:grid-cols-2">
+        <div>
+          <dt className="text-xs font-bold uppercase tracking-wide text-slate">
+            Total assets
+          </dt>
+          <dd className="mt-1 font-display text-xl font-extrabold text-navy">
+            {formatSGD(results.totalAssets)}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs font-bold uppercase tracking-wide text-slate">
+            Total liabilities
+          </dt>
+          <dd className="mt-1 font-display text-xl font-extrabold text-navy">
+            {formatSGD(results.totalLiabilities)}
+          </dd>
+        </div>
+      </dl>
+
+      {/* Save draft (opt-in) + clear */}
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-navy">
+          <input
+            type="checkbox"
+            checked={saveDraft}
+            onChange={(e) => setSaveDraft(e.target.checked)}
+            className="h-5 w-5 accent-emerald"
+          />
+          Save my entries on this device
+        </label>
+        <button
+          type="button"
+          onClick={clearAll}
+          className="rounded-full border border-sage bg-white px-5 py-2.5 font-display text-base font-bold text-navy hover:border-emerald/60"
+        >
+          Clear all
+        </button>
+        {draftExists && (
+          <button
+            type="button"
+            onClick={deleteSavedEntries}
+            className="rounded-full border border-sage bg-white px-5 py-2.5 font-display text-base font-bold text-navy hover:border-emerald/60"
+          >
+            Delete saved entries
+          </button>
+        )}
+      </div>
+      <p className="mt-2 text-sm leading-relaxed text-slate">
+        What you enter stays in your browser — the calculation happens
+        here, and your figures are never sent to us. Saving is optional:
+        tick the box to keep your entries on this device, and delete them
+        at any time with the button above.
+      </p>
+
+      {/* See results */}
+      <div className="mt-8">
+        <button
+          type="button"
+          onClick={seeResults}
+          className="w-full rounded-full bg-emerald px-6 py-4 font-display text-lg font-bold text-ivory hover:bg-navy sm:w-auto sm:px-10"
+        >
+          See my net worth
+        </button>
+        {results.isEmpty && showResults && (
+          <p className="mt-3 text-sm leading-relaxed text-slate">
+            Enter at least one figure above to see your net worth.
+          </p>
+        )}
+      </div>
+
+      {/* Results */}
+      {showResults && !results.isEmpty && (
+        <section
+          aria-labelledby="results-heading"
+          className="mt-10"
+        >
+          <h2
+            id="results-heading"
+            className="font-display text-2xl font-extrabold text-navy"
+          >
+            Your illustrative results
+          </h2>
+
+          <aside
+            aria-label="Calculator disclaimer"
+            className="mt-4 rounded-lg border border-sage border-l-4 border-l-gold bg-sage/50 px-5 py-4"
+          >
+            <p className="text-sm leading-relaxed text-slate">
+              {DISCLAIMER}
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-slate">
+              Based on the figures you entered, your illustrative net
+              worth is {formatSGD(results.netWorth)}. Read our{" "}
+              <Link
+                href="/legal/disclaimer"
+                className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+              >
+                Financial Disclaimer
+              </Link>
+              .
+            </p>
+          </aside>
+
+          {/* Net worth hero */}
+          <div className="mt-6 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-ivory/70">
+              Your net worth
+            </p>
+            <p className="mt-3 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
+              {formatSGD(results.netWorth)}
+            </p>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ivory/80">
+              {NET_WORTH_DEFINITIONS.netWorth}
+            </p>
+            {results.netWorth < 0 && (
+              <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
+                Your liabilities are currently higher than your assets.
+                The calculator handles that — building assets and paying
+                down debt both move this number.
+              </p>
+            )}
+          </div>
+
+          {/* Investable + liquid wealth */}
+          <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-sage bg-white px-5 py-4">
+              <dt className="text-xs font-bold uppercase tracking-wide text-slate">
+                Investable wealth
+              </dt>
+              <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
+                {formatSGD(results.investableWealth)}
+              </dd>
+              <dd className="mt-1 text-sm text-slate">
+                {NET_WORTH_DEFINITIONS.investableWealth}
+              </dd>
+            </div>
+            <div className="rounded-xl border border-sage bg-white px-5 py-4">
+              <dt className="text-xs font-bold uppercase tracking-wide text-slate">
+                Liquid wealth
+              </dt>
+              <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
+                {formatSGD(results.liquidWealth)}
+              </dd>
+              <dd className="mt-1 text-sm text-slate">
+                {NET_WORTH_DEFINITIONS.liquidWealth}
+              </dd>
+            </div>
+          </dl>
+
+          {/* Asset breakdown */}
+          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+            <h3 className="font-display text-base font-bold text-navy">
+              Where your assets sit
+            </h3>
+            {results.totalAssets > 0 ? (
+              <ul className="mt-3 space-y-3">
+                {assetRows.map((row) => {
+                  const pct = (row.value / results.totalAssets) * 100;
+                  return (
+                    <li key={row.label}>
+                      <div className="flex items-baseline justify-between text-sm">
+                        <span className="font-bold text-navy">
+                          {row.label}
+                        </span>
+                        <span className="text-slate">
+                          {formatSGD(row.value)} · {pct.toFixed(1)}%
+                        </span>
+                      </div>
+                      <div
+                        className="mt-1 h-2 overflow-hidden rounded-full bg-sage/60"
+                        role="img"
+                        aria-label={`${row.label}: ${pct.toFixed(1)}% of total assets`}
+                      >
+                        <div
+                          className="h-full rounded-full bg-emerald"
+                          style={{ width: `${Math.min(100, pct)}%` }}
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-slate">
+                No assets entered yet.
+              </p>
+            )}
+            <p className="mt-4 text-sm leading-relaxed text-slate">
+              Total liabilities of {formatSGD(results.totalLiabilities)}{" "}
+              are{" "}
+              {results.debtRatio === null
+                ? "—"
+                : `${(results.debtRatio * 100).toFixed(1)}%`}{" "}
+              of total assets of {formatSGD(results.totalAssets)}.
+            </p>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

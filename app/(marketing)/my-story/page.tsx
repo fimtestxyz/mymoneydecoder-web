@@ -211,20 +211,6 @@ export default function MyStoryPage() {
               <p className="mt-2 leading-relaxed text-slate">{item.body}</p>
             </div>
           ))}
-          {/* Sixth cell keeps the grid balanced and states the boundary
-              plainly: no employer names, dates or results are published
-              until verified against Yumi's actual resume. */}
-          <div className="rounded-2xl border border-dashed border-sage bg-ivory p-6">
-            <p className="font-display text-sm font-bold text-emerald">—</p>
-            <h3 className="mt-2 font-display text-lg font-bold leading-snug text-navy">
-              Verified as we go
-            </h3>
-            <p className="mt-2 leading-relaxed text-slate">
-              Employer names, employment dates and specific results are
-              added only after verification against Yumi&apos;s actual
-              resume.
-            </p>
-          </div>
         </div>
       </section>
 

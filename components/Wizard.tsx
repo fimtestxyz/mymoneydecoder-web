@@ -43,7 +43,7 @@ export interface WizardProps {
   canContinue?: boolean;
   /** Called instead of `onNext` when Continue is pressed while blocked (show errors). */
   onNextBlocked?: () => void;
-  /** Hide the forward button entirely (e.g. the review step, where payment is a later phase). */
+  /** Hide the forward button entirely (e.g. the review step, the last step of the flow). */
   hideNext?: boolean;
   children: ReactNode;
 }

@@ -90,33 +90,36 @@ export interface Tool {
 }
 
 /**
- * Live calculators, shown on the homepage Tools section. Each links
- * to its page on this site (app/tools/*) — the three Next.js tools
- * live today. The legacy calculators app
- * (mymoneydecoder-calculators.vercel.app, reached via vercel.json
- * rewrites under /tools/net-worth, /tools/fire and
- * /tools/passive-income) is NOT listed here: those pages predate
- * the Next.js tools and are not part of the merged section.
- * Descriptions are shortened from each tool page's metadata
- * description — nothing invented.
+ * Live calculators, shown on the homepage Tools section and the /tools
+ * page. Each links to its page on this site (app/tools/*) — the five
+ * Next.js tools live today, in display order. Descriptions are the
+ * approved one-line summaries for each tool.
  */
 export const TOOLS: Tool[] = [
   {
-    title: "FIRE & Freedom Calculator",
-    description:
-      "Estimate your Freedom Number and timeline, based on your own assumptions. Illustrative and educational — not financial advice.",
-    href: "/tools/fire-calculator",
+    title: "Freedom Calculator",
+    description: "Your Freedom Score, Number and Age.",
+    href: "/tools/freedom-calculator",
   },
   {
-    title: "Freedom Calculator",
-    description:
-      "Get your Freedom Score, Freedom Number and projected Freedom Age — an illustrative, educational tool based on your own assumptions.",
-    href: "/tools/freedom-calculator",
+    title: "FIRE & Freedom Planner",
+    description: "Compare six paths to financial independence.",
+    href: "/tools/fire",
+  },
+  {
+    title: "Net Worth Decoder",
+    description: "See your total, investable and liquid wealth.",
+    href: "/tools/net-worth",
+  },
+  {
+    title: "Passive Income Calculator",
+    description: "See if your investments can cover your income needs.",
+    href: "/tools/passive-income",
   },
   {
     title: "Freedom Blueprint",
     description:
-      "An 8-step questionnaire that turns your Freedom Score into a plan, with a full review of your inputs and assumptions before payment. Illustrative, educational — not financial advice.",
+      "An 8-step questionnaire that turns your Freedom Score into a plan, with a full review of your inputs and assumptions. Free, illustrative and educational. Not financial advice.",
     href: "/tools/freedom-blueprint",
   },
 ];

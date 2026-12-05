@@ -135,7 +135,7 @@ export default function Nav() {
 
           {restLinks.map((link) => {
             // The Tools link stays active on the whole /tools hub, including
-            // the calculator pages (/tools/fire, /tools/fire-calculator).
+            // the calculator pages (e.g. /tools/fire).
             const active =
               link.href === "/tools"
                 ? pathname === "/tools" || pathname.startsWith("/tools/")

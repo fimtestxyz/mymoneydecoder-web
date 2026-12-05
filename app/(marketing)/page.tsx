@@ -25,7 +25,7 @@ export const metadata = pageMetadata({
  * Share the Freedom / Meet the Founder / Newsletter / Footer (the
  * footer is rendered by the root layout). The former Platform
  * (Ecosystem) section was merged into Tools & Calculators in the
- * 2026-12-04 homepage cleanup — the three live tools live there
+ * 2026-12-04 homepage cleanup — the five live tools live there
  * now, each once, with the roadmap as a single line. Share the
  * Freedom sits after the content/insights step (FeaturedArticles)
  * and before the closing trust + final-CTA zone (Founder +

@@ -3,10 +3,10 @@ import Disclaimer from "@/components/Disclaimer";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "FIRE & Freedom Calculator",
+  title: "FIRE & Freedom Planner",
   description:
-    "Estimate your Freedom Number and timeline — an illustrative, educational tool based on your own assumptions. Not financial advice.",
-  path: "/tools/fire-calculator",
+    "Compare six paths to financial independence — an illustrative, educational tool based on your own assumptions. Not financial advice.",
+  path: "/tools/fire",
 });
 
 export default function FireCalculatorPage() {
@@ -16,7 +16,7 @@ export default function FireCalculatorPage() {
         Tools · FIRE &amp; Freedom
       </p>
       <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
-        FIRE &amp; Freedom Calculator
+        FIRE &amp; Freedom Planner
       </h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate">
         Estimate your Freedom Number — the portfolio size at which your

@@ -15,7 +15,7 @@ export default function Tools() {
           Your wealth. Your numbers. Your freedom.
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-center leading-relaxed text-slate">
-          Three tools are live today. Your numbers stay in your browser.
+          Five tools are live today.
         </p>
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

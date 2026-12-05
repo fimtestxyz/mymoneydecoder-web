@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Freedom Blueprint",
   description:
-    "Build your personalised Freedom Blueprint: an 8-step questionnaire that turns your Freedom Score into a plan, with a full review of your inputs and assumptions before payment. Illustrative, educational — not financial advice.",
+    "Build your free Freedom Blueprint: eight short steps that turn your Freedom Score into an illustrative plan. Educational only, not financial advice.",
   path: "/tools/freedom-blueprint",
 });
 
@@ -20,8 +20,9 @@ export default function FreedomBlueprintPage() {
       </h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate">
         Answer eight short steps about your money, your household and your
-        assumptions. Your answers are saved on this device, and you review
-        everything — with the figures they produce — before payment.
+        assumptions. Your answers are saved on this device, and you can
+        review them, with the figures they produce, before you finish.
+        Free to use.
       </p>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate">
         These are illustrative estimates for education, not a plan and not
