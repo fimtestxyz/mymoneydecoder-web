@@ -18,15 +18,17 @@ import {
 /**
  * Hero mini-calculator — the Freedom Score example card, made interactive.
  *
- * Visitors edit three inputs (annual spending, current age, monthly
+ * Visitors edit three inputs (monthly spending, current age, monthly
  * savings) and see an instant Freedom Score / Freedom Number / Freedom
  * Age snapshot, computed with the SAME calculateFreedom engine and the
  * SAME assumptions as the full 6-step wizard — never a simplified side
  * formula — so the preview and the full calculator can never disagree
- * for the same inputs.
+ * for the same inputs. The monthly spending input is converted to
+ * annual (x 12) at the engine boundary, so the engine still receives
+ * annual spending exactly as before.
  *
  * First load shows the historic example figures exactly as before
- * (72 / S$1,500,000 / 48, "Example — S$60,000 annual spending,
+ * (72 / S$1,500,000 / 48, "Example — S$5,000 monthly spending,
  * Traditional FIRE"). NOTE, verified 2026-11-29 by running the real
  * engine: those historic figures are the 25x FIRE-rule illustration,
  * NOT engine output — calculateFreedom on this exact example gives
@@ -46,13 +48,13 @@ export const HERO_EXAMPLE = {
 
 // The three editable inputs and their defaults (the FIRE worked example).
 export const HERO_MINI_DEFAULTS = {
-  annualSpending: 60_000,
+  monthlySpending: 5_000,
   currentAge: 35,
   monthlySavings: 3_000,
 } as const;
 
 export const HERO_MINI_RANGES = {
-  annualSpending: { min: 24_000, max: 180_000, step: 6_000 },
+  monthlySpending: { min: 2_000, max: 15_000, step: 500 },
   currentAge: { min: 25, max: 54, step: 1 },
   // Monthly savings has NO maximum on the typed input: the `max` here
   // is only the range slider's drag range (0–10,000). The typed number
@@ -197,8 +199,8 @@ function HeroSliderField({
 }
 
 export default function HeroMiniCalculator() {
-  const [spending, setSpending] = useState<number>(
-    HERO_MINI_DEFAULTS.annualSpending,
+  const [monthlySpending, setMonthlySpending] = useState<number>(
+    HERO_MINI_DEFAULTS.monthlySpending,
   );
   const [age, setAge] = useState<number>(HERO_MINI_DEFAULTS.currentAge);
   const [savings, setSavings] = useState<number>(
@@ -227,9 +229,12 @@ export default function HeroMiniCalculator() {
     });
   }, [touched]);
 
+  // Monthly spending is converted to annual (x 12) at the engine
+  // boundary, so the engine receives exactly the annual spending it
+  // received before this change.
   const live = useMemo(
-    () => heroSnapshot(spending, age, savings),
-    [spending, age, savings],
+    () => heroSnapshot(monthlySpending * 12, age, savings),
+    [monthlySpending, age, savings],
   );
   // Until the visitor edits anything, show the published example —
   // first load is byte-for-byte the figures the site showed before.
@@ -242,8 +247,8 @@ export default function HeroMiniCalculator() {
       };
 
   const changeSpending = (value: number) => {
-    setSpending(
-      clamp(value, HERO_MINI_RANGES.annualSpending.min, HERO_MINI_RANGES.annualSpending.max),
+    setMonthlySpending(
+      clamp(value, HERO_MINI_RANGES.monthlySpending.min, HERO_MINI_RANGES.monthlySpending.max),
     );
     setTouched(true);
   };
@@ -259,7 +264,7 @@ export default function HeroMiniCalculator() {
     setTouched(true);
   };
   const resetToExample = () => {
-    setSpending(HERO_MINI_DEFAULTS.annualSpending);
+    setMonthlySpending(HERO_MINI_DEFAULTS.monthlySpending);
     setAge(HERO_MINI_DEFAULTS.currentAge);
     setSavings(HERO_MINI_DEFAULTS.monthlySavings);
     setTouched(false);
@@ -298,11 +303,11 @@ export default function HeroMiniCalculator() {
       <div className="mt-4 space-y-4 border-t border-sage pt-4">
         <HeroSliderField
           id="hero-spending"
-          label="Annual spending (S$/yr)"
-          value={spending}
-          min={HERO_MINI_RANGES.annualSpending.min}
-          max={HERO_MINI_RANGES.annualSpending.max}
-          step={HERO_MINI_RANGES.annualSpending.step}
+          label="Monthly spending (S$/mo)"
+          value={monthlySpending}
+          min={HERO_MINI_RANGES.monthlySpending.min}
+          max={HERO_MINI_RANGES.monthlySpending.max}
+          step={HERO_MINI_RANGES.monthlySpending.step}
           onChange={changeSpending}
         />
         <HeroSliderField
@@ -328,7 +333,7 @@ export default function HeroMiniCalculator() {
       <p className="mt-4 text-xs leading-relaxed text-slate/80">
         {touched
           ? "Illustrative — based on your numbers above. The full calculator adds assets, income and assumptions."
-          : "Example — S$60,000 annual spending, Traditional FIRE."}
+          : "Example — S$5,000 monthly spending, Traditional FIRE."}
       </p>
       <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <Link
