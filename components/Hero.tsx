@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { PILLARS, TAGLINE } from "@/content/site";
+import TrackedCtaLink from "@/components/TrackedCtaLink";
 
 export default function Hero() {
   return (
@@ -20,13 +21,34 @@ export default function Hero() {
               <span className="text-emerald">decoder</span>
             </p>
             <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.05] text-ivory sm:text-5xl lg:text-6xl">
-              Understand your money. Design your freedom.
+              Understand your wealth. Design your freedom.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ivory/85">
               Wealth intelligence for affluent professionals and HNW
-              individuals in Singapore — know your numbers, see where you
-              stand, and design the life your wealth is for.
+              individuals in Singapore — know where you stand, make
+              smarter wealth decisions and design the life your money is
+              meant to support.
             </p>
+            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <TrackedCtaLink
+                href="#framework"
+                ctaId="hero-explore-framework"
+                ctaLabel="Explore Our Framework"
+                location="homepage-hero"
+                className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+              >
+                Explore Our Framework
+              </TrackedCtaLink>
+              <TrackedCtaLink
+                href="#featured-insights"
+                ctaId="hero-explore-insights"
+                ctaLabel="Explore Wealth Insights"
+                location="homepage-hero"
+                className="text-sm font-semibold text-ivory hover:text-gold"
+              >
+                Explore Wealth Insights →
+              </TrackedCtaLink>
+            </div>
             <p className="mt-12 text-xs font-bold uppercase tracking-[0.15em] text-ivory/60">
               {PILLARS.map((pillar) => pillar.title).join("  ·  ")}
             </p>
@@ -43,11 +65,13 @@ export default function Hero() {
                 className="aspect-[4/3] w-full object-cover object-[center_25%]"
               />
             </div>
-            {/* No live score in the hero: the homepage shows an
-                illustrative Freedom Score example in the section
-                immediately below (components/FreedomScoreSection) and
-                computes no personal score. The full calculator is the
-                sole source of a personalised score. */}
+            {/* No calculator above the fold: the homepage's only
+                estimate lives in the Quick Freedom Estimate section
+                below the Freedom Score introduction, and it computes
+                nothing until the visitor asks for it (see
+                components/QuickFreedomEstimate.tsx). The full
+                calculator remains the sole source of a personalised,
+                definitive Freedom Score. */}
           </div>
         </div>
       </div>

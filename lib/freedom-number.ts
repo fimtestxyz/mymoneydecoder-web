@@ -1,18 +1,20 @@
 /**
- * Freedom Number explorer — the educational scenario formula.
+ * Freedom Number scenario formula + S$ formatting.
  *
  * Freedom Number = Monthly Retirement Expenses × 12 ÷ Withdrawal Rate.
  *
- * This is a deliberately small, pure module: it is the ONLY arithmetic
- * the homepage performs. The homepage never calls the Freedom Score
- * engine (lib/freedom-score-v2.ts) and never computes a personal
- * Freedom Score — the explorer answers "what assets would this
- * spending level need at this withdrawal rate?", which is a scenario
- * question, not a score.
+ * The Freedom Number explorer component that used this formula on
+ * the homepage was removed in the V2 redesign (the homepage no
+ * longer carries the explorer); the formula stays here, covered by
+ * lib/freedom-number.test.ts, as the documented scenario formula,
+ * and `formatSgd` is used by the Quick Freedom Estimate
+ * (components/QuickFreedomEstimate.tsx). The homepage mini-calculator
+ * now calls the Freedom Score v2 engine through
+ * lib/hero-freedom-score.ts instead.
  *
  * The withdrawal rate is an assumption the visitor picks, not a
- * recommendation: the UI must say it is illustrative and not a
- * guaranteed sustainable rate.
+ * recommendation: any UI using this formula must say it is
+ * illustrative and not a guaranteed sustainable rate.
  */
 
 /** Withdrawal rates the explorer offers, as fractions. */
@@ -20,7 +22,7 @@ export const WITHDRAWAL_RATES = [0.025, 0.03, 0.035, 0.04] as const;
 
 export type WithdrawalRate = (typeof WITHDRAWAL_RATES)[number];
 
-/** Default explorer inputs — the example in the results preview. */
+/** Default explorer inputs — the illustrative example's inputs (S$5,000/month at 4% gives the example Freedom Number of S$1,500,000). */
 export const FREEDOM_NUMBER_EXAMPLE_MONTHLY_EXPENSES = 5_000;
 export const FREEDOM_NUMBER_EXAMPLE_WITHDRAWAL_RATE: WithdrawalRate = 0.04;
 

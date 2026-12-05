@@ -3,15 +3,12 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
-import FreedomNumberExplorer from "@/components/FreedomNumberExplorer";
+import TrackedCtaLink from "@/components/TrackedCtaLink";
 import {
   FREEDOM_SCORE_EXAMPLE,
-  FREEDOM_SCORE_EXAMPLE_NEXT_STEPS,
   exampleDimensionPoints,
 } from "@/lib/freedom-score-example";
-import { formatSgd } from "@/lib/freedom-number";
 import {
-  trackHomepageFreedomScoreCtaClick,
   trackHomepageFreedomScoreMethodologyClick,
   trackHomepageFreedomScoreSectionView,
 } from "@/lib/analytics";
@@ -20,42 +17,68 @@ const METHODOLOGY_HREF = "/freedom-score-methodology";
 const CALCULATOR_HREF = "/tools/freedom-calculator";
 
 /**
- * Homepage Freedom Score section — the flagship interactive product
- * experience, placed immediately after the hero.
+ * Homepage Freedom Score INTRODUCTION (§4) — after the six-pillar
+ * framework, not after the hero.
  *
- * DELIBERATE REVERSAL (Anna's decision, spec as written): the homepage
- * shows an ILLUSTRATIVE example score of 72/100 and computes NO
- * personal score. The live hero mini-calculator that ran the v2 engine
- * on three inputs is removed — the homepage must never generate a
- * personal Freedom Score from insufficient inputs. Every figure in
- * this section comes from lib/freedom-score-example.ts, a fixed
- * labelled illustration; the only live arithmetic on the page is the
- * Freedom Number explorer (monthly × 12 ÷ withdrawal rate), which is
- * a scenario tool, not a score. The full calculator remains the sole
- * source of a personalised Freedom Score.
+ * DELIBERATE REVERSAL vs PR #2 (V2 spec): this section is an
+ * introduction to the score, NOT a results preview. The Freedom
+ * Number explorer and the illustrative results preview are gone
+ * (the explorer component is deleted); what remains of the example
+ * is the illustrative 72 ring as a visual anchor and the five
+ * dimension cards, all labelled illustrative. No figure here
+ * belongs to the visitor, and no personal score is computed.
+ * The mini-calculator that returns in V2 lives in its own section
+ * below this one (components/QuickFreedomEstimate.tsx).
  *
- * CTA hierarchy: exactly ONE primary button ("Calculate My Freedom
- * Score"). Everything else is a text link.
+ * Content: the five dimensions and their weights, the three outputs
+ * and how they differ, and — in plain words, with no formulas on
+ * the page — what the score measures, what information it needs,
+ * what makes a score provisional or definitive, the assumptions
+ * used, and what the score does not mean. The methodology page
+ * carries the formulas and the full definitions.
+ *
+ * CTA hierarchy: exactly ONE primary button ("Start the Freedom
+ * Assessment"). Everything else is a text link.
  */
 
 const SCORE_RING_RADIUS = 84;
 const SCORE_RING_CIRCUMFERENCE = 2 * Math.PI * SCORE_RING_RADIUS;
 
-const JOURNEY_STEPS = [
+const THREE_OUTPUTS = [
   {
-    step: "01",
-    title: "Assess",
-    text: "Enter financial information.",
+    title: "Freedom Score",
+    text: "A single number, 0–100, for how close your figures show you to financial independence today. It is a measure of progress, not a verdict.",
   },
   {
-    step: "02",
-    title: "Decode",
-    text: "Understand financial position and gaps.",
+    title: "Freedom Number",
+    text: "The asset target that could support your retirement spending. The score measures progress towards it; the number is the destination itself.",
   },
   {
-    step: "03",
-    title: "Design",
-    text: "Explore financial independence scenarios.",
+    title: "Projected Freedom Age",
+    text: "When your assets could reach the Freedom Number if you keep saving and investing as assumed. A projection under your assumptions — not a promised retirement date.",
+  },
+];
+
+const KNOW_BEFORE_YOU_START = [
+  {
+    title: "What the score measures",
+    text: "Your progress across five financial dimensions — how close your figures show you to financial independence under your own assumptions. It is a snapshot of a position, not a prediction and not a plan.",
+  },
+  {
+    title: "What financial information is required",
+    text: "Income and spending, assets (cash, investments, CPF and property), debts and passive income. A definitive score needs Financial Progress, Passive Income and Resilience complete — that means assets, passive income, liquid assets and essential spending provided.",
+  },
+  {
+    title: "What makes a score provisional or definitive",
+    text: "A score is definitive only when every required dimension is complete. Anything else is provisional — a partial weighted score, a floor that can only rise as the missing information is completed, never presented as final and never comparable with a definitive score.",
+  },
+  {
+    title: "The assumptions used",
+    text: "A withdrawal rate (the default is 4%), a real return on investments, a target freedom age and a longevity horizon. Change any assumption and the score changes with it — the full calculator shows every assumption and lets you change it.",
+  },
+  {
+    title: "What the score does not mean",
+    text: "A score of 100 does not guarantee retirement: assumptions change over time, markets move, and spending changes. The score is educational, not financial advice, and it is not a recommendation to stop working.",
   },
 ];
 
@@ -136,8 +159,9 @@ export default function FreedomScoreSection() {
   return (
     <section
       ref={sectionRef}
+      id="freedom-score"
       aria-labelledby="freedom-score-heading"
-      className="bg-ivory"
+      className="scroll-mt-20 bg-ivory"
     >
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <Reveal>
@@ -150,39 +174,40 @@ export default function FreedomScoreSection() {
                 id="freedom-score-heading"
                 className="mt-3 font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl lg:text-5xl"
               >
-                How close are you to financial freedom?
+                How Close Are You to Financial Freedom?
               </h2>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate">
-                Discover your financial position, understand your Freedom
-                Number and explore when you could achieve financial
-                independence.
+                Your wealth journey starts with understanding where you
+                stand today.
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link
-                  href={CALCULATOR_HREF}
-                  onClick={trackHomepageFreedomScoreCtaClick}
-                  className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
-                >
-                  Calculate My Freedom Score
-                </Link>
-                <Link
-                  href={METHODOLOGY_HREF}
-                  onClick={() =>
-                    trackHomepageFreedomScoreMethodologyClick(
-                      "Understand How It Works",
-                    )
-                  }
-                  className="text-sm font-semibold text-emerald hover:text-navy"
-                >
-                  Understand How It Works →
-                </Link>
-              </div>
-              <p className="mt-6 max-w-xl text-sm leading-relaxed text-slate">
+              <p className="mt-4 max-w-xl leading-relaxed text-slate">
                 The Freedom Score measures your progress across five
                 financial dimensions. Your financial independence status
                 separately assesses whether your existing assets and
                 sustainable income can support your desired lifestyle.
               </p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <TrackedCtaLink
+                  href={CALCULATOR_HREF}
+                  ctaId="homepage-freedom-score-assessment"
+                  ctaLabel="Start the Freedom Assessment"
+                  location="homepage-freedom-score-section"
+                  className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+                >
+                  Start the Freedom Assessment
+                </TrackedCtaLink>
+                <Link
+                  href={METHODOLOGY_HREF}
+                  onClick={() =>
+                    trackHomepageFreedomScoreMethodologyClick(
+                      "Explore the Methodology",
+                    )
+                  }
+                  className="text-sm font-semibold text-emerald hover:text-navy"
+                >
+                  Explore the Methodology →
+                </Link>
+              </div>
             </div>
 
             <div className="rounded-2xl border border-sage bg-white p-6 shadow-xl sm:p-8">
@@ -253,145 +278,54 @@ export default function FreedomScoreSection() {
 
         <Reveal className="mt-16">
           <h3 className="font-display text-2xl font-extrabold text-navy">
-            How it works
+            Three outputs, three different answers
           </h3>
-          <ol className="mt-8 grid gap-10 sm:grid-cols-3 lg:gap-6">
-            {JOURNEY_STEPS.map((step) => (
-              <li key={step.step} className="relative">
-                <p className="font-display text-4xl font-extrabold text-gold">
-                  {step.step}
-                </p>
-                <h4 className="mt-3 font-display text-xl font-bold text-navy">
-                  {step.title}
+          <p className="mt-2 max-w-2xl leading-relaxed text-slate">
+            The full assessment gives you three figures. They answer
+            different questions — a good score is not the same as
+            having reached your number, and a projected age is not a
+            promise.
+          </p>
+          <div className="mt-8 grid gap-6 sm:grid-cols-3">
+            {THREE_OUTPUTS.map((output) => (
+              <article
+                key={output.title}
+                className="rounded-2xl border border-sage bg-white p-6 shadow-sm"
+              >
+                <h4 className="font-display text-xl font-bold text-navy">
+                  {output.title}
                 </h4>
                 <p className="mt-2 text-sm leading-relaxed text-slate">
-                  {step.text}
+                  {output.text}
                 </p>
-              </li>
+              </article>
             ))}
-          </ol>
-        </Reveal>
-
-        <Reveal className="mt-16">
-          <FreedomNumberExplorer />
-        </Reveal>
-
-        <Reveal className="mt-16">
-          <div className="rounded-2xl border border-sage bg-white p-6 shadow-sm sm:p-8">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
-              Results preview
-            </p>
-            <h3 className="mt-2 font-display text-2xl font-extrabold text-navy">
-              What the full calculator shows you
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate">
-              Every figure below is from the same illustrative example as
-              the 72 above — not your figures. The full calculator
-              produces these nine items from your own numbers.
-            </p>
-            <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-              <div>
-                <dt className="text-sm text-slate">Freedom Score</dt>
-                <dd className="mt-1 font-display text-2xl font-extrabold text-navy">
-                  {example.score}/100
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-slate">
-                  Current Financial Independence Status
-                </dt>
-                <dd className="mt-1 font-display text-2xl font-extrabold text-navy">
-                  {example.fiStatus}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-slate">Freedom Number</dt>
-                <dd className="mt-1 font-display text-2xl font-extrabold text-navy">
-                  {formatSgd(example.freedomNumber)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-slate">
-                  Current Accessible Investable Assets
-                </dt>
-                <dd className="mt-1 font-display text-2xl font-extrabold text-navy">
-                  {formatSgd(example.accessibleInvestableAssets)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-slate">Freedom Gap</dt>
-                <dd className="mt-1 font-display text-2xl font-extrabold text-navy">
-                  {formatSgd(example.freedomGap)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-slate">
-                  Passive Income Coverage
-                </dt>
-                <dd className="mt-1 font-display text-2xl font-extrabold text-navy">
-                  {Math.round(example.passiveIncomeCoverage * 100)}%
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-slate">
-                  Projected Freedom Age
-                </dt>
-                <dd className="mt-1 font-display text-2xl font-extrabold text-navy">
-                  Age {example.projectedFreedomAge}
-                </dd>
-              </div>
-            </dl>
-            <div className="mt-6 border-t border-sage pt-6">
-              <p className="text-sm font-bold text-navy">
-                Five dimension scores (illustrative)
-              </p>
-              <ul className="mt-3 space-y-2">
-                {example.dimensions.map((dimension) => (
-                  <li
-                    key={dimension.id}
-                    className="flex items-baseline justify-between gap-4 text-sm"
-                  >
-                    <span className="text-slate">
-                      {dimension.name} — {dimension.score}/100
-                    </span>
-                    <span className="shrink-0 font-bold text-navy">
-                      {exampleDimensionPoints(dimension)} points
-                    </span>
-                  </li>
-                ))}
-                <li className="flex items-baseline justify-between gap-4 border-t border-sage pt-2 text-sm">
-                  <span className="font-bold text-navy">Total</span>
-                  <span className="shrink-0 font-bold text-navy">
-                    {example.score} points
-                  </span>
-                </li>
-              </ul>
-            </div>
-            <div className="mt-6 border-t border-sage pt-6">
-              <p className="text-sm font-bold text-navy">
-                Three educational next steps
-              </p>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate">
-                {FREEDOM_SCORE_EXAMPLE_NEXT_STEPS.map((step) => (
-                  <li key={step.slice(0, 24)}>{step}</li>
-                ))}
-              </ul>
-            </div>
-            <p className="mt-6 text-xs leading-relaxed text-slate/80">
-              Illustrative example assumptions: S$5,000 a month in
-              retirement spending, a 4% withdrawal rate, S$1,200,000 of
-              accessible investable assets, and S$36,000 a year of
-              sustainable passive income. The projected age of 50
-              additionally assumes the example person is 45, saves
-              S$2,000 a month, and earns a 2.91% real return (6% nominal
-              less 3% inflation). Change any assumption and the figures
-              change — the full calculator lets you enter your own.
-            </p>
           </div>
         </Reveal>
 
-        <Reveal className="mt-12">
-          <p className="text-center">
+        <Reveal className="mt-16">
+          <h3 className="font-display text-2xl font-extrabold text-navy">
+            What to know before you start
+          </h3>
+          <dl className="mt-8 space-y-6">
+            {KNOW_BEFORE_YOU_START.map((item, index) => (
+              <div
+                key={item.title}
+                className="rounded-2xl border border-sage bg-white p-6 shadow-sm"
+              >
+                <dt className="font-display text-lg font-bold text-navy">
+                  <span className="mr-2 text-gold">
+                    {String.fromCharCode(65 + index)}.
+                  </span>
+                  {item.title}
+                </dt>
+                <dd className="mt-2 text-sm leading-relaxed text-slate">
+                  {item.text}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-8 text-center">
             <Link
               href={METHODOLOGY_HREF}
               onClick={() =>

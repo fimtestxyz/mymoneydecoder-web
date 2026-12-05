@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { trackNewsletterSignup } from "@/lib/analytics";
+import { useRef, useState } from "react";
+import { trackNewsletterSignup, trackNewsletterStarted } from "@/lib/analytics";
 
 type Source = "homepage" | "article" | "my-story" | "contact" | "footer";
 
@@ -31,6 +31,13 @@ export default function Newsletter({
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const startedTracked = useRef(false);
+
+  function handleStarted() {
+    if (startedTracked.current) return;
+    startedTracked.current = true;
+    trackNewsletterStarted({ source });
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,6 +105,7 @@ export default function Newsletter({
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
+          onFocus={handleStarted}
           placeholder="Your email address"
           disabled={status.kind === "loading"}
           className="flex-1 rounded-full border border-sage bg-white px-5 py-3.5 text-sm text-navy placeholder:text-slate/50 focus:border-emerald focus:outline-none"
@@ -109,7 +117,7 @@ export default function Newsletter({
         >
           {status.kind === "loading"
             ? "Joining…"
-            : "Join the MyMoneyDecoder Newsletter"}
+            : "Join MyMoneyDecoder."}
         </button>
       </div>
       <label
@@ -186,11 +194,12 @@ export default function Newsletter({
           id="newsletter-heading"
           className="font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
         >
-          Make smarter money decisions. Build a freer future.
+          Make Smarter Money Decisions. Build a Freer Future.
         </h2>
         <p className="mx-auto mt-4 max-w-xl leading-relaxed text-slate">
-          Practical wealth insights and educational perspectives, once a week.
-          No noise, no hype.
+          Get practical Singapore-focused wealth insights, financial
+          independence strategies and tools to help you make more
+          informed money decisions.
         </p>
 
         {status.kind === "success" ? (
@@ -212,6 +221,16 @@ export default function Newsletter({
         )}
         <p className="mt-4 text-xs text-slate/70">
           One email a week. Unsubscribe anytime.
+        </p>
+        <p className="mt-3 text-sm">
+          <a
+            href="https://www.instagram.com/mymoneydecoder"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-emerald hover:text-navy"
+          >
+            Follow MyMoneyDecoder on Instagram →
+          </a>
         </p>
       </div>
     </section>

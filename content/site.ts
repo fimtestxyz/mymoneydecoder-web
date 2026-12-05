@@ -9,6 +9,15 @@ export const TAGLINE = "Decode Money. Design Freedom.";
 export const SITE_DESCRIPTION =
   "Wealth intelligence for affluent professionals and high-net-worth individuals in Singapore — wealth building, financial independence and wealth preservation.";
 
+/**
+ * Homepage meta description (§13, verbatim). Kept separate from
+ * SITE_DESCRIPTION, which is the site-wide default used by the root
+ * layout and the About page — changing that would rewrite every
+ * page's fallback description.
+ */
+export const HOME_META_DESCRIPTION =
+  "Understand your wealth, calculate your financial independence progress and discover smarter ways to build, optimise and protect your wealth in Singapore.";
+
 export type PillarSlug =
   | "wealth-foundations"
   | "wealth-building"
@@ -30,99 +39,142 @@ export const PILLARS: Pillar[] = [
     slug: "wealth-foundations",
     number: "01",
     title: "Wealth Foundations",
-    description:
-      "The starting point: cash flow, emergency funds, CPF and the numbers every plan stands on.",
+    description: "Build a strong financial foundation.",
     href: "/wealth-foundations",
   },
   {
     slug: "wealth-building",
     number: "02",
     title: "Wealth Building",
-    description:
-      "How wealth grows: earning, saving, investing and compounding — the engine, explained from first principles.",
+    description: "Grow and compound your wealth.",
     href: "/wealth-building",
   },
   {
     slug: "fire-and-freedom",
     number: "03",
     title: "FIRE & Freedom",
-    description:
-      "Explore FIRE, Fat FIRE and the freedom to choose.",
+    description: "Know your number. Design your financial independence.",
     href: "/fire-and-freedom",
   },
   {
     slug: "wealth-optimisation",
     number: "04",
     title: "Wealth Optimisation",
-    description:
-      "Understand portfolios, asset allocation and wealth efficiency.",
+    description: "Make your wealth work smarter.",
     href: "/wealth-optimisation",
   },
   {
     slug: "wealth-preservation",
     number: "05",
     title: "Wealth Preservation",
-    description:
-      "Think about protecting wealth and planning for generations.",
+    description: "Protect what you've built.",
     href: "/wealth-preservation",
   },
   {
     slug: "life-and-money",
     number: "06",
     title: "Life & Money",
-    description:
-      "Wealth in service of a life: lifestyle design, legacy and what money is for.",
+    description: "Align your money with the life you want.",
     href: "/life-and-money",
   },
 ];
 
 export const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Tools", href: "/tools" },
-  { label: "My Story", href: "/my-story" },
-  { label: "Resources", href: "/articles" },
+  { label: "Wealth Pillars", href: "/pillars" },
+  { label: "Tools & Calculators", href: "/tools" },
+  { label: "Insights", href: "/articles" },
+  { label: "About", href: "/about" },
 ] as const;
+
+/**
+ * Value proposition — the three outcomes on the homepage (§2):
+ * UNDERSTAND / OPTIMISE / DESIGN, with the V2 spec's verbatim
+ * one-line descriptions.
+ */
+export interface ValueProposition {
+  title: string;
+  description: string;
+}
+
+export const VALUE_PROPOSITIONS: ValueProposition[] = [
+  {
+    title: "UNDERSTAND",
+    description:
+      "Know your wealth, cash flow and financial position.",
+  },
+  {
+    title: "OPTIMISE",
+    description:
+      "Make your money work smarter and more efficiently.",
+  },
+  {
+    title: "DESIGN",
+    description:
+      "Align your wealth with the life you want.",
+  },
+];
 
 export interface Tool {
   title: string;
   description: string;
   href: string;
+  /** Homepage grouping objective: what this tool helps the visitor do (§6). */
+  objective:
+    | "UNDERSTAND YOUR FINANCIAL POSITION"
+    | "PLAN YOUR FINANCIAL INDEPENDENCE"
+    | "OPTIMISE YOUR WEALTH"
+    | "TURN INSIGHTS INTO A PLAN";
 }
 
 /**
  * Live calculators, shown on the homepage Tools section and the /tools
  * page. Each links to its page on this site (app/tools/*) — the five
  * Next.js tools live today, in display order. Descriptions are the
- * approved one-line summaries for each tool.
+ * approved one-line summaries for each tool. The `objective` groups
+ * the five by what they help the visitor do on the homepage (§6).
  */
 export const TOOLS: Tool[] = [
   {
     title: "Freedom Calculator",
     description: "Your Freedom Score, Number and Age.",
     href: "/tools/freedom-calculator",
+    objective: "PLAN YOUR FINANCIAL INDEPENDENCE",
   },
   {
     title: "FIRE & Freedom Planner",
     description: "Compare six paths to financial independence.",
     href: "/tools/fire",
+    objective: "PLAN YOUR FINANCIAL INDEPENDENCE",
   },
   {
     title: "Net Worth Decoder",
     description: "See your total, investable and liquid wealth.",
     href: "/tools/net-worth",
+    objective: "UNDERSTAND YOUR FINANCIAL POSITION",
   },
   {
     title: "Passive Income Calculator",
     description: "See if your investments can cover your income needs.",
     href: "/tools/passive-income",
+    objective: "OPTIMISE YOUR WEALTH",
   },
   {
     title: "Freedom Blueprint",
     description:
       "An 8-step questionnaire that turns your Freedom Score into a plan, with a full review of your inputs and assumptions. Free, illustrative and educational. Not financial advice.",
     href: "/tools/freedom-blueprint",
+    objective: "TURN INSIGHTS INTO A PLAN",
   },
 ];
+
+/** Homepage display order of the tool-objective groups (§6). */
+export const TOOL_OBJECTIVES = [
+  "UNDERSTAND YOUR FINANCIAL POSITION",
+  "PLAN YOUR FINANCIAL INDEPENDENCE",
+  "OPTIMISE YOUR WEALTH",
+  "TURN INSIGHTS INTO A PLAN",
+] as const;
 
 export const FOOTER_COLUMNS = [
   {
@@ -217,9 +269,6 @@ export const ROADMAP_TOOLS: RoadmapTool[] = [
   { title: "Insurance & Protection" },
   { title: "Banking & Product Comparisons" },
 ];
-
-export const FOUNDER_LINE =
-  "Yumi shares her personal journey and educational perspectives; this is not financial advice.";
 
 /** Founder's personal Instagram — the "Follow the founder" link used
     on /my-story, /contact and the footer. Distinct from the publication

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
+import TrackedCtaLink from "./TrackedCtaLink";
 import { NAV_LINKS, PILLARS } from "@/content/site";
 
 function linkClassName(active: boolean) {
@@ -12,16 +13,27 @@ function linkClassName(active: boolean) {
   }`;
 }
 
+/**
+ * Main navigation (V2): Home / Wealth Pillars (dropdown) /
+ * Tools & Calculators / Insights / About, plus the highlighted CTA
+ * "Explore Your Freedom" — which scrolls to the Freedom Score
+ * introduction (/#freedom-score), NOT straight to the calculator.
+ * Mobile nav carries the same links plus the CTA.
+ */
 export default function Nav() {
   const [open, setOpen] = useState(false);
   const [pillarsOpen, setPillarsOpen] = useState(false);
   const pathname = usePathname();
   const pillarsRef = useRef<HTMLLIElement>(null);
 
-  // The menu bar mirrors the six pillars: Home, then the Pillars dropdown,
-  // then the remaining links from NAV_LINKS (My Story, Resources).
-  const [homeLink, ...restLinks] = NAV_LINKS;
-  const onPillarPage = PILLARS.some((pillar) => pillar.href === pathname);
+  // NAV_LINKS order is the nav order; the Wealth Pillars entry is
+  // rendered as the dropdown below instead of a plain link.
+  const homeLink = NAV_LINKS[0];
+  const pillarsLink = NAV_LINKS[1];
+  const restLinks = NAV_LINKS.slice(2);
+  const onPillarPage =
+    pathname === "/pillars" ||
+    PILLARS.some((pillar) => pillar.href === pathname);
 
   // Close the dropdown on Escape or an outside click.
   useEffect(() => {
@@ -44,6 +56,14 @@ export default function Nav() {
       document.removeEventListener("mousedown", onClick);
     };
   }, [pillarsOpen]);
+
+  function isActive(link: { href: string }): boolean {
+    if (link.href === "/tools")
+      return pathname === "/tools" || pathname.startsWith("/tools/");
+    if (link.href === "/articles")
+      return pathname === "/articles" || pathname.startsWith("/articles/");
+    return pathname === link.href;
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-sage bg-ivory/95 backdrop-blur">
@@ -73,16 +93,16 @@ export default function Nav() {
           </li>
 
           <li ref={pillarsRef} className="relative">
-            {/* "Pillars" is a real link to the pillars index; the chevron
-                beside it opens the dropdown. A bare button was a dead
-                end for keyboard users and for search engines. */}
+            {/* "Wealth Pillars" is a real link to the pillars index; the
+                chevron beside it opens the dropdown. A bare button was
+                a dead end for keyboard users and for search engines. */}
             <span className="flex items-center gap-1">
               <Link
-                href="/pillars"
+                href={pillarsLink.href}
                 aria-current={onPillarPage ? "page" : undefined}
                 className={linkClassName(onPillarPage)}
               >
-                Pillars
+                {pillarsLink.label}
               </Link>
               <button
                 type="button"
@@ -133,36 +153,39 @@ export default function Nav() {
             )}
           </li>
 
-          {restLinks.map((link) => {
-            // The Tools link stays active on the whole /tools hub, including
-            // the calculator pages (e.g. /tools/fire).
-            const active =
-              link.href === "/tools"
-                ? pathname === "/tools" || pathname.startsWith("/tools/")
-                : pathname === link.href;
-            return (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  aria-current={active ? "page" : undefined}
-                  className={linkClassName(active)}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            );
-          })}
+          {restLinks.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                aria-current={isActive(link) ? "page" : undefined}
+                className={linkClassName(isActive(link))}
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
         </ul>
 
-        <button
-          type="button"
-          className="rounded-md border border-sage px-3 py-2 text-sm font-medium text-navy md:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? "Close" : "Menu"}
-        </button>
+        <div className="flex items-center gap-3">
+          <TrackedCtaLink
+            href="/#freedom-score"
+            ctaId="nav-explore-your-freedom"
+            ctaLabel="Explore Your Freedom"
+            location="site-nav"
+            className="hidden rounded-full bg-emerald px-5 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:bg-emerald/85 md:inline-flex"
+          >
+            Explore Your Freedom
+          </TrackedCtaLink>
+          <button
+            type="button"
+            className="rounded-md border border-sage px-3 py-2 text-sm font-medium text-navy md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
       </nav>
 
       {open && (
@@ -180,11 +203,11 @@ export default function Nav() {
             </li>
             <li className="border-b border-sage py-3">
               <Link
-                href="/pillars"
+                href={pillarsLink.href}
                 className="text-xs font-bold uppercase tracking-[0.2em] text-gold"
                 onClick={() => setOpen(false)}
               >
-                Pillars
+                {pillarsLink.label}
               </Link>
               <ul className="mt-1">
                 {PILLARS.map((pillar) => (
@@ -206,26 +229,31 @@ export default function Nav() {
                 ))}
               </ul>
             </li>
-            {restLinks.map((link) => {
-              const active =
-                link.href === "/tools"
-                  ? pathname === "/tools" || pathname.startsWith("/tools/")
-                  : pathname === link.href;
-              return (
-                <li key={link.href} className="border-b border-sage last:border-0">
-                  <Link
-                    href={link.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`block py-3 text-base font-medium ${
-                      active ? "text-emerald" : "text-navy"
-                    }`}
-                    onClick={() => setOpen(false)}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              );
-            })}
+            {restLinks.map((link) => (
+              <li key={link.href} className="border-b border-sage last:border-0">
+                <Link
+                  href={link.href}
+                  aria-current={isActive(link) ? "page" : undefined}
+                  className={`block py-3 text-base font-medium ${
+                    isActive(link) ? "text-emerald" : "text-navy"
+                  }`}
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+            <li className="py-3">
+              <TrackedCtaLink
+                href="/#freedom-score"
+                ctaId="nav-explore-your-freedom"
+                ctaLabel="Explore Your Freedom"
+                location="site-nav-mobile"
+                className="inline-flex rounded-full bg-emerald px-5 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:bg-emerald/85"
+              >
+                Explore Your Freedom
+              </TrackedCtaLink>
+            </li>
           </ul>
         </nav>
       )}

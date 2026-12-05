@@ -744,24 +744,17 @@ export function trackFreedomBlueprintClick(params: {
  * trackFreedomCalculatorCompleted in the calculator itself; the
  * section only tracks reaching it.
  *
- * Privacy (G7): the explorer events send the input NAME only — never
- * the typed expenses value or the selected rate.
+ * Privacy (G7): the mini-calculator events below send the input
+ * NAME only — never a typed value — and the completed event sends
+ * the coarse Freedom Score (0–100) only, never a dollar figure or
+ * a projected age. The Freedom Number explorer events are gone
+ * with the explorer (V2 removed it from the homepage).
  */
 
 /** Section impression — fires once, when the section enters the viewport. */
 export function trackHomepageFreedomScoreSectionView(): void {
   trackEvent("freedom_score_section_view", {
     section: "homepage-freedom-score",
-  });
-}
-
-/** Primary CTA "Calculate My Freedom Score" — dual-fires cta_click. */
-export function trackHomepageFreedomScoreCtaClick(): void {
-  trackCtaClick({
-    cta_id: "homepage-freedom-score-calculate",
-    cta_label: "Calculate My Freedom Score",
-    destination: "/tools/freedom-calculator",
-    location: "homepage-freedom-score-section",
   });
 }
 
@@ -777,21 +770,47 @@ export function trackHomepageFreedomScoreMethodologyClick(
   });
 }
 
-/** First interaction with the Freedom Number explorer, once per load. */
-export function trackFreedomNumberExplorerUsed(): void {
-  trackEvent("freedom_number_explorer_used", {
-    section: "homepage-freedom-score",
+/* ------------------------------------------------------------------ */
+/* Homepage sections (V2)                                              */
+/* ------------------------------------------------------------------ */
+
+/** Six-pillars section impression — fires once, when it enters the viewport. */
+export function trackSixPillarsSectionView(): void {
+  trackEvent("six_pillars_section_view", {
+    section: "homepage-six-pillars",
   });
 }
 
-/** An explorer input changed — `input` is the field name, never the value. */
-export function trackFreedomNumberExplorerChange(
-  input: "monthly_expenses" | "withdrawal_rate",
-): void {
-  trackEvent("freedom_number_explorer_change", {
-    section: "homepage-freedom-score",
-    input,
+/** Quick Freedom Estimate (§5 mini-calculator) — first "Get My Initial Estimate" click. */
+export function trackQuickFreedomEstimateStarted(): void {
+  trackEvent("quick_freedom_estimate_started", {
+    section: "homepage-quick-estimate",
+    calculator_type: "simple",
+    calculator_version: "2.0",
+    completion_status: "started",
   });
+}
+
+/**
+ * Quick Freedom Estimate — result shown. Sends the coarse Freedom
+ * Score (0–100) only: never a dollar figure, never a projected age,
+ * never an input value (G7).
+ */
+export function trackQuickFreedomEstimateCompleted(params: {
+  freedom_score: number;
+}): void {
+  trackEvent("quick_freedom_estimate_completed", {
+    section: "homepage-quick-estimate",
+    calculator_type: "simple",
+    calculator_version: "2.0",
+    completion_status: "completed",
+    freedom_score: params.freedom_score,
+  });
+}
+
+/** Newsletter form — first interaction (focus), once per page load. */
+export function trackNewsletterStarted(params: { source: string }): void {
+  trackEvent("newsletter_signup_started", params);
 }
 
 export function trackCtaClick(params: {

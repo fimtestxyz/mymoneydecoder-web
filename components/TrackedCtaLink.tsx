@@ -16,6 +16,7 @@ export default function TrackedCtaLink({
   ctaLabel,
   location,
   className,
+  ariaLabel,
   children,
 }: {
   href: string;
@@ -23,12 +24,14 @@ export default function TrackedCtaLink({
   ctaLabel: string;
   location: string;
   className?: string;
+  ariaLabel?: string;
   children: React.ReactNode;
 }) {
   return (
     <Link
       href={href}
       className={className}
+      aria-label={ariaLabel}
       onClick={() =>
         trackCtaClick({
           cta_id: ctaId,
