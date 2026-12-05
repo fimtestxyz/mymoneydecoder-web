@@ -44,8 +44,20 @@
  * Demo figures: Step 1 offers "Fill in example figures", which loads
  * the engine's Scenario C (affluent investor) inputs and jumps to the
  * results. The same figures load automatically with
- * ?demo=scenario-c (used by the headless checks). They are labelled
- * as example figures everywhere they appear.
+ * ?demo=scenario-c (used by the headless checks). ?demo=scenario-a
+ * loads the calc-fix Scenario A inputs instead (income and spending
+ * entered, no assets provided) — also for the headless checks. They
+ * are labelled as example figures everywhere they appear.
+ *
+ * Monthly investment contribution: Step 3 collects what the user
+ * actually invests each month, as a separate figure from the monthly
+ * surplus (income less spending). The engine's mismatch explanation
+ * is shown inline when the two differ; a contribution above the
+ * surplus is not blocked — the engine treats investing more than the
+ * surplus as a valid, explainable state (the extra comes from
+ * savings, passive income or other sources not entered here) — but
+ * it is always surfaced, never silently accepted. Only a negative
+ * figure is rejected (the field clamps to zero).
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -372,6 +384,11 @@ interface FormState {
   spouseRecurringIncomeAnnual: number | null;
   // Step 3 — Income (annual)
   annualIncomeAfterTax: number | null;
+  /** What the user actually invests each month (S$ / month) — a
+   * separate figure from the monthly surplus (income − expenses).
+   * Null = not provided; the projected-age simulation then falls
+   * back to the derived surplus. See lib/freedom-score-v2.ts. */
+  monthlyInvestmentContribution: number | null;
   bankInterest: number | null;
   bondInterest: number | null;
   sustainableDividends: number | null;
@@ -443,6 +460,7 @@ function initialForm(): FormState {
     employmentStatus: "Employed full-time",
     spouseRecurringIncomeAnnual: null,
     annualIncomeAfterTax: null,
+    monthlyInvestmentContribution: null,
     bankInterest: null,
     bondInterest: null,
     sustainableDividends: null,
@@ -483,6 +501,35 @@ function initialForm(): FormState {
     nominalReturn: FREEDOM_DEFAULTS.returnBefore,
     inflation: FREEDOM_DEFAULTS.inflation,
     scenarioIncomes: {},
+    selectedScenario: "complete-retirement",
+  };
+}
+
+/**
+ * Example figures — the engine's Scenario A (calc-fix regression
+ * test): S$28,000 a month income, S$14,000 a month spending, no assets
+ * provided. The monthly surplus is S$14,000, the savings rate 50%
+ * and the annual surplus S$168,000 — but with no accessible assets
+ * there is no FI assessment (Insufficient Information), no definitive
+ * score and no projected Freedom Age. Loaded by ?demo=scenario-a
+ * (used by the headless checks). Every figure is an illustrative
+ * example the user can change.
+ */
+function demoScenarioA(nextPropertyId: number): FormState {
+  const base = initialForm();
+  return {
+    ...base,
+    currentAge: 40,
+    targetFreedomAge: 55,
+    longevityAge: 90,
+    annualIncomeAfterTax: 336_000,
+    annualRetirementExpenses: 168_000,
+    annualEssentialExpenses: 168_000,
+    expenseMode: "known",
+    knownMonthly: 14_000,
+    // Nominal 6.09% with 3% inflation converts to a 3% real return.
+    nominalReturn: 0.0609,
+    inflation: 0.03,
     selectedScenario: "complete-retirement",
   };
 }
@@ -724,13 +771,22 @@ export default function FreedomCalculator() {
   // ?demo=scenario-c — load the example figures and jump to the
   // results (used by the headless checks; the same figures are
   // available from the Step 1 button for any visitor).
+  // ?demo=scenario-a — the same, for the calc-fix Scenario A inputs
+  // (income and spending entered, no assets provided).
   useEffect(() => {
     if (demoApplied.current) return;
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("demo") === "scenario-c") {
+    const demo = params.get("demo");
+    if (demo === "scenario-c") {
       demoApplied.current = true;
       setForm(demoScenarioC(nextPropertyId.current));
+      nextPropertyId.current += 1;
+      setDemoNoteShown(true);
+      setStep("results");
+    } else if (demo === "scenario-a") {
+      demoApplied.current = true;
+      setForm(demoScenarioA(nextPropertyId.current));
       nextPropertyId.current += 1;
       setDemoNoteShown(true);
       setStep("results");
@@ -814,6 +870,7 @@ export default function FreedomCalculator() {
       targetFreedomAge: form.targetFreedomAge,
       longevityAge: form.longevityAge,
       annualIncomeAfterTax: form.annualIncomeAfterTax,
+      monthlyInvestmentContribution: form.monthlyInvestmentContribution,
       annualRetirementExpenses: form.annualRetirementExpenses,
       annualEssentialExpenses: form.annualEssentialExpenses,
       annualCurrentExpenses,
@@ -1032,6 +1089,9 @@ export default function FreedomCalculator() {
           ]
         : []),
       `Freedom Number: ${formatSGD(results.freedomNumber.value)} (withdrawal rate ${formatPct(results.freedomNumber.withdrawalRate)} — an assumption, not a guarantee)`,
+      `Current Freedom Status: ${results.fiStatus.label}${results.fiStatus.freedomRatio !== null ? ` (Freedom Ratio ${results.fiStatus.freedomRatio.toFixed(2)})` : ""} — assessed from accessible assets against the Freedom Number, never from the savings rate`,
+      `Savings rate: ${results.savingsRate !== null ? formatPct(results.savingsRate) : "not calculable yet"} (surplus ÷ income); monthly surplus ${formatSGD(results.flow.monthlySurplus)}, annual surplus ${formatSGD(results.flow.annualSurplus)}`,
+      `Monthly investment contribution: ${formatSGD(results.flow.monthlyInvestmentContribution)}${results.flow.contributionMismatch.explanation !== null ? ` — ${results.flow.contributionMismatch.explanation}` : " (not provided — the projection uses the surplus instead)"}`,
       `Projected Freedom Age: ${
         results.projectedFreedomAge.age !== null
           ? `Age ${results.projectedFreedomAge.age}`
@@ -1048,6 +1108,7 @@ export default function FreedomCalculator() {
       "",
       "Step 3 — Income:",
       `- Annual income after tax: ${formatSGD(form.annualIncomeAfterTax)}`,
+      `- Monthly investment contribution: ${formatSGD(form.monthlyInvestmentContribution)} a month (what is actually invested each month — separate from the monthly surplus of ${formatSGD(results.flow.monthlySurplus)})`,
       `- Passive income a year: bank interest ${formatSGD(form.bankInterest)}, bond interest ${formatSGD(form.bondInterest)}, dividends ${formatSGD(form.sustainableDividends)}, REIT distributions ${formatSGD(form.sustainableReitDistributions)}, other recurring ${formatSGD(form.otherRecurringPassiveIncome)}`,
       `- Gross distributions: ${formatSGD(form.grossDistributions)}; return of capital: ${formatSGD(form.returnOfCapital)} (excluded from sustainable income)`,
       "",
@@ -1518,6 +1579,44 @@ export default function FreedomCalculator() {
               }
               hint="Take-home pay plus any other after-tax income. After tax and CPF."
             />
+            <div>
+              <NullableMoneyField
+                id="monthly-investment-contribution"
+                label="Monthly investment contribution (S$ / month)"
+                value={form.monthlyInvestmentContribution}
+                onChange={(v) => set("monthlyInvestmentContribution", v)}
+                hint="What you actually invest each month — separate from your surplus. The projected Freedom Age invests exactly this amount each year when it is provided; when it is left blank, the projection uses your surplus (income less spending) instead."
+              />
+              {results !== null &&
+                results.flow.monthlySurplus !== null && (
+                  <p className="mt-3 rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
+                    Your monthly surplus is{" "}
+                    <strong>
+                      {formatSGD(results.flow.monthlySurplus)}
+                    </strong>{" "}
+                    (income{" "}
+                    {formatSGD(results.flow.monthlyIncomeAfterTax)} a
+                    month − current spending{" "}
+                    {formatSGD(results.flow.monthlyCurrentExpenses)} a
+                    month). Your surplus is what you{" "}
+                    <em>could</em> invest — the contribution above is
+                    what you actually do.
+                  </p>
+                )}
+              {results !== null &&
+                form.monthlyInvestmentContribution !== null &&
+                results.flow.contributionMismatch.explanation !== null && (
+                  <p
+                    className={`mt-3 rounded-lg border px-4 py-3 text-sm leading-relaxed text-navy ${
+                      results.flow.contributionMismatch.status === "match"
+                        ? "border-emerald/40 bg-emerald/10"
+                        : "border-gold bg-sage/50"
+                    }`}
+                  >
+                    {results.flow.contributionMismatch.explanation}
+                  </p>
+                )}
+            </div>
             <div>
               <p className={labelClass}>
                 Sustainable passive income (S$ / {periodLabel})
@@ -2488,6 +2587,59 @@ export default function FreedomCalculator() {
                 )}
               </div>
 
+              {/* A0 — Current Freedom Status (from assets, never from flow) */}
+              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+                <h3 className="font-display text-lg font-bold text-navy">
+                  Current Freedom Status
+                </h3>
+                <p className="mt-2 font-display text-2xl font-extrabold text-navy">
+                  {results.fiStatus.label}
+                </p>
+                {results.fiStatus.freedomRatio !== null && (
+                  <p className="mt-1 text-sm leading-relaxed text-slate">
+                    Freedom Ratio{" "}
+                    {results.fiStatus.freedomRatio.toFixed(2)} — your
+                    accessible investable assets are{" "}
+                    {formatCoverage(results.fiStatus.freedomRatio)} of
+                    your Freedom Number.
+                  </p>
+                )}
+                <p className="mt-2 text-sm leading-relaxed text-slate">
+                  {results.fiStatus.reason}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-slate">
+                  This status is assessed from your accessible assets
+                  against your Freedom Number only — never from your
+                  savings rate or your surplus. A high savings rate or a
+                  large surplus alone never counts as financial
+                  independence, and missing assets are never counted as
+                  zero.
+                </p>
+                {results.fiStatus.status ===
+                  "insufficient-information" && (
+                  <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                    {results.accessibleInvestableAssets === null && (
+                      <button
+                        type="button"
+                        onClick={() => setStep(5)}
+                        className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                      >
+                        Add your assets in Step 5 →
+                      </button>
+                    )}
+                    {form.annualRetirementExpenses === null && (
+                      <button
+                        type="button"
+                        onClick={() => setStep(4)}
+                        className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                      >
+                        Add retirement spending in Step 4 →
+                      </button>
+                    )}
+                  </p>
+                )}
+              </div>
+
               {/* Missing-data panel */}
               {results.score.missingInputs.length > 0 && (
                 <div className="mt-4 rounded-xl border border-gold bg-sage/50 px-5 py-4">
@@ -2735,6 +2887,124 @@ export default function FreedomCalculator() {
                 </ol>
               </div>
 
+              {/* B3 — Assessment completeness: definitive or provisional? */}
+              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+                <h3 className="font-display text-lg font-bold text-navy">
+                  Assessment completeness — is your score definitive?
+                </h3>
+                {results.score.definitive ? (
+                  <p className="mt-2 text-sm leading-relaxed text-slate">
+                    <strong className="text-navy">
+                      Definitive score.
+                    </strong>{" "}
+                    Every dimension required for a definitive score is
+                    complete, so this total is final for the figures you
+                    entered.
+                    {results.score.completeness
+                      .supplementaryIncompleteDimensions.length > 0 && (
+                      <>
+                        {" "}
+                        These dimensions are still incomplete or not
+                        applicable, but they do not block a definitive
+                        score:{" "}
+                        {results.score.completeness.supplementaryIncompleteDimensions
+                          .map(
+                            (id) =>
+                              results.dimensions.find((d) => d.id === id)
+                                ?.label ?? id,
+                          )
+                          .join(", ")}
+                        . Their weights were not redistributed — a
+                        not-applicable dimension caps the total instead
+                        of being re-weighted onto the others.
+                      </>
+                    )}
+                  </p>
+                ) : (
+                  <p className="mt-2 text-sm leading-relaxed text-slate">
+                    <strong className="text-navy">
+                      Provisional score — not final.
+                    </strong>{" "}
+                    A partial weighted score is never presented as final:
+                    the total above is a floor that can only rise as the
+                    missing information is completed. For a definitive
+                    score, these required dimensions still need
+                    completing:{" "}
+                    {results.score.completeness.missingRequiredDimensions
+                      .map(
+                        (id) =>
+                          results.dimensions.find((d) => d.id === id)
+                            ?.label ?? id,
+                      )
+                      .join(", ")}
+                    .
+                  </p>
+                )}
+                <ul className="mt-4 space-y-3">
+                  {results.dimensions.map((d) => (
+                    <li
+                      key={d.id}
+                      className="flex flex-wrap items-baseline justify-between gap-2 border-b border-sage/60 pb-3 last:border-0 last:pb-0"
+                    >
+                      <span className="text-sm text-navy">
+                        <strong className="font-display text-base">
+                          {d.label}
+                        </strong>{" "}
+                        <span className="text-slate">
+                          {d.completeness === "complete"
+                            ? "— complete"
+                            : d.completeness === "not-applicable"
+                              ? "— not applicable"
+                              : "— incomplete"}
+                        </span>
+                        {d.completeness === "incomplete" &&
+                          d.missingInputs.length > 0 && (
+                            <span className="block text-slate">
+                              Missing:{" "}
+                              {d.missingInputs
+                                .map(humanizeMissing)
+                                .join(", ")}
+                              .{" "}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setStep(
+                                    stepForMissingInput(d.missingInputs[0]),
+                                  )
+                                }
+                                className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                              >
+                                Complete in Step{" "}
+                                {stepForMissingInput(d.missingInputs[0])} →
+                              </button>
+                            </span>
+                          )}
+                        {d.completeness === "not-applicable" &&
+                          d.reason !== null && (
+                            <span className="block text-slate">
+                              {d.reason}
+                            </span>
+                          )}
+                      </span>
+                      <span className="text-sm text-slate">
+                        {d.score === null
+                          ? "not calculated · 0 pts"
+                          : `${Math.round(d.score)} / 100 · ${(d.score * d.weight).toFixed(1)} pts`}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-sm leading-relaxed text-slate">
+                  Required for a definitive score: Financial Progress,
+                  Passive Income and Resilience always; Accumulation when
+                  you have income to save from (not applicable — never
+                  zero — when income is exactly zero); Flexibility only
+                  when you provided income for your selected scenario.
+                  Missing dimensions contribute 0 points and their
+                  weights are never redistributed.
+                </p>
+              </div>
+
               {/* C — Financial position */}
               <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
                 <h3 className="font-display text-lg font-bold text-navy">
@@ -2818,7 +3088,7 @@ export default function FreedomCalculator() {
                   </div>
                   <div className="flex flex-wrap justify-between gap-2">
                     <dt className="font-bold text-navy">
-                      Capital gap / surplus
+                      Freedom Gap
                     </dt>
                     <dd className="font-display text-lg font-extrabold text-navy">
                       {results.freedomNumber.value !== null &&
@@ -2828,13 +3098,15 @@ export default function FreedomCalculator() {
                           0
                           ? `${formatSGD(results.freedomNumber.value - results.accessibleInvestableAssets)} short`
                           : `Covered — ${formatSGD(results.accessibleInvestableAssets - results.freedomNumber.value)} surplus`
-                        : "—"}
+                        : "Not calculable yet"}
                     </dd>
                     <dd className="w-full text-slate">
-                      Freedom Number minus accessible investable assets.
-                      Passive income is not netted out of the Freedom Number
-                      — it is recognised in the passive-income and
-                      flexibility dimensions instead.
+                      {results.freedomNumber.value !== null &&
+                      results.accessibleInvestableAssets !== null
+                        ? "Freedom Number minus accessible investable assets. Passive income is not netted out of the Freedom Number — it is recognised in the passive-income and flexibility dimensions instead."
+                        : results.accessibleInvestableAssets === null
+                          ? "The Freedom Gap cannot be calculated until your accessible investable assets are provided — a missing balance is never treated as zero, so the gap is not shown as the full Freedom Number. Add your cash and investments in Step 5."
+                          : "The Freedom Gap cannot be calculated until your retirement spending is provided, so there is no Freedom Number yet. Add it in Step 4."}
                     </dd>
                   </div>
                 </dl>
@@ -2926,6 +3198,103 @@ export default function FreedomCalculator() {
                       sustainable income. Return of capital is excluded
                       from sustainable income — it is your own capital
                       coming back.
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              {/* D2 — Cash flow: surplus, savings rate, what you invest */}
+              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+                <h3 className="font-display text-lg font-bold text-navy">
+                  Monthly cash flow — surplus, savings rate and what you
+                  invest
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate">
+                  Your surplus is what you could invest; your monthly
+                  investment contribution is what you actually do. The
+                  two are separate figures — the projected Freedom Age
+                  invests the contribution when it is provided, and the
+                  surplus only when it is not.
+                </p>
+                {results.flow.assetsMissingMessage !== null && (
+                  <p className="mt-3 rounded-lg border border-gold bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
+                    {results.flow.assetsMissingMessage}
+                  </p>
+                )}
+                <dl className="mt-4 space-y-3 text-sm">
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">
+                      Monthly surplus
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatSGDOrDash(results.flow.monthlySurplus)}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      {results.flow.monthlySurplus !== null
+                        ? `Monthly income ${formatSGD(results.flow.monthlyIncomeAfterTax)} less monthly current spending ${formatSGD(results.flow.monthlyCurrentExpenses)}.`
+                        : "Provide annual income after tax and current spending to see your monthly surplus."}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">
+                      Annual surplus
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatSGDOrDash(results.flow.annualSurplus)}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      {results.flow.annualSurplus !== null
+                        ? "Your monthly surplus × 12 — the amount you could add to your assets each year."
+                        : "Provide annual income after tax and current spending to see your annual surplus."}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">Savings rate</dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {results.savingsRate !== null
+                        ? formatPct(results.savingsRate)
+                        : "—"}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      {results.savingsRate !== null
+                        ? `Surplus ÷ income × 100%: (${formatSGD(form.annualIncomeAfterTax)} − ${formatSGD(annualCurrentExpenses)}) ÷ ${formatSGD(form.annualIncomeAfterTax)}. Shown here on its own — it describes how fast you accumulate, not whether you are financially independent. Your Current Freedom Status above is assessed from assets only.`
+                        : "Provide annual income after tax and current spending to see your savings rate."}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">
+                      Monthly investment contribution
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatSGDOrDash(
+                        results.flow.monthlyInvestmentContribution,
+                      )}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      {results.flow.monthlyInvestmentContribution !==
+                      null
+                        ? `${formatSGD(results.flow.annualInvestmentContribution)} a year — this is the amount the projected Freedom Age invests each year.`
+                        : "Not provided — the projected Freedom Age uses your surplus (income less spending) instead. Add it in Step 3."}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <dt className="font-bold text-navy">
+                      Contribution vs surplus
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {results.flow.contributionMismatch.status === "match"
+                        ? "Matches"
+                        : results.flow.contributionMismatch.status ===
+                            "investing-more-than-surplus"
+                          ? "More than surplus"
+                          : results.flow.contributionMismatch.status ===
+                              "part-of-surplus-not-invested"
+                            ? "Part of surplus"
+                            : "—"}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      {results.flow.contributionMismatch.explanation ??
+                        "Provide a monthly investment contribution in Step 3 to compare it with your surplus."}
                     </dd>
                   </div>
                 </dl>

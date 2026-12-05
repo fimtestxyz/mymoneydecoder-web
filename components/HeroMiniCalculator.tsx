@@ -14,9 +14,9 @@ import {
   HERO_MINI_DEFAULTS,
   HERO_MINI_FIXED,
   HERO_MINI_RANGES,
-  heroSnapshot,
-  type HeroSnapshot,
+  heroResultV2,
 } from "@/lib/hero-freedom-score";
+import type { FreedomScoreV2Result } from "@/lib/freedom-score-v2";
 
 export {
   HERO_MINI_DEFAULTS,
@@ -38,18 +38,26 @@ export {
  *
  * The hero asks only three inputs, so the rest of the v2 inputs are
  * documented defaults (see lib/hero-freedom-score.ts): retirement
- * spending = essential spending = current spending; the S$500,000
- * invested lump sum is assigned to the ETFs bucket as a display-only
- * choice; withdrawal rate 4%; real return ≈ 2.91% (6% nominal less 3%
- * inflation); complete-retirement scenario with S$0 recurring income.
+ * spending = essential spending = current spending; assets, CPF,
+ * property, debt and passive income are NOT asked, so every one of
+ * those inputs is passed as MISSING — never as zero — and no asset
+ * balance is fabricated; withdrawal rate 4%; real return ≈ 2.91%
+ * (6% nominal less 3% inflation); no scenario income is provided.
  * A full-calculator user who splits the three spending figures or
  * changes the withdrawal rate, return or scenario will get a different
  * score from the hero by design.
  *
+ * Because assets are never asked, the hero's score is always
+ * provisional (never final, never comparable with a complete score),
+ * its Current Freedom Status is always "Insufficient Information",
+ * and its projected Freedom Age is always uncalculable — the card
+ * says all three plainly instead of showing a projected age number.
+ *
  * First load shows the engine's own figures for the example inputs
- * (19 / S$1,500,000 / 51 at the defaults), computed live on mount —
- * never a hardcoded score. The historic 25× FIRE-rule illustration
- * (72 / S$1,500,000 / 48) matched no engine and is not shown anywhere.
+ * (provisional 8 / S$1,500,000 / no projected age at the defaults),
+ * computed live on mount — never a hardcoded score. The historic
+ * 25× FIRE-rule illustration (72 / S$1,500,000 / 48) matched no
+ * engine and is not shown anywhere.
  */
 
 const clamp = (value: number, min: number, max: number): number =>
@@ -199,9 +207,16 @@ export default function HeroMiniCalculator() {
   // on blur — never per keystroke, which would corrupt fresh entry.
   // Age is clamped to 25–54 here too: a half-typed value outside the
   // range is floored/ceiled for the calculation — never per keystroke.
-  const live = useMemo(
+  //
+  // The full engine result is used (not just the snapshot) so the
+  // card can show the provisional flag, the FI status and the exact
+  // projected-age message: with no assets asked, the score is always
+  // provisional, the FI status is always Insufficient Information and
+  // the projected age is always uncalculable. Those states are shown
+  // honestly — never a projected age number, never a final score.
+  const live: FreedomScoreV2Result = useMemo(
     () =>
-      heroSnapshot(
+      heroResultV2(
         Math.max(monthlySpending, HERO_MINI_RANGES.monthlySpending.min) * 12,
         clamp(age, HERO_MINI_RANGES.currentAge.min, HERO_MINI_RANGES.currentAge.max),
         savings,
@@ -210,8 +225,9 @@ export default function HeroMiniCalculator() {
   );
   // The figures shown are always the v2 engine's live output for the
   // inputs above — on first load, the engine's figures for the example
-  // defaults (19 / S$1,500,000 / 51). No hardcoded score anywhere.
-  const shown: HeroSnapshot = live;
+  // defaults (provisional 8 / S$1,500,000 / no projected age). No
+  // hardcoded score anywhere.
+  const shown = live;
 
   // No maximum on monthly spending, and no per-keystroke floor either:
   // flooring here corrupts fresh keyboard entry (the first digit below
@@ -252,28 +268,41 @@ export default function HeroMiniCalculator() {
         {touched ? "Freedom Score · Your snapshot" : "Freedom Score · Example"}
       </p>
       <p className="mt-2 font-display text-4xl font-extrabold leading-none">
-        <AnimatedNumber value={shown.score} className="animated-number" />
+        <AnimatedNumber value={shown.score.total} className="animated-number" />
         <span className="text-xl text-slate">/100</span>
+        {!shown.score.definitive && (
+          <span className="ml-3 rounded-full bg-gold/20 px-2.5 py-1 align-middle text-xs font-bold text-navy">
+            Provisional
+          </span>
+        )}
+      </p>
+      <p className="mt-2 text-sm leading-relaxed text-slate">
+        Provisional score — not final, and not comparable with a complete
+        score. The hero only asks three questions, so it cannot confirm
+        your assets.
       </p>
       <p className="mt-3 text-sm leading-relaxed text-slate">
         Freedom Number{" "}
         <strong className="text-navy">
           <AnimatedNumber
-            value={shown.freedomNumber}
+            value={shown.freedomNumber.value ?? 0}
             format="sgd"
             className="animated-number"
           />
-        </strong>{" "}
-        · Freedom Age{" "}
+        </strong>
+      </p>
+      <p className="mt-1 text-sm leading-relaxed text-slate">
+        Current Freedom Status:{" "}
+        <strong className="text-navy">{shown.fiStatus.label}</strong> — your
+        assets were not entered, so financial independence cannot be
+        assessed yet.
+      </p>
+      <p className="mt-1 text-sm leading-relaxed text-slate">
+        Freedom Age:{" "}
         <strong className="text-navy">
-          {shown.freedomAge === null ? (
-            "—"
-          ) : (
-            <AnimatedNumber
-              value={shown.freedomAge}
-              className="animated-number"
-            />
-          )}
+          {shown.projectedFreedomAge.age !== null
+            ? `Age ${shown.projectedFreedomAge.age}`
+            : shown.projectedFreedomAge.reason}
         </strong>
       </p>
       <div className="mt-4 space-y-4 border-t border-sage pt-4">
@@ -370,27 +399,50 @@ export default function HeroMiniCalculator() {
         <p>
           <strong className="text-ivory">What this mini-calculator uses.</strong>{" "}
           Your monthly spending, current age and monthly savings — plus
-          fixed example figures: S$500,000 invested, no cash, CPF,
-          property, debt or passive income, a target freedom age of 55
-          and a plan horizon to age 90. It assumes retirement spending
-          and essential spending both equal your current spending, a 4%
-          withdrawal rate, and a real return of about 2.91% a year (6%
-          nominal less 3% inflation). The full calculator lets you enter
-          all of these separately.
+          fixed example figures: a target freedom age of 55 and a plan
+          horizon to age 90. Assets, CPF, property, debt and passive
+          income are not asked here, so they are treated as not provided
+          — never as zero, and no asset balance is assumed. It assumes
+          retirement spending and essential spending both equal your
+          current spending, a 4% withdrawal rate, and a real return of
+          about 2.91% a year (6% nominal less 3% inflation). No scenario
+          income is provided. The full calculator lets you enter all of
+          these separately.
         </p>
         <p>
           <strong className="text-ivory">How the three figures relate.</strong>{" "}
           The <strong className="text-ivory">Freedom Score</strong> is
-          your current progress, 0–100. The{" "}
+          your current progress, 0–100 — here always provisional, because
+          only the accumulation dimension can be calculated from three
+          questions. The{" "}
           <strong className="text-ivory">Freedom Number</strong> is the
           investable assets needed for the lifestyle you entered — annual
           retirement spending ÷ the 4% withdrawal rate (S$60,000 a year
           ÷ 4% = S$1,500,000 in the example). The{" "}
-          <strong className="text-ivory">Freedom Age</strong> is the
-          estimated age your capital reaches that number, growing at the
-          assumed real return with your annual savings added each year
-          (age 51 in the example). Change any input and all three move
+          <strong className="text-ivory">Freedom Age</strong> cannot be
+          calculated here: without your current accessible assets there
+          is no starting capital to project from, so the card shows
+          &ldquo;Unable to calculate projected Freedom Age — please
+          provide current accessible investable assets&rdquo; instead of
+          an age. Change any input and the score and Freedom Number move
           with it — the same engine the full calculator runs.
+        </p>
+        <p>
+          <strong className="text-ivory">
+            What the hero cannot tell you.
+          </strong>{" "}
+          The hero only asks three questions, so it cannot confirm your
+          assets and its score is provisional until you complete the
+          full calculator — which asks about your cash, investments,
+          CPF, property, debt and passive income, and gives you a
+          definitive score, a Current Freedom Status and a projected
+          Freedom Age.{" "}
+          <Link
+            href="/tools/freedom-calculator"
+            className="font-medium text-gold underline underline-offset-2 hover:text-ivory"
+          >
+            Complete the full calculator →
+          </Link>
         </p>
         <p>
           <strong className="text-ivory">What 0–100 means.</strong>{" "}

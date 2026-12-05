@@ -161,11 +161,105 @@ export default function FreedomScoreMethodologyPage() {
           zero&rdquo;. Zero passive income with expenses provided scores
           0 and is complete — zero is data, not missing.
         </p>
+        <p className={p}>
+          Every input is in one of three states, and the states are
+          never converted into each other:{" "}
+          <strong className="text-navy">provided</strong> (a figure was
+          entered, including an explicit zero),{" "}
+          <strong className="text-navy">missing</strong> (not provided —
+          the field was left blank) and{" "}
+          <strong className="text-navy">not applicable</strong> (the
+          figure does not apply to this person — only accumulation at
+          zero income uses this state). A missing balance is never
+          treated as a zero balance anywhere on this page.
+        </p>
+        <h3 className="mt-6 font-display text-lg font-bold text-navy">
+          Definitive vs provisional scores
+        </h3>
+        <p className={p}>
+          A score is <strong className="text-navy">definitive</strong>{" "}
+          only when every required dimension is complete. Financial
+          Progress, Passive Income and Resilience are always required.
+          Accumulation is required when you have income to save from;
+          when annual income is exactly zero it is not applicable and
+          does not block a definitive score (its 10% weight is still
+          not redistributed, so the total caps at 90). Flexibility is
+          required only when you provided income for your selected
+          scenario; otherwise it is supplementary and does not block a
+          definitive score. Any other total is{" "}
+          <strong className="text-navy">provisional</strong> — a
+          partial weighted score, a floor that can only rise as the
+          missing information is completed, never presented as final
+          and never comparable with a definitive score. The results
+          page shows which dimensions are complete, incomplete or not
+          applicable, and what is still missing for a definitive score.
+        </p>
+      </section>
+
+
+      <section aria-labelledby="fi-status">
+        <h2 id="fi-status" className={h2}>
+          3. Current Freedom Status — what your assets say today
+        </h2>
+        <p className={p}>
+          Your Current Freedom Status is assessed from your accessible
+          investable assets against your Freedom Number only — never
+          from your savings rate, your surplus, or how fast you are
+          accumulating. A high savings rate or a large surplus alone
+          never counts as financial independence, and missing assets
+          are never counted as zero.
+        </p>
+        <p className={formula}>
+          Freedom Ratio = accessible investable assets ÷ Freedom Number
+        </p>
+        <ul className={list}>
+          <li>
+            <strong className="text-navy">
+              Financial Independence Achieved — Freedom Ratio ≥ 1.
+            </strong>{" "}
+            Accessible investable assets meet or exceed the Freedom
+            Number under the selected withdrawal rate. This is subject
+            to the assumptions entered — it describes the position
+            today, not a guarantee.
+          </li>
+          <li>
+            <strong className="text-navy">
+              Approaching Financial Independence — Freedom Ratio ≥ 0.5
+              and below 1.
+            </strong>{" "}
+            At least half the Freedom Number is funded — a meaningful
+            milestone — but the remaining gap is still material.
+          </li>
+          <li>
+            <strong className="text-navy">
+              Building Towards Financial Independence — Freedom Ratio
+              below 0.5.
+            </strong>{" "}
+            Less than half funded, including an explicit zero asset
+            balance: a provided zero is a real answer, not missing.
+          </li>
+          <li>
+            <strong className="text-navy">
+              Insufficient Information — assets or retirement expenses
+              missing.
+            </strong>{" "}
+            Financial independence cannot be assessed yet. The results
+            page says which of the two is missing and where to provide
+            it.
+          </li>
+        </ul>
+        <p className={p}>
+          The savings rate — (annual income after tax − annual current
+          expenses) ÷ annual income after tax — is shown separately on
+          the results page, in the cash-flow section. It describes how
+          fast you accumulate; it never changes your Current Freedom
+          Status.
+        </p>
       </section>
 
       <section aria-labelledby="fi-progress">
         <h2 id="fi-progress" className={h2}>
-          3. Financial progress — how close you are to your Freedom Number
+          4. Financial progress — how close you are to your Freedom Number
         </h2>
         <p className={formula}>
           Financial Progress = min( accessible investable assets ÷ Freedom
@@ -180,14 +274,14 @@ export default function FreedomScoreMethodologyPage() {
           components was provided.
         </p>
         <p className={p}>
-          The Freedom Number is explained in section 7. If either figure
+          The Freedom Number is explained in section 8. If either figure
           is missing, this dimension is provisional.
         </p>
       </section>
 
       <section aria-labelledby="passive-income">
         <h2 id="passive-income" className={h2}>
-          4. Sustainable passive income
+          5. Sustainable passive income
         </h2>
         <p className={formula}>
           Sustainable passive income = bank interest + bond interest +
@@ -227,7 +321,7 @@ export default function FreedomScoreMethodologyPage() {
 
       <section aria-labelledby="cpf">
         <h2 id="cpf" className={h2}>
-          5. How CPF is treated
+          6. How CPF is treated
         </h2>
         <p className={p}>
           CPF balances (Ordinary, Special, Retirement and MediSave
@@ -245,7 +339,7 @@ export default function FreedomScoreMethodologyPage() {
 
       <section aria-labelledby="property">
         <h2 id="property" className={h2}>
-          6. How property equity is treated
+          7. How property equity is treated
         </h2>
         <p className={formula}>
           Property equity = market value − mortgage outstanding
@@ -278,7 +372,7 @@ export default function FreedomScoreMethodologyPage() {
 
       <section aria-labelledby="freedom-number">
         <h2 id="freedom-number" className={h2}>
-          7. The Freedom Number
+          8. The Freedom Number
         </h2>
         <p className={formula}>
           Freedom Number = annual retirement expenses ÷ withdrawal rate
@@ -296,7 +390,7 @@ export default function FreedomScoreMethodologyPage() {
 
       <section aria-labelledby="reserves">
         <h2 id="reserves" className={h2}>
-          8. Emergency reserves
+          9. Emergency reserves
         </h2>
         <p className={formula}>
           Emergency-fund months = liquid assets ÷ monthly essential
@@ -316,7 +410,7 @@ export default function FreedomScoreMethodologyPage() {
 
       <section aria-labelledby="flexibility">
         <h2 id="flexibility" className={h2}>
-          9. Lifestyle flexibility
+          10. Lifestyle flexibility
         </h2>
         <p className={formula}>
           Flexibility = min( max( (sustainable passive income + expected
@@ -340,7 +434,7 @@ export default function FreedomScoreMethodologyPage() {
 
       <section aria-labelledby="projected-freedom-age">
         <h2 id="projected-freedom-age" className={h2}>
-          10. Projected Freedom Age — the method
+          11. Projected Freedom Age — the method
         </h2>
         <p className={formula}>
           Portfolio(age + 1) = portfolio(age) × (1 + real return) +
@@ -361,7 +455,7 @@ export default function FreedomScoreMethodologyPage() {
           is floored at zero each year. The first age at which the
           portfolio reaches the Freedom Number is the projected Freedom
           Age. The Freedom Number here is the fixed multiple from
-          section 7 — it does not shrink with age.
+          section 8 — it does not shrink with age.
         </p>
         <p className={p}>
           A planned property sale adds its net sale proceeds at the
@@ -371,6 +465,25 @@ export default function FreedomScoreMethodologyPage() {
           your current age (&ldquo;already covered&rdquo;).
         </p>
         <p className={p}>
+          Monthly surplus and monthly investment contribution are
+          separate figures. The surplus is monthly income less monthly
+          spending — what you <em>could</em> invest. The contribution
+          is what you actually invest each month. When a contribution
+          is provided, the simulation invests exactly that amount each
+          year (plus CPF LIFE from its commencement age) — never the
+          surplus. When no contribution is provided, the simulation
+          falls back to the derived annual amount: after-tax income
+          plus sustainable passive income, minus current spending (or
+          retirement spending when current spending was not provided).
+          The calculator shows how the two compare: a contribution
+          equal to the surplus is a match; investing more than the
+          surplus means the extra comes from savings, passive income
+          or other sources not entered here; investing less means part
+          of the surplus is not invested. A missing contribution is
+          not a zero contribution — investing nothing is a provided
+          zero, and it means the gap never closes on new money alone.
+        </p>
+        <p className={p}>
           When the inputs cannot support a credible projection, the
           result is &ldquo;not yet projected&rdquo; rather than an
           invented number. That happens when retirement expenses are
@@ -378,13 +491,16 @@ export default function FreedomScoreMethodologyPage() {
           was not provided, no real-return assumption was provided, the
           annual amount invested is not positive and no sale proceeds
           are planned, or the number is never reached by the longevity
-          age minus one.
+          age minus one. When starting capital is missing, the result
+          carries the exact message: &ldquo;Unable to calculate
+          projected Freedom Age — please provide current accessible
+          investable assets&rdquo;.
         </p>
       </section>
 
       <section aria-labelledby="limitations">
         <h2 id="limitations" className={h2}>
-          11. Limitations — what the score does not do
+          12. Limitations — what the score does not do
         </h2>
         <ul className={list}>
           <li>
@@ -426,7 +542,7 @@ export default function FreedomScoreMethodologyPage() {
 
       <section aria-labelledby="withdrawal-rate">
         <h2 id="withdrawal-rate" className={h2}>
-          12. Withdrawal-rate assumptions
+          13. Withdrawal-rate assumptions
         </h2>
         <p className={p}>
           The withdrawal rate answers: what share of your capital could
@@ -453,7 +569,7 @@ export default function FreedomScoreMethodologyPage() {
 
       <section aria-labelledby="not-a-guarantee">
         <h2 id="not-a-guarantee" className={h2}>
-          13. Why the score is not a guarantee of retirement readiness
+          14. Why the score is not a guarantee of retirement readiness
         </h2>
         <p className={p}>
           A score describes a position under your own assumptions. It

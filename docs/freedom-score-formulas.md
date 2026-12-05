@@ -13,7 +13,11 @@ only the overall score is rounded to the nearest integer. Display rounding
 
 Every optional numeric input is `number | null`. `null` = not provided
 (missing); `0` = provided as zero. The engine never auto-zeroes a skipped
-optional input. A dimension that cannot be calculated is marked
+optional input. Every input is in one of three states, never converted
+into another: **PROVIDED** (a figure was entered, including an explicit
+zero), **MISSING** (not provided — the field was left blank) and
+**NOT APPLICABLE** (the figure does not apply to this person — only
+accumulation at zero income uses this state). A dimension that cannot be calculated is marked
 `provisional` (or `not-applicable`) with the missing inputs listed; its
 weight is never redistributed and it contributes 0 to the overall score,
 which is then flagged `provisional`. A provisional overall is therefore a
@@ -151,6 +155,22 @@ flexibility       = MIN(MAX((sustainablePassiveIncome + selectedScenarioIncome)
 overall = ROUND( Σ dimensionScore × weight )   // missing dimensions contribute 0
 ```
 
+**Definitive vs provisional.** `score.definitive` is true only when every
+required dimension is complete. Financial Progress, Passive Income and
+Resilience are always required. Accumulation is required when annual
+income is provided and above zero; when income is exactly zero it is
+NOT APPLICABLE and does not block a definitive score (its 10% weight is
+still not redistributed, so such a score caps at 90); when income is
+missing, accumulation is required-but-missing and blocks. Flexibility is
+required only when scenario income for the selected scenario was
+provided, otherwise it is supplementary and does not block a definitive
+score. `score.provisional` keeps its v2 meaning (true when ANY dimension
+is incomplete or not-applicable), so a definitive score and a provisional
+flag are not opposites: a score can be definitive while a supplementary
+dimension is still incomplete. The UI must never present a partial
+weighted score as final, and must show which dimensions are complete /
+incomplete / not applicable and what is missing for a definitive score.
+
 ## 8. Score bands
 
 | Score | Band |
@@ -187,13 +207,35 @@ already covered today → the current age. The Freedom Number here is the
 fixed multiple from §5 — it does not shrink with age (unlike the v1
 present-value number).
 
+**Monthly surplus vs monthly investment contribution.** The surplus is
+`monthlySurplus = (annualIncomeAfterTax − annualCurrentExpenses) / 12`
+— what the user *could* invest. The contribution
+(`monthlyInvestmentContribution`, optional, `number | null`) is what the
+user actually invests each month. When a contribution is provided, the
+simulation invests exactly that amount each year (plus CPF LIFE from
+its commencement age); the surplus is never substituted. When no
+contribution is provided, the simulation falls back to the derived
+annual net investment (income + passive − current expenses). A missing
+contribution is not a zero contribution: a provided zero means investing
+nothing, and the gap never closes on new money alone. The engine
+compares the two as `contributionMismatch` with statuses `match`,
+`investing-more-than-surplus` (the extra may come from savings, passive
+income or other sources not entered here), `part-of-surplus-not-invested`,
+`not-comparable` (income or expenses missing) and `not-provided`, each
+with a monthly difference and a plain explanation; the UI shows the
+explanation inline where the contribution is entered. The savings rate
+is `(annualIncomeAfterTax − annualCurrentExpenses) / annualIncomeAfterTax`
+— shown on its own in the results, never as the FI status (see §11).
+
 When the inputs cannot support a credible projection the result is
 `status: "not-projected"`, `age: null`, with a reason — never an invented
 number. That happens when: retirement expenses are missing (no Freedom
 Number), no accessible capital was provided, no real-return assumption
 was provided, the annual amount invested is not positive and no sale
 proceeds are planned, or the plan never reaches the number by the
-longevity age minus one. The assumptions used are returned
+longevity age minus one. When starting capital is missing, the reason is
+the exact message: `Unable to calculate projected Freedom Age — please
+provide current accessible investable assets`. The assumptions used are returned
 alongside the result (`projectedFreedomAge.assumptions`) so the UI can
 show them.
 
@@ -212,6 +254,39 @@ and ≤ 100), withdrawal rates outside 2.5/3/3.5/4%, real returns outside
 −10%…25%, CPF LIFE commencement outside 55–100, sale ages not after the
 current age, unknown scenario ids. Missing optional fields (`null`) are
 not validation errors.
+
+## 11. Current Freedom Status (FI status) — from assets only
+
+```
+freedomRatio = accessibleInvestableAssets / freedomNumber
+```
+
+| Freedom Ratio | Status |
+|---|---|
+| ≥ 1 | Financial Independence Achieved |
+| ≥ 0.5 and < 1 | Approaching Financial Independence |
+| < 0.5 (including an explicit zero asset balance) | Building Towards Financial Independence |
+| assets or retirement expenses missing | Insufficient Information |
+
+The Approaching threshold is `FI_APPROACHING_THRESHOLD = 0.5`: half the
+Freedom Number is a meaningful, commonly used milestone — the user has
+funded half of retirement spending from assets — while the remaining gap
+is still material. The status is assessed from accessible assets against
+the Freedom Number **only** — never from the savings rate, the surplus,
+or how fast the user accumulates. A high savings rate or a large surplus
+alone never classifies anyone as independent, and missing assets never
+classify anyone as unprepared: missing is never treated as zero, so a
+missing balance can never produce Building. Each status carries a
+`reason` explaining why it was assigned; Achieved is always worded as
+subject to the assumptions entered, never as a guarantee. The Freedom
+Gap is `freedomNumber − accessibleInvestableAssets`; when assets are
+missing it is not calculable — never shown as the full Freedom Number.
+
+When income and expenses are provided but no accessible assets were,
+the engine also returns `flow.assetsMissingMessage`: the surplus shows
+the ability to accumulate assets, the annual surplus figure, and a
+prompt to provide cash and investments before any FI assessment. The UI
+shows that message on the results page.
 
 ## 12. UI notes (Phase 3 — wizard, results, methodology page)
 
@@ -241,10 +316,47 @@ not validation errors.
   shown to the user through a human-readable mapping in
   `components/FreedomCalculator.tsx` (`humanizeMissing`); the raw
   engine strings are never shown on screen.
+- **Monthly investment contribution.** Step 3 collects what the user
+  actually invests each month, as a separate figure from the monthly
+  surplus (income less spending), with a live surplus figure and the
+  engine's mismatch explanation shown inline when the two differ. A
+  contribution above the surplus is not blocked — the engine treats
+  investing more than the surplus as a valid, explainable state — but
+  it is always surfaced, never silently accepted. Only a negative
+  figure is rejected (the field clamps to zero). The contribution is
+  passed to the engine as `monthlyInvestmentContribution`; when left
+  blank the projection uses the derived surplus instead.
+- **Results page — the nine items.** Shown separately, each as its own
+  clearly labelled item: (1) Current Freedom Status (label + reason,
+  from assets only), (2) Freedom Score (labelled provisional when not
+  definitive — a partial weighted score is never presented as final),
+  (3) Assessment Completeness (per-dimension complete / incomplete /
+  not applicable, and what is missing for a definitive score),
+  (4) Freedom Number, (5) Current Accessible Investable Assets,
+  (6) Freedom Gap (not calculable when assets are missing — never the
+  full Freedom Number), (7) Sustainable Passive Income Coverage,
+  (8) Savings Rate (surplus ÷ income, shown separately from FI
+  status), (9) Projected Freedom Age (or the exact "Unable to
+  calculate projected Freedom Age — please provide current accessible
+  investable assets" message when starting capital is missing). For
+  every incomplete metric the page shows what information is missing
+  and the action to provide it. When assets are missing but
+  surplus/expenses are entered, the engine's `assetsMissingMessage`
+  is shown.
+- **Homepage hero.** The hero only asks three questions, so it never
+  asks about assets: its score is always provisional (labelled
+  provisional, not comparable, not final), its FI status is always
+  Insufficient Information, and its projected Freedom Age is always
+  uncalculable — the card shows the exact "Unable to calculate"
+  message and never a projected age number. The hero explainer says
+  this plainly and links to the full calculator.
 - **Example figures.** Step 1's "Fill in example figures" (and
   `?demo=scenario-c`) loads the engine's Scenario C inputs, which
   score 94 (Financially Strong) with a projected Freedom Age of 51.
   They are labelled as example figures everywhere they appear.
+  `?demo=scenario-a` loads the calc-fix Scenario A inputs instead
+  (S$28,000 a month income, S$14,000 a month spending, no assets
+  provided) — for the headless checks.
 - **Analytics.** Event names are unchanged from v1
   (`freedom_calculator_start`, `step_completed`,
   `freedom_score_generated`); `calculator_version` is now "2.0" so v2
