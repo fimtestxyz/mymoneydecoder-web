@@ -7,7 +7,7 @@ export const SITE_URL = "https://mymoneydecoder.com";
 export const SITE_NAME = "MyMoneyDecoder";
 export const TAGLINE = "Decode Money. Design Freedom.";
 export const SITE_DESCRIPTION =
-  "A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore — wealth building, financial independence and wealth preservation, explained with clarity.";
+  "Wealth intelligence for affluent professionals and high-net-worth individuals in Singapore — wealth building, financial independence and wealth preservation.";
 
 export type PillarSlug =
   | "wealth-foundations"
