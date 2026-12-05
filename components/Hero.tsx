@@ -1,6 +1,5 @@
 import Image from "next/image";
 import HeroMiniCalculator from "@/components/HeroMiniCalculator";
-import TrackedCtaLink from "@/components/TrackedCtaLink";
 import { PILLARS, TAGLINE } from "@/content/site";
 
 export default function Hero() {
@@ -29,26 +28,6 @@ export default function Hero() {
               individuals in Singapore — know your numbers, see where you
               stand, and design the life your wealth is for.
             </p>
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <TrackedCtaLink
-                href="/tools/freedom-calculator"
-                ctaId="hero-freedom-calculator"
-                ctaLabel="Calculate Your Freedom Score"
-                location="hero"
-                className="shrink-0 whitespace-nowrap rounded-full bg-gold px-7 py-3.5 text-center font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
-              >
-                Calculate Your Freedom Score →
-              </TrackedCtaLink>
-              <TrackedCtaLink
-                href="/wealth-building"
-                ctaId="hero-explore-insights"
-                ctaLabel="Explore Wealth Insights"
-                location="hero"
-                className="rounded-full border border-ivory/40 px-7 py-3.5 text-center font-display text-base font-bold text-ivory transition-colors hover:border-ivory hover:bg-ivory/10"
-              >
-                Explore Wealth Insights
-              </TrackedCtaLink>
-            </div>
             <p className="mt-12 text-xs font-bold uppercase tracking-[0.15em] text-ivory/60">
               {PILLARS.map((pillar) => pillar.title).join("  ·  ")}
             </p>
