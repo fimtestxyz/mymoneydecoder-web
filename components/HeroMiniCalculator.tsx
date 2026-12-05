@@ -54,6 +54,9 @@ export const HERO_MINI_DEFAULTS = {
 export const HERO_MINI_RANGES = {
   annualSpending: { min: 24_000, max: 180_000, step: 6_000 },
   currentAge: { min: 25, max: 54, step: 1 },
+  // Monthly savings has NO maximum on the typed input: the `max` here
+  // is only the range slider's drag range (0–10,000). The typed number
+  // field accepts any value >= min (see `unboundedInput` below).
   monthlySavings: { min: 0, max: 10_000, step: 250 },
 } as const;
 
@@ -142,6 +145,7 @@ function HeroSliderField({
   max,
   step,
   onChange,
+  unboundedInput,
 }: {
   id: string;
   label: string;
@@ -150,6 +154,12 @@ function HeroSliderField({
   max: number;
   step: number;
   onChange: (value: number) => void;
+  /**
+   * When true, the typed number field has no maximum (only the min
+   * floor applies); the range slider still drags within [min, max]
+   * and sits at its end when the typed value exceeds max.
+   */
+  unboundedInput?: boolean;
 }) {
   return (
     <div>
@@ -163,7 +173,9 @@ function HeroSliderField({
         <MoneyInput
           id={`${id}-input`}
           value={value}
-          onChange={(v) => onChange(clamp(v, min, max))}
+          onChange={(v) =>
+            onChange(unboundedInput ? Math.max(v, min) : clamp(v, min, max))
+          }
           ariaLabel={label}
           className="relative w-32 shrink-0"
           inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-1.5 pr-9 text-right text-base font-bold text-navy focus:border-emerald focus:outline-none"
@@ -241,10 +253,9 @@ export default function HeroMiniCalculator() {
     );
     setTouched(true);
   };
+  // No maximum on monthly savings — only the 0 floor applies.
   const changeSavings = (value: number) => {
-    setSavings(
-      clamp(value, HERO_MINI_RANGES.monthlySavings.min, HERO_MINI_RANGES.monthlySavings.max),
-    );
+    setSavings(Math.max(value, HERO_MINI_RANGES.monthlySavings.min));
     setTouched(true);
   };
   const resetToExample = () => {
@@ -311,6 +322,7 @@ export default function HeroMiniCalculator() {
           max={HERO_MINI_RANGES.monthlySavings.max}
           step={HERO_MINI_RANGES.monthlySavings.step}
           onChange={changeSavings}
+          unboundedInput
         />
       </div>
       <p className="mt-4 text-xs leading-relaxed text-slate/80">
