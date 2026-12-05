@@ -9,11 +9,11 @@ import Founder from "@/components/Founder";
 import Newsletter from "@/components/Newsletter";
 import { SHOW_NEWSLETTER_ON_HOMEPAGE } from "@/config/site";
 import { organisationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
-import { SITE_DESCRIPTION } from "@/content/site";
+import { HOME_META_DESCRIPTION } from "@/content/site";
 
 export const metadata = pageMetadata({
   title: "MyMoneyDecoder Singapore | Wealth Intelligence & Financial Freedom",
-  description: SITE_DESCRIPTION,
+  description: HOME_META_DESCRIPTION,
   path: "/",
   ogImage: "/og/home.png",
 });

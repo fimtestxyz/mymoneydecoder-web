@@ -174,7 +174,7 @@ export default function FreedomScoreSection() {
                 id="freedom-score-heading"
                 className="mt-3 font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl lg:text-5xl"
               >
-                How close are you to financial freedom?
+                How Close Are You to Financial Freedom?
               </h2>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate">
                 Your wealth journey starts with understanding where you

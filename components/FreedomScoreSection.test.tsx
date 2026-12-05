@@ -41,7 +41,7 @@ describe("FreedomScoreSection (V2 introduction)", () => {
     );
 
     // Spec content.
-    expect(html).toContain("How close are you to financial freedom?");
+    expect(html).toContain("How Close Are You to Financial Freedom?");
     expect(html).toContain(
       "Your wealth journey starts with understanding where you stand today.",
     );

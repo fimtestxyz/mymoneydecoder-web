@@ -17,7 +17,7 @@ export default function FeaturedArticles() {
             id="featured-heading"
             className="font-display text-3xl font-extrabold text-navy sm:text-4xl"
           >
-            Featured Wealth Intelligence
+            Featured Wealth Intelligence.
           </h2>
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-3">

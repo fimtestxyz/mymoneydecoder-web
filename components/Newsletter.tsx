@@ -197,8 +197,9 @@ export default function Newsletter({
           Make Smarter Money Decisions. Build a Freer Future.
         </h2>
         <p className="mx-auto mt-4 max-w-xl leading-relaxed text-slate">
-          Practical wealth insights and educational perspectives, once a week.
-          No noise, no hype.
+          Get practical Singapore-focused wealth insights, financial
+          independence strategies and tools to help you make more
+          informed money decisions.
         </p>
 
         {status.kind === "success" ? (

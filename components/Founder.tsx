@@ -1,14 +1,11 @@
 import Image from "next/image";
-import { FOUNDER_LINE } from "@/content/site";
 import TrackedCtaLink from "@/components/TrackedCtaLink";
 
 /**
  * Founder (§8) — Yumi, former banking professional. The description
- * is the approved /my-story sentence (17+ years, digital
- * acquisition and wealth sales analytics); the V2 spec's verbatim
- * §8 text was not in the handoff, so Anna should confirm or replace
- * it. Portrait is the approved founder image already used on
- * /my-story (public/images/yumi-profile.jpg) — no new imagery.
+ * is the V2 spec's verbatim §8 text. Portrait is the approved
+ * founder image already used on /my-story
+ * (public/images/yumi-profile.jpg) — no new imagery.
  */
 export default function Founder() {
   return (
@@ -27,14 +24,14 @@ export default function Founder() {
               Financial Freedom.
             </h2>
             <p className="mt-6 text-lg leading-relaxed text-ivory/85">
-              Yumi is the founder of MyMoneyDecoder. She brings more
-              than 17 years of experience in the banking industry, with
-              professional experience spanning digital acquisition,
-              wealth sales analytics and data-driven business
-              decision-making.
-            </p>
-            <p className="mt-4 text-base leading-relaxed text-ivory/70">
-              {FOUNDER_LINE}
+              MyMoneyDecoder was founded by Yumi, a former banking
+              professional with over 17 years of experience across
+              leading financial institutions, specialising in digital
+              acquisition and wealth sales analytics. Through
+              MyMoneyDecoder, she aims to make wealth knowledge more
+              accessible, practical and understandable — helping
+              individuals make more informed decisions and build a
+              life around financial freedom.
             </p>
             <TrackedCtaLink
               href="/my-story"
