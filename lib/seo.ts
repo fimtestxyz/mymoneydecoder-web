@@ -40,11 +40,13 @@ export function pageMetadata({
   description,
   path,
   ogImage,
+  keywords,
 }: {
   title: string;
   description: string;
   path: string;
   ogImage?: string;
+  keywords?: string[];
 }): Metadata {
   const url = `${SITE_URL}${path}`;
   const image =
@@ -52,6 +54,7 @@ export function pageMetadata({
   return {
     title,
     description,
+    ...(keywords ? { keywords } : {}),
     alternates: { canonical: url },
     openGraph: {
       type: "website",
@@ -194,7 +197,9 @@ export function websiteJsonLd() {
 
 /** JSON-LD Person for the founder (used on /my-story). sameAs lists
     the founder's personal Instagram first, then the publication's
-    configured profiles. */
+    configured profiles. The UOB line below is pre-existing published
+    content (founder-supplied); resume verification is still an open
+    item — see the /my-story page notes. */
 export function personJsonLd() {
   const sameAs = [
     FOUNDER_INSTAGRAM_URL,
@@ -203,17 +208,21 @@ export function personJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: "Yumi",
+    name: "Yumi Han",
     url: `${SITE_URL}/my-story`,
     jobTitle: "Founder, MyMoneyDecoder",
     description:
-      "Former UOB banker and founder of MyMoneyDecoder, a wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Became a mother at 43 and writes about Fat FIRE and lifestyle freedom.",
+      "Former UOB banker with 17+ years of banking experience, former Vice President in Digital Acquisition & Wealth Sales Analytics, and founder of MyMoneyDecoder, a wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Personally financially independent; became a mother at 43 and writes about Fat FIRE and lifestyle freedom.",
     sameAs,
     knowsAbout: [
       "Personal finance",
       "Financial independence",
       "Fat FIRE",
       "Wealth preservation",
+      "Banking",
+      "Wealth analytics",
+      "Data analytics",
+      "Digital acquisition",
     ],
   };
 }
