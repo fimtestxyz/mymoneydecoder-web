@@ -1,5 +1,4 @@
 import Image from "next/image";
-import HeroMiniCalculator from "@/components/HeroMiniCalculator";
 import { PILLARS, TAGLINE } from "@/content/site";
 
 export default function Hero() {
@@ -44,13 +43,11 @@ export default function Hero() {
                 className="aspect-[4/3] w-full object-cover object-[center_25%]"
               />
             </div>
-            {/* Freedom Score mini-calculator — the example card, made
-                interactive: three inputs, instant snapshot from the same
-                engine as the full calculator. First load shows the
-                engine's figures for the example inputs (provisional 8 /
-                S$1.5m / no projected age — assets are never asked, so
-                the score is provisional and the age uncalculable). */}
-            <HeroMiniCalculator />
+            {/* No live score in the hero: the homepage shows an
+                illustrative Freedom Score example in the section
+                immediately below (components/FreedomScoreSection) and
+                computes no personal score. The full calculator is the
+                sole source of a personalised score. */}
           </div>
         </div>
       </div>

@@ -20,7 +20,6 @@
  *   Cash planner        -> calculator_type "cash-allocation", version "1.0"
  *                          (calculator_id "cash-allocation" kept alongside)
  *   SRS calculator      -> calculator_type "srs",          version "1.0"
- *   Hero mini-calculator-> calculator_type "hero-mini",    version "1.0"
  *   Net Worth Decoder   -> calculator_type "net-worth",    version "1.0"
  *   Passive Income Calc -> calculator_type "passive-income", version "1.0"
  * completion_status: "started" on calculator_start,
@@ -268,7 +267,6 @@ export type CalculatorType =
   | "comprehensive"
   | "cash-allocation"
   | "srs"
-  | "hero-mini"
   | "net-worth"
   | "passive-income";
 
@@ -277,7 +275,6 @@ export const FIRE_CALCULATOR_TYPE: CalculatorType = "comprehensive";
 export const CASH_ALLOCATION_CALCULATOR_TYPE: CalculatorType =
   "cash-allocation";
 export const SRS_CALCULATOR_TYPE: CalculatorType = "srs";
-export const HERO_MINI_CALCULATOR_TYPE: CalculatorType = "hero-mini";
 export const NET_WORTH_CALCULATOR_TYPE: CalculatorType = "net-worth";
 export const PASSIVE_INCOME_CALCULATOR_TYPE: CalculatorType =
   "passive-income";
@@ -286,7 +283,7 @@ export const FREEDOM_CALCULATOR_VERSION = "2.0";
 export const FIRE_CALCULATOR_VERSION = "1.0";
 export const CASH_ALLOCATION_CALCULATOR_VERSION = "1.0";
 export const SRS_CALCULATOR_VERSION = "1.0";
-export const HERO_MINI_CALCULATOR_VERSION = "1.0";
+export const NET_WORTH_CALCULATOR_VERSION = "1.0";
 
 export type CalculatorCompletionStatus =
   | "started"
@@ -731,6 +728,69 @@ export function trackFreedomBlueprintClick(params: {
     cta_label: "Explore the Freedom Blueprint",
     destination: "/tools/freedom-blueprint",
     location: params.cta_placement,
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Homepage Freedom Score section (spec §11)                           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The homepage Freedom Score section shows an ILLUSTRATIVE example
+ * (72/100) and computes no personal score, so there is deliberately
+ * no calculator_type / calculator_version on these events — this is
+ * not a calculator. Full-calculator starts and completions are
+ * already tracked by trackFreedomCalculatorStarted /
+ * trackFreedomCalculatorCompleted in the calculator itself; the
+ * section only tracks reaching it.
+ *
+ * Privacy (G7): the explorer events send the input NAME only — never
+ * the typed expenses value or the selected rate.
+ */
+
+/** Section impression — fires once, when the section enters the viewport. */
+export function trackHomepageFreedomScoreSectionView(): void {
+  trackEvent("freedom_score_section_view", {
+    section: "homepage-freedom-score",
+  });
+}
+
+/** Primary CTA "Calculate My Freedom Score" — dual-fires cta_click. */
+export function trackHomepageFreedomScoreCtaClick(): void {
+  trackCtaClick({
+    cta_id: "homepage-freedom-score-calculate",
+    cta_label: "Calculate My Freedom Score",
+    destination: "/tools/freedom-calculator",
+    location: "homepage-freedom-score-section",
+  });
+}
+
+/** Any methodology link in the section — `label` is the link text. */
+export function trackHomepageFreedomScoreMethodologyClick(
+  label: string,
+): void {
+  trackCtaClick({
+    cta_id: "homepage-freedom-score-methodology",
+    cta_label: label,
+    destination: "/freedom-score-methodology",
+    location: "homepage-freedom-score-section",
+  });
+}
+
+/** First interaction with the Freedom Number explorer, once per load. */
+export function trackFreedomNumberExplorerUsed(): void {
+  trackEvent("freedom_number_explorer_used", {
+    section: "homepage-freedom-score",
+  });
+}
+
+/** An explorer input changed — `input` is the field name, never the value. */
+export function trackFreedomNumberExplorerChange(
+  input: "monthly_expenses" | "withdrawal_rate",
+): void {
+  trackEvent("freedom_number_explorer_change", {
+    section: "homepage-freedom-score",
+    input,
   });
 }
 
