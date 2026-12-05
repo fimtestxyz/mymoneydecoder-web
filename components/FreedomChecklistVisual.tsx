@@ -6,23 +6,23 @@
 const ITEMS = [
   {
     title: "Establish a personal income framework",
-    text: "Know your actual investment income — and what is income versus a return of capital.",
+    text: "Understand your actual investment income, distinguish income from capital withdrawals, and avoid treating every distribution as sustainable income.",
   },
   {
     title: "Maintain a dedicated liquidity reserve",
-    text: "Cash and liquid assets that cover living expenses without forced selling in a downturn.",
+    text: "Keep sufficient cash or highly liquid assets to cover living expenses, unexpected costs and debt obligations without being forced to sell investments during a market downturn.",
   },
   {
     title: "Build a documented financial track record",
-    text: "Investment statements, dividend records, tax assessments and bank statements, kept current.",
+    text: "Maintain investment statements, dividend records, tax assessments and bank statements. These documents become important when dealing with banks and financial institutions.",
   },
   {
     title: "Review tax-advantaged accounts annually",
-    text: "SRS and CPF decisions that reflect this year's taxable income — not old habits.",
+    text: "SRS and CPF decisions should reflect your current taxable income, retirement needs and liquidity requirements rather than habits formed during your salaried years.",
   },
   {
     title: "Manage debt with greater intention",
-    text: "Decide future borrowing needs before leaving employment, not after.",
+    text: "Do not assume that access to financing will remain unchanged after leaving employment. Consider your future borrowing needs before making major career and property decisions.",
   },
 ];
 

@@ -24,6 +24,19 @@ export type ArticleFrontmatter = {
    */
   authorName?: string;
   /**
+   * Per-article byline override (deliberate exception only, set at
+   * the user's direction). When set, the article template shows
+   * "By <bylineAuthor>" instead of the editorial byline, and the SEO
+   * metadata uses it as the author. Absent on every article except
+   * where the user explicitly asked for an individual byline.
+   */
+  bylineAuthor?: string;
+  /**
+   * Correction/update note shown under the byline when present,
+   * rendered verbatim (exact text as written in frontmatter).
+   */
+  correctionNote?: string;
+  /**
    * SEO <title> override. When absent, the H1 title is used as the
    * page title (existing behaviour for all articles).
    */

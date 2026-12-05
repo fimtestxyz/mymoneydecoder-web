@@ -96,7 +96,7 @@ export function articleMetadata(article: ArticleMeta): Metadata {
       ...(article.updatedAt !== article.publishedAt
         ? { modifiedTime: article.updatedAt }
         : {}),
-      authors: ["MyMoneyDecoder Editorial"],
+      authors: [article.bylineAuthor ?? "MyMoneyDecoder Editorial"],
       tags: article.tags,
       images: isGenerated
         ? [{ url: ogImage, width: 1200, height: 630 }]
@@ -134,11 +134,17 @@ export function articleJsonLd(article: ArticleMeta) {
     headline: article.title,
     description: article.description,
     inLanguage: "en-SG",
-    author: {
-      "@type": "Organization",
-      name: "MyMoneyDecoder Editorial",
-      url: SITE_URL,
-    },
+    author: article.bylineAuthor
+      ? {
+          "@type": "Person",
+          name: article.bylineAuthor,
+          url: `${SITE_URL}/my-story`,
+        }
+      : {
+          "@type": "Organization",
+          name: "MyMoneyDecoder Editorial",
+          url: SITE_URL,
+        },
     publisher: {
       "@type": "Organization",
       name: SITE_NAME,

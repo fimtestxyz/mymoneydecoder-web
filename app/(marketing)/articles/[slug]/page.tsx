@@ -190,12 +190,20 @@ export default async function ArticlePage({
         <p className="mt-5 text-lg leading-relaxed text-slate">
           {article.description}
         </p>
-        {/* Article metadata — displayed author is always the editorial
-            team, never an individual byline. "Updated" appears only
-            when the article has a real substantive update (updatedAt
-            differs from publishedAt); no review date is shown. */}
+        {/* Article metadata — displayed author is the editorial team
+            by default; a per-article `bylineAuthor` in frontmatter
+            overrides it for that article only (deliberate exception,
+            set at the user's direction). "Updated" appears only when
+            the article has a real substantive update (updatedAt
+            differs from publishedAt); no review date is shown. A
+            `correctionNote` in frontmatter, when present, is shown
+            as its own line under the byline. */}
         <p className="mt-5 text-sm text-slate/70">
-          By MyMoneyDecoder Editorial · Editorial oversight: Founder ·
+          {article.bylineAuthor ? (
+            <>By {article.bylineAuthor} ·</>
+          ) : (
+            <>By MyMoneyDecoder Editorial · Editorial oversight: Founder ·</>
+          )}{" "}
           Published{" "}
           <time dateTime={article.publishedAt}>
             {formatDate(article.publishedAt)}
@@ -211,6 +219,11 @@ export default async function ArticlePage({
           {" · "}
           {article.readingTimeMinutes} min read
         </p>
+        {article.correctionNote && (
+          <p className="mt-2 text-sm text-slate/70">
+            {article.correctionNote}
+          </p>
+        )}
       </header>
 
       {/* Share buttons (top) — from the page template, so every

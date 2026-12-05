@@ -98,7 +98,10 @@ and must never label itself AI-generated in a title or description.
   the founder. The displayed author is always "MyMoneyDecoder
   Editorial" with "Editorial oversight: Founder" (frontmatter
   `author` stays `yumi` — it is the editorial owner, not the
-  byline).
+  byline). Per-article exception (user-directed 2026-12-05):
+  frontmatter `bylineAuthor` overrides the displayed author for
+  that article only — currently only
+  financially-independent-without-a-salary ("Yumi").
 - [ ] Dates are real: `publishedAt` is the actual publication
   date. `updatedAt` differs from `publishedAt` only when the
   article received a substantive update — never set a new review
