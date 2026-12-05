@@ -48,6 +48,8 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow: "/api/" },
+      // Deliberate exclusion (see header comment): Bytespider is disallowed.
+      { userAgent: "Bytespider", disallow: "/" },
       ...SOCIAL_CRAWLERS.map((userAgent) => ({
         userAgent,
         allow: ["/", "/api/og"],
