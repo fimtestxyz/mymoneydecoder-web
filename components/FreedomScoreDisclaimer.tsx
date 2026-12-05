@@ -4,23 +4,17 @@ import Link from "next/link";
  * Freedom Score disclaimer — shown on the calculator input page and
  * on the result page.
  *
- * PLACEHOLDER — NOT the spec §16 verbatim text. The §16 "Important
- * Disclaimer" wording was not available to the Phase 3–5 implementer
- * (it is not in this repo and was not included in the handoff), so
- * this box assembles the site's existing disclaimer language
- * (components/Disclaimer.tsx + the calculator's own disclaimer line)
- * as a stand-in. Replace FREEDOM_SCORE_DISCLAIMER_TEXT verbatim with
- * the §16 text as soon as it is supplied, and remove this comment.
- * Do not ship the placeholder as if it were the approved §16 text.
+ * Verbatim text of spec §16 ("Important Disclaimer"), supplied in the
+ * user specification. Do not paraphrase or edit without the user's
+ * word. The "Important Disclaimer:" heading is rendered by the
+ * component below; the four paragraphs here are the §16 body, verbatim,
+ * joined with blank lines.
  */
 export const FREEDOM_SCORE_DISCLAIMER_TEXT =
-  "This calculator provides illustrative estimates for educational purposes only. " +
-  "It does not constitute financial, investment, tax or legal advice, and it is not " +
-  "a recommendation to buy or sell any product. Your Freedom Score describes your " +
-  "position today under the assumptions you entered — it does not guarantee retirement " +
-  "readiness, and different assumptions produce different results. Figures and rules " +
-  "change over time; verify details with the original source before acting on them. " +
-  "Consider speaking to a licensed adviser before making financial decisions.";
+  "The MyMoneyDecoder Freedom Score is an educational assessment designed to help users understand their financial independence progress based on the information and assumptions they provide.\n\n" +
+  "It is not financial advice, investment advice, a recommendation to buy or sell financial products, or a guarantee of future financial outcomes.\n\n" +
+  "Calculations and projections are illustrative and depend on assumptions including investment returns, inflation, expenses, income sustainability and withdrawal rates. Actual outcomes may differ materially.\n\n" +
+  "Users should independently assess their financial circumstances and seek appropriately qualified professional advice where necessary before making significant financial decisions.";
 
 export default function FreedomScoreDisclaimer() {
   return (
@@ -28,10 +22,23 @@ export default function FreedomScoreDisclaimer() {
       aria-label="Important disclaimer"
       className="mt-4 rounded-lg border border-sage border-l-4 border-l-gold bg-sage/50 px-5 py-4"
     >
-      <p className="text-sm leading-relaxed text-slate">
-        <strong className="text-navy">Important Disclaimer:</strong>{" "}
-        {FREEDOM_SCORE_DISCLAIMER_TEXT}
-      </p>
+      <div className="text-sm leading-relaxed text-slate">
+        {FREEDOM_SCORE_DISCLAIMER_TEXT.split("\n\n").map(
+          (paragraph, index) => (
+            <p
+              key={paragraph.slice(0, 24)}
+              className={index === 0 ? "" : "mt-2"}
+            >
+              {index === 0 && (
+                <>
+                  <strong className="text-navy">Important Disclaimer:</strong>{" "}
+                </>
+              )}
+              {paragraph}
+            </p>
+          ),
+        )}
+      </div>
       <p className="mt-2 text-sm leading-relaxed text-slate">
         <Link
           href="/freedom-score-methodology"
