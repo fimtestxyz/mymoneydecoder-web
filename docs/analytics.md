@@ -94,14 +94,14 @@ Notes:
 
 Calculator identity: every calculator event carries `calculator_type` +
 `calculator_version` (`"1.0"` for all five). Types: Freedom `simple`,
-FIRE `comprehensive`, cash planner `cash-allocation`, SRS `srs`,
-hero mini-calculator `hero-mini`. `completion_status` is `"started"` on
+FIRE `comprehensive`, cash planner `cash-allocation`, SRS `srs`.
+`completion_status` is `"started"` on
 `calculator_start`, `"in_progress"` on `calculator_step_complete`,
 `"completed"` on `calculator_complete` / `calculator_result_view`.
 
 | Event | Trigger | Parameters | Where it fires |
 |---|---|---|---|
-| `calculator_view` | Calculator page mount (FIRE, Freedom) / calculator first render (SRS, hero mini) | `calculator_type`, `calculator_version` | `components/FireCalculator.tsx`, `components/FreedomCalculator.tsx`, `components/SrsCalculator.tsx`, `components/HeroMiniCalculator.tsx` |
+| `calculator_view` | Calculator page mount (FIRE, Freedom) / calculator first render (SRS) | `calculator_type`, `calculator_version` | `components/FireCalculator.tsx`, `components/FreedomCalculator.tsx`, `components/SrsCalculator.tsx` |
 | `calculator_start` | Leaving step 1 (FIRE, Freedom) / first edit (cash planner) — once per load | `calculator_type`, `calculator_version`, `completion_status: "started"`; cash planner adds `calculator_id: "cash-allocation"`, `article_slug` | `components/FireCalculator.tsx`, `components/FreedomCalculator.tsx`, `components/CashAllocationPlanner.tsx` |
 | `calculator_step_complete` | Leaving a numbered step, forward **and** back (`step_direction`) | `calculator_type`, `calculator_version`, `step` (number), `step_direction` (`forward` \| `back`), `completion_status: "in_progress"` | `components/FireCalculator.tsx` (`goToStep`), `components/FreedomCalculator.tsx` (`goTo` / `goBack`) |
 | `calculator_complete` | Results reached **and** the result passes the validity gate (finite, score 0–100 where applicable, age null or 18–100); once per run | `calculator_type`, `calculator_version`, `completion_status: "completed"`, `calculator_amount_range`, `*_age_decade` (see §1.4); Freedom adds `freedom_score`; FIRE adds `lifestyle`; cash adds `calculator_id`, `article_slug` | `components/FireCalculator.tsx`, `components/FreedomCalculator.tsx`, `components/CashAllocationPlanner.tsx` |
@@ -118,9 +118,12 @@ Notes:
   steps are tracked (`step_direction: "back"`); "Start again" / "Clear all"
   from results fire nothing (a reset, not a step move) and do not re-fire
   a completion.
-- `hero-mini` (homepage hero calculator) fires `calculator_view` on every
-  homepage load — it is a real calculator view, by design. It has no
-  start/step/complete events.
+- `hero-mini` is GONE. The homepage hero calculator was removed with
+  the Homepage Freedom Score section (2026-12-05): the homepage no
+  longer runs a calculator or fires `calculator_view` on load. The
+  section fires its own events instead — see §1.7. Historical GA4
+  data still contains `hero-mini` `calculator_view` events from
+  before the removal.
 - The SRS calculator fires `calculator_view` only (verified on the SRS
   article). Its start/complete events do not exist yet.
 - `blueprint_*` events are deliberately **not** standardised into
@@ -158,10 +161,31 @@ deploy onward; the replacement buckets above are the continuity mapping.
 
 `cta_id` values in use: `hero-freedom-calculator`,
 `hero-explore-insights`, `freedom-calculator-article`,
-`freedom-blueprint-article`, `build-freedom-plan` (destination
+`freedom-blueprint-article`, `homepage-freedom-score-calculate`
+(destination `/tools/freedom-calculator`, location
+`homepage-freedom-score-section`), `homepage-freedom-score-methodology`
+(destination `/freedom-score-methodology`, location
+`homepage-freedom-score-section`), `build-freedom-plan` (destination
 `/tools/freedom-calculator`, location `freedom-calculator-results` —
 note the destination is the calculator page, not the Blueprint page;
 the button navigates via `router.push("/tools/freedom-blueprint")`).
+
+### 1.7 Homepage Freedom Score section events
+
+The homepage Freedom Score section (2026-12-05) shows an
+ILLUSTRATIVE example (72/100) and computes no personal score, so
+these events carry NO `calculator_type` / `calculator_version` —
+this is not a calculator. Full-calculator starts and completions
+are tracked by the calculator itself
+(`trackFreedomCalculatorStarted` / `trackFreedomCalculatorCompleted`).
+
+| Event | Trigger | Parameters |
+|---|---|---|
+| `freedom_score_section_view` | Section enters the viewport (once per load) | `section: "homepage-freedom-score"` |
+| `cta_click` (`cta_id: homepage-freedom-score-calculate`) | Primary CTA "Calculate My Freedom Score" | `cta_label`, `destination: "/tools/freedom-calculator"`, `location: "homepage-freedom-score-section"` |
+| `cta_click` (`cta_id: homepage-freedom-score-methodology`) | Any methodology link in the section | `cta_label` (the link text), `destination: "/freedom-score-methodology"`, `location: "homepage-freedom-score-section"` |
+| `freedom_number_explorer_used` | First interaction with the Freedom Number explorer (once per load) | `section: "homepage-freedom-score"` |
+| `freedom_number_explorer_change` | An explorer input changed (every change) | `section: "homepage-freedom-score"`, `input: "monthly_expenses" \| "withdrawal_rate"` — the input NAME only, never the typed value or the selected rate (G7) |
 
 ### 1.6 Dormant monetisation events (defined, never fired)
 
@@ -180,7 +204,7 @@ must not be re-added while there is no paid product.
 
 | Old / legacy name (still fires) | New canonical name (fires alongside) | Notes |
 |---|---|---|
-| `calculator_opened` | `calculator_view` | Fired by FIRE + Freedom only. SRS / hero-mini fire `calculator_view` with no legacy twin. |
+| `calculator_opened` | `calculator_view` | Fired by FIRE + Freedom only. SRS fires `calculator_view` with no legacy twin. |
 | `fire_calculator_start` + `calculator_started` | `calculator_start` | FIRE: all three fire at the same moment (leaving step 1). |
 | `freedom_calculator_start` + `calculator_started` | `calculator_start` | Freedom: same pattern. |
 | `step_completed` (`step` only) | `calculator_step_complete` | FIRE + Freedom. Legacy has no `calculator_type` — indistinguishable across calculators if reused. |
