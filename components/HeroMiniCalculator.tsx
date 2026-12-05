@@ -56,9 +56,11 @@ export const HERO_MINI_DEFAULTS = {
 export const HERO_MINI_RANGES = {
   monthlySpending: { min: 2_000, max: 15_000, step: 500 },
   currentAge: { min: 25, max: 54, step: 1 },
-  // Monthly savings has NO maximum on the typed input: the `max` here
-  // is only the range slider's drag range (0–10,000). The typed number
-  // field accepts any value >= min (see `unboundedInput` below).
+  // Monthly savings has NO maximum: the typed input accepts any value
+  // >= min (see `unboundedInput` below), and the range slider's max
+  // extends as the value grows (see `dynamicMax` below). The `max`
+  // here is only the slider's starting drag range (0–10,000) and the
+  // unit by which that range extends.
   monthlySavings: { min: 0, max: 10_000, step: 250 },
 } as const;
 
@@ -139,6 +141,16 @@ export function heroSnapshot(
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
 
+/**
+ * Smallest multiple of `base` strictly greater than `value` (floor
+ * `base` when value < base). Used so a range slider can be dragged
+ * past its initial maximum with no fixed ceiling: when the value
+ * reaches the current max, the range extends by one more `base`,
+ * again and again.
+ */
+const nextMultipleAbove = (value: number, base: number): number =>
+  (Math.floor(value / base) + 1) * base;
+
 function HeroSliderField({
   id,
   label,
@@ -148,6 +160,7 @@ function HeroSliderField({
   step,
   onChange,
   unboundedInput,
+  dynamicMax,
 }: {
   id: string;
   label: string;
@@ -158,11 +171,19 @@ function HeroSliderField({
   onChange: (value: number) => void;
   /**
    * When true, the typed number field has no maximum (only the min
-   * floor applies); the range slider still drags within [min, max]
-   * and sits at its end when the typed value exceeds max.
+   * floor applies).
    */
   unboundedInput?: boolean;
+  /**
+   * When true, the range slider's max is dynamic: the smallest
+   * multiple of `max` strictly greater than the current value, so
+   * dragging to the end extends the range by one more `max` instead
+   * of stopping. At values below `max` the slider still runs
+   * [min, max], unchanged.
+   */
+  dynamicMax?: boolean;
 }) {
+  const sliderMax = dynamicMax ? nextMultipleAbove(value, max) : max;
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
@@ -187,7 +208,7 @@ function HeroSliderField({
         id={id}
         type="range"
         min={min}
-        max={max}
+        max={sliderMax}
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
@@ -328,6 +349,7 @@ export default function HeroMiniCalculator() {
           step={HERO_MINI_RANGES.monthlySavings.step}
           onChange={changeSavings}
           unboundedInput
+          dynamicMax
         />
       </div>
       <p className="mt-4 text-xs leading-relaxed text-slate/80">
