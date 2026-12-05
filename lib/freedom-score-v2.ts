@@ -421,6 +421,8 @@ export interface FreedomScoreV2Result {
     missingInputs: string[];
     /** Lowest-scoring calculable dimension, or null when none is calculable. */
     weakest: DimensionResult | null;
+    /** Highest-scoring calculable dimension, or null when none is calculable. */
+    strongest: DimensionResult | null;
   };
 
   /* Flexibility scenarios */
@@ -1466,6 +1468,12 @@ export function calculateFreedomScoreV2(
           (d.score as number) < (worst.score as number) ? d : worst,
         )
       : null;
+  const strongest =
+    calculable.length > 0
+      ? calculable.reduce((best, d) =>
+          (d.score as number) > (best.score as number) ? d : best,
+        )
+      : null;
 
   const projected = projectedFreedomAgeV2(inputs, {
     accessibleInvestableAssets: accessible,
@@ -1542,6 +1550,7 @@ export function calculateFreedomScoreV2(
       provisionalDimensions: provisionalDimensions.map((d) => d.id),
       missingInputs,
       weakest,
+      strongest,
     },
     flexibility: {
       selectedScenario: inputs.selectedScenario,

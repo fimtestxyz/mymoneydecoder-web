@@ -11,138 +11,46 @@ import Link from "next/link";
 import AnimatedNumber from "@/components/AnimatedNumber";
 import MoneyInput from "@/components/MoneyInput";
 import {
-  calculateFreedom,
-  type FreedomInputs,
-} from "@/lib/freedom-calculator";
+  HERO_MINI_DEFAULTS,
+  HERO_MINI_FIXED,
+  HERO_MINI_RANGES,
+  heroSnapshot,
+  type HeroSnapshot,
+} from "@/lib/hero-freedom-score";
+
+export {
+  HERO_MINI_DEFAULTS,
+  HERO_MINI_FIXED,
+  HERO_MINI_RANGES,
+} from "@/lib/hero-freedom-score";
 
 /**
  * Hero mini-calculator — the Freedom Score example card, made interactive.
  *
  * Visitors edit three inputs (monthly spending, current age, monthly
  * savings) and see an instant Freedom Score / Freedom Number / Freedom
- * Age snapshot, computed with the SAME calculateFreedom engine and the
- * SAME assumptions as the full 6-step wizard — never a simplified side
- * formula — so the preview and the full calculator can never disagree
- * for the same inputs. The monthly spending input is converted to
- * annual (x 12) at the engine boundary, so the engine still receives
- * annual spending exactly as before.
+ * Age snapshot, computed with the SAME calculateFreedomScoreV2 engine
+ * and the SAME assumptions as the full 6-step wizard — never a
+ * simplified side formula — so the preview and the full calculator can
+ * never disagree for the same inputs. The monthly spending input is
+ * converted to annual (x 12) at the engine boundary, so the engine
+ * still receives annual spending exactly as before.
  *
- * First load shows the historic example figures exactly as before
- * (72 / S$1,500,000 / 48, "Example — S$5,000 monthly spending,
- * Traditional FIRE"). NOTE, verified 2026-11-29 by running the real
- * engine: those historic figures are the 25x FIRE-rule illustration,
- * NOT engine output — calculateFreedom on this exact example gives
- * score 36, S$1,513,711, age 53. The card therefore keeps showing the
- * example untouched until a visitor edits any input, at which point it
- * switches to live engine figures ("Your snapshot"). Do not "fix" the
- * example to match the engine without a product decision — the
- * first-load figures are the site's published example.
+ * The hero asks only three inputs, so the rest of the v2 inputs are
+ * documented defaults (see lib/hero-freedom-score.ts): retirement
+ * spending = essential spending = current spending; the S$500,000
+ * invested lump sum is assigned to the ETFs bucket as a display-only
+ * choice; withdrawal rate 4%; real return ≈ 2.91% (6% nominal less 3%
+ * inflation); complete-retirement scenario with S$0 recurring income.
+ * A full-calculator user who splits the three spending figures or
+ * changes the withdrawal rate, return or scenario will get a different
+ * score from the hero by design.
+ *
+ * First load shows the engine's own figures for the example inputs
+ * (19 / S$1,500,000 / 51 at the defaults), computed live on mount —
+ * never a hardcoded score. The historic 25× FIRE-rule illustration
+ * (72 / S$1,500,000 / 48) matched no engine and is not shown anywhere.
  */
-
-// The published example figures (first load, untouched).
-export const HERO_EXAMPLE = {
-  score: 72,
-  freedomNumber: 1_500_000,
-  freedomAge: 48,
-} as const;
-
-// The three editable inputs and their defaults (the FIRE worked example).
-export const HERO_MINI_DEFAULTS = {
-  monthlySpending: 5_000,
-  currentAge: 35,
-  monthlySavings: 3_000,
-} as const;
-
-export const HERO_MINI_RANGES = {
-  // Monthly spending has NO maximum: the typed input accepts any value
-  // >= min (see `unboundedInput` below), and the range slider's max
-  // extends as the value grows (see `dynamicMax` below). The `max`
-  // here is only the slider's starting drag range (2,000–15,000) and
-  // the unit by which that range extends (5,000 at a time, via
-  // `dynamicMaxBase` on the field).
-  monthlySpending: { min: 2_000, max: 15_000, step: 500 },
-  currentAge: { min: 25, max: 54, step: 1 },
-  // Monthly savings has NO maximum: the typed input accepts any value
-  // >= min (see `unboundedInput` below), and the range slider's max
-  // extends as the value grows (see `dynamicMax` below). The `max`
-  // here is only the slider's starting drag range (0–10,000) and the
-  // unit by which that range extends.
-  monthlySavings: { min: 0, max: 10_000, step: 250 },
-} as const;
-
-// Fixed remainder of the hero example (FIRE worked example: S$500,000
-// invested, no property, no debt, no passive income; returns / inflation
-// / longevity as in config/freedom-assumptions.ts). Annual income is
-// derived as spending + savings, so the annual investment is exactly
-// the monthly savings x 12 — the same derivation the wizard uses.
-export const HERO_MINI_FIXED = {
-  targetFreedomAge: 55,
-  annualPassiveIncome: 0,
-  cash: 0,
-  investments: 500_000,
-  cpf: 0,
-  inflation: 0.03,
-  returnBefore: 0.06,
-  returnDuring: 0.05,
-  longevityAge: 90,
-} as const;
-
-/** Build the full engine inputs for a set of hero values. */
-export function heroInputsFor(
-  annualSpending: number,
-  currentAge: number,
-  monthlySavings: number,
-): FreedomInputs {
-  const annualInvestment = monthlySavings * 12;
-  return {
-    currentAge,
-    targetFreedomAge: HERO_MINI_FIXED.targetFreedomAge,
-    annualActiveIncome: annualSpending + annualInvestment,
-    annualPassiveIncome: HERO_MINI_FIXED.annualPassiveIncome,
-    annualCurrentSpending: annualSpending,
-    annualDesiredSpending: annualSpending,
-    essentialMonthlyExpenses: annualSpending / 12,
-    cash: HERO_MINI_FIXED.cash,
-    investments: HERO_MINI_FIXED.investments,
-    cpf: HERO_MINI_FIXED.cpf,
-    primaryResidenceValue: 0,
-    investmentPropertyValue: 0,
-    otherPropertyValue: 0,
-    businessValue: 0,
-    otherAssets: 0,
-    mortgage: 0,
-    otherLoans: 0,
-    creditCardDebt: 0,
-    otherLiabilities: 0,
-    inflation: HERO_MINI_FIXED.inflation,
-    returnBefore: HERO_MINI_FIXED.returnBefore,
-    returnDuring: HERO_MINI_FIXED.returnDuring,
-    longevityAge: HERO_MINI_FIXED.longevityAge,
-    annualInvestment,
-  };
-}
-
-export interface HeroSnapshot {
-  score: number;
-  freedomNumber: number;
-  freedomAge: number | null;
-}
-
-/** Live snapshot for a set of hero values, straight from the engine. */
-export function heroSnapshot(
-  annualSpending: number,
-  currentAge: number,
-  monthlySavings: number,
-): HeroSnapshot {
-  const result = calculateFreedom(
-    heroInputsFor(annualSpending, currentAge, monthlySavings),
-  );
-  return {
-    score: result.score.total,
-    freedomNumber: result.freedomNumber,
-    freedomAge: result.projectedFreedomAge,
-  };
-}
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
@@ -265,8 +173,10 @@ export default function HeroMiniCalculator() {
   // Analytics: a view on mount, a start on the first edit (the
   // existing `touched` flag is the start signal). No step/complete
   // events — this is a live snapshot, not a wizard: there is no
-  // result step to complete, and the numbers shown are the published
-  // example until the visitor edits. No inputs are ever sent.
+  // result step to complete. The figures shown are always the v2
+  // engine's live output for the inputs above — including on first
+  // load, where the inputs are the example defaults. No inputs are
+  // ever sent.
   useEffect(() => {
     trackCalculatorView({
       calculator_type: HERO_MINI_CALCULATOR_TYPE,
@@ -298,15 +208,10 @@ export default function HeroMiniCalculator() {
       ),
     [monthlySpending, age, savings],
   );
-  // Until the visitor edits anything, show the published example —
-  // first load is byte-for-byte the figures the site showed before.
-  const shown: HeroSnapshot = touched
-    ? live
-    : {
-        score: HERO_EXAMPLE.score,
-        freedomNumber: HERO_EXAMPLE.freedomNumber,
-        freedomAge: HERO_EXAMPLE.freedomAge,
-      };
+  // The figures shown are always the v2 engine's live output for the
+  // inputs above — on first load, the engine's figures for the example
+  // defaults (19 / S$1,500,000 / 51). No hardcoded score anywhere.
+  const shown: HeroSnapshot = live;
 
   // No maximum on monthly spending, and no per-keystroke floor either:
   // flooring here corrupts fresh keyboard entry (the first digit below
@@ -341,6 +246,7 @@ export default function HeroMiniCalculator() {
   };
 
   return (
+    <>
     <div className="mt-6 w-full rounded-2xl border border-sage bg-ivory px-6 py-5 text-navy shadow-xl">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
         {touched ? "Freedom Score · Your snapshot" : "Freedom Score · Example"}
@@ -420,7 +326,7 @@ export default function HeroMiniCalculator() {
       <p className="mt-4 text-xs leading-relaxed text-slate/80">
         {touched
           ? "Illustrative — based on your numbers above. The full calculator adds assets, income and assumptions."
-          : "Example — S$5,000 monthly spending, Traditional FIRE."}
+          : "Example — S$5,000 monthly spending, Traditional FIRE. These are the engine's figures for the example inputs above — not a fixed illustration."}
       </p>
       <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <Link
@@ -440,5 +346,73 @@ export default function HeroMiniCalculator() {
         ) : null}
       </div>
     </div>
+
+    {/* How the score is calculated — the same v2 engine as the full
+        calculator, in plain language. Expandable inline; the full
+        methodology page has every formula. */}
+    <details className="mt-4 w-full text-ivory/85">
+      <summary className="cursor-pointer text-sm font-bold text-ivory hover:text-gold">
+        How is your Freedom Score calculated?
+      </summary>
+      <div className="mt-3 space-y-3 text-sm leading-relaxed">
+        <p>
+          Your Freedom Score is one number, 0–100, that describes your
+          financial position today under the assumptions you enter. It is
+          the weighted sum of five dimensions, each scored 0–100:{" "}
+          <strong className="text-ivory">
+            Financial Progress 35%, Passive Income 25%, Resilience 20%,
+            Accumulation 10% and Flexibility 10%.
+          </strong>{" "}
+          A score of 100 means your figures show the indicators of
+          financial independence under your own assumptions — it is never
+          a guarantee that you can safely retire.
+        </p>
+        <p>
+          <strong className="text-ivory">What this mini-calculator uses.</strong>{" "}
+          Your monthly spending, current age and monthly savings — plus
+          fixed example figures: S$500,000 invested, no cash, CPF,
+          property, debt or passive income, a target freedom age of 55
+          and a plan horizon to age 90. It assumes retirement spending
+          and essential spending both equal your current spending, a 4%
+          withdrawal rate, and a real return of about 2.91% a year (6%
+          nominal less 3% inflation). The full calculator lets you enter
+          all of these separately.
+        </p>
+        <p>
+          <strong className="text-ivory">How the three figures relate.</strong>{" "}
+          The <strong className="text-ivory">Freedom Score</strong> is
+          your current progress, 0–100. The{" "}
+          <strong className="text-ivory">Freedom Number</strong> is the
+          investable assets needed for the lifestyle you entered — annual
+          retirement spending ÷ the 4% withdrawal rate (S$60,000 a year
+          ÷ 4% = S$1,500,000 in the example). The{" "}
+          <strong className="text-ivory">Freedom Age</strong> is the
+          estimated age your capital reaches that number, growing at the
+          assumed real return with your annual savings added each year
+          (age 51 in the example). Change any input and all three move
+          with it — the same engine the full calculator runs.
+        </p>
+        <p>
+          <strong className="text-ivory">What 0–100 means.</strong>{" "}
+          0–19 Early Financial Journey, 20–39 Building Financial
+          Foundations, 40–59 Growing Financial Freedom, 60–79 Approaching
+          Financial Independence, 80–99 Financially Strong, 100 Financial
+          Independence Indicators Achieved.
+        </p>
+        <p className="text-xs leading-relaxed text-ivory/70">
+          The Freedom Score is an educational indicator — not a
+          probability of success, not a guarantee of retirement
+          readiness, and not a recommendation. Outcomes depend on your
+          circumstances, returns, inflation, spending and assumptions.{" "}
+          <Link
+            href="/freedom-score-methodology"
+            className="font-medium text-gold underline underline-offset-2 hover:text-ivory"
+          >
+            Read the full methodology
+          </Link>
+        </p>
+      </div>
+    </details>
+    </>
   );
 }

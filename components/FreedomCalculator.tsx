@@ -70,6 +70,7 @@ import {
   FLEXIBILITY_SCENARIO_LABELS,
   validateFreedomScoreV2Inputs,
   type DimensionResult,
+  type DimensionStatus,
   type FlexibilityScenarioId,
   type FreedomScoreV2Inputs,
   type FreedomScoreV2Result,
@@ -89,6 +90,8 @@ import {
 import AnimatedNumber from "@/components/AnimatedNumber";
 import FreedomScoreDisclaimer, {
   FREEDOM_SCORE_DISCLAIMER_TEXT,
+  FREEDOM_SCORE_EDUCATIONAL_NOTE,
+  FreedomScoreEducationalNote,
 } from "@/components/FreedomScoreDisclaimer";
 import MoneyInput, {
   fmtInput,
@@ -645,7 +648,7 @@ function nextStepsFor(
           title: "Strengthen your liquid reserves",
           detail:
             months !== null
-              ? `Your liquid assets cover ${formatMonths(months)} of essential spending; the reference used here is 12 months. Liquid reserves are cash, savings and fixed deposits — not investments or CPF.`
+              ? `Your liquid assets cover ${formatMonths(months)} of essential spending; the reference used here is 12 months. Liquid reserves are cash, savings, fixed deposits and other liquid deposits — not investments or CPF.`
               : "Liquid reserves are measured against essential spending only, so the first figure to pin down is what you must spend each month.",
         };
       }
@@ -673,6 +676,31 @@ function nextStepsFor(
       }
     }
   });
+}
+
+/** The three dimensions that drive the score most, by weighted contribution. */
+function keyFactorsFor(
+  result: FreedomScoreV2Result,
+): {
+  id: DimensionResult["id"];
+  label: string;
+  score: number | null;
+  weight: number;
+  /** score × weight — the points this dimension adds to the total. */
+  points: number;
+  status: DimensionStatus;
+}[] {
+  return [...result.dimensions]
+    .map((d) => ({
+      id: d.id,
+      label: d.label,
+      score: d.score,
+      weight: d.weight,
+      points: (d.score ?? 0) * d.weight,
+      status: d.status,
+    }))
+    .sort((a, b) => b.points - a.points)
+    .slice(0, 3);
 }
 
 export default function FreedomCalculator() {
@@ -1059,6 +1087,53 @@ export default function FreedomCalculator() {
       ? currentYear + (projectedAge - form.currentAge)
       : null;
   const nextSteps = results !== null ? nextStepsFor(results) : [];
+  const keyFactors = results !== null ? keyFactorsFor(results) : [];
+
+  // Sensitivity — recomputed live from the user's own inputs via the
+  // same engine, one assumption changed at a time. Never hardcoded.
+  // A recompute that fails validation (e.g. a real return outside the
+  // engine's −10%…+25% range) yields null for that row, not a crash.
+  const sensitivity = useMemo(() => {
+    if (results === null) return null;
+    const freedomNumbers = WITHDRAWAL_RATE_OPTIONS.map((rate) => {
+      try {
+        const r = calculateFreedomScoreV2({
+          ...engineInputs,
+          withdrawalRate: rate as WithdrawalRate,
+        });
+        return {
+          rate,
+          value: r.freedomNumber.value,
+          current: rate === form.withdrawalRate,
+        };
+      } catch {
+        return { rate, value: null, current: rate === form.withdrawalRate };
+      }
+    });
+    const projectedAges = [-0.01, 0, 0.01].map((delta) => {
+      const realReturnAtDelta = realReturn + delta;
+      try {
+        const r = calculateFreedomScoreV2({
+          ...engineInputs,
+          realReturnBeforeFreedom: realReturnAtDelta,
+        });
+        return {
+          delta,
+          realReturn: realReturnAtDelta,
+          age: r.projectedFreedomAge.age,
+          status: r.projectedFreedomAge.status,
+        };
+      } catch {
+        return {
+          delta,
+          realReturn: realReturnAtDelta,
+          age: null,
+          status: "not-projected" as const,
+        };
+      }
+    });
+    return { freedomNumbers, projectedAges };
+  }, [engineInputs, form.withdrawalRate, realReturn, results]);
   // Net rental is only meaningful when a property actually carries
   // rent or operating expenses; otherwise the engine's 0 is "no
   // rental entered", not "zero rent".
@@ -2362,6 +2437,7 @@ export default function FreedomCalculator() {
           {results !== null && (
             <>
               <FreedomScoreDisclaimer />
+              <FreedomScoreEducationalNote />
 
               {/* A — Overall score */}
               <div className="mt-6 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
@@ -2401,6 +2477,13 @@ export default function FreedomCalculator() {
                     Your biggest opportunity:{" "}
                     <strong>{results.score.weakest.label}</strong> (
                     {Math.round(results.score.weakest.score ?? 0)} / 100)
+                  </p>
+                )}
+                {results.score.strongest !== null && (
+                  <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
+                    Your strongest dimension:{" "}
+                    <strong>{results.score.strongest.label}</strong> (
+                    {Math.round(results.score.strongest.score ?? 0)} / 100)
                   </p>
                 )}
               </div>
@@ -2470,12 +2553,18 @@ export default function FreedomCalculator() {
                                 Biggest opportunity
                               </span>
                             )}
+                          {results.score.strongest !== null &&
+                            d.id === results.score.strongest.id && (
+                              <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald">
+                                Strongest
+                              </span>
+                            )}
                         </span>
                         <span className="text-sm text-slate">
                           {Math.round(d.weight * 100)}% weight ·{" "}
                           {d.score === null
-                            ? "not calculated"
-                            : `${Math.round(d.score)} / 100`}
+                            ? "not calculated · 0 pts"
+                            : `${Math.round(d.score)} / 100 · ${(d.score * d.weight).toFixed(1)} pts`}
                         </span>
                       </div>
                       <div
@@ -2501,6 +2590,14 @@ export default function FreedomCalculator() {
                           How this is calculated
                         </summary>
                         <p className="mt-2">{DIMENSION_FORMULAS[d.id]}</p>
+                        <p className="mt-1">
+                          Weighted contribution:{" "}
+                          {d.score === null
+                            ? "0 points — not calculated yet"
+                            : `${d.score.toFixed(2)} × ${d.weight} = ${(d.score * d.weight).toFixed(1)} points of ${Math.round(d.weight * 100)} maximum`}
+                          . Missing dimensions contribute 0 and their weight
+                          is never redistributed.
+                        </p>
                         {d.id === "financial-progress" && (
                           <p className="mt-1">
                             Accessible investable assets{" "}
@@ -2589,6 +2686,53 @@ export default function FreedomCalculator() {
                     </li>
                   ))}
                 </ul>
+              </div>
+
+              {/* B2 — Three key factors */}
+              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+                <h3 className="font-display text-lg font-bold text-navy">
+                  3 key factors behind your score
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate">
+                  Picked by weighted contribution — each dimension&apos;s
+                  score × its weight, the points it adds to your total of{" "}
+                  {results.score.total}. The three largest contributions,
+                  in order. A provisional dimension contributes 0 points
+                  until its missing inputs are provided.
+                </p>
+                <ol className="mt-4 space-y-3">
+                  {keyFactors.map((f, i) => (
+                    <li
+                      key={f.id}
+                      className="flex flex-wrap items-baseline justify-between gap-2 border-b border-sage/60 pb-3 last:border-0 last:pb-0"
+                    >
+                      <span className="text-sm text-navy">
+                        <strong className="font-display text-base">
+                          {i + 1}. {f.label}
+                        </strong>
+                        {f.status === "provisional" && (
+                          <span className="ml-2 rounded-full bg-gold/20 px-2 py-0.5 text-xs font-bold text-navy">
+                            Provisional
+                          </span>
+                        )}
+                        {f.status === "not-applicable" && (
+                          <span className="ml-2 rounded-full bg-sage/60 px-2 py-0.5 text-xs font-bold text-navy">
+                            Not applicable
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-sm text-slate">
+                        {f.score === null
+                          ? "not calculated"
+                          : `${Math.round(f.score)} / 100`}{" "}
+                        · {Math.round(f.weight * 100)}% weight ·{" "}
+                        <strong className="text-navy">
+                          {f.points.toFixed(1)} pts
+                        </strong>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
               </div>
 
               {/* C — Financial position */}
@@ -2931,7 +3075,11 @@ export default function FreedomCalculator() {
                           .join("; ")
                       : "none"}
                   </li>
-                  <li>Projection runs to age {form.longevityAge}.</li>
+                  <li>
+                    Projection runs from age {form.currentAge} to age{" "}
+                    {Math.min(form.longevityAge - 1, 100)} — it never tests
+                    the longevity age itself.
+                  </li>
                 </ul>
                 <p className="mt-3 text-sm leading-relaxed text-slate">
                   <button
@@ -3150,10 +3298,11 @@ export default function FreedomCalculator() {
                   </li>
                   <li>
                     Projection period: age {form.currentAge} to{" "}
-                    {form.longevityAge}. The projection does not model tax,
-                    changing income streams over time (other than CPF LIFE
-                    commencement and planned property sales), estate
-                    planning, or market volatility.{" "}
+                    {Math.min(form.longevityAge - 1, 100)} (the longevity
+                    age itself is never tested). The projection does not
+                    model tax, changing income streams over time (other
+                    than CPF LIFE commencement and planned property
+                    sales), estate planning, or market volatility.{" "}
                     <Link
                       href="/freedom-score-methodology"
                       className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
@@ -3177,6 +3326,131 @@ export default function FreedomCalculator() {
                     browse the articles
                   </Link>
                   .
+                </p>
+              </div>
+
+              {/* Sensitivity — how the figures move when assumptions change */}
+              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+                <h3 className="font-display text-lg font-bold text-navy">
+                  Sensitivity — how the figures move
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate">
+                  Recomputed live from the figures you entered, with one
+                  assumption changed at a time — the same engine, no
+                  fixed illustrations. A lower withdrawal rate asks for
+                  more capital for the same spending; a higher real return
+                  reaches the Freedom Number sooner.
+                </p>
+                {sensitivity !== null && (
+                  <>
+                    <h4 className="mt-4 font-display text-base font-bold text-navy">
+                      Freedom Number at each withdrawal rate
+                    </h4>
+                    <div className="mt-2 overflow-x-auto">
+                      <table className="w-full min-w-[420px] text-left text-sm">
+                        <thead>
+                          <tr className="border-b border-sage text-slate">
+                            <th scope="col" className="py-2 pr-3 font-bold">
+                              Withdrawal rate
+                            </th>
+                            <th scope="col" className="py-2 font-bold">
+                              Freedom Number
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sensitivity.freedomNumbers.map((row) => (
+                            <tr
+                              key={row.rate}
+                              className={`border-b border-sage/60 last:border-0 ${
+                                row.current
+                                  ? "font-bold text-navy"
+                                  : "text-slate"
+                              }`}
+                            >
+                              <td className="py-2.5 pr-3">
+                                {formatPct(row.rate)}
+                                {row.current && (
+                                  <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald">
+                                    Yours
+                                  </span>
+                                )}
+                              </td>
+                              <td className="py-2.5">
+                                {formatSGDOrDash(row.value)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <h4 className="mt-4 font-display text-base font-bold text-navy">
+                      Projected Freedom Age at different real returns
+                    </h4>
+                    <div className="mt-2 overflow-x-auto">
+                      <table className="w-full min-w-[420px] text-left text-sm">
+                        <thead>
+                          <tr className="border-b border-sage text-slate">
+                            <th scope="col" className="py-2 pr-3 font-bold">
+                              Real return
+                            </th>
+                            <th scope="col" className="py-2 font-bold">
+                              Projected Freedom Age
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sensitivity.projectedAges.map((row) => (
+                            <tr
+                              key={row.delta}
+                              className={`border-b border-sage/60 last:border-0 ${
+                                row.delta === 0
+                                  ? "font-bold text-navy"
+                                  : "text-slate"
+                              }`}
+                            >
+                              <td className="py-2.5 pr-3">
+                                {formatPct(row.realReturn)}
+                                {row.delta === 0 && (
+                                  <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald">
+                                    Yours
+                                  </span>
+                                )}
+                                {row.delta !== 0 && (
+                                  <span className="ml-2 text-xs">
+                                    ({row.delta > 0 ? "+1pp" : "−1pp"})
+                                  </span>
+                                )}
+                              </td>
+                              <td className="py-2.5">
+                                {row.status === "already-covered"
+                                  ? `Already covered — age ${row.age ?? form.currentAge}`
+                                  : row.status === "projected"
+                                    ? `Age ${row.age}`
+                                    : "Not yet projected"}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
+                )}
+                <p className="mt-3 text-sm leading-relaxed text-slate">
+                  To change these assumptions for your own score,{" "}
+                  <button
+                    type="button"
+                    onClick={() => setStep(6)}
+                    className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                  >
+                    edit them in Step 6 →
+                  </button>{" "}
+                  <Link
+                    href="/freedom-score-methodology"
+                    className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                  >
+                    Read the full methodology
+                  </Link>
                 </p>
               </div>
 
@@ -3272,15 +3546,20 @@ export default function FreedomCalculator() {
         )}
       </div>
       {step !== "results" && (
-        <p className="mt-4 text-center text-sm text-slate">
-          {FREEDOM_SCORE_DISCLAIMER_TEXT}{" "}
-          <Link
-            href="/freedom-score-methodology"
-            className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
-          >
-            How we calculate your Freedom Score
-          </Link>
-        </p>
+        <>
+          <p className="mt-4 text-center text-sm text-slate">
+            {FREEDOM_SCORE_DISCLAIMER_TEXT}{" "}
+            <Link
+              href="/freedom-score-methodology"
+              className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+            >
+              How we calculate your Freedom Score
+            </Link>
+          </p>
+          <p className="mt-2 text-center text-sm text-slate">
+            {FREEDOM_SCORE_EDUCATIONAL_NOTE}
+          </p>
+        </>
       )}
     </div>
   );

@@ -50,6 +50,9 @@ Per property:
 
 ```
 propertyEquity   = marketValue − mortgageOutstanding
+                   (when the mortgage is missing, equity = marketValue;
+                    when the market value is missing, equity is null —
+                    even if a mortgage was entered)
 annualNetRental  = (monthlyGrossRent − monthlyOperatingExpenses) × 12
 netSaleProceeds  = salePrice − mortgageOutstanding − transactionCosts
 ```
@@ -57,9 +60,13 @@ netSaleProceeds  = salePrice − mortgageOutstanding − transactionCosts
 Operating expenses = expenses + maintenance + property tax + other
 operating costs. Mortgage payments (principal **and** interest) are **not**
 deducted from rental income: the mortgage is already reflected in
-property equity and in monthly debt payments, so deducting principal again
-would double-count. `netSaleProceeds` is modelled only in the projected
-freedom age, at the planned sale age (see §9).
+property equity, so deducting principal again would double-count. They
+are **not** automatically added to monthly debt payments either — the
+engine never derives `monthlyDebtPayments` from a property's
+`monthlyMortgagePayment`, so the mortgage shows in the debt-obligation
+ratio only when the same amount is re-entered as `monthlyDebtPayments`.
+`netSaleProceeds` is modelled only in the projected freedom age, at the
+planned sale age (see §9).
 
 ## 4. Sustainable passive income
 
@@ -101,6 +108,10 @@ property equity is already net of each mortgage, and the mortgage is not
 also subtracted as a separate liability.
 
 ## 7. The five Freedom Score dimensions (weights 35 / 25 / 20 / 10 / 10)
+
+Each dimension's maximum contribution to the total is its weight × 100
+points: Financial Progress 35, Passive Income 25, Resilience 20,
+Accumulation 10, Flexibility 10.
 
 ```
 financialProgress = MIN(accessibleInvestableAssets / freedomNumber × 100, 100)
@@ -159,7 +170,7 @@ user's own assumptions, not a guarantee.
 
 The spec left the projection method open. Chosen method: year-by-year
 simulation in today's dollars, from the current age to the longevity age
-(capped at 100):
+minus one (capped at 100) — the longevity age itself is never tested:
 
 ```
 portfolio(age+1) = portfolio(age) × (1 + realReturn) + netInvestment(age)
@@ -180,8 +191,9 @@ When the inputs cannot support a credible projection the result is
 `status: "not-projected"`, `age: null`, with a reason — never an invented
 number. That happens when: retirement expenses are missing (no Freedom
 Number), no accessible capital was provided, no real-return assumption
-was provided, or the plan never reaches the number (no positive net
-investment and no sale proceeds). The assumptions used are returned
+was provided, the annual amount invested is not positive and no sale
+proceeds are planned, or the plan never reaches the number by the
+longevity age minus one. The assumptions used are returned
 alongside the result (`projectedFreedomAge.assumptions`) so the UI can
 show them.
 

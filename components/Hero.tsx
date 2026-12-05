@@ -68,7 +68,7 @@ export default function Hero() {
             {/* Freedom Score mini-calculator — the example card, made
                 interactive: three inputs, instant snapshot from the same
                 engine as the full calculator. First load shows the
-                published example figures untouched (72 / S$1.5m / 48). */}
+                engine's figures for the example inputs (19 / S$1.5m / 51). */}
             <HeroMiniCalculator />
           </div>
         </div>

@@ -16,6 +16,24 @@ export const FREEDOM_SCORE_DISCLAIMER_TEXT =
   "Calculations and projections are illustrative and depend on assumptions including investment returns, inflation, expenses, income sustainability and withdrawal rates. Actual outcomes may differ materially.\n\n" +
   "Users should independently assess their financial circumstances and seek appropriately qualified professional advice where necessary before making significant financial decisions.";
 
+/**
+ * Supplementary educational-indicator line. This is NOT part of the
+ * verbatim §16 text above and must never be merged into it: the §16
+ * box stays word-for-word. It states what §16 does not — that the
+ * score is not a probability of success or a guarantee of retirement
+ * readiness, and that outcomes depend on the user's circumstances.
+ */
+export const FREEDOM_SCORE_EDUCATIONAL_NOTE =
+  "The Freedom Score is an educational indicator — not a probability of success, not a guarantee of retirement readiness, and not a recommendation. Outcomes depend on your circumstances, returns, inflation, spending and assumptions.";
+
+export function FreedomScoreEducationalNote() {
+  return (
+    <p className="mt-3 text-sm leading-relaxed text-slate">
+      {FREEDOM_SCORE_EDUCATIONAL_NOTE}
+    </p>
+  );
+}
+
 export default function FreedomScoreDisclaimer() {
   return (
     <aside

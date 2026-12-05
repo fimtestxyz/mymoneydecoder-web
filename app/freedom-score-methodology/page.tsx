@@ -1,5 +1,7 @@
 import Link from "next/link";
-import FreedomScoreDisclaimer from "@/components/FreedomScoreDisclaimer";
+import FreedomScoreDisclaimer, {
+  FreedomScoreEducationalNote,
+} from "@/components/FreedomScoreDisclaimer";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -39,6 +41,7 @@ export default function FreedomScoreMethodologyPage() {
       </p>
       <div className="mt-8">
         <FreedomScoreDisclaimer />
+        <FreedomScoreEducationalNote />
       </div>
 
       <section aria-labelledby="what-it-measures" className="mt-10">
@@ -72,30 +75,52 @@ export default function FreedomScoreMethodologyPage() {
         </h2>
         <p className={p}>
           The overall score is the weighted sum of five dimensions, each
-          scored 0–100:
+          scored 0–100. Each dimension&apos;s maximum contribution to the
+          total is its weight × 100 points:
         </p>
         <ul className={list}>
           <li>
-            <strong className="text-navy">Financial Progress — 35%.</strong>{" "}
+            <strong className="text-navy">
+              Financial Progress — 35%, max 35 points.
+            </strong>{" "}
             Accessible investable assets against your Freedom Number.
+            Provisional when accessible assets or the Freedom Number is
+            missing; 0 and complete when assets are provided as zero.
           </li>
           <li>
-            <strong className="text-navy">Passive Income — 25%.</strong>{" "}
+            <strong className="text-navy">
+              Passive Income — 25%, max 25 points.
+            </strong>{" "}
             How much of your retirement spending sustainable passive
-            income covers.
+            income covers. Provisional when passive income or retirement
+            spending is missing; 0 and complete when passive income is
+            provided as zero.
           </li>
           <li>
-            <strong className="text-navy">Resilience — 20%.</strong> How
-            many months of essential spending your liquid assets cover.
+            <strong className="text-navy">
+              Resilience — 20%, max 20 points.
+            </strong>{" "}
+            How many months of essential spending your liquid assets
+            cover. Provisional when liquid assets or essential spending
+            is missing.
           </li>
           <li>
-            <strong className="text-navy">Accumulation — 10%.</strong> Your
-            savings rate against a 50% reference rate.
+            <strong className="text-navy">
+              Accumulation — 10%, max 10 points.
+            </strong>{" "}
+            Your savings rate against a 50% reference rate (full formula
+            below). Provisional when income or current spending is
+            missing; not applicable — never zero — when annual income is
+            exactly zero.
           </li>
           <li>
-            <strong className="text-navy">Flexibility — 10%.</strong> How
-            much of your retirement spending recurring income covers under
-            your selected way of working.
+            <strong className="text-navy">
+              Flexibility — 10%, max 10 points.
+            </strong>{" "}
+            How much of your retirement spending recurring income covers
+            under your selected way of working. Provisional when passive
+            income, the selected scenario income or retirement spending
+            is missing; 0 and complete when there is no recurring income.
           </li>
         </ul>
         <p className={formula}>
@@ -103,16 +128,32 @@ export default function FreedomScoreMethodologyPage() {
           Income × 0.25 + Resilience × 0.20 + Accumulation × 0.10 +
           Flexibility × 0.10 )
         </p>
+        <h3 className="mt-6 font-display text-lg font-bold text-navy">
+          Accumulation — the full formula
+        </h3>
+        <p className={formula}>
+          Savings rate = ( annual income after tax − annual current
+          expenses ) ÷ annual income after tax. Accumulation = min( max(
+          savings rate, 0 ) ÷ 0.50 × 100, 100 )
+        </p>
+        <p className={p}>
+          A negative savings rate — spending more than after-tax income —
+          is floored at 0 by the max(…, 0), so the dimension scores 0
+          rather than going negative. A 50% savings rate earns the full
+          100 (10 points); a 25% rate earns 50 (5 points). When annual
+          income is exactly zero, accumulation is not applicable rather
+          than zero: it is not scored, and its 10% weight is still not
+          redistributed, so a fully covered retiree&apos;s overall score
+          caps at 90 by design.
+        </p>
         <p className={p}>
           A dimension that cannot be calculated — because an input is
           missing — is labelled provisional, contributes 0 to the total,
           and its weight is never redistributed to the other dimensions.
           The overall score is then flagged provisional: it is a floor
           that can only rise as the missing information is completed.
-          When annual income is exactly zero, the accumulation dimension
-          is not applicable rather than zero — it is not scored, and its
-          10% weight is still not redistributed, so a fully covered
-          retiree&apos;s overall score caps at 90 by design.
+          The one exception to provisional is accumulation at zero
+          income, which is not applicable instead (see above).
         </p>
         <p className={p}>
           Missing is not the same as zero. A blank field means
@@ -165,8 +206,12 @@ export default function FreedomScoreMethodologyPage() {
           (expenses, maintenance, property tax and other operating
           costs), annualised. Mortgage payments are not deducted from
           rental income: the mortgage is already reflected in the
-          property&apos;s equity and in monthly debt payments, so
-          deducting it again would double-count.
+          property&apos;s equity, so deducting it again would
+          double-count. They are not automatically added to monthly debt
+          payments either — the engine never derives monthly debt
+          payments from a property&apos;s mortgage payment, so the
+          mortgage shows in the debt-obligation ratio only if you
+          re-enter the same amount as monthly debt payments.
         </p>
         <p className={formula}>
           Passive Income dimension = min( lifestyle coverage × 100, 100
@@ -204,6 +249,11 @@ export default function FreedomScoreMethodologyPage() {
         </h2>
         <p className={formula}>
           Property equity = market value − mortgage outstanding
+        </p>
+        <p className={p}>
+          When the mortgage is missing, equity is the market value
+          alone; when the market value is missing, equity is not
+          calculated at all — even if a mortgage was entered.
         </p>
         <p className={p}>
           Owner-occupied equity is excluded from accessible capital: you
@@ -255,11 +305,12 @@ export default function FreedomScoreMethodologyPage() {
         </p>
         <p className={p}>
           The reference is 12 months of essential spending. Only liquid
-          assets count — cash, savings and fixed deposits — never stocks
-          or CPF. Monthly debt payments are compared separately with
-          monthly recurring household income (after-tax income plus
-          sustainable passive income, divided by 12) as a debt-obligation
-          indicator; it is shown alongside resilience, not scored.
+          assets count — cash, savings, fixed deposits and other liquid
+          deposits — never stocks or CPF. Monthly debt payments are
+          compared separately with monthly recurring household income
+          (after-tax income plus sustainable passive income, divided by
+          12) as a debt-obligation indicator; it is shown alongside
+          resilience, not scored.
         </p>
       </section>
 
@@ -287,9 +338,53 @@ export default function FreedomScoreMethodologyPage() {
         </p>
       </section>
 
+      <section aria-labelledby="projected-freedom-age">
+        <h2 id="projected-freedom-age" className={h2}>
+          10. Projected Freedom Age — the method
+        </h2>
+        <p className={formula}>
+          Portfolio(age + 1) = portfolio(age) × (1 + real return) +
+          annual amount invested(age), starting from accessible
+          investable assets at your current age
+        </p>
+        <p className={p}>
+          The projection is a year-by-year simulation in today&apos;s
+          dollars, from your current age to the longevity age minus one
+          (capped at 100) — the longevity age itself is never tested.
+          Each year, your accessible capital grows at the assumed real
+          return and your annual amount invested is added: after-tax
+          income plus sustainable passive income, plus the CPF LIFE
+          annual payout from its commencement age only, minus current
+          spending (or retirement spending when current spending was
+          not provided). The annual amount invested is held constant in
+          real terms — it does not grow with salary — and the portfolio
+          is floored at zero each year. The first age at which the
+          portfolio reaches the Freedom Number is the projected Freedom
+          Age. The Freedom Number here is the fixed multiple from
+          section 7 — it does not shrink with age.
+        </p>
+        <p className={p}>
+          A planned property sale adds its net sale proceeds at the
+          planned age, and that property stops earning rent from that
+          age, because it has been sold. If your accessible capital
+          already covers the Freedom Number today, the projected age is
+          your current age (&ldquo;already covered&rdquo;).
+        </p>
+        <p className={p}>
+          When the inputs cannot support a credible projection, the
+          result is &ldquo;not yet projected&rdquo; rather than an
+          invented number. That happens when retirement expenses are
+          missing (so there is no Freedom Number), accessible capital
+          was not provided, no real-return assumption was provided, the
+          annual amount invested is not positive and no sale proceeds
+          are planned, or the number is never reached by the longevity
+          age minus one.
+        </p>
+      </section>
+
       <section aria-labelledby="limitations">
         <h2 id="limitations" className={h2}>
-          10. Limitations — what the score does not do
+          11. Limitations — what the score does not do
         </h2>
         <ul className={list}>
           <li>
@@ -321,15 +416,17 @@ export default function FreedomScoreMethodologyPage() {
             The projected Freedom Age is &ldquo;not yet projected&rdquo;
             rather than invented when the inputs cannot support a
             credible projection — for example when retirement expenses,
-            starting capital or a real-return assumption are missing, or
-            when the number is never reached by the longevity age.
+            starting capital or a real-return assumption are missing,
+            when nothing is being invested each year and no property
+            sale is planned, or when the number is never reached by the
+            longevity age minus one.
           </li>
         </ul>
       </section>
 
       <section aria-labelledby="withdrawal-rate">
         <h2 id="withdrawal-rate" className={h2}>
-          11. Withdrawal-rate assumptions
+          12. Withdrawal-rate assumptions
         </h2>
         <p className={p}>
           The withdrawal rate answers: what share of your capital could
@@ -338,8 +435,11 @@ export default function FreedomScoreMethodologyPage() {
           2.5%, 40 times. A lower rate is a more cautious assumption — it
           asks for more capital for the same spending — and a higher rate
           asks for less. The rate you choose is shown on your results
-          page alongside the number it produced, and you can change it to
-          see how the number moves. The rate is your assumption, not a
+          page alongside the number it produced, and the results page
+          shows the Freedom Number at all four rates so you can see how
+          the number moves. To change the rate for your own score, edit
+          it in Step 6 of the calculator — there is no live control on
+          the results page itself. The rate is your assumption, not a
           fact about markets.
         </p>
         <p className={p}>
@@ -353,7 +453,7 @@ export default function FreedomScoreMethodologyPage() {
 
       <section aria-labelledby="not-a-guarantee">
         <h2 id="not-a-guarantee" className={h2}>
-          12. Why the score is not a guarantee of retirement readiness
+          13. Why the score is not a guarantee of retirement readiness
         </h2>
         <p className={p}>
           A score describes a position under your own assumptions. It
