@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ArticleHeroImage from "./ArticleHeroImage";
+import TrackedCtaLink from "./TrackedCtaLink";
 import type { ArticleMeta } from "@/lib/mdx";
 
 function formatDate(isoDate: string): string {
@@ -39,6 +40,16 @@ export default function ArticleCard({ article }: { article: ArticleMeta }) {
           {" · "}
           {article.readingTimeMinutes} min read
         </p>
+        <TrackedCtaLink
+          href={`/articles/${article.slug}`}
+          ctaId={`featured-article-${article.slug}`}
+          ctaLabel={article.title}
+          location="homepage-featured-insights"
+          ariaLabel={`Read Article: ${article.title}`}
+          className="mt-4 text-sm font-semibold text-emerald hover:text-navy"
+        >
+          Read Article →
+        </TrackedCtaLink>
       </div>
     </article>
   );

@@ -78,51 +78,97 @@ export const PILLARS: Pillar[] = [
 
 export const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Tools", href: "/tools" },
-  { label: "My Story", href: "/my-story" },
-  { label: "Resources", href: "/articles" },
+  { label: "Wealth Pillars", href: "/pillars" },
+  { label: "Tools & Calculators", href: "/tools" },
+  { label: "Insights", href: "/articles" },
+  { label: "About", href: "/about" },
 ] as const;
+
+/**
+ * Value proposition — the three outcomes on the homepage (§2):
+ * UNDERSTAND / OPTIMISE / DESIGN. One-line descriptions drafted from
+ * the site's approved copy (hero subheadline, Audience section);
+ * the V2 spec's verbatim one-liners were not in the handoff, so Anna
+ * should confirm or replace these.
+ */
+export interface ValueProposition {
+  title: string;
+  description: string;
+}
+
+export const VALUE_PROPOSITIONS: ValueProposition[] = [
+  {
+    title: "UNDERSTAND",
+    description:
+      "Know where you stand today — your numbers, your Freedom Score and your Freedom Number.",
+  },
+  {
+    title: "OPTIMISE",
+    description:
+      "Make smarter wealth decisions with the numbers in front of you, not guesswork.",
+  },
+  {
+    title: "DESIGN",
+    description:
+      "Design the life your money is meant to support — and the plan that gets you there.",
+  },
+];
 
 export interface Tool {
   title: string;
   description: string;
   href: string;
+  /** Homepage grouping objective: what this tool helps the visitor do. */
+  objective: "Know where you stand" | "Plan your path to freedom" | "Turn insight into a plan";
 }
 
 /**
  * Live calculators, shown on the homepage Tools section and the /tools
  * page. Each links to its page on this site (app/tools/*) — the five
  * Next.js tools live today, in display order. Descriptions are the
- * approved one-line summaries for each tool.
+ * approved one-line summaries for each tool. The `objective` groups
+ * the five by what they help the visitor do on the homepage.
  */
 export const TOOLS: Tool[] = [
   {
     title: "Freedom Calculator",
     description: "Your Freedom Score, Number and Age.",
     href: "/tools/freedom-calculator",
+    objective: "Know where you stand",
   },
   {
     title: "FIRE & Freedom Planner",
     description: "Compare six paths to financial independence.",
     href: "/tools/fire",
+    objective: "Plan your path to freedom",
   },
   {
     title: "Net Worth Decoder",
     description: "See your total, investable and liquid wealth.",
     href: "/tools/net-worth",
+    objective: "Know where you stand",
   },
   {
     title: "Passive Income Calculator",
     description: "See if your investments can cover your income needs.",
     href: "/tools/passive-income",
+    objective: "Plan your path to freedom",
   },
   {
     title: "Freedom Blueprint",
     description:
       "An 8-step questionnaire that turns your Freedom Score into a plan, with a full review of your inputs and assumptions. Free, illustrative and educational. Not financial advice.",
     href: "/tools/freedom-blueprint",
+    objective: "Turn insight into a plan",
   },
 ];
+
+/** Homepage display order of the tool-objective groups. */
+export const TOOL_OBJECTIVES = [
+  "Know where you stand",
+  "Plan your path to freedom",
+  "Turn insight into a plan",
+] as const;
 
 export const FOOTER_COLUMNS = [
   {

@@ -1,11 +1,10 @@
 import Hero from "@/components/Hero";
-import FreedomScoreSection from "@/components/FreedomScoreSection";
-import Audience from "@/components/Audience";
-import Journey from "@/components/Journey";
+import ValueProposition from "@/components/ValueProposition";
 import Pillars from "@/components/Pillars";
+import FreedomScoreSection from "@/components/FreedomScoreSection";
+import QuickFreedomEstimate from "@/components/QuickFreedomEstimate";
 import Tools from "@/components/Tools";
 import FeaturedArticles from "@/components/FeaturedArticles";
-import ShareFreedom from "@/components/ShareFreedom";
 import Founder from "@/components/Founder";
 import Newsletter from "@/components/Newsletter";
 import { SHOW_NEWSLETTER_ON_HOMEPAGE } from "@/config/site";
@@ -13,29 +12,34 @@ import { organisationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
 import { SITE_DESCRIPTION } from "@/content/site";
 
 export const metadata = pageMetadata({
-  title: "Decode Money. Design Freedom.",
+  title: "MyMoneyDecoder Singapore | Wealth Intelligence & Financial Freedom",
   description: SITE_DESCRIPTION,
   path: "/",
   ogImage: "/og/home.png",
 });
 
 /**
- * Homepage — 10 sections in order:
- * Hero / Freedom Score / Who This Is For / The Freedom Journey /
- * The Six Pillars / Tools & Calculators / Featured Wealth
- * Intelligence / Share the Freedom / Meet the Founder / Newsletter /
- * Footer (the footer is rendered by the root layout). The former
- * Platform (Ecosystem) section was merged into Tools & Calculators
- * in the 2026-12-04 homepage cleanup — the five live tools live
- * there now, each once, with the roadmap as a single line. Share the
- * Freedom sits after the content/insights step (FeaturedArticles)
- * and before the closing trust + final-CTA zone (Founder +
- * Newsletter).
- * The Freedom Score section sits immediately after the hero. It
- * shows an ILLUSTRATIVE example score of 72/100 and computes no
- * personal score — the hero carries no calculator (see
- * components/Hero.tsx). The full calculator remains the sole source
- * of a personalised Freedom Score.
+ * Homepage — 9 sections in order (V2 redesign):
+ * Hero / Value Proposition / The Six Pillars / Freedom Score
+ * Introduction / Quick Freedom Estimate / Tools & Calculators /
+ * Featured Wealth Intelligence / Meet the Founder / Newsletter /
+ * Footer (the footer is rendered by the root layout).
+ *
+ * Removed from the homepage in V2 (components kept in the repo,
+ * unused): Journey (The Freedom Journey) and ShareFreedom (Share
+ * the Freedom) — neither is in the V2 spec, and their content is
+ * covered by the pillars, tools and founder sections. Audience
+ * (Who This Is For) was reworked into ValueProposition.
+ *
+ * The Freedom Score section sits AFTER the six-pillar framework
+ * and is an INTRODUCTION (dimensions, three outputs, provisional
+ * vs definitive, assumptions, what it does not mean) — not a
+ * results preview. It shows an ILLUSTRATIVE example score of
+ * 72/100 and computes no personal score. The mini-calculator
+ * returns in its own section below it
+ * (components/QuickFreedomEstimate) and computes nothing until
+ * the visitor asks for it. The full calculator remains the sole
+ * source of a personalised, definitive Freedom Score.
  * The Newsletter section shows only when SHOW_NEWSLETTER_ON_HOMEPAGE
  * is true (config/site.ts).
  */
@@ -55,13 +59,12 @@ export default function HomePage() {
         }}
       />
       <Hero />
-      <FreedomScoreSection />
-      <Audience />
-      <Journey />
+      <ValueProposition />
       <Pillars />
+      <FreedomScoreSection />
+      <QuickFreedomEstimate />
       <Tools />
       <FeaturedArticles />
-      <ShareFreedom />
       <Founder />
       {SHOW_NEWSLETTER_ON_HOMEPAGE && <Newsletter source="homepage" />}
     </>

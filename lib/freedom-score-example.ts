@@ -32,8 +32,10 @@
  *   ≈4.8 years, i.e. age ≈50. The section footnotes these
  *   assumptions next to the figure.
  *
- * Dimension names are the spec's display names; they map to the
- * methodology's Resilience / Accumulation / Flexibility dimensions.
+ * Dimension names are the methodology's names
+ * (/freedom-score-methodology §2: Financial Progress, Passive Income,
+ * Resilience, Accumulation, Flexibility), so the homepage, the
+ * example module and the methodology page all say the same thing.
  * Explanations are shortened from /freedom-score-methodology §2.
  */
 
@@ -66,7 +68,7 @@ export const FREEDOM_SCORE_EXAMPLE_DIMENSIONS: FreedomScoreExampleDimension[] = 
   },
   {
     id: "financial-resilience",
-    name: "Financial Resilience",
+    name: "Resilience",
     weight: 0.2,
     score: 70,
     explanation:
@@ -74,14 +76,14 @@ export const FREEDOM_SCORE_EXAMPLE_DIMENSIONS: FreedomScoreExampleDimension[] = 
   },
   {
     id: "wealth-accumulation",
-    name: "Wealth Accumulation",
+    name: "Accumulation",
     weight: 0.1,
     score: 80,
     explanation: "Savings rate against a 50% reference rate.",
   },
   {
     id: "lifestyle-flexibility",
-    name: "Lifestyle Flexibility",
+    name: "Flexibility",
     weight: 0.1,
     score: 70,
     explanation:
@@ -134,7 +136,7 @@ export const FREEDOM_SCORE_EXAMPLE = {
  * instructions to the visitor.
  */
 export const FREEDOM_SCORE_EXAMPLE_NEXT_STEPS: string[] = [
-  "A person in this position might look at whether their emergency reserves cover 12 months of essential spending — the Financial Resilience dimension.",
+  "A person in this position might look at whether their emergency reserves cover 12 months of essential spending — the Resilience dimension.",
   "They might explore what additional sustainable passive income would do to the 60% coverage figure — the Passive Income dimension.",
   "To see a definitive score, the full calculator asks for the actual assets, income and assumptions behind these illustrative figures.",
 ];
