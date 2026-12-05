@@ -1,5 +1,6 @@
 import FreedomCalculator from "@/components/FreedomCalculator";
 import Disclaimer from "@/components/Disclaimer";
+import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -24,7 +25,13 @@ export default function FreedomCalculatorPage() {
       </p>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate">
         These are illustrative estimates for education, not a plan and not
-        advice. Change any assumption and the results change with it.
+        advice. Change any assumption and the results change with it.{" "}
+        <Link
+          href="/freedom-score-methodology"
+          className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+        >
+          How we calculate your Freedom Score
+        </Link>
       </p>
       <div className="mt-10">
         <FreedomCalculator />

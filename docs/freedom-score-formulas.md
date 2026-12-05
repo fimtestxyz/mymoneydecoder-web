@@ -201,7 +201,56 @@ and ≤ 100), withdrawal rates outside 2.5/3/3.5/4%, real returns outside
 current age, unknown scenario ids. Missing optional fields (`null`) are
 not validation errors.
 
-## 11. Limitations (what the engine does not do)
+## 12. UI notes (Phase 3 — wizard, results, methodology page)
+
+- **Real return.** The wizard collects a nominal return and an
+  inflation assumption (the pair users recognise) and converts before
+  calling the engine: `realReturn = (1 + nominal) / (1 + inflation) − 1`.
+  The converted real return is shown live on Step 6 and on the results
+  page, and the conversion is documented on
+  `/freedom-score-methodology`.
+- **Rental income** comes from the property step only (net rental =
+  gross rent − operating expenses). There is no separate rental field
+  on the income step, so rent is never double-counted.
+- **Current spending** keeps the v1 illustrative starting value
+  (S$8,000 a month, editable) so the spending step shows a figure to
+  react to. All other money fields start empty (not provided).
+  Retirement and essential spending start empty, with a "Use current
+  spending" quick-fill.
+- **Spouse recurring income** (Step 2) is household context only; it
+  does not enter the score. Step 6's "Fill in typical values" offers
+  it as the starting value for the career-break and complete-retirement
+  scenario incomes (empty fields only).
+- **Scenario defaults.** "Fill in typical values" fills empty scenario
+  fields only: full-time and self-employment from annual income,
+  part-time at half of it, career break and complete retirement from
+  spouse income (or S$0). Every figure stays editable.
+- **Missing-input labels.** The engine's missing-input strings are
+  shown to the user through a human-readable mapping in
+  `components/FreedomCalculator.tsx` (`humanizeMissing`); the raw
+  engine strings are never shown on screen.
+- **Example figures.** Step 1's "Fill in example figures" (and
+  `?demo=scenario-c`) loads the engine's Scenario C inputs, which
+  score 94 (Financially Strong) with a projected Freedom Age of 51.
+  They are labelled as example figures everywhere they appear.
+- **Analytics.** Event names are unchanged from v1
+  (`freedom_calculator_start`, `step_completed`,
+  `freedom_score_generated`); `calculator_version` is now "2.0" so v2
+  completions are distinguishable from the v1 methodology in GA4. No
+  exact financial amounts are sent — only the bucketed params the
+  existing `trackFreedomCalculatorCompleted` already sends. A missing
+  Freedom Number never counts as a completion (the success-only gate
+  drops it).
+- **Blueprint carry-forward.** The v2 wizard maps onto the v1 payload
+  shape with documented lossy steps (listed in the component): the
+  7-way listed-investment split is summed back into one lump, CPF
+  OA/SA/RA/MA are summed into the lump, property values map by type,
+  mortgages are summed, and monthly debt payments do not carry.
+  `freeResults.freedomNumber` is 0 when the Freedom Number was not
+  calculable; the Blueprint only displays the score and projected age
+  from it.
+
+## 13. Limitations (what the engine does not do)
 
 - It does not model tax, changing income streams over time (other than
   CPF LIFE commencement and planned property sales), estate planning, or

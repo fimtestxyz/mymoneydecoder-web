@@ -1,24 +1,82 @@
 "use client";
 
+/**
+ * Freedom Calculator — v2 (Freedom Score v2).
+ *
+ * Six-step wizard + results, driven by the v2 engine
+ * (lib/freedom-score-v2.ts). The v1 engine (lib/freedom-calculator.ts)
+ * is untouched and no longer used by this component; its tests still
+ * pass as a regression check.
+ *
+ * Missing vs zero: every optional money field is `number | null` in
+ * form state. An empty field is null (not provided) and is NEVER
+ * auto-zeroed — the engine marks the dimensions that need it as
+ * provisional instead. The only fields with illustrative starting
+ * values are the required ones (ages, withdrawal rate, nominal return,
+ * inflation, longevity) and current spending, which keeps the v1
+ * starting value (S$8,000 a month, editable) so the spending step
+ * shows a figure to react to. Retirement and essential spending start
+ * empty, with a "Use current spending" quick-fill.
+ *
+ * Real return: the wizard collects a NOMINAL return and an INFLATION
+ * assumption (the pair users recognise) and converts to the real
+ * return the engine needs before calling it:
+ *   realReturn = (1 + nominalReturn) / (1 + inflation) - 1
+ * The conversion is shown live on Step 6 and documented on the
+ * methodology page (/freedom-score-methodology).
+ *
+ * Rental income comes from the property step (net rental = gross rent
+ * minus operating expenses, per the engine) — there is no separate
+ * rental field on the income step, so rent is never double-counted.
+ *
+ * Spouse recurring income (Step 2) is household context only: it does
+ * not enter the score directly. It is offered as the starting value
+ * for the "complete retirement" and "career break" scenario incomes
+ * via Step 6's "Fill in typical values" button.
+ *
+ * Analytics: the existing freedom-calculator event names are kept
+ * (freedom_calculator_start / step_completed /
+ * freedom_score_generated), with bucketed params only — no exact
+ * financial amounts are ever sent. calculator_version is now "2.0"
+ * (see lib/analytics.ts) so v2 completions are distinguishable from
+ * the v1 methodology in GA4.
+ *
+ * Demo figures: Step 1 offers "Fill in example figures", which loads
+ * the engine's Scenario C (affluent investor) inputs and jumps to the
+ * results. The same figures load automatically with
+ * ?demo=scenario-c (used by the headless checks). They are labelled
+ * as example figures everywhere they appear.
+ */
+
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AGE_LIMITS,
   ASSUMPTION_LIMITS,
   COUNTRIES,
+  DEFAULT_WITHDRAWAL_RATE,
   EMPLOYMENT_STATUSES,
   EXPENSE_CATEGORIES,
   FREEDOM_DEFAULTS,
+  FLEXIBILITY_SCENARIOS,
   LONGEVITY_LIMITS,
   MARITAL_STATUSES,
-  PROJECTION_HORIZON_AGE,
+  WITHDRAWAL_RATE_OPTIONS,
 } from "@/config/freedom-assumptions";
 import {
-  calculateFreedom,
-  projectPortfolio,
-  type FreedomInputs,
-} from "@/lib/freedom-calculator";
+  calculateFreedomScoreV2,
+  FLEXIBILITY_SCENARIO_LABELS,
+  validateFreedomScoreV2Inputs,
+  type DimensionResult,
+  type FlexibilityScenarioId,
+  type FreedomScoreV2Inputs,
+  type FreedomScoreV2Result,
+  type PropertyInput,
+  type PropertyType,
+  type WithdrawalRate,
+} from "@/lib/freedom-score-v2";
 import {
   isValidFreedomResult,
   trackFreedomCalculatorCompleted,
@@ -29,8 +87,13 @@ import {
   trackFreedomStepCompleted,
 } from "@/lib/analytics";
 import AnimatedNumber from "@/components/AnimatedNumber";
-import FreedomChart from "@/components/FreedomChart";
-import MoneyInput from "@/components/MoneyInput";
+import FreedomScoreDisclaimer, {
+  FREEDOM_SCORE_DISCLAIMER_TEXT,
+} from "@/components/FreedomScoreDisclaimer";
+import MoneyInput, {
+  fmtInput,
+  parseDisplay,
+} from "@/components/MoneyInput";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -46,10 +109,15 @@ import {
   writeStorage,
 } from "@/lib/blueprint-questionnaire/storage";
 
-const DISCLAIMER =
-  "This calculator provides illustrative estimates for educational purposes only. It does not constitute financial, investment, tax or legal advice.";
+function formatSGD(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value))
+    return "Not provided";
+  return `S$${Math.round(value).toLocaleString("en-SG")}`;
+}
 
-function formatSGD(value: number): string {
+function formatSGDOrDash(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value))
+    return "—";
   return `S$${Math.round(value).toLocaleString("en-SG")}`;
 }
 
@@ -58,8 +126,24 @@ function formatPct(value: number): string {
   return `${pct.toFixed(pct % 1 === 0 ? 0 : 1)}%`;
 }
 
-function formatAge(age: number | null): string {
-  return age === null ? "Not reached by 100" : `Age ${age}`;
+function formatCoverage(ratio: number | null | undefined): string {
+  if (ratio === null || ratio === undefined || !Number.isFinite(ratio))
+    return "—";
+  return `${Math.round(ratio * 100)}%`;
+}
+
+function formatMonths(months: number | null | undefined): string {
+  if (months === null || months === undefined || !Number.isFinite(months))
+    return "—";
+  return `${months.toFixed(1)} months`;
+}
+
+/** Real (inflation-adjusted) return from a nominal return + inflation. */
+export function realReturnFromNominal(
+  nominalReturn: number,
+  inflation: number,
+): number {
+  return (1 + nominalReturn) / (1 + inflation) - 1;
 }
 
 type Step = 1 | 2 | 3 | 4 | 5 | 6 | "results";
@@ -79,35 +163,132 @@ const labelClass = "font-display text-base font-bold text-navy";
 const hintClass = "mt-1 text-sm text-slate";
 const sectionClass = "mt-6 space-y-8";
 
-function MoneyField({
+/**
+ * Nullable money field — an empty display means "not provided"
+ * (null), never 0. Uncontrolled input with thousands separators and
+ * a per-field clear (×), following the MoneyInput pattern (caret-safe
+ * reformatting, re-sync when the prop value changes elsewhere, e.g.
+ * a period toggle, example figures, or Clear all).
+ */
+function NullableMoneyField({
   id,
   label,
   value,
   onChange,
   hint,
+  optional = true,
 }: {
   id: string;
   label: string;
-  value: number;
-  onChange: (value: number) => void;
+  value: number | null;
+  onChange: (value: number | null) => void;
   hint?: string;
+  optional?: boolean;
 }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [text, setText] = useState(() =>
+    value === null ? "" : fmtInput(value),
+  );
+
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    const parsed =
+      input.value.trim() === "" ? null : parseDisplay(input.value);
+    const same =
+      parsed === null
+        ? value === null
+        : value !== null && Math.abs(parsed - value) < 1e-9;
+    if (!same) {
+      const formatted = value === null ? "" : fmtInput(value);
+      input.value = formatted;
+      setText(formatted);
+    }
+  }, [value]);
+
+  function handleChange(e: ChangeEvent<HTMLInputElement>) {
+    const input = e.target;
+    const raw = input.value;
+    const caret = input.selectionStart ?? raw.length;
+    const clean = raw.replace(/[^0-9.\-]/g, "");
+    const formatted = fmtInput(clean);
+    if (formatted !== raw) {
+      const before = raw.slice(0, caret).replace(/[^0-9.\-]/g, "");
+      let pos = 0;
+      let seen = 0;
+      while (pos < formatted.length && seen < before.length) {
+        if (formatted[pos] !== ",") seen++;
+        pos++;
+      }
+      input.value = formatted;
+      try {
+        input.setSelectionRange(pos, pos);
+      } catch {
+        /* selection APIs are best-effort */
+      }
+    }
+    setText(formatted);
+    if (formatted.trim() === "") {
+      onChange(null);
+      return;
+    }
+    onChange(Math.max(0, parseDisplay(formatted)));
+  }
+
+  function handleBlur() {
+    const input = inputRef.current;
+    if (!input) return;
+    const formatted = fmtInput(input.value.replace(/[^0-9.\-]/g, ""));
+    if (formatted !== input.value) input.value = formatted;
+    setText(formatted);
+  }
+
+  function handleClear() {
+    const input = inputRef.current;
+    if (input) input.value = "";
+    setText("");
+    onChange(null);
+    input?.focus();
+  }
+
   return (
     <div>
       <label htmlFor={id} className={labelClass}>
-        {label}
+        {label}{" "}
+        <span className="font-normal text-slate">
+          {optional ? "(optional)" : "(required)"}
+        </span>
       </label>
       {hint ? <p className={hintClass}>{hint}</p> : null}
-      <div className="mt-3 flex items-center gap-2">
+      <div className="relative mt-3 flex items-center gap-2">
         <span aria-hidden="true" className="text-lg font-bold text-navy">
           S$
         </span>
-        <MoneyInput
-          id={id}
-          value={value}
-          onChange={onChange}
-          ariaLabel={label}
-        />
+        <div className="relative flex-1">
+          <input
+            ref={inputRef}
+            id={id}
+            type="text"
+            inputMode="decimal"
+            defaultValue={value === null ? "" : fmtInput(value)}
+            placeholder="Leave blank if not applicable"
+            onChange={handleChange}
+            onBlur={handleBlur}
+            aria-label={label}
+            className={`${inputClass} pr-11`}
+          />
+          {text !== "" && (
+            <button
+              type="button"
+              onClick={handleClear}
+              aria-label={`Clear ${label}`}
+              title="Clear this value"
+              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-sage/70 text-lg leading-none text-slate hover:bg-sage hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            >
+              ×
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -158,130 +339,375 @@ function SliderField({
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Form state                                                          */
+/* ------------------------------------------------------------------ */
+
+interface PropertyForm {
+  id: number;
+  type: PropertyType;
+  marketValue: number | null;
+  mortgageOutstanding: number | null;
+  monthlyMortgagePayment: number | null;
+  monthlyGrossRent: number | null;
+  monthlyOperatingExpenses: number | null;
+  saleEnabled: boolean;
+  salePrice: number | null;
+  transactionCosts: number | null;
+  plannedAge: number | null;
+}
+
+interface FormState {
+  // Step 2 — Personal (ages are required; the rest is context)
+  currentAge: number;
+  targetFreedomAge: number;
+  longevityAge: number;
+  country: string;
+  maritalStatus: string;
+  dependants: number;
+  employmentStatus: string;
+  spouseRecurringIncomeAnnual: number | null;
+  // Step 3 — Income (annual)
+  annualIncomeAfterTax: number | null;
+  bankInterest: number | null;
+  bondInterest: number | null;
+  sustainableDividends: number | null;
+  sustainableReitDistributions: number | null;
+  otherRecurringPassiveIncome: number | null;
+  grossDistributions: number | null;
+  returnOfCapital: number | null;
+  incomePeriod: "monthly" | "annual";
+  // Step 4 — Expenses (annual; current spending via monthly slider or categories)
+  annualRetirementExpenses: number | null;
+  annualEssentialExpenses: number | null;
+  expenseMode: "known" | "estimate";
+  knownMonthly: number;
+  categories: Record<string, number>;
+  // Step 5 — Assets, CPF, property, other balance-sheet items
+  cash: number | null;
+  savings: number | null;
+  fixedDeposits: number | null;
+  otherLiquidDeposits: number | null;
+  sgStocks: number | null;
+  overseasStocks: number | null;
+  etfs: number | null;
+  reits: number | null;
+  bonds: number | null;
+  unitTrusts: number | null;
+  otherMarketableSecurities: number | null;
+  cpfOa: number | null;
+  cpfSa: number | null;
+  cpfRa: number | null;
+  cpfMa: number | null;
+  cpfLifeMonthlyPayout: number | null;
+  cpfLifeCommencementAge: number | null;
+  properties: PropertyForm[];
+  otherAssets: number | null;
+  otherLiabilities: number | null;
+  monthlyDebtPayments: number | null;
+  // Step 6 — Assumptions & flexibility
+  withdrawalRate: WithdrawalRate;
+  nominalReturn: number;
+  inflation: number;
+  scenarioIncomes: Partial<Record<FlexibilityScenarioId, number | null>>;
+  selectedScenario: FlexibilityScenarioId;
+}
+
+function emptyProperty(id: number): PropertyForm {
+  return {
+    id,
+    type: "owner-occupied",
+    marketValue: null,
+    mortgageOutstanding: null,
+    monthlyMortgagePayment: null,
+    monthlyGrossRent: null,
+    monthlyOperatingExpenses: null,
+    saleEnabled: false,
+    salePrice: null,
+    transactionCosts: null,
+    plannedAge: null,
+  };
+}
+
+function initialForm(): FormState {
+  return {
+    currentAge: FREEDOM_DEFAULTS.currentAge,
+    targetFreedomAge: FREEDOM_DEFAULTS.targetFreedomAge,
+    longevityAge: FREEDOM_DEFAULTS.longevityAge,
+    country: "Singapore",
+    maritalStatus: "Married / partnered",
+    dependants: 2,
+    employmentStatus: "Employed full-time",
+    spouseRecurringIncomeAnnual: null,
+    annualIncomeAfterTax: null,
+    bankInterest: null,
+    bondInterest: null,
+    sustainableDividends: null,
+    sustainableReitDistributions: null,
+    otherRecurringPassiveIncome: null,
+    grossDistributions: null,
+    returnOfCapital: null,
+    incomePeriod: "monthly",
+    annualRetirementExpenses: null,
+    annualEssentialExpenses: null,
+    expenseMode: "known",
+    knownMonthly: FREEDOM_DEFAULTS.monthlyCurrentSpending,
+    categories: Object.fromEntries(
+      EXPENSE_CATEGORIES.map((c) => [c.id, c.defaultMonthly]),
+    ),
+    cash: null,
+    savings: null,
+    fixedDeposits: null,
+    otherLiquidDeposits: null,
+    sgStocks: null,
+    overseasStocks: null,
+    etfs: null,
+    reits: null,
+    bonds: null,
+    unitTrusts: null,
+    otherMarketableSecurities: null,
+    cpfOa: null,
+    cpfSa: null,
+    cpfRa: null,
+    cpfMa: null,
+    cpfLifeMonthlyPayout: null,
+    cpfLifeCommencementAge: null,
+    properties: [emptyProperty(1)],
+    otherAssets: null,
+    otherLiabilities: null,
+    monthlyDebtPayments: null,
+    withdrawalRate: DEFAULT_WITHDRAWAL_RATE,
+    nominalReturn: FREEDOM_DEFAULTS.returnBefore,
+    inflation: FREEDOM_DEFAULTS.inflation,
+    scenarioIncomes: {},
+    selectedScenario: "complete-retirement",
+  };
+}
+
+/**
+ * Example figures — the engine's Scenario C (affluent investor) from
+ * lib/freedom-score-v2.test.ts, which scores 94 (Financially Strong).
+ * Loaded by the Step 1 button and by ?demo=scenario-c. Every figure
+ * is an illustrative example the user can change.
+ */
+function demoScenarioC(nextPropertyId: number): FormState {
+  const base = initialForm();
+  return {
+    ...base,
+    currentAge: 50,
+    targetFreedomAge: 55,
+    longevityAge: 90,
+    annualIncomeAfterTax: 300_000,
+    annualRetirementExpenses: 150_000,
+    annualEssentialExpenses: 120_000,
+    expenseMode: "known",
+    // 200,000 a year of current spending, kept at full precision so
+    // the annual figure is exactly S$200,000.
+    knownMonthly: 200_000 / 12,
+    cash: 200_000,
+    savings: 300_000,
+    fixedDeposits: 500_000,
+    sgStocks: 800_000,
+    overseasStocks: 700_000,
+    etfs: 600_000,
+    reits: 200_000,
+    bonds: 200_000,
+    cpfOa: 200_000,
+    cpfSa: 120_000,
+    cpfRa: 0,
+    cpfMa: 80_000,
+    properties: [
+      {
+        id: nextPropertyId,
+        type: "investment",
+        marketValue: 1_200_000,
+        mortgageOutstanding: 300_000,
+        monthlyMortgagePayment: null,
+        monthlyGrossRent: 5_000,
+        monthlyOperatingExpenses: 1_500,
+        saleEnabled: false,
+        salePrice: null,
+        transactionCosts: null,
+        plannedAge: null,
+      },
+    ],
+    otherAssets: 50_000,
+    otherLiabilities: 0,
+    monthlyDebtPayments: 2_000,
+    bankInterest: 20_000,
+    sustainableDividends: 60_000,
+    sustainableReitDistributions: 25_000,
+    grossDistributions: 40_000,
+    returnOfCapital: 15_000,
+    // Nominal 6.09% with 3% inflation converts to a 3% real return.
+    nominalReturn: 0.0609,
+    inflation: 0.03,
+    scenarioIncomes: { "complete-retirement": 0 },
+    selectedScenario: "complete-retirement",
+  };
+}
+
+/** Which wizard step a missing engine input belongs to (for the "complete it" links). */
+function stepForMissingInput(missing: string): Step {
+  const m = missing.toLowerCase();
+  if (m.includes("scenarioincomes") || m.includes("scenario")) return 6;
+  if (m.includes("retirementexpenses") || m.includes("essentialexpenses") || m.includes("currentexpenses"))
+    return 4;
+  if (m.includes("incomeaftertax")) return 3;
+  if (m.includes("passive income")) return 3;
+  if (m.includes("liquid") || m.includes("listed") || m.includes("investments")) return 5;
+  return 5;
+}
+
+/** Human-readable labels for the engine's missing-input strings. */
+const MISSING_LABELS: Record<string, string> = {
+  annualRetirementExpenses: "Annual retirement expenses",
+  annualEssentialExpenses: "Annual essential expenses",
+  annualCurrentExpenses: "Annual current expenses",
+  annualIncomeAfterTax: "Annual income after tax",
+  accessibleInvestableAssets: "Accessible investable assets",
+  cpfAssets: "CPF balances",
+  propertyEquity: "Property equity",
+  otherAssets: "Other assets",
+  otherLiabilities: "Other liabilities",
+};
+
+function humanizeMissing(missing: string): string {
+  if (MISSING_LABELS[missing]) return MISSING_LABELS[missing];
+  const scenario = missing.match(/^scenarioIncomes\.(.+)$/);
+  if (scenario) {
+    const id = scenario[1] as FlexibilityScenarioId;
+    return `Expected recurring income — ${FLEXIBILITY_SCENARIO_LABELS[id] ?? id} scenario`;
+  }
+  return missing;
+}
+
+const DIMENSION_FORMULAS: Record<string, string> = {
+  "financial-progress":
+    "Accessible investable assets ÷ Freedom Number × 100, capped at 100.",
+  "passive-income":
+    "Lifestyle coverage × 100, capped at 100 — lifestyle coverage is sustainable passive income ÷ annual retirement expenses.",
+  resilience:
+    "Emergency-fund months ÷ 12 × 100, capped at 100. Emergency-fund months are liquid assets ÷ monthly essential expenses (liquid assets only — never stocks or CPF).",
+  accumulation:
+    "Savings rate ÷ 50% × 100, capped at 100. Savings rate is (annual income after tax − annual current expenses) ÷ annual income after tax. With no employment income this dimension does not apply.",
+  flexibility:
+    "(Sustainable passive income + expected recurring income under your selected scenario) ÷ annual retirement expenses × 100, capped at 100. This is a coverage ratio, never a probability of success.",
+};
+
+/** Educational observations for the three weakest dimensions (no product advice). */
+function nextStepsFor(
+  result: FreedomScoreV2Result,
+): { title: string; detail: string }[] {
+  const ordered = [...result.dimensions].sort((a, b) => {
+    const sa = a.score ?? -1;
+    const sb = b.score ?? -1;
+    return sa - sb;
+  });
+  const picked = ordered.slice(0, 3);
+  return picked.map((d) => {
+    if (d.status !== "complete") {
+      return {
+        title: `Complete the ${d.label} picture`,
+        detail:
+          `This dimension is ${d.status === "not-applicable" ? "not applicable to your situation" : "provisional — it cannot be calculated yet"}. ` +
+          (d.missingInputs.length > 0
+            ? `Providing ${d.missingInputs.map(humanizeMissing).join(", ")} would let the score reflect it. A provisional score is a floor: it can only rise as the missing information is completed.`
+            : (d.reason ?? "")),
+      };
+    }
+    switch (d.id) {
+      case "financial-progress": {
+        const fn = result.freedomNumber.value;
+        const acc = result.accessibleInvestableAssets ?? 0;
+        const gap = fn !== null ? fn - acc : null;
+        return {
+          title: "Close the gap to your Freedom Number",
+          detail:
+            gap !== null && gap > 0
+              ? `Your accessible capital of ${formatSGD(acc)} is ${formatSGD(gap)} short of your Freedom Number of ${formatSGD(fn)}. Growing investable assets, reviewing retirement spending, or a combination of the two all move this figure — the Freedom Number itself is simply retirement spending divided by your withdrawal-rate assumption.`
+              : `Your accessible capital already covers your Freedom Number. The figure to keep reviewing is the retirement spending behind it — change the spending assumption and the number changes with it.`,
+        };
+      }
+      case "passive-income": {
+        const cov = result.lifestyleCoverage;
+        return {
+          title: "Grow the share of spending that recurring income covers",
+          detail:
+            cov !== null
+              ? `Sustainable passive income of ${formatSGD(result.passiveIncome.sustainablePassiveIncome)} a year covers ${formatCoverage(cov)} of your retirement spending. The uncovered remainder is what your Freedom Number must fund.`
+              : "Sustainable passive income is the recurring income your assets produce — interest, dividends, REIT distributions and net rental income, excluding any return of capital.",
+        };
+      }
+      case "resilience": {
+        const months = result.emergencyFundMonths;
+        return {
+          title: "Strengthen your liquid reserves",
+          detail:
+            months !== null
+              ? `Your liquid assets cover ${formatMonths(months)} of essential spending; the reference used here is 12 months. Liquid reserves are cash, savings and fixed deposits — not investments or CPF.`
+              : "Liquid reserves are measured against essential spending only, so the first figure to pin down is what you must spend each month.",
+        };
+      }
+      case "accumulation": {
+        const rate = result.savingsRate;
+        return {
+          title: "Review the gap between income and spending",
+          detail:
+            rate !== null
+              ? `Your savings rate is ${formatPct(rate)} of after-tax income; the reference rate used here is 50%. The annual amount being invested is ${formatSGD(result.annualNetInvestment)} a year.`
+              : "The accumulation dimension compares after-tax income with current spending — both figures are needed before it can be calculated.",
+        };
+      }
+      default: {
+        const selected = result.flexibility.scenarios.find(
+          (s) => s.id === result.flexibility.selectedScenario,
+        );
+        return {
+          title: "Check your flexibility under different ways of working",
+          detail:
+            selected && selected.scenarioCashFlow !== null
+              ? `Under the ${selected.label.toLowerCase()} scenario, recurring income plus passive income leaves ${selected.scenarioCashFlow >= 0 ? `a surplus of ${formatSGD(selected.scenarioCashFlow)}` : `a shortfall of ${formatSGD(-selected.scenarioCashFlow)}`} a year against retirement spending. Try the other scenarios to see how each one changes the picture.`
+              : "Each flexibility scenario carries its own expected recurring income. Completing them shows which ways of working still cover your spending.",
+        };
+      }
+    }
+  });
+}
+
 export default function FreedomCalculator() {
   const router = useRouter();
   const [step, setStep] = useState<Step>(1);
-  // The results shimmer plays once, the first time the results appear.
+  const [form, setForm] = useState<FormState>(initialForm);
   const [resultsShimmerDone, setResultsShimmerDone] = useState(false);
-
-  // Step 2 — Personal
-  const [currentAge, setCurrentAge] = useState<number>(
-    FREEDOM_DEFAULTS.currentAge,
-  );
-  const [targetFreedomAge, setTargetFreedomAge] = useState<number>(
-    FREEDOM_DEFAULTS.targetFreedomAge,
-  );
-  const [country, setCountry] = useState<string>("Singapore");
-  const [maritalStatus, setMaritalStatus] = useState<string>(
-    "Married / partnered",
-  );
-  const [dependants, setDependants] = useState<number>(2);
-  const [employmentStatus, setEmploymentStatus] = useState<string>(
-    "Employed full-time",
-  );
-
-  // Step 3 — Income (stored monthly; the period toggle only changes display)
-  const [incomePeriod, setIncomePeriod] = useState<"monthly" | "annual">(
-    "monthly",
-  );
-  const [monthlyTakeHome, setMonthlyTakeHome] = useState<number>(
-    FREEDOM_DEFAULTS.monthlyTakeHome,
-  );
-  const [monthlyOtherActive, setMonthlyOtherActive] = useState<number>(
-    FREEDOM_DEFAULTS.monthlyOtherActiveIncome,
-  );
-  const [monthlyDividends, setMonthlyDividends] = useState<number>(
-    FREEDOM_DEFAULTS.monthlyDividends,
-  );
-  const [monthlyInterest, setMonthlyInterest] = useState<number>(
-    FREEDOM_DEFAULTS.monthlyInterest,
-  );
-  const [monthlyRental, setMonthlyRental] = useState<number>(
-    FREEDOM_DEFAULTS.monthlyRental,
-  );
-  const [monthlyBusiness, setMonthlyBusiness] = useState<number>(
-    FREEDOM_DEFAULTS.monthlyBusiness,
-  );
-  const [monthlyOtherPassive, setMonthlyOtherPassive] = useState<number>(
-    FREEDOM_DEFAULTS.monthlyOtherPassive,
-  );
-
-  // Step 4 — Expenses
-  const [expenseMode, setExpenseMode] = useState<"known" | "estimate">(
-    "known",
-  );
-  const [knownMonthly, setKnownMonthly] = useState<number>(
-    FREEDOM_DEFAULTS.monthlyCurrentSpending,
-  );
-  const [categories, setCategories] = useState<Record<string, number>>(() =>
-    Object.fromEntries(
-      EXPENSE_CATEGORIES.map((c) => [c.id, c.defaultMonthly]),
-    ),
-  );
-  const [desiredMonthly, setDesiredMonthly] = useState<number>(
-    FREEDOM_DEFAULTS.monthlyCurrentSpending,
-  );
-  const [desiredEdited, setDesiredEdited] = useState(false);
-  const [essentialMonthly, setEssentialMonthly] = useState<number>(
-    FREEDOM_DEFAULTS.monthlyCurrentSpending,
-  );
-  const [essentialEdited, setEssentialEdited] = useState(false);
-
-  // Step 5 — Assets & liabilities
-  const [cash, setCash] = useState<number>(FREEDOM_DEFAULTS.cash);
-  const [investments, setInvestments] = useState<number>(
-    FREEDOM_DEFAULTS.investments,
-  );
-  const [cpf, setCpf] = useState<number>(FREEDOM_DEFAULTS.cpf);
-  const [primaryResidence, setPrimaryResidence] = useState<number>(
-    FREEDOM_DEFAULTS.primaryResidenceValue,
-  );
-  const [investmentProperty, setInvestmentProperty] = useState<number>(
-    FREEDOM_DEFAULTS.investmentPropertyValue,
-  );
-  const [otherProperty, setOtherProperty] = useState<number>(
-    FREEDOM_DEFAULTS.otherPropertyValue,
-  );
-  const [businessValue, setBusinessValue] = useState<number>(
-    FREEDOM_DEFAULTS.businessValue,
-  );
-  const [otherAssets, setOtherAssets] = useState<number>(
-    FREEDOM_DEFAULTS.otherAssets,
-  );
-  const [mortgage, setMortgage] = useState<number>(FREEDOM_DEFAULTS.mortgage);
-  const [otherLoans, setOtherLoans] = useState<number>(
-    FREEDOM_DEFAULTS.otherLoans,
-  );
-  const [creditCardDebt, setCreditCardDebt] = useState<number>(
-    FREEDOM_DEFAULTS.creditCardDebt,
-  );
-  const [otherLiabilities, setOtherLiabilities] = useState<number>(
-    FREEDOM_DEFAULTS.otherLiabilities,
-  );
-
-  // Step 6 — Assumptions
-  const [inflation, setInflation] = useState<number>(
-    FREEDOM_DEFAULTS.inflation,
-  );
-  const [returnBefore, setReturnBefore] = useState<number>(
-    FREEDOM_DEFAULTS.returnBefore,
-  );
-  const [returnDuring, setReturnDuring] = useState<number>(
-    FREEDOM_DEFAULTS.returnDuring,
-  );
-  const [longevityAge, setLongevityAge] = useState<number>(
-    FREEDOM_DEFAULTS.longevityAge,
-  );
-
   const [planNoteShown, setPlanNoteShown] = useState(false);
+  const [demoNoteShown, setDemoNoteShown] = useState(false);
   const completedTracked = useRef(false);
   const startedTracked = useRef(false);
   const resultViewTracked = useRef(false);
-  // Current year is read client-side only: reading it during render
-  // would bake the prerender date into the static page. Deferred to
-  // the next frame (not a synchronous setState in the effect body),
-  // so it runs after the first paint, as before.
+  const demoApplied = useRef(false);
+  const nextPropertyId = useRef(2);
   const [currentYear, setCurrentYear] = useState<number | null>(null);
+  const [calcDate, setCalcDate] = useState<string | null>(null);
+
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
+    setForm((f) => ({ ...f, [key]: value }));
+
+  // ?demo=scenario-c — load the example figures and jump to the
+  // results (used by the headless checks; the same figures are
+  // available from the Step 1 button for any visitor).
+  useEffect(() => {
+    if (demoApplied.current) return;
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("demo") === "scenario-c") {
+      demoApplied.current = true;
+      setForm(demoScenarioC(nextPropertyId.current));
+      nextPropertyId.current += 1;
+      setDemoNoteShown(true);
+      setStep("results");
+    }
+  }, []);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() =>
@@ -296,111 +722,140 @@ export default function FreedomCalculator() {
   const estimatedMonthly = useMemo(
     () =>
       EXPENSE_CATEGORIES.reduce(
-        (sum, c) => sum + (categories[c.id] ?? 0),
+        (sum, c) => sum + (form.categories[c.id] ?? 0),
         0,
       ),
-    [categories],
+    [form.categories],
   );
-  const monthlySpending =
-    expenseMode === "known" ? knownMonthly : estimatedMonthly;
+  const annualCurrentExpenses =
+    form.expenseMode === "known"
+      ? form.knownMonthly * 12
+      : estimatedMonthly * 12;
+  const realReturn = realReturnFromNominal(
+    form.nominalReturn,
+    form.inflation,
+  );
 
-  // Desired and essential spending default to current spending until the
-  // user changes them directly. Adjusted during render, not in an
-  // effect: React re-renders immediately with the synced value and
-  // bails out when it is unchanged, so this cannot loop — and the
-  // figures below in this same render always see the synced values.
-  if (!desiredEdited && desiredMonthly !== monthlySpending) {
-    setDesiredMonthly(monthlySpending);
+  // Income fields are stored annual; the period toggle only changes display.
+  const periodLabel = form.incomePeriod === "monthly" ? "month" : "year";
+  function incomeDisplay(annual: number | null): number | null {
+    if (annual === null) return null;
+    return form.incomePeriod === "annual" ? annual : annual / 12;
   }
-  if (!essentialEdited && essentialMonthly !== monthlySpending) {
-    setEssentialMonthly(monthlySpending);
+  function incomeFromDisplay(display: number | null): number | null {
+    if (display === null) return null;
+    return form.incomePeriod === "annual"
+      ? display
+      : Math.round(display * 12);
   }
 
-  const monthlyPassive =
-    monthlyDividends +
-    monthlyInterest +
-    monthlyRental +
-    monthlyBusiness +
-    monthlyOtherPassive;
-  const annualActiveIncome = (monthlyTakeHome + monthlyOtherActive) * 12;
-  const annualPassiveIncome = monthlyPassive * 12;
-  const annualCurrentSpending = monthlySpending * 12;
-  const annualDesiredSpending = desiredMonthly * 12;
-  const annualInvestment = Math.max(
-    0,
-    annualActiveIncome + annualPassiveIncome - annualCurrentSpending,
-  );
+  const engineInputs: FreedomScoreV2Inputs = useMemo(() => {
+    const propertyInputs: PropertyInput[] = form.properties
+      .filter((p) => {
+        // An untouched property row contributes nothing.
+        return (
+          p.marketValue !== null ||
+          p.mortgageOutstanding !== null ||
+          p.monthlyMortgagePayment !== null ||
+          p.monthlyGrossRent !== null ||
+          p.monthlyOperatingExpenses !== null ||
+          (p.saleEnabled && p.salePrice !== null)
+        );
+      })
+      .map((p) => ({
+        type: p.type,
+        marketValue: p.marketValue,
+        mortgageOutstanding: p.mortgageOutstanding,
+        monthlyMortgagePayment: p.monthlyMortgagePayment,
+        monthlyGrossRent: p.monthlyGrossRent,
+        monthlyOperatingExpenses: p.monthlyOperatingExpenses,
+        salePlan:
+          p.saleEnabled &&
+          (p.salePrice !== null ||
+            p.transactionCosts !== null ||
+            p.plannedAge !== null)
+            ? {
+                salePrice: p.salePrice,
+                transactionCosts: p.transactionCosts,
+                plannedAge: p.plannedAge,
+              }
+            : null,
+      }));
+    return {
+      currentAge: form.currentAge,
+      targetFreedomAge: form.targetFreedomAge,
+      longevityAge: form.longevityAge,
+      annualIncomeAfterTax: form.annualIncomeAfterTax,
+      annualRetirementExpenses: form.annualRetirementExpenses,
+      annualEssentialExpenses: form.annualEssentialExpenses,
+      annualCurrentExpenses,
+      cash: form.cash,
+      savings: form.savings,
+      fixedDeposits: form.fixedDeposits,
+      otherLiquidDeposits: form.otherLiquidDeposits,
+      sgStocks: form.sgStocks,
+      overseasStocks: form.overseasStocks,
+      etfs: form.etfs,
+      reits: form.reits,
+      bonds: form.bonds,
+      unitTrusts: form.unitTrusts,
+      otherMarketableSecurities: form.otherMarketableSecurities,
+      cpf: {
+        oa: form.cpfOa,
+        sa: form.cpfSa,
+        ra: form.cpfRa,
+        ma: form.cpfMa,
+        lifeMonthlyPayout: form.cpfLifeMonthlyPayout,
+        lifeCommencementAge: form.cpfLifeCommencementAge,
+      },
+      properties: propertyInputs,
+      otherAssets: form.otherAssets,
+      otherLiabilities: form.otherLiabilities,
+      monthlyDebtPayments: form.monthlyDebtPayments,
+      bankInterest: form.bankInterest,
+      bondInterest: form.bondInterest,
+      sustainableDividends: form.sustainableDividends,
+      sustainableReitDistributions: form.sustainableReitDistributions,
+      otherRecurringPassiveIncome: form.otherRecurringPassiveIncome,
+      grossDistributions: form.grossDistributions,
+      returnOfCapital: form.returnOfCapital,
+      withdrawalRate: form.withdrawalRate,
+      realReturnBeforeFreedom: realReturn,
+      scenarioIncomes: form.scenarioIncomes,
+      selectedScenario: form.selectedScenario,
+    };
+  }, [form, annualCurrentExpenses, realReturn]);
 
-  const engineInputs: FreedomInputs = useMemo(
-    () => ({
-      currentAge,
-      targetFreedomAge,
-      annualActiveIncome,
-      annualPassiveIncome,
-      annualCurrentSpending,
-      annualDesiredSpending,
-      essentialMonthlyExpenses: essentialMonthly,
-      cash,
-      investments,
-      cpf,
-      primaryResidenceValue: primaryResidence,
-      investmentPropertyValue: investmentProperty,
-      otherPropertyValue: otherProperty,
-      businessValue,
-      otherAssets,
-      mortgage,
-      otherLoans,
-      creditCardDebt,
-      otherLiabilities,
-      inflation,
-      returnBefore,
-      returnDuring,
-      longevityAge,
-      annualInvestment,
-    }),
-    [
-      currentAge,
-      targetFreedomAge,
-      annualActiveIncome,
-      annualPassiveIncome,
-      annualCurrentSpending,
-      annualDesiredSpending,
-      essentialMonthly,
-      cash,
-      investments,
-      cpf,
-      primaryResidence,
-      investmentProperty,
-      otherProperty,
-      businessValue,
-      otherAssets,
-      mortgage,
-      otherLoans,
-      creditCardDebt,
-      otherLiabilities,
-      inflation,
-      returnBefore,
-      returnDuring,
-      longevityAge,
-      annualInvestment,
-    ],
-  );
-
-  const results = useMemo(
-    () => calculateFreedom(engineInputs),
+  const validationErrors = useMemo(
+    () => validateFreedomScoreV2Inputs(engineInputs),
     [engineInputs],
   );
+  const results: FreedomScoreV2Result | null = useMemo(() => {
+    if (validationErrors.length > 0) return null;
+    try {
+      return calculateFreedomScoreV2(engineInputs);
+    } catch {
+      return null;
+    }
+  }, [engineInputs, validationErrors]);
 
-  // Complete fires once per run, and only on genuine success:
-  // step === "results" AND the results are finite/valid (the
-  // validity gate lives in trackFreedomCalculatorCompleted in
-  // lib/analytics.ts — an invalid result fires nothing, legacy
-  // events included). resetAll() below deliberately does NOT reset
-  // completedTracked: it keeps the user on the results step, so
-  // clearing the form must not re-fire a completion.
-  // calculator_result_view fires once on first entry to results,
-  // regardless of validity — the user saw the results, even if the
-  // numbers did not validate as a completion.
+  // Date of calculation: read client-side only (same deferred
+  // requestAnimationFrame pattern as currentYear above, so the
+  // prerender does not bake in a date).
+  useEffect(() => {
+    if (step !== "results") return;
+    const frame = requestAnimationFrame(() =>
+      setCalcDate(
+        new Date().toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }),
+      ),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [step]);
+
   useEffect(() => {
     if (step !== "results") return;
     if (!resultViewTracked.current) {
@@ -408,19 +863,20 @@ export default function FreedomCalculator() {
       trackFreedomCalculatorResultViewed();
     }
     if (completedTracked.current) return;
+    if (results === null) return;
     const params = {
       freedom_score: results.score.total,
-      freedom_number: Math.round(results.freedomNumber),
-      freedom_age: results.projectedFreedomAge,
+      // The completion gate in lib/analytics.ts buckets this before
+      // sending; a missing Freedom Number (null) must never count as
+      // a completion, so it is passed as NaN and the gate drops it.
+      freedom_number: results.freedomNumber.value ?? NaN,
+      freedom_age: results.projectedFreedomAge.age,
     };
-    // Only mark the run as tracked once the result is valid — an
-    // invalid first render must not burn the single completion.
     if (!isValidFreedomResult(params)) return;
     completedTracked.current = true;
     trackFreedomCalculatorCompleted(params);
   }, [step, results]);
 
-  // Single 300ms shimmer across the results panel on first appearance.
   useEffect(() => {
     if (step !== "results" || resultsShimmerDone) return;
     const timer = setTimeout(() => setResultsShimmerDone(true), 350);
@@ -432,17 +888,37 @@ export default function FreedomCalculator() {
       AGE_LIMITS.current.max,
       Math.max(AGE_LIMITS.current.min, age),
     );
-    setCurrentAge(clamped);
-    if (targetFreedomAge <= clamped) setTargetFreedomAge(clamped + 1);
+    setForm((f) => ({
+      ...f,
+      currentAge: clamped,
+      targetFreedomAge:
+        f.targetFreedomAge <= clamped ? clamped + 1 : f.targetFreedomAge,
+    }));
   }
 
-  // Step navigation — the single funnel for Continue. Leaving a
-  // numbered step fires calculator_step_complete (+ legacy
-  // step_completed) with the direction; leaving step 1 also fires
-  // calculator_start once per page load. Back uses goBack() below
-  // so back-steps are tracked too (previously raw setStep, invisible).
-  // "Start again" from results uses raw setStep(1): a reset, not a
-  // step move, so it fires nothing.
+  function changeTargetAge(age: number) {
+    const clamped = Math.min(
+      AGE_LIMITS.target.max,
+      Math.max(form.currentAge + 1, age),
+    );
+    setForm((f) => ({
+      ...f,
+      targetFreedomAge: clamped,
+      longevityAge:
+        f.longevityAge <= clamped
+          ? Math.max(clamped + 1, LONGEVITY_LIMITS.min)
+          : f.longevityAge,
+    }));
+  }
+
+  function changeLongevityAge(age: number) {
+    const clamped = Math.min(
+      LONGEVITY_LIMITS.max,
+      Math.max(Math.max(LONGEVITY_LIMITS.min, form.targetFreedomAge + 1), age),
+    );
+    set("longevityAge", clamped);
+  }
+
   function goTo(next: Step) {
     if (typeof step === "number") trackFreedomStepCompleted(step, "forward");
     if (step === 1 && !startedTracked.current) {
@@ -459,108 +935,115 @@ export default function FreedomCalculator() {
     );
   }
 
-  // Clear all (ExportCard): reset every field to its default. The results
-  // recompute from the defaults; the user stays on the results step.
+  function loadDemoFigures() {
+    setForm(demoScenarioC(nextPropertyId.current));
+    nextPropertyId.current += 1;
+    setDemoNoteShown(true);
+    goTo("results");
+  }
+
   function resetAll() {
-    setCurrentAge(FREEDOM_DEFAULTS.currentAge);
-    setTargetFreedomAge(FREEDOM_DEFAULTS.targetFreedomAge);
-    setCountry("Singapore");
-    setMaritalStatus("Married / partnered");
-    setDependants(2);
-    setEmploymentStatus("Employed full-time");
-    setIncomePeriod("monthly");
-    setMonthlyTakeHome(FREEDOM_DEFAULTS.monthlyTakeHome);
-    setMonthlyOtherActive(FREEDOM_DEFAULTS.monthlyOtherActiveIncome);
-    setMonthlyDividends(FREEDOM_DEFAULTS.monthlyDividends);
-    setMonthlyInterest(FREEDOM_DEFAULTS.monthlyInterest);
-    setMonthlyRental(FREEDOM_DEFAULTS.monthlyRental);
-    setMonthlyBusiness(FREEDOM_DEFAULTS.monthlyBusiness);
-    setMonthlyOtherPassive(FREEDOM_DEFAULTS.monthlyOtherPassive);
-    setExpenseMode("known");
-    setKnownMonthly(FREEDOM_DEFAULTS.monthlyCurrentSpending);
-    setCategories(
-      Object.fromEntries(
-        EXPENSE_CATEGORIES.map((c) => [c.id, c.defaultMonthly]),
-      ),
-    );
-    setDesiredEdited(false);
-    setEssentialEdited(false);
-    setDesiredMonthly(FREEDOM_DEFAULTS.monthlyCurrentSpending);
-    setEssentialMonthly(FREEDOM_DEFAULTS.monthlyCurrentSpending);
-    setCash(FREEDOM_DEFAULTS.cash);
-    setInvestments(FREEDOM_DEFAULTS.investments);
-    setCpf(FREEDOM_DEFAULTS.cpf);
-    setPrimaryResidence(FREEDOM_DEFAULTS.primaryResidenceValue);
-    setInvestmentProperty(FREEDOM_DEFAULTS.investmentPropertyValue);
-    setOtherProperty(FREEDOM_DEFAULTS.otherPropertyValue);
-    setBusinessValue(FREEDOM_DEFAULTS.businessValue);
-    setOtherAssets(FREEDOM_DEFAULTS.otherAssets);
-    setMortgage(FREEDOM_DEFAULTS.mortgage);
-    setOtherLoans(FREEDOM_DEFAULTS.otherLoans);
-    setCreditCardDebt(FREEDOM_DEFAULTS.creditCardDebt);
-    setOtherLiabilities(FREEDOM_DEFAULTS.otherLiabilities);
-    setInflation(FREEDOM_DEFAULTS.inflation);
-    setReturnBefore(FREEDOM_DEFAULTS.returnBefore);
-    setReturnDuring(FREEDOM_DEFAULTS.returnDuring);
-    setLongevityAge(FREEDOM_DEFAULTS.longevityAge);
+    setForm(initialForm());
+    setDemoNoteShown(false);
     setPlanNoteShown(false);
   }
 
-  // Export (built fresh on every click, so it always reflects the numbers
-  // on screen right now). Results first, then one section per wizard
-  // step, every figure comma-formatted; the shared module adds the
-  // brand header, title, date and disclaimer.
-  function buildFreedomExport(): ExportSpec {
+  function fillTypicalScenarios() {
+    const income = form.annualIncomeAfterTax;
+    const spouse = form.spouseRecurringIncomeAnnual;
+    setForm((f) => {
+      const next = { ...f.scenarioIncomes };
+      const fill = (
+        id: FlexibilityScenarioId,
+        value: number | null,
+      ) => {
+        if (next[id] === null || next[id] === undefined) next[id] = value;
+      };
+      fill("full-time", income);
+      fill(
+        "part-time",
+        income === null ? null : Math.round(income / 2),
+      );
+      fill("self-employment", income);
+      fill("career-break", spouse ?? 0);
+      fill("complete-retirement", spouse ?? 0);
+      return { ...f, scenarioIncomes: next };
+    });
+  }
+
+  function updateProperty(id: number, patch: Partial<PropertyForm>) {
+    setForm((f) => ({
+      ...f,
+      properties: f.properties.map((p) =>
+        p.id === id ? { ...p, ...patch } : p,
+      ),
+    }));
+  }
+
+  function addProperty() {
+    const id = nextPropertyId.current;
+    nextPropertyId.current += 1;
+    setForm((f) => ({ ...f, properties: [...f.properties, emptyProperty(id)] }));
+  }
+
+  function removeProperty(id: number) {
+    setForm((f) => ({
+      ...f,
+      properties: f.properties.filter((p) => p.id !== id),
+    }));
+  }
+
+  // Export — results first, then one section per wizard step.
+  function buildFreedomExport(): ExportSpec | null {
+    if (results === null) return null;
     const lines: string[] = [
       `Your Freedom Score: ${results.score.total} / 100 — ${results.score.band.label}`,
-      `Freedom Number: ${formatSGD(results.freedomNumber)}`,
+      ...(results.score.provisional
+        ? [
+            `Provisional score — missing: ${results.score.missingInputs.join(", ")}`,
+          ]
+        : []),
+      `Freedom Number: ${formatSGD(results.freedomNumber.value)} (withdrawal rate ${formatPct(results.freedomNumber.withdrawalRate)} — an assumption, not a guarantee)`,
       `Projected Freedom Age: ${
-        projectedAge !== null
-          ? `Age ${projectedAge}${freedomYear !== null ? ` · ${freedomYear}` : ""}`
-          : "Not reached by 100"
+        results.projectedFreedomAge.age !== null
+          ? `Age ${results.projectedFreedomAge.age}`
+          : "Not yet projected"
       }`,
-      `Freedom Gap: ${
-        results.freedomGap > 0
-          ? `${formatSGD(results.freedomGap)} short`
-          : "Covered"
-      }`,
-      `Passive Income Coverage: ${Math.round(results.passiveCoverage * 100)}%`,
-      `Emergency Liquidity: ${
-        results.emergencyMonths === null
-          ? "—"
-          : `${results.emergencyMonths.toFixed(1)} months`
-      }`,
-      `Investable Assets: ${formatSGD(results.investableAssets)}`,
-      `Net Worth: ${formatSGD(results.netWorth)}`,
+      `Accessible investable assets: ${formatSGD(results.accessibleInvestableAssets)}`,
+      `Net Worth: ${formatSGD(results.netWorth.totalNetWorth)}${results.netWorth.complete ? "" : " (lower bound — some components not provided)"}`,
+      `Sustainable passive income: ${formatSGD(results.passiveIncome.sustainablePassiveIncome)} a year (self-reported)`,
       "",
-      // One section per wizard step that holds data (Step 1 Intro has
-      // no inputs, so it is skipped), in step order — the download
-      // lists what the user saw on screen, step by step, after the
-      // results. Same bullets and values as before, regrouped.
       "Step 2 — Personal:",
-      `- Age now: ${currentAge}; age you would like to be free: ${targetFreedomAge}`,
-      `- Country: ${country}; household: ${maritalStatus}; dependants: ${dependants}; employment: ${employmentStatus}`,
+      `- Age now: ${form.currentAge}; age you would like to be free: ${form.targetFreedomAge}; plan until age ${form.longevityAge}`,
+      `- Country: ${form.country}; household: ${form.maritalStatus}; dependants: ${form.dependants}; employment: ${form.employmentStatus}`,
+      `- Spouse recurring income: ${formatSGD(form.spouseRecurringIncomeAnnual)} a year`,
       "",
       "Step 3 — Income:",
-      `- Monthly take-home income: ${formatSGD(monthlyTakeHome)}`,
-      `- Other active income: ${formatSGD(monthlyOtherActive)} a month`,
-      `- Passive income: dividends ${formatSGD(monthlyDividends)}, interest ${formatSGD(monthlyInterest)}, rental ${formatSGD(monthlyRental)}, business ${formatSGD(monthlyBusiness)}, other ${formatSGD(monthlyOtherPassive)} — ${formatSGD(monthlyPassive)} a month (${formatSGD(annualPassiveIncome)} a year)`,
+      `- Annual income after tax: ${formatSGD(form.annualIncomeAfterTax)}`,
+      `- Passive income a year: bank interest ${formatSGD(form.bankInterest)}, bond interest ${formatSGD(form.bondInterest)}, dividends ${formatSGD(form.sustainableDividends)}, REIT distributions ${formatSGD(form.sustainableReitDistributions)}, other recurring ${formatSGD(form.otherRecurringPassiveIncome)}`,
+      `- Gross distributions: ${formatSGD(form.grossDistributions)}; return of capital: ${formatSGD(form.returnOfCapital)} (excluded from sustainable income)`,
       "",
       "Step 4 — Expenses:",
-      `- Current monthly spending: ${formatSGD(monthlySpending)} a month (${formatSGD(annualCurrentSpending)} a year)${expenseMode === "estimate" ? " — estimated by category" : ""}`,
-      `- Desired spending after freedom: ${formatSGD(desiredMonthly)} a month`,
-      `- Essential monthly expenses: ${formatSGD(essentialMonthly)}`,
+      `- Current spending: ${formatSGD(annualCurrentExpenses)} a year${form.expenseMode === "estimate" ? " — estimated by category" : ""}`,
+      `- Retirement spending: ${formatSGD(form.annualRetirementExpenses)} a year`,
+      `- Essential spending: ${formatSGD(form.annualEssentialExpenses)} a year`,
       "",
       "Step 5 — Assets & liabilities:",
-      `- Cash: ${formatSGD(cash)}; investments: ${formatSGD(investments)}; CPF: ${formatSGD(cpf)}; other assets: ${formatSGD(otherAssets)}`,
-      `- Primary residence: ${formatSGD(primaryResidence)}; investment property: ${formatSGD(investmentProperty)}; other property: ${formatSGD(otherProperty)}; business value: ${formatSGD(businessValue)}`,
-      `- Mortgage: ${formatSGD(mortgage)}; other loans: ${formatSGD(otherLoans)}; credit card debt: ${formatSGD(creditCardDebt)}; other liabilities: ${formatSGD(otherLiabilities)}`,
-      `- Investable assets: ${formatSGD(results.investableAssets)}; total liabilities: ${formatSGD(results.totalLiabilities)}; net worth: ${formatSGD(results.netWorth)}`,
+      `- Liquid: cash ${formatSGD(form.cash)}, savings ${formatSGD(form.savings)}, fixed deposits ${formatSGD(form.fixedDeposits)}, other liquid deposits ${formatSGD(form.otherLiquidDeposits)}`,
+      `- Listed investments: SG stocks ${formatSGD(form.sgStocks)}, overseas stocks ${formatSGD(form.overseasStocks)}, ETFs ${formatSGD(form.etfs)}, REITs ${formatSGD(form.reits)}, bonds ${formatSGD(form.bonds)}, unit trusts ${formatSGD(form.unitTrusts)}, other ${formatSGD(form.otherMarketableSecurities)}`,
+      `- CPF: OA ${formatSGD(form.cpfOa)}, SA ${formatSGD(form.cpfSa)}, RA ${formatSGD(form.cpfRa)}, MA ${formatSGD(form.cpfMa)}; CPF LIFE ${formatSGD(form.cpfLifeMonthlyPayout)} a month from age ${form.cpfLifeCommencementAge ?? "not set"}`,
+      ...form.properties.map(
+        (p, i) =>
+          `- Property ${i + 1} (${p.type}): value ${formatSGD(p.marketValue)}, mortgage ${formatSGD(p.mortgageOutstanding)}, gross rent ${formatSGD(p.monthlyGrossRent)} a month, operating expenses ${formatSGD(p.monthlyOperatingExpenses)} a month${p.saleEnabled && p.salePrice !== null ? `, planned sale at age ${p.plannedAge ?? "—"} for ${formatSGD(p.salePrice)}` : ""}`,
+      ),
+      `- Other assets: ${formatSGD(form.otherAssets)}; other liabilities: ${formatSGD(form.otherLiabilities)}; monthly debt payments: ${formatSGD(form.monthlyDebtPayments)}`,
       "",
       "Step 6 — Assumptions:",
-      `- Inflation ${formatPct(inflation)} a year; investment return ${formatPct(returnBefore)} a year before freedom, ${formatPct(returnDuring)} a year during freedom`,
-      `- Plan until age ${longevityAge}`,
-      `- You invest ${formatSGD(annualInvestment)} a year while working`,
+      `- Withdrawal rate ${formatPct(form.withdrawalRate)}; nominal return ${formatPct(form.nominalReturn)} a year; inflation ${formatPct(form.inflation)} a year; real return ${formatPct(realReturn)} a year`,
+      `- Plan until age ${form.longevityAge}`,
+      `- Flexibility scenario: ${FLEXIBILITY_SCENARIO_LABELS[form.selectedScenario]}`,
+      "",
+      `Assumptions: ${FREEDOM_SCORE_DISCLAIMER_TEXT}`,
     ];
     return {
       title: "My Freedom Plan",
@@ -570,29 +1053,105 @@ export default function FreedomCalculator() {
   }
 
   const stepNumber = step === "results" ? 7 : step;
-  const projectedAge = results.projectedFreedomAge;
+  const projectedAge = results?.projectedFreedomAge.age ?? null;
   const freedomYear =
     projectedAge !== null && currentYear !== null
-      ? currentYear + (projectedAge - currentAge)
+      ? currentYear + (projectedAge - form.currentAge)
       : null;
-  const chartEnd = Math.min(
-    PROJECTION_HORIZON_AGE,
-    Math.max(targetFreedomAge, projectedAge ?? targetFreedomAge) + 5,
+  const nextSteps = results !== null ? nextStepsFor(results) : [];
+  // Net rental is only meaningful when a property actually carries
+  // rent or operating expenses; otherwise the engine's 0 is "no
+  // rental entered", not "zero rent".
+  const hasRentalInput = form.properties.some(
+    (p) => p.monthlyGrossRent !== null || p.monthlyOperatingExpenses !== null,
   );
-  const series = useMemo(
-    () => projectPortfolio(engineInputs, chartEnd),
-    [engineInputs, chartEnd],
-  );
-  const incomePeriodLabel = incomePeriod === "monthly" ? "month" : "year";
 
-  // Income fields are stored monthly; this converts for display and back.
-  function incomeDisplay(monthly: number): number {
-    return incomePeriod === "annual" ? monthly * 12 : monthly;
-  }
-  function incomeFromDisplay(display: number): number {
-    return incomePeriod === "annual"
-      ? Math.max(0, Math.round(display / 12))
-      : Math.max(0, display);
+  // Carry-forward to the Blueprint. The v2 wizard collects more
+  // detail than the v1 payload shape holds, so the mapping is lossy
+  // in documented ways (mirroring the v1 mapping notes in
+  // lib/blueprint-questionnaire/carryforward.ts):
+  // - Listed investments (7-way split) are summed back into one lump.
+  // - CPF OA/SA/RA/MA are summed into the lump (the questionnaire
+  //   needs OA and SA/RA separately and starts them empty).
+  // - Property values by type map to the three v1 property fields;
+  //   mortgages are summed into one mortgage figure.
+  // - Monthly debt payments are not a v1 field and do not carry.
+  // - freeResults.freedomNumber is 0 when the Freedom Number was not
+  //   calculable (retirement expenses missing); the Blueprint only
+  //   displays the score and the projected age from freeResults.
+  function buildCarryForward() {
+    if (results === null) return null;
+    const propertyValue = (t: PropertyType) =>
+      form.properties
+        .filter((p) => p.type === t)
+        .reduce((s, p) => s + (p.marketValue ?? 0), 0);
+    const totalMortgage = form.properties.reduce(
+      (s, p) => s + (p.mortgageOutstanding ?? 0),
+      0,
+    );
+    const listedTotal =
+      (form.sgStocks ?? 0) +
+      (form.overseasStocks ?? 0) +
+      (form.etfs ?? 0) +
+      (form.reits ?? 0) +
+      (form.bonds ?? 0) +
+      (form.unitTrusts ?? 0) +
+      (form.otherMarketableSecurities ?? 0);
+    const cpfTotal =
+      (form.cpfOa ?? 0) +
+      (form.cpfSa ?? 0) +
+      (form.cpfRa ?? 0) +
+      (form.cpfMa ?? 0);
+    const netRentalAnnual = results.passiveIncome.netRentalIncome;
+    return buildCarryForwardPayload({
+      currentAge: form.currentAge,
+      targetFreedomAge: form.targetFreedomAge,
+      longevityAge: form.longevityAge,
+      country: form.country,
+      maritalStatus: form.maritalStatus,
+      dependants: form.dependants,
+      employmentStatus: form.employmentStatus,
+      monthlyTakeHome: Math.round((form.annualIncomeAfterTax ?? 0) / 12),
+      monthlyOtherActive: 0,
+      monthlyDividends: Math.round((form.sustainableDividends ?? 0) / 12),
+      monthlyInterest: Math.round(
+        ((form.bankInterest ?? 0) + (form.bondInterest ?? 0)) / 12,
+      ),
+      monthlyRental: Math.round(netRentalAnnual / 12),
+      monthlyBusiness: 0,
+      monthlyOtherPassive: Math.round(
+        (form.otherRecurringPassiveIncome ?? 0) / 12,
+      ),
+      expenseMode: form.expenseMode,
+      knownMonthly: form.knownMonthly,
+      categories: form.categories,
+      desiredMonthly: Math.round(
+        (form.annualRetirementExpenses ?? annualCurrentExpenses) / 12,
+      ),
+      essentialMonthly: Math.round(
+        (form.annualEssentialExpenses ?? annualCurrentExpenses) / 12,
+      ),
+      cash: form.cash ?? 0,
+      investments: listedTotal,
+      cpf: cpfTotal,
+      primaryResidence: propertyValue("owner-occupied"),
+      investmentProperty: propertyValue("investment"),
+      otherProperty: propertyValue("other"),
+      businessValue: 0,
+      otherAssets: form.otherAssets ?? 0,
+      mortgage: totalMortgage,
+      otherLoans: 0,
+      creditCardDebt: 0,
+      otherLiabilities: form.otherLiabilities ?? 0,
+      inflation: form.inflation,
+      returnBefore: form.nominalReturn,
+      returnDuring: form.nominalReturn,
+      freeResults: {
+        freedomScore: results.score.total,
+        freedomNumber: Math.round(results.freedomNumber.value ?? 0),
+        projectedFreedomAge: results.projectedFreedomAge.age,
+      },
+    });
   }
 
   return (
@@ -661,27 +1220,63 @@ export default function FreedomCalculator() {
           <ul className="mt-6 space-y-3 text-base leading-relaxed text-slate">
             <li>
               <strong className="text-navy">Your Freedom Score</strong> — one
-              number, 0–100, showing where you stand today.
+              number, 0–100, built from five dimensions: financial progress,
+              passive income, resilience, accumulation and flexibility.
             </li>
             <li>
               <strong className="text-navy">Your Freedom Number</strong> — the
-              investable assets needed to support the lifestyle you want.
+              investable assets needed to support the lifestyle you want, at
+              the withdrawal rate you choose.
             </li>
             <li>
               <strong className="text-navy">Your Projected Freedom Age</strong>{" "}
-              — when you could potentially become work-optional.
+              — when you could potentially become work-optional, under your
+              own assumptions.
             </li>
             <li>
               <strong className="text-navy">Your next 3 moves</strong> — the
-              actions most likely to move you closer.
+              areas most likely to move your score, based on your weakest
+              dimensions.
             </li>
           </ul>
           <p className="mt-6 text-sm leading-relaxed text-slate">
-            What you enter stays in your browser — the calculation
-            happens here, and your inputs are never sent to us. These are
-            illustrative estimates for education, not a plan and not
-            advice.
+            Leave any figure blank if you do not have it — the score will
+            show as provisional for the parts it affects, and you can
+            complete them later. Blank never means zero. What you enter
+            stays in your browser — the calculation happens here, and your
+            inputs are never sent to us. These are illustrative estimates
+            for education, not a plan and not advice.{" "}
+            <Link
+              href="/freedom-score-methodology"
+              className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+            >
+              How we calculate your Freedom Score
+            </Link>
           </p>
+          <div className="mt-6 rounded-xl border border-sage bg-white px-5 py-4">
+            <p className="font-display text-base font-bold text-navy">
+              Short on figures? Try the example first.
+            </p>
+            <p className="mt-1 text-sm leading-relaxed text-slate">
+              Load a complete set of example figures (an affluent investor
+              in their early 50s) and see the full result, then change any
+              figure to your own.
+            </p>
+            <button
+              type="button"
+              onClick={loadDemoFigures}
+              className="mt-3 rounded-full border border-sage bg-white px-5 py-2.5 font-display text-base font-bold text-navy pressable hover:border-emerald"
+            >
+              Fill in example figures
+            </button>
+            {demoNoteShown && (
+              <p className="mt-3 text-sm font-bold text-emerald">
+                Example figures loaded — every figure is illustrative and
+                can be changed.
+              </p>
+            )}
+          </div>
+          <FreedomScoreDisclaimer />
         </section>
       )}
 
@@ -697,34 +1292,34 @@ export default function FreedomCalculator() {
           <div className={sectionClass}>
             <SliderField
               id="current-age"
-              label="Your age now"
-              display={`${currentAge}`}
+              label="Your age now (required)"
+              display={`${form.currentAge}`}
               min={AGE_LIMITS.current.min}
               max={AGE_LIMITS.current.max}
               step={1}
-              value={currentAge}
+              value={form.currentAge}
               onChange={changeCurrentAge}
               hint="Between 18 and 80."
             />
             <SliderField
               id="target-age"
-              label="Age you would like to be financially free"
-              display={`${targetFreedomAge}`}
-              min={Math.max(AGE_LIMITS.target.min, currentAge + 1)}
+              label="Age you would like to be financially free (required)"
+              display={`${form.targetFreedomAge}`}
+              min={Math.max(AGE_LIMITS.target.min, form.currentAge + 1)}
               max={AGE_LIMITS.target.max}
               step={1}
-              value={targetFreedomAge}
-              onChange={(v) => setTargetFreedomAge(v)}
+              value={form.targetFreedomAge}
+              onChange={changeTargetAge}
               hint="The age you would like to be able to choose whether you work. It stays after your current age."
             />
             <div>
               <label htmlFor="country" className={labelClass}>
-                Country
+                Country of residence
               </label>
               <select
                 id="country"
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
+                value={form.country}
+                onChange={(e) => set("country", e.target.value)}
                 className={`${inputClass} mt-3`}
               >
                 {COUNTRIES.map((c) => (
@@ -745,8 +1340,8 @@ export default function FreedomCalculator() {
                 </label>
                 <select
                   id="marital-status"
-                  value={maritalStatus}
-                  onChange={(e) => setMaritalStatus(e.target.value)}
+                  value={form.maritalStatus}
+                  onChange={(e) => set("maritalStatus", e.target.value)}
                   className={`${inputClass} mt-3`}
                 >
                   {MARITAL_STATUSES.map((s) => (
@@ -763,9 +1358,12 @@ export default function FreedomCalculator() {
                 <div className="mt-3">
                   <MoneyInput
                     id="dependants"
-                    value={dependants}
+                    value={form.dependants}
                     onChange={(v) =>
-                      setDependants(Math.min(10, Math.max(0, Math.round(v))))
+                      set(
+                        "dependants",
+                        Math.min(10, Math.max(0, Math.round(v))),
+                      )
                     }
                     ariaLabel="Number of dependants"
                   />
@@ -778,8 +1376,8 @@ export default function FreedomCalculator() {
               </label>
               <select
                 id="employment-status"
-                value={employmentStatus}
-                onChange={(e) => setEmploymentStatus(e.target.value)}
+                value={form.employmentStatus}
+                onChange={(e) => set("employmentStatus", e.target.value)}
                 className={`${inputClass} mt-3`}
               >
                 {EMPLOYMENT_STATUSES.map((s) => (
@@ -789,6 +1387,13 @@ export default function FreedomCalculator() {
                 ))}
               </select>
             </div>
+            <NullableMoneyField
+              id="spouse-income"
+              label="Spouse or partner recurring income (S$ / year)"
+              value={form.spouseRecurringIncomeAnnual}
+              onChange={(v) => set("spouseRecurringIncomeAnnual", v)}
+              hint="Recurring income from a spouse or partner, per year. Household context only — it does not enter the score directly. Step 6 offers it as a starting value for the retirement scenarios."
+            />
           </div>
         </section>
       )}
@@ -800,11 +1405,12 @@ export default function FreedomCalculator() {
             id="step-3-heading"
             className="font-display text-2xl font-extrabold text-navy"
           >
-            What comes in each month?
+            What comes in?
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-slate">
-            Enter amounts per month or per year — the calculator standardises
-            everything to annual amounts.
+            Enter amounts per month or per year — the calculator
+            standardises everything to annual amounts. Leave anything
+            blank if you do not have the figure.
           </p>
           <div
             className="mt-4 flex gap-2"
@@ -815,10 +1421,10 @@ export default function FreedomCalculator() {
               <button
                 key={p}
                 type="button"
-                onClick={() => setIncomePeriod(p)}
-                aria-pressed={incomePeriod === p}
+                onClick={() => set("incomePeriod", p)}
+                aria-pressed={form.incomePeriod === p}
                 className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
-                  incomePeriod === p
+                  form.incomePeriod === p
                     ? "border-emerald bg-emerald text-ivory"
                     : "border-sage bg-white text-navy hover:border-emerald/60"
                 }`}
@@ -828,66 +1434,98 @@ export default function FreedomCalculator() {
             ))}
           </div>
           <div className={sectionClass}>
-            <MoneyField
-              id="take-home"
-              label={`Monthly take-home income (S$ / ${incomePeriodLabel})`}
-              value={incomeDisplay(monthlyTakeHome)}
-              onChange={(v) => setMonthlyTakeHome(incomeFromDisplay(v))}
-              hint="After tax and CPF."
-            />
-            <MoneyField
-              id="other-active"
-              label={`Other monthly income (S$ / ${incomePeriodLabel})`}
-              value={incomeDisplay(monthlyOtherActive)}
-              onChange={(v) => setMonthlyOtherActive(incomeFromDisplay(v))}
-              hint="Side income, bonuses averaged out, or anything else active."
+            <NullableMoneyField
+              id="income-after-tax"
+              label={`Annual income after tax (S$ / ${periodLabel})`}
+              value={incomeDisplay(form.annualIncomeAfterTax)}
+              onChange={(v) =>
+                set("annualIncomeAfterTax", incomeFromDisplay(v))
+              }
+              hint="Take-home pay plus any other after-tax income. After tax and CPF."
             />
             <div>
-              <p className={labelClass}>Passive / recurring income</p>
+              <p className={labelClass}>
+                Sustainable passive income (S$ / {periodLabel})
+              </p>
               <p className={hintClass}>
-                Income that does not depend on you working — it keeps coming
-                whether or not you show up.
+                Recurring income that does not depend on you working. These
+                figures are self-reported — the calculator takes them as
+                you enter them and never describes them as verified. Rental
+                income is captured with your properties in Step 5, not
+                here, so it is never counted twice.
               </p>
               <div className="mt-4 grid gap-5 sm:grid-cols-2">
-                <MoneyField
+                <NullableMoneyField
+                  id="bank-interest"
+                  label={`Bank interest (S$ / ${periodLabel})`}
+                  value={incomeDisplay(form.bankInterest)}
+                  onChange={(v) => set("bankInterest", incomeFromDisplay(v))}
+                />
+                <NullableMoneyField
+                  id="bond-interest"
+                  label={`Bond interest (S$ / ${periodLabel})`}
+                  value={incomeDisplay(form.bondInterest)}
+                  onChange={(v) => set("bondInterest", incomeFromDisplay(v))}
+                />
+                <NullableMoneyField
                   id="dividends"
-                  label={`Dividends (S$ / ${incomePeriodLabel})`}
-                  value={incomeDisplay(monthlyDividends)}
-                  onChange={(v) => setMonthlyDividends(incomeFromDisplay(v))}
+                  label={`Sustainable dividends (S$ / ${periodLabel})`}
+                  value={incomeDisplay(form.sustainableDividends)}
+                  onChange={(v) =>
+                    set("sustainableDividends", incomeFromDisplay(v))
+                  }
+                  hint="Excluding any return-of-capital portion."
                 />
-                <MoneyField
-                  id="interest"
-                  label={`Interest (S$ / ${incomePeriodLabel})`}
-                  value={incomeDisplay(monthlyInterest)}
-                  onChange={(v) => setMonthlyInterest(incomeFromDisplay(v))}
+                <NullableMoneyField
+                  id="reit-distributions"
+                  label={`Sustainable REIT distributions (S$ / ${periodLabel})`}
+                  value={incomeDisplay(form.sustainableReitDistributions)}
+                  onChange={(v) =>
+                    set(
+                      "sustainableReitDistributions",
+                      incomeFromDisplay(v),
+                    )
+                  }
+                  hint="Excluding any return-of-capital portion."
                 />
-                <MoneyField
-                  id="rental"
-                  label={`Rental income (S$ / ${incomePeriodLabel})`}
-                  value={incomeDisplay(monthlyRental)}
-                  onChange={(v) => setMonthlyRental(incomeFromDisplay(v))}
-                />
-                <MoneyField
-                  id="business-income"
-                  label={`Business income (S$ / ${incomePeriodLabel})`}
-                  value={incomeDisplay(monthlyBusiness)}
-                  onChange={(v) => setMonthlyBusiness(incomeFromDisplay(v))}
-                />
-                <MoneyField
+                <NullableMoneyField
                   id="other-passive"
-                  label={`Other recurring income (S$ / ${incomePeriodLabel})`}
-                  value={incomeDisplay(monthlyOtherPassive)}
-                  onChange={(v) => setMonthlyOtherPassive(incomeFromDisplay(v))}
+                  label={`Other recurring passive income (S$ / ${periodLabel})`}
+                  value={incomeDisplay(form.otherRecurringPassiveIncome)}
+                  onChange={(v) =>
+                    set("otherRecurringPassiveIncome", incomeFromDisplay(v))
+                  }
                 />
               </div>
-              <p className="mt-4 rounded-lg bg-sage/50 px-4 py-3 text-sm text-navy">
-                Total income:{" "}
-                <strong>
-                  {formatSGD(annualActiveIncome + annualPassiveIncome)} a
-                  year
-                </strong>{" "}
-                — {formatSGD(annualPassiveIncome)} of it passive.
+            </div>
+            <div>
+              <p className={labelClass}>
+                Distributions — tracked separately (S$ / {periodLabel})
               </p>
+              <p className={hintClass}>
+                Gross distributions are shown on your results but never
+                added to sustainable income. Return of capital is excluded
+                from sustainable income — it is your own capital coming
+                back, not income it produced.
+              </p>
+              <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                <NullableMoneyField
+                  id="gross-distributions"
+                  label={`Gross distributions received (S$ / ${periodLabel})`}
+                  value={incomeDisplay(form.grossDistributions)}
+                  onChange={(v) =>
+                    set("grossDistributions", incomeFromDisplay(v))
+                  }
+                />
+                <NullableMoneyField
+                  id="return-of-capital"
+                  label={`Return-of-capital portion (S$ / ${periodLabel})`}
+                  value={incomeDisplay(form.returnOfCapital)}
+                  onChange={(v) =>
+                    set("returnOfCapital", incomeFromDisplay(v))
+                  }
+                />
+              </div>
             </div>
           </div>
         </section>
@@ -900,7 +1538,7 @@ export default function FreedomCalculator() {
             id="step-4-heading"
             className="font-display text-2xl font-extrabold text-navy"
           >
-            What goes out each month?
+            What goes out?
           </h2>
           <div
             className="mt-4 flex flex-wrap gap-2"
@@ -909,10 +1547,10 @@ export default function FreedomCalculator() {
           >
             <button
               type="button"
-              onClick={() => setExpenseMode("known")}
-              aria-pressed={expenseMode === "known"}
+              onClick={() => set("expenseMode", "known")}
+              aria-pressed={form.expenseMode === "known"}
               className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
-                expenseMode === "known"
+                form.expenseMode === "known"
                   ? "border-emerald bg-emerald text-ivory"
                   : "border-sage bg-white text-navy hover:border-emerald/60"
               }`}
@@ -921,10 +1559,10 @@ export default function FreedomCalculator() {
             </button>
             <button
               type="button"
-              onClick={() => setExpenseMode("estimate")}
-              aria-pressed={expenseMode === "estimate"}
+              onClick={() => set("expenseMode", "estimate")}
+              aria-pressed={form.expenseMode === "estimate"}
               className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
-                expenseMode === "estimate"
+                form.expenseMode === "estimate"
                   ? "border-emerald bg-emerald text-ivory"
                   : "border-sage bg-white text-navy hover:border-emerald/60"
               }`}
@@ -933,17 +1571,17 @@ export default function FreedomCalculator() {
             </button>
           </div>
           <div className={sectionClass}>
-            {expenseMode === "known" ? (
+            {form.expenseMode === "known" ? (
               <div>
                 <SliderField
                   id="monthly-spending"
                   label="Current monthly household spending"
-                  display={formatSGD(knownMonthly)}
+                  display={formatSGD(form.knownMonthly)}
                   min={0}
                   max={30000}
                   step={100}
-                  value={Math.min(knownMonthly, 30000)}
-                  onChange={(v) => setKnownMonthly(v)}
+                  value={Math.min(form.knownMonthly, 30000)}
+                  onChange={(v) => set("knownMonthly", v)}
                   hint="Slider up to S$30,000 a month — type a larger figure below if needed."
                 />
                 <div className="mt-3 flex items-center gap-2">
@@ -951,8 +1589,8 @@ export default function FreedomCalculator() {
                     S$
                   </span>
                   <MoneyInput
-                    value={knownMonthly}
-                    onChange={(v) => setKnownMonthly(v)}
+                    value={form.knownMonthly}
+                    onChange={(v) => set("knownMonthly", v)}
                     ariaLabel="Current monthly household spending, S$"
                   />
                 </div>
@@ -964,13 +1602,16 @@ export default function FreedomCalculator() {
                 </p>
                 <div className="mt-4 grid gap-5 sm:grid-cols-2">
                   {EXPENSE_CATEGORIES.map((c) => (
-                    <MoneyField
+                    <NullableMoneyField
                       key={c.id}
                       id={`expense-${c.id}`}
                       label={c.label}
-                      value={categories[c.id] ?? 0}
+                      value={form.categories[c.id] ?? null}
                       onChange={(v) =>
-                        setCategories((prev) => ({ ...prev, [c.id]: v }))
+                        set("categories", {
+                          ...form.categories,
+                          [c.id]: v ?? 0,
+                        })
                       }
                     />
                   ))}
@@ -983,52 +1624,65 @@ export default function FreedomCalculator() {
               </div>
             )}
             <div>
-              <SliderField
-                id="desired-spending"
-                label="Expected spending after financial freedom"
-                display={formatSGD(desiredMonthly)}
-                min={0}
-                max={30000}
-                step={100}
-                value={Math.min(desiredMonthly, 30000)}
-                onChange={(v) => {
-                  setDesiredEdited(true);
-                  setDesiredMonthly(v);
-                }}
-                hint="Defaults to your current spending. Retirement spending is often different — change it if yours will be."
+              <NullableMoneyField
+                id="retirement-spending"
+                label={`Expected spending after financial freedom (S$ / ${periodLabel})`}
+                value={incomeDisplay(form.annualRetirementExpenses)}
+                onChange={(v) =>
+                  set("annualRetirementExpenses", incomeFromDisplay(v))
+                }
+                hint="The annual spending your Freedom Number is built from. Defaults to nothing — leave it blank and the Freedom Number stays provisional."
               />
-              <div className="mt-3 flex items-center gap-2">
-                <span aria-hidden="true" className="text-lg font-bold text-navy">
-                  S$
-                </span>
-                <MoneyInput
-                  value={desiredMonthly}
-                  onChange={(v) => {
-                    setDesiredEdited(true);
-                    setDesiredMonthly(v);
-                  }}
-                  ariaLabel="Expected monthly spending after financial freedom, S$"
-                />
-              </div>
+              {form.annualRetirementExpenses === null && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    set("annualRetirementExpenses", annualCurrentExpenses)
+                  }
+                  className="mt-2 text-sm font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                >
+                  Use current spending ({formatSGD(annualCurrentExpenses)} a
+                  year)
+                </button>
+              )}
             </div>
-            <MoneyField
-              id="essential-spending"
-              label="Essential monthly expenses (S$)"
-              value={essentialMonthly}
-              onChange={(v) => {
-                setEssentialEdited(true);
-                setEssentialMonthly(v);
-              }}
-              hint="The must-pay part of your spending — housing, food, insurance and the like. Used to work out how many months your cash would cover."
-            />
-            {annualCurrentSpending >
-              annualActiveIncome + annualPassiveIncome && (
-              <p className="rounded-lg border border-gold bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
-                Your spending is higher than your income right now, so
-                nothing is being invested. That is fine to model — the
-                results will show what closing the gap could do.
-              </p>
-            )}
+            <div>
+              <NullableMoneyField
+                id="essential-spending"
+                label={`Essential spending (S$ / ${periodLabel})`}
+                value={incomeDisplay(form.annualEssentialExpenses)}
+                onChange={(v) =>
+                  set("annualEssentialExpenses", incomeFromDisplay(v))
+                }
+                hint="The must-pay part of your spending — housing, food, insurance and the like. Used to work out how many months your cash would cover, and what your passive income must cover first."
+              />
+              {form.annualEssentialExpenses === null && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    set("annualEssentialExpenses", annualCurrentExpenses)
+                  }
+                  className="mt-2 text-sm font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                >
+                  Use current spending ({formatSGD(annualCurrentExpenses)} a
+                  year)
+                </button>
+              )}
+            </div>
+            {form.annualIncomeAfterTax !== null &&
+              annualCurrentExpenses >
+                form.annualIncomeAfterTax +
+                  (form.bankInterest ?? 0) +
+                  (form.bondInterest ?? 0) +
+                  (form.sustainableDividends ?? 0) +
+                  (form.sustainableReitDistributions ?? 0) +
+                  (form.otherRecurringPassiveIncome ?? 0) && (
+                <p className="rounded-lg border border-gold bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
+                  Your spending is higher than your income right now, so
+                  nothing is being invested. That is fine to model — the
+                  results will show what closing the gap could do.
+                </p>
+              )}
           </div>
         </section>
       )}
@@ -1043,147 +1697,433 @@ export default function FreedomCalculator() {
             What do you own, and what do you owe?
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-slate">
-            Leave anything that does not apply at S$0.
+            Leave anything that does not apply blank — blank means not
+            provided, not zero. Only cash, savings, fixed deposits and
+            listed investments count as accessible capital. CPF and
+            property equity are shown separately and never counted as
+            money you can spend before retirement.
           </p>
           <div className={sectionClass}>
             <div>
-              <p className={labelClass}>Liquid / investment assets</p>
+              <p className={labelClass}>Liquid assets</p>
+              <p className={hintClass}>
+                Cash you could spend within days. Liquid assets alone fund
+                your emergency reserve.
+              </p>
               <div className="mt-4 grid gap-5 sm:grid-cols-2">
-                <MoneyField
+                <NullableMoneyField
                   id="cash"
                   label="Cash"
-                  value={cash}
-                  onChange={setCash}
+                  value={form.cash}
+                  onChange={(v) => set("cash", v)}
                 />
-                <MoneyField
-                  id="investments"
-                  label="Shares, ETFs, REITs, bonds & funds"
-                  value={investments}
-                  onChange={setInvestments}
-                  hint="Singapore shares, overseas shares, ETFs, REITs, bonds and unit trusts combined."
+                <NullableMoneyField
+                  id="savings"
+                  label="Savings accounts"
+                  value={form.savings}
+                  onChange={(v) => set("savings", v)}
                 />
-                <MoneyField
-                  id="cpf"
-                  label="CPF"
-                  value={cpf}
-                  onChange={setCpf}
+                <NullableMoneyField
+                  id="fixed-deposits"
+                  label="Fixed deposits"
+                  value={form.fixedDeposits}
+                  onChange={(v) => set("fixedDeposits", v)}
                 />
-                <MoneyField
-                  id="other-assets"
-                  label="Other investments & assets"
-                  value={otherAssets}
-                  onChange={setOtherAssets}
+                <NullableMoneyField
+                  id="other-liquid"
+                  label="Other liquid deposits"
+                  value={form.otherLiquidDeposits}
+                  onChange={(v) => set("otherLiquidDeposits", v)}
                 />
               </div>
             </div>
             <div>
-              <p className={labelClass}>Property & business</p>
+              <p className={labelClass}>Listed investments</p>
+              <p className={hintClass}>
+                At current market value. Together with liquid assets, these
+                are your accessible investable assets.
+              </p>
+              <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                <NullableMoneyField
+                  id="sg-stocks"
+                  label="Singapore stocks"
+                  value={form.sgStocks}
+                  onChange={(v) => set("sgStocks", v)}
+                />
+                <NullableMoneyField
+                  id="overseas-stocks"
+                  label="Overseas stocks"
+                  value={form.overseasStocks}
+                  onChange={(v) => set("overseasStocks", v)}
+                />
+                <NullableMoneyField
+                  id="etfs"
+                  label="ETFs"
+                  value={form.etfs}
+                  onChange={(v) => set("etfs", v)}
+                />
+                <NullableMoneyField
+                  id="reits"
+                  label="REITs"
+                  value={form.reits}
+                  onChange={(v) => set("reits", v)}
+                />
+                <NullableMoneyField
+                  id="bonds"
+                  label="Bonds"
+                  value={form.bonds}
+                  onChange={(v) => set("bonds", v)}
+                />
+                <NullableMoneyField
+                  id="unit-trusts"
+                  label="Unit trusts / funds"
+                  value={form.unitTrusts}
+                  onChange={(v) => set("unitTrusts", v)}
+                />
+                <NullableMoneyField
+                  id="other-securities"
+                  label="Other marketable securities"
+                  value={form.otherMarketableSecurities}
+                  onChange={(v) => set("otherMarketableSecurities", v)}
+                />
+              </div>
+            </div>
+            <div>
+              <p className={labelClass}>CPF</p>
+              <p className={hintClass}>
+                CPF is never counted as accessible capital — it counts
+                toward net worth only. CPF LIFE is a future income stream
+                from its commencement age, not a lump sum you can spend
+                today.
+              </p>
+              <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                <NullableMoneyField
+                  id="cpf-oa"
+                  label="CPF Ordinary Account (OA)"
+                  value={form.cpfOa}
+                  onChange={(v) => set("cpfOa", v)}
+                />
+                <NullableMoneyField
+                  id="cpf-sa"
+                  label="CPF Special Account (SA)"
+                  value={form.cpfSa}
+                  onChange={(v) => set("cpfSa", v)}
+                />
+                <NullableMoneyField
+                  id="cpf-ra"
+                  label="CPF Retirement Account (RA)"
+                  value={form.cpfRa}
+                  onChange={(v) => set("cpfRa", v)}
+                />
+                <NullableMoneyField
+                  id="cpf-ma"
+                  label="CPF MediSave Account (MA)"
+                  value={form.cpfMa}
+                  onChange={(v) => set("cpfMa", v)}
+                />
+                <NullableMoneyField
+                  id="cpf-life-payout"
+                  label="CPF LIFE payout (S$ / month)"
+                  value={form.cpfLifeMonthlyPayout}
+                  onChange={(v) => set("cpfLifeMonthlyPayout", v)}
+                  hint="Expected monthly payout, self-reported. Counted only from the commencement age below."
+                />
+                <div>
+                  <label htmlFor="cpf-life-age" className={labelClass}>
+                    CPF LIFE commencement age{" "}
+                    <span className="font-normal text-slate">(optional)</span>
+                  </label>
+                  <p className={hintClass}>
+                    Between 65 and 70 in most cases; the calculator accepts
+                    55 to 100.
+                  </p>
+                  <input
+                    id="cpf-life-age"
+                    type="number"
+                    min={55}
+                    max={100}
+                    step={1}
+                    value={
+                      form.cpfLifeCommencementAge === null
+                        ? ""
+                        : form.cpfLifeCommencementAge
+                    }
+                    placeholder="Leave blank if not set"
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      if (raw.trim() === "") {
+                        set("cpfLifeCommencementAge", null);
+                        return;
+                      }
+                      const n = Math.round(Number(raw));
+                      set(
+                        "cpfLifeCommencementAge",
+                        Number.isFinite(n)
+                          ? Math.min(100, Math.max(55, n))
+                          : null,
+                      );
+                    }}
+                    aria-label="CPF LIFE commencement age"
+                    className={`${inputClass} mt-3`}
+                  />
+                </div>
+              </div>
+            </div>
+            <div>
+              <p className={labelClass}>Property</p>
               <p className={hintClass}>
                 Your home is not counted toward your Freedom Number — you
-                cannot spend it — but it counts toward your net worth.
+                cannot spend it — but its equity counts toward net worth.
+                Net rental income is gross rent minus operating expenses;
+                mortgage payments are not deducted again, because the
+                mortgage is already reflected in the equity and in your
+                monthly debt payments.
               </p>
-              <div className="mt-4 grid gap-5 sm:grid-cols-2">
-                <MoneyField
-                  id="primary-residence"
-                  label="Primary residence value"
-                  value={primaryResidence}
-                  onChange={setPrimaryResidence}
-                />
-                <MoneyField
-                  id="investment-property"
-                  label="Investment property value"
-                  value={investmentProperty}
-                  onChange={setInvestmentProperty}
-                />
-                <MoneyField
-                  id="other-property"
-                  label="Other property"
-                  value={otherProperty}
-                  onChange={setOtherProperty}
-                />
-                <MoneyField
-                  id="business-value"
-                  label="Business value"
-                  value={businessValue}
-                  onChange={setBusinessValue}
-                />
+              <div className="mt-4 space-y-5">
+                {form.properties.map((p, i) => {
+                  const equity =
+                    p.marketValue !== null && p.mortgageOutstanding !== null
+                      ? p.marketValue - p.mortgageOutstanding
+                      : null;
+                  const netRental =
+                    p.monthlyGrossRent !== null ||
+                    p.monthlyOperatingExpenses !== null
+                      ? ((p.monthlyGrossRent ?? 0) -
+                          (p.monthlyOperatingExpenses ?? 0)) *
+                        12
+                      : null;
+                  return (
+                    <div
+                      key={p.id}
+                      className="rounded-xl border border-sage bg-white px-5 py-4"
+                    >
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p className="font-display text-base font-bold text-navy">
+                          Property {i + 1}
+                        </p>
+                        {form.properties.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeProperty(p.id)}
+                            className="text-sm font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                          >
+                            Remove this property
+                          </button>
+                        )}
+                      </div>
+                      <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor={`property-type-${p.id}`}
+                            className={labelClass}
+                          >
+                            Type
+                          </label>
+                          <select
+                            id={`property-type-${p.id}`}
+                            value={p.type}
+                            onChange={(e) =>
+                              updateProperty(p.id, {
+                                type: e.target.value as PropertyType,
+                              })
+                            }
+                            className={`${inputClass} mt-3`}
+                          >
+                            <option value="owner-occupied">
+                              Owner-occupied
+                            </option>
+                            <option value="investment">
+                              Investment property
+                            </option>
+                            <option value="other">Other property</option>
+                          </select>
+                        </div>
+                        <NullableMoneyField
+                          id={`property-value-${p.id}`}
+                          label="Current market value"
+                          value={p.marketValue}
+                          onChange={(v) =>
+                            updateProperty(p.id, { marketValue: v })
+                          }
+                        />
+                        <NullableMoneyField
+                          id={`property-mortgage-${p.id}`}
+                          label="Mortgage outstanding"
+                          value={p.mortgageOutstanding}
+                          onChange={(v) =>
+                            updateProperty(p.id, { mortgageOutstanding: v })
+                          }
+                        />
+                        <NullableMoneyField
+                          id={`property-payment-${p.id}`}
+                          label="Monthly mortgage payment (S$ / month)"
+                          value={p.monthlyMortgagePayment}
+                          onChange={(v) =>
+                            updateProperty(p.id, {
+                              monthlyMortgagePayment: v,
+                            })
+                          }
+                        />
+                        <NullableMoneyField
+                          id={`property-rent-${p.id}`}
+                          label="Monthly gross rent (S$ / month)"
+                          value={p.monthlyGrossRent}
+                          onChange={(v) =>
+                            updateProperty(p.id, { monthlyGrossRent: v })
+                          }
+                          hint="Leave blank for a home you live in."
+                        />
+                        <NullableMoneyField
+                          id={`property-opex-${p.id}`}
+                          label="Monthly operating expenses (S$ / month)"
+                          value={p.monthlyOperatingExpenses}
+                          onChange={(v) =>
+                            updateProperty(p.id, {
+                              monthlyOperatingExpenses: v,
+                            })
+                          }
+                          hint="Expenses, maintenance, property tax and other operating costs. Not mortgage payments."
+                        />
+                      </div>
+                      {(equity !== null || netRental !== null) && (
+                        <p className="mt-4 rounded-lg bg-sage/50 px-4 py-3 text-sm text-navy">
+                          {equity !== null && (
+                            <>
+                              Equity: <strong>{formatSGD(equity)}</strong>
+                            </>
+                          )}
+                          {equity !== null && netRental !== null && " · "}
+                          {netRental !== null && (
+                            <>
+                              Net rental income:{" "}
+                              <strong>{formatSGD(netRental)} a year</strong>
+                            </>
+                          )}
+                        </p>
+                      )}
+                      <label className="mt-4 flex items-start gap-2 text-sm leading-relaxed text-slate">
+                        <input
+                          type="checkbox"
+                          checked={p.saleEnabled}
+                          onChange={(e) =>
+                            updateProperty(p.id, {
+                              saleEnabled: e.target.checked,
+                            })
+                          }
+                          className="mt-0.5 h-4 w-4 accent-emerald"
+                        />
+                        <span>
+                          <strong className="text-navy">
+                            Plan to sell or downsize this property
+                          </strong>{" "}
+                          — the sale proceeds are modelled only in the
+                          projected Freedom Age, at the planned age.
+                        </span>
+                      </label>
+                      {p.saleEnabled && (
+                        <div className="mt-4 grid gap-5 sm:grid-cols-3">
+                          <NullableMoneyField
+                            id={`property-sale-price-${p.id}`}
+                            label="Expected sale price"
+                            value={p.salePrice}
+                            onChange={(v) =>
+                              updateProperty(p.id, { salePrice: v })
+                            }
+                          />
+                          <NullableMoneyField
+                            id={`property-sale-costs-${p.id}`}
+                            label="Transaction costs"
+                            value={p.transactionCosts}
+                            onChange={(v) =>
+                              updateProperty(p.id, { transactionCosts: v })
+                            }
+                            hint="Agent, legal and stamp duty."
+                          />
+                          <div>
+                            <label
+                              htmlFor={`property-sale-age-${p.id}`}
+                              className={labelClass}
+                            >
+                              Planned sale age{" "}
+                              <span className="font-normal text-slate">
+                                (optional)
+                              </span>
+                            </label>
+                            <input
+                              id={`property-sale-age-${p.id}`}
+                              type="number"
+                              min={form.currentAge + 1}
+                              max={100}
+                              step={1}
+                              value={
+                                p.plannedAge === null ? "" : p.plannedAge
+                              }
+                              placeholder="Leave blank if not set"
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                if (raw.trim() === "") {
+                                  updateProperty(p.id, { plannedAge: null });
+                                  return;
+                                }
+                                const n = Math.round(Number(raw));
+                                updateProperty(p.id, {
+                                  plannedAge: Number.isFinite(n)
+                                    ? Math.min(
+                                        100,
+                                        Math.max(form.currentAge + 1, n),
+                                      )
+                                    : null,
+                                });
+                              }}
+                              aria-label="Planned sale age"
+                              className={`${inputClass} mt-3`}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={addProperty}
+                  className="rounded-full border border-sage bg-white px-5 py-2.5 font-display text-base font-bold text-navy pressable hover:border-emerald"
+                >
+                  + Add another property
+                </button>
               </div>
             </div>
             <div>
-              <p className={labelClass}>Liabilities</p>
+              <p className={labelClass}>Other assets & liabilities</p>
               <div className="mt-4 grid gap-5 sm:grid-cols-2">
-                <MoneyField
-                  id="mortgage"
-                  label="Mortgage outstanding"
-                  value={mortgage}
-                  onChange={setMortgage}
+                <NullableMoneyField
+                  id="other-assets"
+                  label="Other assets"
+                  value={form.otherAssets}
+                  onChange={(v) => set("otherAssets", v)}
+                  hint="Anything else of value not listed above."
                 />
-                <MoneyField
-                  id="other-loans"
-                  label="Other loans"
-                  value={otherLoans}
-                  onChange={setOtherLoans}
-                />
-                <MoneyField
-                  id="credit-card"
-                  label="Credit card / revolving debt"
-                  value={creditCardDebt}
-                  onChange={setCreditCardDebt}
-                />
-                <MoneyField
+                <NullableMoneyField
                   id="other-liabilities"
                   label="Other liabilities"
-                  value={otherLiabilities}
-                  onChange={setOtherLiabilities}
+                  value={form.otherLiabilities}
+                  onChange={(v) => set("otherLiabilities", v)}
+                  hint="Loans and debts not tied to a property above. Do not list a property mortgage here as well — it is already netted in the property equity."
+                />
+                <NullableMoneyField
+                  id="monthly-debt"
+                  label="Total monthly debt payments (S$ / month)"
+                  value={form.monthlyDebtPayments}
+                  onChange={(v) => set("monthlyDebtPayments", v)}
+                  hint="Mortgage, loans and cards combined, per month. Used to compare debt obligations with recurring household income."
                 />
               </div>
             </div>
-            <dl className="grid gap-3 rounded-xl border border-sage bg-white px-5 py-4 sm:grid-cols-3">
-              <div>
-                <dt className="text-xs font-bold uppercase tracking-wide text-slate">
-                  Investable assets
-                </dt>
-                <dd className="mt-1 font-display text-xl font-extrabold text-navy">
-                  {formatSGD(results.investableAssets)}
-                </dd>
-                <dd className="text-xs text-slate">
-                  Cash + investments + CPF
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-bold uppercase tracking-wide text-slate">
-                  Total liabilities
-                </dt>
-                <dd className="mt-1 font-display text-xl font-extrabold text-navy">
-                  {formatSGD(results.totalLiabilities)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-bold uppercase tracking-wide text-slate">
-                  Net worth
-                </dt>
-                <dd className="mt-1 font-display text-xl font-extrabold text-navy">
-                  {formatSGD(results.netWorth)}
-                </dd>
-                <dd className="text-xs text-slate">
-                  Total assets {formatSGD(results.totalAssets)} minus
-                  liabilities
-                </dd>
-              </div>
-            </dl>
-            {results.netWorth < 0 && (
-              <p className="rounded-lg border border-gold bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
-                Your liabilities are currently higher than your assets, so
-                your net worth is negative. The calculator handles that —
-                building assets and paying down debt will both move your
-                score.
-              </p>
-            )}
           </div>
         </section>
       )}
 
-      {/* Step 6 — Assumptions */}
+      {/* Step 6 — Assumptions & flexibility */}
       {step === 6 && (
         <section aria-labelledby="step-6-heading" className="mt-8">
           <h2
@@ -1193,56 +2133,184 @@ export default function FreedomCalculator() {
             What are you assuming?
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-slate">
-            These are illustrative assumptions, not guaranteed returns. Change
-            any of them — the results update to match.
+            These are illustrative assumptions, not guaranteed returns.
+            Change any of them — the results update to match. The
+            withdrawal rate is an assumption: a lower rate means a larger
+            Freedom Number, and different rates produce different results.
           </p>
           <div className={sectionClass}>
+            <div>
+              <p className={labelClass}>
+                Withdrawal rate (required)
+              </p>
+              <p className={hintClass}>
+                The share of your Freedom Number you would draw each year.
+                Your Freedom Number is annual retirement spending divided
+                by this rate.
+              </p>
+              <div
+                className="mt-3 flex flex-wrap gap-2"
+                role="group"
+                aria-label="Withdrawal rate"
+              >
+                {WITHDRAWAL_RATE_OPTIONS.map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => set("withdrawalRate", r)}
+                    aria-pressed={form.withdrawalRate === r}
+                    className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
+                      form.withdrawalRate === r
+                        ? "border-emerald bg-emerald text-ivory"
+                        : "border-sage bg-white text-navy hover:border-emerald/60"
+                    }`}
+                  >
+                    {formatPct(r)}
+                  </button>
+                ))}
+              </div>
+            </div>
             <SliderField
-              id="inflation"
-              label="Inflation (per year)"
-              display={formatPct(inflation)}
-              min={ASSUMPTION_LIMITS.inflation.min}
-              max={ASSUMPTION_LIMITS.inflation.max}
-              step={0.001}
-              value={inflation}
-              onChange={(v) => setInflation(v)}
-            />
-            <SliderField
-              id="return-before"
-              label="Investment return before freedom (per year)"
-              display={formatPct(returnBefore)}
+              id="nominal-return"
+              label="Investment return before freedom (nominal, per year)"
+              display={formatPct(form.nominalReturn)}
               min={ASSUMPTION_LIMITS.returnBefore.min}
               max={ASSUMPTION_LIMITS.returnBefore.max}
               step={0.001}
-              value={returnBefore}
-              onChange={(v) => setReturnBefore(v)}
+              value={form.nominalReturn}
+              onChange={(v) => set("nominalReturn", v)}
+              hint="The return before adjusting for inflation."
             />
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold text-navy">
+                Exact nominal return:
+              </span>
+              <div className="w-36">
+                <MoneyInput
+                  value={form.nominalReturn}
+                  onChange={(v) =>
+                    set(
+                      "nominalReturn",
+                      Math.min(
+                        ASSUMPTION_LIMITS.returnBefore.max,
+                        Math.max(
+                          ASSUMPTION_LIMITS.returnBefore.min,
+                          v,
+                        ),
+                      ),
+                    )
+                  }
+                  ariaLabel="Exact nominal return, percent"
+                  toDisplay={(v) => v * 100}
+                  fromDisplay={(v) => v / 100}
+                  min={0}
+                />
+              </div>
+              <span className="text-sm text-slate">% a year</span>
+            </div>
             <SliderField
-              id="return-during"
-              label="Investment return during freedom (per year)"
-              display={formatPct(returnDuring)}
-              min={ASSUMPTION_LIMITS.returnDuring.min}
-              max={ASSUMPTION_LIMITS.returnDuring.max}
+              id="inflation"
+              label="Inflation (per year)"
+              display={formatPct(form.inflation)}
+              min={ASSUMPTION_LIMITS.inflation.min}
+              max={ASSUMPTION_LIMITS.inflation.max}
               step={0.001}
-              value={returnDuring}
-              onChange={(v) => setReturnDuring(v)}
-            />
-            <SliderField
-              id="longevity"
-              label="Plan until age (longevity)"
-              display={`${longevityAge}`}
-              min={LONGEVITY_LIMITS.min}
-              max={LONGEVITY_LIMITS.max}
-              step={1}
-              value={longevityAge}
-              onChange={(v) => setLongevityAge(v)}
-              hint="The age your money needs to last until."
+              value={form.inflation}
+              onChange={(v) => set("inflation", v)}
             />
             <p className="rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
+              Your assumed <strong>real return is {formatPct(realReturn)} a
+              year</strong> — that is, ({formatPct(form.nominalReturn)}{" "}
+              nominal return) adjusted for {formatPct(form.inflation)}{" "}
+              inflation: (1 + nominal) ÷ (1 + inflation) − 1. The
+              projection uses this real return, in today&apos;s dollars.
+            </p>
+            <SliderField
+              id="longevity"
+              label="Plan until age (longevity, required)"
+              display={`${form.longevityAge}`}
+              min={Math.max(LONGEVITY_LIMITS.min, form.targetFreedomAge + 1)}
+              max={LONGEVITY_LIMITS.max}
+              step={1}
+              value={form.longevityAge}
+              onChange={changeLongevityAge}
+              hint="The age your money needs to last until."
+            />
+            <div>
+              <p className={labelClass}>Lifestyle flexibility</p>
+              <p className={hintClass}>
+                For each way of working, enter the recurring income you
+                expect each year. Choose one scenario as the basis for
+                your flexibility score. Leave a scenario blank if you have
+                no figure for it.
+              </p>
+              <div className="mt-4">
+                <button
+                  type="button"
+                  onClick={fillTypicalScenarios}
+                  className="rounded-full border border-sage bg-white px-5 py-2.5 font-display text-base font-bold text-navy pressable hover:border-emerald"
+                >
+                  Fill in typical values
+                </button>
+                <p className="mt-2 text-sm text-slate">
+                  Fills empty fields only: full-time and self-employment
+                  from your annual income, part-time at half of it, career
+                  break and complete retirement from spouse income (or
+                  S$0). Change any figure afterwards.
+                </p>
+              </div>
+              <div className="mt-4 space-y-5">
+                {FLEXIBILITY_SCENARIOS.map((s) => {
+                  const id = s.id as FlexibilityScenarioId;
+                  return (
+                    <div
+                      key={id}
+                      className="rounded-xl border border-sage bg-white px-5 py-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="font-display text-base font-bold text-navy">
+                          {s.label}
+                        </p>
+                        <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-navy">
+                          <input
+                            type="radio"
+                            name="selected-scenario"
+                            checked={form.selectedScenario === id}
+                            onChange={() => set("selectedScenario", id)}
+                            className="h-4 w-4 accent-emerald"
+                          />
+                          Use for my flexibility score
+                        </label>
+                      </div>
+                      <div className="mt-3">
+                        <NullableMoneyField
+                          id={`scenario-${id}`}
+                          label={`Expected recurring income (S$ / year)`}
+                          value={form.scenarioIncomes[id] ?? null}
+                          onChange={(v) =>
+                            set("scenarioIncomes", {
+                              ...form.scenarioIncomes,
+                              [id]: v,
+                            })
+                          }
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <p className="rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
               Based on your income and spending, you are investing about{" "}
-              <strong>{formatSGD(annualInvestment)} a year</strong> while
-              working. If that looks wrong, go back and check your income and
-              spending.
+              <strong>
+                {results?.annualNetInvestment !== null &&
+                results?.annualNetInvestment !== undefined
+                  ? formatSGD(results.annualNetInvestment)
+                  : "—"}{" "}
+                a year
+              </strong>{" "}
+              while working. If that looks wrong, go back and check your
+              income and spending.
             </p>
           </div>
         </section>
@@ -1263,527 +2331,905 @@ export default function FreedomCalculator() {
           >
             Your illustrative results
           </h2>
+          {demoNoteShown && (
+            <p className="mt-3 rounded-lg border border-gold bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
+              These results use the <strong>example figures</strong> — an
+              affluent investor in their early 50s. Change any figure in
+              the steps above to see your own position.
+            </p>
+          )}
 
-          <aside
-            aria-label="Calculator disclaimer"
-            className="mt-4 rounded-lg border border-sage border-l-4 border-l-gold bg-sage/50 px-5 py-4"
-          >
-            <p className="text-sm leading-relaxed text-slate">{DISCLAIMER}</p>
-            <p className="mt-2 text-sm leading-relaxed text-slate">
-              Based on the information and assumptions you provided, your
-              projected Freedom Age is{" "}
-              {projectedAge !== null ? projectedAge : "not reached by 100"}.
-              Read our{" "}
-              <Link
-                href="/legal/disclaimer"
-                className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+          {results === null && (
+            <div className="mt-6 rounded-xl border border-gold bg-sage/50 px-5 py-4">
+              <p className="font-display text-lg font-bold text-navy">
+                We could not calculate a score from these inputs
+              </p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate">
+                {validationErrors.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="mt-4 rounded-full bg-emerald px-5 py-2.5 font-display text-base font-bold text-ivory pressable hover:bg-emerald/85"
               >
-                Financial Disclaimer
-              </Link>
-              .
-            </p>
-          </aside>
+                Go back and fix your inputs
+              </button>
+            </div>
+          )}
 
-          {/* Freedom Score hero */}
-          <div className="mt-6 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-ivory/70">
-              Your Freedom Score
-            </p>
-            <p className="mt-3 font-display text-6xl font-extrabold tracking-tight sm:text-7xl">
-              <AnimatedNumber
-                value={results.score.total}
-                easing="spring"
-                duration={600}
-                startOnView={false}
-                className="animated-number"
-              />
-              <span className="text-3xl text-ivory/70"> / 100</span>
-            </p>
-            <p className="mt-2 font-display text-xl font-bold text-gold">
-              {results.score.band.label}
-            </p>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
-              {results.score.band.description} A high score does not
-              guarantee retirement — it describes your position today under
-              your own assumptions.
-            </p>
-            <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
-              Your biggest opportunity:{" "}
-              <strong>{results.score.weakest.label}</strong> (
-              {results.score.weakest.score} / 100)
-            </p>
-          </div>
+          {results !== null && (
+            <>
+              <FreedomScoreDisclaimer />
 
-          {/* Key figures */}
-          <dl className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-sage bg-white px-5 py-4">
-              <dt className="text-xs font-bold uppercase tracking-wide text-slate">
-                Freedom Number
-              </dt>
-              <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                <AnimatedNumber
-                  value={results.freedomNumber}
-                  format="sgd"
-                  easing="spring"
-                  duration={600}
-                  startOnView={false}
-                  className="animated-number"
-                />
-              </dd>
-              <dd className="mt-1 text-sm text-slate">
-                Present value of the spending your passive income does not
-                cover, from age {targetFreedomAge} to {longevityAge}.
-              </dd>
-            </div>
-            <div className="rounded-xl border border-sage bg-white px-5 py-4">
-              <dt className="text-xs font-bold uppercase tracking-wide text-slate">
-                Projected Freedom Age
-              </dt>
-              <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                {projectedAge !== null ? (
-                  <>
-                    Age{" "}
-                    <AnimatedNumber
-                      value={projectedAge}
-                      easing="spring"
-                      duration={600}
-                      startOnView={false}
-                      className="animated-number"
-                    />
-                    {freedomYear !== null ? ` · ${freedomYear}` : ""}
-                  </>
-                ) : (
-                  "Not reached by 100"
-                )}
-              </dd>
-              <dd className="mt-1 text-sm text-slate">
-                {projectedAge !== null
-                  ? `Under your current assumptions, your portfolio reaches the Freedom Number at age ${projectedAge}.`
-                  : "Under your current assumptions, the number is not reached by age 100."}
-              </dd>
-            </div>
-            <div className="rounded-xl border border-sage bg-white px-5 py-4">
-              <dt className="text-xs font-bold uppercase tracking-wide text-slate">
-                Freedom Gap
-              </dt>
-              <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                {results.freedomGap > 0 ? (
-                  <>
-                    <AnimatedNumber
-                      value={results.freedomGap}
-                      format="sgd"
-                      easing="spring"
-                      duration={600}
-                      startOnView={false}
-                      className="animated-number"
-                    />{" "}
-                    short
-                  </>
-                ) : (
-                  "Covered"
-                )}
-              </dd>
-              <dd className="mt-1 text-sm text-slate">
-                {results.freedomGap > 0
-                  ? `Your investable assets are ${formatSGD(results.investableAssets)} against a Freedom Number of ${formatSGD(results.freedomNumber)}.`
-                  : `Your investable assets of ${formatSGD(results.investableAssets)} already cover your Freedom Number of ${formatSGD(results.freedomNumber)}.`}
-              </dd>
-            </div>
-          </dl>
-
-          {/* Secondary figures */}
-          <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-sage bg-white px-5 py-4">
-              <dt className="text-xs font-bold uppercase tracking-wide text-slate">
-                Passive Income Coverage
-              </dt>
-              <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                <AnimatedNumber
-                  value={Math.round(results.passiveCoverage * 100)}
-                  format="percent"
-                  easing="spring"
-                  duration={600}
-                  startOnView={false}
-                  className="animated-number"
-                />
-              </dd>
-              <dd className="mt-1 text-sm text-slate">
-                Your recurring income of {formatSGD(annualPassiveIncome)} a
-                year covers {Math.round(results.passiveCoverage * 100)}% of
-                your desired {formatSGD(annualDesiredSpending)} a year.
-              </dd>
-            </div>
-            <div className="rounded-xl border border-sage bg-white px-5 py-4">
-              <dt className="text-xs font-bold uppercase tracking-wide text-slate">
-                Emergency Liquidity
-              </dt>
-              <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                {results.emergencyMonths === null ? (
-                  "—"
-                ) : (
+              {/* A — Overall score */}
+              <div className="mt-6 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
+                <p className="text-xs font-bold uppercase tracking-[0.15em] text-ivory/70">
+                  Your Freedom Score
+                </p>
+                <p className="mt-3 font-display text-6xl font-extrabold tracking-tight sm:text-7xl">
                   <AnimatedNumber
-                    value={results.emergencyMonths}
-                    format="months"
+                    value={results.score.total}
                     easing="spring"
                     duration={600}
                     startOnView={false}
                     className="animated-number"
                   />
+                  <span className="text-3xl text-ivory/70"> / 100</span>
+                </p>
+                <p className="mt-2 font-display text-xl font-bold text-gold">
+                  {results.score.band.label}
+                </p>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
+                  {results.score.band.description}
+                </p>
+                {results.score.provisional && (
+                  <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
+                    <strong>Provisional score.</strong> Some information is
+                    still missing, so this is a floor — it can only rise as
+                    you complete the missing inputs. The weights of the
+                    missing parts are not redistributed.
+                  </p>
                 )}
-              </dd>
-              <dd className="mt-1 text-sm text-slate">
-                Your cash of {formatSGD(cash)} covers{" "}
-                {results.emergencyMonths === null
-                  ? "—"
-                  : `${results.emergencyMonths.toFixed(1)} months`}{" "}
-                of essential expenses.
-              </dd>
-            </div>
-            <div className="rounded-xl border border-sage bg-white px-5 py-4">
-              <dt className="text-xs font-bold uppercase tracking-wide text-slate">
-                Investable Assets
-              </dt>
-              <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                <AnimatedNumber
-                  value={results.investableAssets}
-                  format="sgd"
-                  easing="spring"
-                  duration={600}
-                  startOnView={false}
-                  className="animated-number"
-                />
-              </dd>
-              <dd className="mt-1 text-sm text-slate">
-                {results.fundedPercent.toFixed(1)}% of your Freedom Number.
-                Cash + investments + CPF; your home is excluded.
-              </dd>
-            </div>
-            <div className="rounded-xl border border-sage bg-white px-5 py-4">
-              <dt className="text-xs font-bold uppercase tracking-wide text-slate">
-                Net Worth
-              </dt>
-              <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                <AnimatedNumber
-                  value={results.netWorth}
-                  format="sgd"
-                  easing="spring"
-                  duration={600}
-                  startOnView={false}
-                  className="animated-number"
-                />
-              </dd>
-              <dd className="mt-1 text-sm text-slate">
-                Total assets {formatSGD(results.totalAssets)} minus total
-                liabilities {formatSGD(results.totalLiabilities)}.
-              </dd>
-            </div>
-          </dl>
+                <p className="mt-4 text-sm text-ivory/70">
+                  Calculated {calcDate ?? "today"} · based on the figures
+                  and assumptions you entered
+                </p>
+                {results.score.weakest !== null && (
+                  <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
+                    Your biggest opportunity:{" "}
+                    <strong>{results.score.weakest.label}</strong> (
+                    {Math.round(results.score.weakest.score ?? 0)} / 100)
+                  </p>
+                )}
+              </div>
 
-          {/* Chart */}
-          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
-            <h3 className="font-display text-lg font-bold text-navy">
-              Portfolio by age
-            </h3>
-            <p className="mt-1 text-sm text-slate">
-              Projected in today&apos;s dollars, at your assumed return and
-              inflation, with {formatSGD(annualInvestment)} invested a year.
-            </p>
-            <FreedomChart
-              series={series}
-              freedomNumber={results.freedomNumber}
-              currentAge={currentAge}
-              targetFreedomAge={targetFreedomAge}
-              freedomAge={projectedAge}
-            />
-          </div>
+              {/* Missing-data panel */}
+              {results.score.missingInputs.length > 0 && (
+                <div className="mt-4 rounded-xl border border-gold bg-sage/50 px-5 py-4">
+                  <h3 className="font-display text-lg font-bold text-navy">
+                    Complete your score
+                  </h3>
+                  <p className="mt-1 text-sm leading-relaxed text-slate">
+                    These inputs are still missing. Completing them can only
+                    raise your score — missing parts contribute 0 today and
+                    their weights are never redistributed.
+                  </p>
+                  <ul className="mt-3 space-y-2">
+                    {results.score.missingInputs.map((m) => {
+                      const target = stepForMissingInput(m);
+                      return (
+                        <li
+                          key={m}
+                          className="flex flex-wrap items-center justify-between gap-2 text-sm text-navy"
+                        >
+                          <span>{humanizeMissing(m)}</span>
+                          <button
+                            type="button"
+                            onClick={() => setStep(target)}
+                            className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                          >
+                            Complete in Step {target} →
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
 
-          {/* Score breakdown */}
-          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
-            <h3 className="font-display text-lg font-bold text-navy">
-              Your score breakdown
-            </h3>
-            <ul className="mt-4 space-y-4">
-              {results.score.components.map((c) => (
-                <li key={c.id}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-display text-base font-bold text-navy">
-                      {c.label}
-                      {c.id === results.score.weakest.id && (
-                        <span className="ml-2 rounded-full bg-gold/20 px-2 py-0.5 text-xs font-bold text-navy">
-                          Biggest opportunity
+              {/* B — Five dimensions */}
+              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+                <h3 className="font-display text-lg font-bold text-navy">
+                  Your score breakdown
+                </h3>
+                <p className="mt-1 text-sm text-slate">
+                  Each dimension is scored 0–100 and weighted into your
+                  total. Expand any dimension to see how it was calculated.
+                </p>
+                <ul className="mt-4 space-y-5">
+                  {results.dimensions.map((d: DimensionResult) => (
+                    <li key={d.id}>
+                      <div className="flex flex-wrap items-baseline justify-between gap-3">
+                        <span className="font-display text-base font-bold text-navy">
+                          {d.label}
+                          {d.status === "provisional" && (
+                            <span className="ml-2 rounded-full bg-gold/20 px-2 py-0.5 text-xs font-bold text-navy">
+                              Provisional
+                            </span>
+                          )}
+                          {d.status === "not-applicable" && (
+                            <span className="ml-2 rounded-full bg-sage/60 px-2 py-0.5 text-xs font-bold text-navy">
+                              Not applicable
+                            </span>
+                          )}
+                          {results.score.weakest !== null &&
+                            d.id === results.score.weakest.id && (
+                              <span className="ml-2 rounded-full bg-gold/20 px-2 py-0.5 text-xs font-bold text-navy">
+                                Biggest opportunity
+                              </span>
+                            )}
                         </span>
-                      )}
-                    </span>
-                    <span className="text-sm text-slate">
-                      {Math.round(c.weight * 100)}% weight · {c.score} / 100
-                    </span>
-                  </div>
-                  <div
-                    className="mt-2 h-2.5 overflow-hidden rounded-full bg-sage/60"
-                    role="progressbar"
-                    aria-valuenow={c.score}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={`${c.label} score`}
-                  >
-                    <div
-                      className={`h-full rounded-full ${
-                        c.id === results.score.weakest.id
-                          ? "bg-gold"
-                          : "bg-emerald"
-                      }`}
-                      style={{ width: `${c.score}%` }}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Scenarios */}
-          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
-            <h3 className="font-display text-lg font-bold text-navy">
-              What if you change one thing?
-            </h3>
-            <p className="mt-1 text-sm text-slate">
-              Save More adds S$1,000 a month of investing; Spend Less cuts
-              S$1,000 a month of spending; Retire Later works 5 more years;
-              Generate Additional Income adds S$2,000 a month of recurring
-              income. Illustrative projections under your selected
-              assumptions.
-            </p>
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[560px] text-left text-sm">
-                <thead>
-                  <tr className="border-b border-sage text-slate">
-                    <th scope="col" className="py-2 pr-3 font-bold">
-                      Scenario
-                    </th>
-                    <th scope="col" className="py-2 pr-3 font-bold">
-                      Freedom Age
-                    </th>
-                    <th scope="col" className="py-2 pr-3 font-bold">
-                      Freedom Number
-                    </th>
-                    <th scope="col" className="py-2 pr-3 font-bold">
-                      Freedom Gap
-                    </th>
-                    <th scope="col" className="py-2 font-bold">
-                      Score
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {results.scenarios.map((s) => (
-                    <tr
-                      key={s.id}
-                      className={`border-b border-sage/60 last:border-0 ${
-                        s.id === "current"
-                          ? "font-bold text-navy"
-                          : "text-slate"
-                      }`}
-                    >
-                      <td className="py-2.5 pr-3">
-                        {s.label}
-                        {s.id === "current" && (
-                          <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald">
-                            Yours
-                          </span>
+                        <span className="text-sm text-slate">
+                          {Math.round(d.weight * 100)}% weight ·{" "}
+                          {d.score === null
+                            ? "not calculated"
+                            : `${Math.round(d.score)} / 100`}
+                        </span>
+                      </div>
+                      <div
+                        className="mt-2 h-2.5 overflow-hidden rounded-full bg-sage/60"
+                        role="progressbar"
+                        aria-valuenow={Math.round(d.score ?? 0)}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`${d.label} score`}
+                      >
+                        <div
+                          className={`h-full rounded-full ${
+                            results.score.weakest !== null &&
+                            d.id === results.score.weakest.id
+                              ? "bg-gold"
+                              : "bg-emerald"
+                          }`}
+                          style={{ width: `${d.score ?? 0}%` }}
+                        />
+                      </div>
+                      <details className="mt-2 text-sm leading-relaxed text-slate">
+                        <summary className="cursor-pointer font-bold text-emerald hover:text-navy">
+                          How this is calculated
+                        </summary>
+                        <p className="mt-2">{DIMENSION_FORMULAS[d.id]}</p>
+                        {d.id === "financial-progress" && (
+                          <p className="mt-1">
+                            Accessible investable assets{" "}
+                            {formatSGD(results.accessibleInvestableAssets)} ÷
+                            Freedom Number{" "}
+                            {formatSGD(results.freedomNumber.value)} ={" "}
+                            {results.freedomNumber.value !== null &&
+                            results.accessibleInvestableAssets !== null
+                              ? formatCoverage(
+                                  results.accessibleInvestableAssets /
+                                    results.freedomNumber.value,
+                                )
+                              : "—"}
+                            .
+                          </p>
                         )}
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        {formatAge(s.projectedFreedomAge)}
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        {formatSGD(s.freedomNumber)}
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        {s.freedomGap > 0
-                          ? `${formatSGD(s.freedomGap)} short`
-                          : "Covered"}
-                      </td>
-                      <td className="py-2.5">{s.freedomScore} / 100</td>
-                    </tr>
+                        {d.id === "passive-income" && (
+                          <p className="mt-1">
+                            Sustainable passive income{" "}
+                            {formatSGD(
+                              results.passiveIncome.sustainablePassiveIncome,
+                            )}{" "}
+                            a year ÷ retirement spending{" "}
+                            {formatSGD(form.annualRetirementExpenses)} a year
+                            = lifestyle coverage{" "}
+                            {formatCoverage(results.lifestyleCoverage)}.
+                          </p>
+                        )}
+                        {d.id === "resilience" && (
+                          <p className="mt-1">
+                            Liquid assets {formatSGD(results.liquidAssets)} ÷
+                            monthly essential spending{" "}
+                            {formatSGD(
+                              form.annualEssentialExpenses !== null
+                                ? form.annualEssentialExpenses / 12
+                                : null,
+                            )}{" "}
+                            = {formatMonths(results.emergencyFundMonths)} of
+                            cover (target 12 months).
+                          </p>
+                        )}
+                        {d.id === "accumulation" && (
+                          <p className="mt-1">
+                            Savings rate{" "}
+                            {results.savingsRate !== null
+                              ? formatPct(results.savingsRate)
+                              : "—"}{" "}
+                            = (income{" "}
+                            {formatSGD(form.annualIncomeAfterTax)} − current
+                            spending {formatSGD(annualCurrentExpenses)}) ÷
+                            income {formatSGD(form.annualIncomeAfterTax)}.
+                            Reference rate 50%.
+                          </p>
+                        )}
+                        {d.id === "flexibility" && (
+                          <p className="mt-1">
+                            Selected scenario:{" "}
+                            {
+                              FLEXIBILITY_SCENARIO_LABELS[
+                                form.selectedScenario
+                              ]
+                            }{" "}
+                            — passive income{" "}
+                            {formatSGD(
+                              results.passiveIncome.sustainablePassiveIncome,
+                            )}{" "}
+                            + scenario income{" "}
+                            {formatSGD(
+                              form.scenarioIncomes[form.selectedScenario] ??
+                                null,
+                            )}{" "}
+                            ÷ retirement spending{" "}
+                            {formatSGD(form.annualRetirementExpenses)}.
+                          </p>
+                        )}
+                        {d.reason !== null && (
+                          <p className="mt-1">{d.reason}</p>
+                        )}
+                        {d.missingInputs.length > 0 && (
+                          <p className="mt-1">
+                            Missing:{" "}
+                            {d.missingInputs.map(humanizeMissing).join(", ")}.
+                          </p>
+                        )}
+                      </details>
+                    </li>
                   ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-3 text-sm text-slate">
-              Retire Later does not change the earliest age you could be
-              free — it changes the number you need at the later age and the
-              gap at that age.
-            </p>
-          </div>
+                </ul>
+              </div>
 
-          {/* Top 3 actions */}
-          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
-            <h3 className="font-display text-lg font-bold text-navy">
-              Your next 3 moves
-            </h3>
-            <ol className="mt-4 space-y-5">
-              {results.actions.map((a, i) => (
-                <li key={a.id} className="flex gap-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald font-display text-base font-extrabold text-ivory">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <p className="font-display text-base font-bold text-navy">
-                      {a.title}
-                    </p>
-                    <p className="mt-1 text-sm leading-relaxed text-slate">
-                      {a.detail}
-                    </p>
+              {/* C — Financial position */}
+              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+                <h3 className="font-display text-lg font-bold text-navy">
+                  Your financial position
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate">
+                  Accessible capital is what can fund freedom. CPF and
+                  property equity are real wealth, but restricted or
+                  illiquid — they are shown separately and never mixed into
+                  accessible capital.
+                </p>
+                <dl className="mt-4 space-y-3 text-sm">
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">Total net worth</dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatSGD(results.netWorth.totalNetWorth)}
+                    </dd>
+                    {!results.netWorth.complete && (
+                      <dd className="w-full text-slate">
+                        A lower bound — not provided:{" "}
+                        {results.netWorth.missingComponents
+                          .map(humanizeMissing)
+                          .join(", ")}.
+                      </dd>
+                    )}
                   </div>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-4 text-sm text-slate">
-              Illustrative projections based on your inputs. These are
-              general educational suggestions, not personalised investment
-              product recommendations.
-            </p>
-          </div>
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">
+                      Accessible investable assets
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatSGDOrDash(results.accessibleInvestableAssets)}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      Liquid assets{" "}
+                      {formatSGDOrDash(results.liquidAssets)} + listed
+                      investments{" "}
+                      {formatSGDOrDash(results.listedInvestments)}.
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">
+                      CPF balances (restricted)
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatSGDOrDash(results.cpf.total)}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      OA {formatSGDOrDash(results.cpf.oa)} · SA{" "}
+                      {formatSGDOrDash(results.cpf.sa)} · RA{" "}
+                      {formatSGDOrDash(results.cpf.ra)} · MA{" "}
+                      {formatSGDOrDash(results.cpf.ma)}
+                      {results.cpf.lifeAnnualPayout !== null &&
+                        ` · CPF LIFE ${formatSGD(results.cpf.lifeAnnualPayout)} a year from age ${results.cpf.lifeCommencementAge ?? "—"}`}
+                      . Never counted as accessible capital.
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">Property equity</dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatSGDOrDash(results.propertyEquity.total)}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      Owner-occupied{" "}
+                      {formatSGDOrDash(results.propertyEquity.ownerOccupied)}{" "}
+                      · investment{" "}
+                      {formatSGDOrDash(results.propertyEquity.investment)} ·
+                      other {formatSGDOrDash(results.propertyEquity.other)}.
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">Freedom Number</dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatSGDOrDash(results.freedomNumber.value)}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      {form.annualRetirementExpenses !== null
+                        ? `Retirement spending ${formatSGD(form.annualRetirementExpenses)} a year ÷ ${formatPct(results.freedomNumber.withdrawalRate)} withdrawal rate. The rate is an assumption, not a guarantee — a lower rate gives a larger number.`
+                        : "Annual retirement spending was not provided, so there is no Freedom Number yet. The withdrawal rate is an assumption, not a guarantee — a lower rate gives a larger number."}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <dt className="font-bold text-navy">
+                      Capital gap / surplus
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {results.freedomNumber.value !== null &&
+                      results.accessibleInvestableAssets !== null
+                        ? results.freedomNumber.value -
+                            results.accessibleInvestableAssets >
+                          0
+                          ? `${formatSGD(results.freedomNumber.value - results.accessibleInvestableAssets)} short`
+                          : `Covered — ${formatSGD(results.accessibleInvestableAssets - results.freedomNumber.value)} surplus`
+                        : "—"}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      Freedom Number minus accessible investable assets.
+                      Passive income is not netted out of the Freedom Number
+                      — it is recognised in the passive-income and
+                      flexibility dimensions instead.
+                    </dd>
+                  </div>
+                </dl>
+              </div>
 
-          {/* Assumptions */}
-          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
-            <h3 className="font-display text-lg font-bold text-navy">
-              What these figures assume
-            </h3>
-            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate">
-              <li>
-                Inflation {formatPct(inflation)} a year; investment return{" "}
-                {formatPct(returnBefore)} a year before freedom and{" "}
-                {formatPct(returnDuring)} a year during freedom. Figures are
-                shown in today&apos;s dollars.
-              </li>
-              <li>
-                You invest {formatSGD(annualInvestment)} a year, every year
-                until freedom, and the amount stays the same in real terms.
-              </li>
-              <li>
-                Your Freedom Number is the present value of the spending
-                your passive income does not cover, from age{" "}
-                {targetFreedomAge} to {longevityAge} — not simply 25 times
-                annual spending.
-              </li>
-              <li>
-                CPF is counted in your investable assets today. No separate
-                future CPF payout is modelled, so CPF is not double-counted.
-              </li>
-              <li>
-                Your home is excluded from investable assets. Investment
-                property, business and other assets count toward net worth
-                only.
-              </li>
-              <li>
-                One annual investment amount and one passive income total
-                (this version does not model tax, multiple income streams
-                changing over time, or estate planning).
-              </li>
-            </ul>
-            <p className="mt-4 text-sm leading-relaxed text-slate">
-              <Link
-                href="/tools/fire"
-                className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
-              >
-                Compare with the simpler FIRE calculator
-              </Link>{" "}
-              or{" "}
-              <Link
-                href="/articles"
-                className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
-              >
-                browse the articles
-              </Link>
-              .
-            </p>
-          </div>
+              {/* D — Income coverage */}
+              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+                <h3 className="font-display text-lg font-bold text-navy">
+                  Income coverage
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate">
+                  All income figures are self-reported — entered by you, and
+                  never described as verified.
+                </p>
+                <dl className="mt-4 space-y-3 text-sm">
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">
+                      Sustainable passive income
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatSGDOrDash(
+                        results.passiveIncome.sustainablePassiveIncome,
+                      )}{" "}
+                      <span className="text-sm font-bold text-slate">
+                        a year
+                      </span>
+                    </dd>
+                    <dd className="w-full text-slate">
+                      Bank interest{" "}
+                      {formatSGDOrDash(results.passiveIncome.bankInterest)} ·
+                      bond interest{" "}
+                      {formatSGDOrDash(results.passiveIncome.bondInterest)} ·
+                      dividends{" "}
+                      {formatSGDOrDash(
+                        results.passiveIncome.sustainableDividends,
+                      )}{" "}
+                      · REIT distributions{" "}
+                      {formatSGDOrDash(
+                        results.passiveIncome.sustainableReitDistributions,
+                      )}{" "}
+                      · net rental{" "}
+                      {hasRentalInput
+                        ? `${formatSGDOrDash(results.passiveIncome.netRentalIncome)} a year`
+                        : "—"}{" "}
+                      · other recurring{" "}
+                      {formatSGDOrDash(
+                        results.passiveIncome.otherRecurringPassiveIncome,
+                      )}{" "}
+                      a year.
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">
+                      Essential coverage
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatCoverage(results.essentialCoverage)}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      {form.annualEssentialExpenses !== null
+                        ? `Sustainable passive income covers ${formatCoverage(results.essentialCoverage)} of essential spending (${formatSGD(form.annualEssentialExpenses)} a year).`
+                        : "Annual essential spending was not provided, so essential coverage cannot be calculated yet."}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">
+                      Lifestyle coverage
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatCoverage(results.lifestyleCoverage)}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      {form.annualRetirementExpenses !== null
+                        ? `Sustainable passive income covers ${formatCoverage(results.lifestyleCoverage)} of retirement spending (${formatSGD(form.annualRetirementExpenses)} a year).`
+                        : "Annual retirement spending was not provided, so lifestyle coverage cannot be calculated yet."}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <dt className="font-bold text-navy">
+                      Gross distributions / return of capital
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatSGDOrDash(results.passiveIncome.grossDistributions)}
+                      {" / "}
+                      {formatSGDOrDash(results.passiveIncome.returnOfCapital)}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      Gross distributions are tracked, never added to
+                      sustainable income. Return of capital is excluded
+                      from sustainable income — it is your own capital
+                      coming back.
+                    </dd>
+                  </div>
+                </dl>
+              </div>
 
-          {/* Lead-gen CTA */}
-          <div className="mt-4 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
-            <h3 className="font-display text-xl font-extrabold text-ivory">
-              Want to turn your Freedom Score into a plan?
-            </h3>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
-              The Freedom Blueprint builds on this score — your answers
-              carry forward, so you don&apos;t re-enter them.
-            </p>
-            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ivory/80">
-              Save your answers on this device to continue to the Blueprint
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                trackFreedomReportPreview();
-                const payload = buildCarryForwardPayload({
-                  currentAge,
-                  targetFreedomAge,
-                  longevityAge,
-                  country,
-                  maritalStatus,
-                  dependants,
-                  employmentStatus,
-                  monthlyTakeHome,
-                  monthlyOtherActive,
-                  monthlyDividends,
-                  monthlyInterest,
-                  monthlyRental,
-                  monthlyBusiness,
-                  monthlyOtherPassive,
-                  expenseMode,
-                  knownMonthly,
-                  categories,
-                  desiredMonthly,
-                  essentialMonthly,
-                  cash,
-                  investments,
-                  cpf,
-                  primaryResidence,
-                  investmentProperty,
-                  otherProperty,
-                  businessValue,
-                  otherAssets,
-                  mortgage,
-                  otherLoans,
-                  creditCardDebt,
-                  otherLiabilities,
-                  inflation,
-                  returnBefore,
-                  returnDuring,
-                  freeResults: {
-                    freedomScore: results.score.total,
-                    freedomNumber: Math.round(results.freedomNumber),
-                    projectedFreedomAge: results.projectedFreedomAge,
-                  },
-                });
-                // The consent line above is shown before anything is
-                // written. If the write fails, stay here and say so —
-                // never navigate with nothing carried forward.
-                if (writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload))) {
-                  router.push("/tools/freedom-blueprint");
-                } else {
-                  setPlanNoteShown(true);
-                }
-              }}
-              className="mt-5 rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
-            >
-              Continue to your Blueprint
-            </button>
-            {planNoteShown && (
-              <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
-                We couldn&apos;t save your answers on this device, so they
-                won&apos;t carry forward — you can still start the Blueprint
-                and enter them there.
-              </p>
-            )}
-          </div>
+              {/* E — Resilience */}
+              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+                <h3 className="font-display text-lg font-bold text-navy">
+                  Resilience
+                </h3>
+                <dl className="mt-4 space-y-3 text-sm">
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">
+                      Emergency fund
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatMonths(results.emergencyFundMonths)}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      {results.liquidAssets !== null &&
+                      form.annualEssentialExpenses !== null
+                        ? `Liquid assets ${formatSGD(results.liquidAssets)} cover ${formatMonths(results.emergencyFundMonths)} of essential spending. The reference used here is 12 months — liquid assets only, never stocks or CPF.`
+                        : "Provide liquid assets and essential spending to see how many months your cash would cover. The reference used here is 12 months — liquid assets only, never stocks or CPF."}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">
+                      Monthly essential expenses
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatSGDOrDash(
+                        form.annualEssentialExpenses !== null
+                          ? form.annualEssentialExpenses / 12
+                          : null,
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
+                    <dt className="font-bold text-navy">
+                      Monthly debt obligations
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {formatSGDOrDash(
+                        results.debtObligation.monthlyDebtPayments,
+                      )}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      {results.debtObligation.ratio !== null
+                        ? `That is ${formatPct(results.debtObligation.ratio)} of monthly recurring household income (${formatSGD(results.debtObligation.monthlyRecurringHouseholdIncome)} a month).`
+                        : (results.debtObligation.reason ??
+                          "Monthly debt payments or recurring income were not provided.")}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <dt className="font-bold text-navy">
+                      Liquid reserve position
+                    </dt>
+                    <dd className="font-display text-lg font-extrabold text-navy">
+                      {results.liquidAssets !== null &&
+                      form.annualEssentialExpenses !== null &&
+                      form.annualEssentialExpenses > 0
+                        ? formatCoverage(
+                            results.liquidAssets /
+                              form.annualEssentialExpenses,
+                          )
+                        : "—"}
+                    </dd>
+                    <dd className="w-full text-slate">
+                      Liquid assets as a share of one year of essential
+                      spending (100% = 12 months of cover).
+                    </dd>
+                  </div>
+                </dl>
+              </div>
 
-          {/* Take your plan with you — export card, before the page Disclaimer */}
-          <ExportCard
-            buildExport={buildFreedomExport}
-            onClearAll={resetAll}
-            calculatorType="simple"
-          />
+              {/* F — Projected Freedom Age */}
+              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+                <h3 className="font-display text-lg font-bold text-navy">
+                  Projected Freedom Age
+                </h3>
+                <p className="mt-2 font-display text-2xl font-extrabold text-navy">
+                  {results.projectedFreedomAge.status === "already-covered"
+                    ? `Already covered — age ${form.currentAge}`
+                    : results.projectedFreedomAge.status === "projected"
+                      ? `Age ${projectedAge}${freedomYear !== null ? ` · ${freedomYear}` : ""}`
+                      : "Not yet projected"}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-slate">
+                  {results.projectedFreedomAge.reason}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-slate">
+                  The projection is a year-by-year simulation in
+                  today&apos;s dollars: your accessible capital grows at the
+                  assumed real return, your annual saving is added each
+                  year, CPF LIFE payouts join from their commencement age,
+                  and any planned property sale adds its proceeds at the
+                  planned age. It is one deterministic path at your assumed
+                  return — not a forecast.
+                </p>
+                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate">
+                  <li>
+                    Starting accessible capital:{" "}
+                    {formatSGD(
+                      results.projectedFreedomAge.assumptions
+                        .startingAccessibleCapital,
+                    )}
+                  </li>
+                  <li>
+                    Freedom Number:{" "}
+                    {formatSGD(
+                      results.projectedFreedomAge.assumptions.freedomNumber,
+                    )}
+                  </li>
+                  <li>
+                    Real return:{" "}
+                    {results.projectedFreedomAge.assumptions.realReturn !==
+                    null
+                      ? formatPct(
+                          results.projectedFreedomAge.assumptions.realReturn,
+                        )
+                      : "—"}{" "}
+                    a year (nominal {formatPct(form.nominalReturn)} less
+                    inflation {formatPct(form.inflation)})
+                  </li>
+                  <li>
+                    Annual amount invested at the start:{" "}
+                    {formatSGD(
+                      results.projectedFreedomAge.assumptions
+                        .annualNetInvestmentAtStart,
+                    )}
+                  </li>
+                  <li>
+                    CPF LIFE:{" "}
+                    {results.projectedFreedomAge.assumptions
+                      .cpfLifeAnnualPayout !== null
+                      ? `${formatSGD(results.projectedFreedomAge.assumptions.cpfLifeAnnualPayout)} a year from age ${results.projectedFreedomAge.assumptions.cpfLifeCommencementAge ?? "—"}`
+                      : "no payout entered"}
+                  </li>
+                  <li>
+                    Planned property sales:{" "}
+                    {results.projectedFreedomAge.assumptions
+                      .plannedSaleProceeds.length > 0
+                      ? results.projectedFreedomAge.assumptions.plannedSaleProceeds
+                          .map(
+                            (s) => `age ${s.age}: ${formatSGD(s.amount)}`,
+                          )
+                          .join("; ")
+                      : "none"}
+                  </li>
+                  <li>Projection runs to age {form.longevityAge}.</li>
+                </ul>
+                <p className="mt-3 text-sm leading-relaxed text-slate">
+                  <button
+                    type="button"
+                    onClick={() => setStep(6)}
+                    className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                  >
+                    Change the return, inflation or withdrawal-rate
+                    assumptions in Step 6 →
+                  </button>
+                </p>
+              </div>
+
+              {/* Flexibility scenarios */}
+              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+                <h3 className="font-display text-lg font-bold text-navy">
+                  Lifestyle flexibility — five scenarios
+                </h3>
+                <p className="mt-1 text-sm text-slate">
+                  Each scenario pairs your sustainable passive income with
+                  the recurring income you expect under that way of working.
+                  These are coverage figures, never a probability of
+                  success.
+                </p>
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full min-w-[560px] text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-sage text-slate">
+                        <th scope="col" className="py-2 pr-3 font-bold">
+                          Scenario
+                        </th>
+                        <th scope="col" className="py-2 pr-3 font-bold">
+                          Recurring income
+                        </th>
+                        <th scope="col" className="py-2 pr-3 font-bold">
+                          Annual cash flow
+                        </th>
+                        <th scope="col" className="py-2 pr-3 font-bold">
+                          Essentials covered
+                        </th>
+                        <th scope="col" className="py-2 font-bold">
+                          Lifestyle covered
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {results.flexibility.scenarios.map((s) => (
+                        <tr
+                          key={s.id}
+                          className={`border-b border-sage/60 last:border-0 ${
+                            s.id === results.flexibility.selectedScenario
+                              ? "font-bold text-navy"
+                              : "text-slate"
+                          }`}
+                        >
+                          <td className="py-2.5 pr-3">
+                            {s.label}
+                            {s.id === results.flexibility.selectedScenario && (
+                              <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald">
+                                Selected
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2.5 pr-3">
+                            {formatSGDOrDash(s.scenarioRecurringIncome)} a year
+                          </td>
+                          <td className="py-2.5 pr-3">
+                            {formatSGDOrDash(s.scenarioCashFlow)} a year
+                          </td>
+                          <td className="py-2.5 pr-3">
+                            {s.essentialCovered === null
+                              ? "—"
+                              : s.essentialCovered
+                                ? "Yes"
+                                : "No"}
+                          </td>
+                          <td className="py-2.5">
+                            {s.lifestyleCovered === null
+                              ? "—"
+                              : s.lifestyleCovered
+                                ? "Yes"
+                                : "No"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mt-3 text-sm text-slate">
+                  <button
+                    type="button"
+                    onClick={() => setStep(6)}
+                    className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                  >
+                    Edit scenario incomes in Step 6 →
+                  </button>
+                </p>
+              </div>
+
+              {/* G — Next steps */}
+              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+                <h3 className="font-display text-lg font-bold text-navy">
+                  Your next 3 moves
+                </h3>
+                <p className="mt-1 text-sm text-slate">
+                  Drawn from your three weakest dimensions. These are
+                  educational observations about the figures — not
+                  recommendations to buy any product.
+                </p>
+                <ol className="mt-4 space-y-5">
+                  {nextSteps.map((a, i) => (
+                    <li key={a.title} className="flex gap-4">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald font-display text-base font-extrabold text-ivory">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <div>
+                        <p className="font-display text-base font-bold text-navy">
+                          {a.title}
+                        </p>
+                        <p className="mt-1 text-sm leading-relaxed text-slate">
+                          {a.detail}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              {/* Assumptions on the result page */}
+              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+                <h3 className="font-display text-lg font-bold text-navy">
+                  What these figures assume
+                </h3>
+                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate">
+                  <li>
+                    Withdrawal rate {formatPct(form.withdrawalRate)} — an
+                    assumption, not a guarantee. A lower rate gives a larger
+                    Freedom Number.{" "}
+                    <button
+                      type="button"
+                      onClick={() => setStep(6)}
+                      className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                    >
+                      Edit in Step 6
+                    </button>
+                  </li>
+                  <li>
+                    Nominal return {formatPct(form.nominalReturn)} a year,
+                    inflation {formatPct(form.inflation)} a year — a real
+                    return of {formatPct(realReturn)} a year. Figures are
+                    shown in today&apos;s dollars.{" "}
+                    <button
+                      type="button"
+                      onClick={() => setStep(6)}
+                      className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                    >
+                      Edit in Step 6
+                    </button>
+                  </li>
+                  <li>
+                    Retirement spending{" "}
+                    {form.annualRetirementExpenses !== null
+                      ? `${formatSGD(form.annualRetirementExpenses)} a year`
+                      : "not provided"}
+                    ; essential spending{" "}
+                    {form.annualEssentialExpenses !== null
+                      ? `${formatSGD(form.annualEssentialExpenses)} a year`
+                      : "not provided"}
+                    ; current spending {formatSGD(annualCurrentExpenses)} a
+                    year.{" "}
+                    <button
+                      type="button"
+                      onClick={() => setStep(4)}
+                      className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                    >
+                      Edit in Step 4
+                    </button>
+                  </li>
+                  <li>
+                    Annual income after tax{" "}
+                    {form.annualIncomeAfterTax !== null
+                      ? formatSGD(form.annualIncomeAfterTax)
+                      : "not provided"}
+                    ; sustainable passive income{" "}
+                    {results.passiveIncome.sustainablePassiveIncome !== null
+                      ? `${formatSGD(results.passiveIncome.sustainablePassiveIncome)} a year`
+                      : "not provided"}{" "}
+                    (self-reported).{" "}
+                    <button
+                      type="button"
+                      onClick={() => setStep(3)}
+                      className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                    >
+                      Edit in Step 3
+                    </button>
+                  </li>
+                  <li>
+                    CPF is counted toward net worth only, never as
+                    accessible capital. CPF LIFE is a future income stream
+                    from its commencement age; balances and payout are never
+                    counted twice.{" "}
+                    <button
+                      type="button"
+                      onClick={() => setStep(5)}
+                      className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                    >
+                      Edit in Step 5
+                    </button>
+                  </li>
+                  <li>
+                    Owner-occupied property equity is excluded from
+                    accessible capital. Investment property equity counts
+                    toward net worth; net rental income counts toward
+                    passive income; a planned sale is modelled only in the
+                    projected Freedom Age.
+                  </li>
+                  <li>
+                    Projection period: age {form.currentAge} to{" "}
+                    {form.longevityAge}. The projection does not model tax,
+                    changing income streams over time (other than CPF LIFE
+                    commencement and planned property sales), estate
+                    planning, or market volatility.{" "}
+                    <Link
+                      href="/freedom-score-methodology"
+                      className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                    >
+                      Read the full methodology
+                    </Link>
+                  </li>
+                </ul>
+                <p className="mt-4 text-sm leading-relaxed text-slate">
+                  <Link
+                    href="/tools/fire"
+                    className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                  >
+                    Compare with the simpler FIRE calculator
+                  </Link>{" "}
+                  or{" "}
+                  <Link
+                    href="/articles"
+                    className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                  >
+                    browse the articles
+                  </Link>
+                  .
+                </p>
+              </div>
+
+              {/* Lead-gen CTA */}
+              <div className="mt-4 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
+                <h3 className="font-display text-xl font-extrabold text-ivory">
+                  Want to turn your Freedom Score into a plan?
+                </h3>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
+                  The Freedom Blueprint builds on this score — your answers
+                  carry forward, so you don&apos;t re-enter them.
+                </p>
+                <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ivory/80">
+                  Save your answers on this device to continue to the Blueprint
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackFreedomReportPreview();
+                    const payload = buildCarryForward();
+                    // The consent line above is shown before anything is
+                    // written. If the write fails, stay here and say so —
+                    // never navigate with nothing carried forward.
+                    if (
+                      payload !== null &&
+                      writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload))
+                    ) {
+                      router.push("/tools/freedom-blueprint");
+                    } else {
+                      setPlanNoteShown(true);
+                    }
+                  }}
+                  className="mt-5 rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+                >
+                  Continue to your Blueprint
+                </button>
+                {planNoteShown && (
+                  <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
+                    We couldn&apos;t save your answers on this device, so they
+                    won&apos;t carry forward — you can still start the Blueprint
+                    and enter them there.
+                  </p>
+                )}
+              </div>
+
+              {/* Take your plan with you — export card */}
+              <ExportCard
+                buildExport={buildFreedomExport}
+                onClearAll={resetAll}
+                calculatorType="simple"
+              />
+            </>
+          )}
         </section>
       )}
 
@@ -1825,11 +3271,16 @@ export default function FreedomCalculator() {
           </button>
         )}
       </div>
-      {step === 1 && (
-        <p className="mt-4 text-center text-sm text-slate">{DISCLAIMER}</p>
-      )}
-      {step !== 1 && step !== "results" && (
-        <p className="mt-4 text-center text-sm text-slate">{DISCLAIMER}</p>
+      {step !== "results" && (
+        <p className="mt-4 text-center text-sm text-slate">
+          {FREEDOM_SCORE_DISCLAIMER_TEXT}{" "}
+          <Link
+            href="/freedom-score-methodology"
+            className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+          >
+            How we calculate your Freedom Score
+          </Link>
+        </p>
       )}
     </div>
   );

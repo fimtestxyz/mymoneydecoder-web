@@ -15,7 +15,7 @@
  * Calculator identity (G5): every calculator event carries
  * `calculator_type` + `calculator_version` (+ `completion_status`
  * where it applies). Mapping:
- *   Freedom calculator  -> calculator_type "simple",       version "1.0"
+ *   Freedom calculator  -> calculator_type "simple",       version "2.0" (v2 methodology; "1.0" was the v1 engine)
  *   FIRE calculator     -> calculator_type "comprehensive", version "1.0"
  *   Cash planner        -> calculator_type "cash-allocation", version "1.0"
  *                          (calculator_id "cash-allocation" kept alongside)
@@ -282,7 +282,7 @@ export const NET_WORTH_CALCULATOR_TYPE: CalculatorType = "net-worth";
 export const PASSIVE_INCOME_CALCULATOR_TYPE: CalculatorType =
   "passive-income";
 
-export const FREEDOM_CALCULATOR_VERSION = "1.0";
+export const FREEDOM_CALCULATOR_VERSION = "2.0";
 export const FIRE_CALCULATOR_VERSION = "1.0";
 export const CASH_ALLOCATION_CALCULATOR_VERSION = "1.0";
 export const SRS_CALCULATOR_VERSION = "1.0";
