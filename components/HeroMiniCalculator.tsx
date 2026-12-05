@@ -178,19 +178,22 @@ function HeroSliderField({
   step: number;
   onChange: (value: number) => void;
   /**
-   * When true, the typed number field has no maximum: the typed value
-   * is passed through exactly as typed. The min floor is NOT applied
-   * per keystroke — flooring here corrupts fresh entry (the first digit
-   * below the minimum snaps the display back to the minimum via the
-   * MoneyInput sync effect, and the remaining digits append to it:
-   * typing 25,000 into spending produced 20,005,000). The minimum is
-   * enforced on blur (see `onBlur`) and at the engine boundary instead.
+   * When true, the typed value is passed through exactly as typed.
+   * Bounds are NOT applied per keystroke — clamping here corrupts
+   * fresh entry (the first digit outside the range snaps the display
+   * back via the MoneyInput sync effect, and the remaining digits
+   * append to it: typing 35 into age produced a display of 545, and
+   * typing 25,000 into spending produced 20,005,000). The bounds are
+   * enforced on blur (see `onBlur`) and at the engine boundary
+   * instead. (For savings this also means no maximum; for age the
+   * 25–54 range still applies, just deferred to blur.)
    */
   unboundedInput?: boolean;
   /**
    * Called when the typed field loses focus (after MoneyInput's own
-   * blur formatting). Used to enforce the minimum once typing is
-   * finished, e.g. spending snaps back up to 2,000 on blur.
+   * blur formatting). Used to enforce the bounds once typing is
+   * finished, e.g. spending snaps back up to 2,000 on blur and age
+   * snaps back into 25–54.
    */
   onBlur?: () => void;
   /**
@@ -284,11 +287,13 @@ export default function HeroMiniCalculator() {
   // received before this change. The 2,000 minimum is enforced here
   // (a half-typed value below it is floored for the calculation) and
   // on blur — never per keystroke, which would corrupt fresh entry.
+  // Age is clamped to 25–54 here too: a half-typed value outside the
+  // range is floored/ceiled for the calculation — never per keystroke.
   const live = useMemo(
     () =>
       heroSnapshot(
         Math.max(monthlySpending, HERO_MINI_RANGES.monthlySpending.min) * 12,
-        age,
+        clamp(age, HERO_MINI_RANGES.currentAge.min, HERO_MINI_RANGES.currentAge.max),
         savings,
       ),
     [monthlySpending, age, savings],
@@ -313,10 +318,14 @@ export default function HeroMiniCalculator() {
     setMonthlySpending(value);
     setTouched(true);
   };
+  // No per-keystroke clamp on age: clamping here corrupts fresh
+  // keyboard entry (the first digit below 25 snaps the display back
+  // to 25 and the remaining digits append to it — typing 35 produced
+  // a display of 545). The value is stored exactly as typed; the
+  // 25–54 range is enforced on blur and at the engine boundary
+  // (`live` above) instead.
   const changeAge = (value: number) => {
-    setAge(
-      clamp(value, HERO_MINI_RANGES.currentAge.min, HERO_MINI_RANGES.currentAge.max),
-    );
+    setAge(value);
     setTouched(true);
   };
   // No maximum on monthly savings — only the 0 floor applies.
@@ -387,6 +396,14 @@ export default function HeroMiniCalculator() {
           max={HERO_MINI_RANGES.currentAge.max}
           step={HERO_MINI_RANGES.currentAge.step}
           onChange={changeAge}
+          // Typed age passes through exactly as typed (see
+          // `unboundedInput`); the 25–54 range is enforced on blur.
+          unboundedInput
+          onBlur={() =>
+            setAge((v) =>
+              clamp(v, HERO_MINI_RANGES.currentAge.min, HERO_MINI_RANGES.currentAge.max),
+            )
+          }
         />
         <HeroSliderField
           id="hero-savings"

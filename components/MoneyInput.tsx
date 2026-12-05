@@ -69,8 +69,8 @@ type MoneyInputProps = {
   placeholder?: string;
   /**
    * Called after the blur formatting, for callers that need to enforce
-   * something once typing is finished (e.g. a minimum that must not be
-   * applied per keystroke, which would corrupt fresh entry).
+   * bounds once typing is finished (e.g. a minimum or range that must
+   * not be applied per keystroke, which would corrupt fresh entry).
    */
   onBlur?: () => void;
 };
