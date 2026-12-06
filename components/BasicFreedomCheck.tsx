@@ -29,6 +29,61 @@ import {
 const INPUT_CLASS =
   "w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald focus:outline-none";
 
+/**
+ * On-device storage for the check's inputs (Final Requirements §2:
+ * preserve inputs when users navigate backwards). sessionStorage only
+ * — it clears when the tab closes — and nothing is ever sent to a
+ * server. The stored shape is the four inputs plus the three
+ * assumptions; results are not stored, they are recalculated.
+ */
+const STORAGE_KEY = "mmd-basic-freedom-check-v1";
+
+type StoredBasicFreedomCheck = {
+  age: number;
+  monthlySavingsSurplus: number;
+  investableAssets: number;
+  monthlyRetirementExpenses: number;
+  withdrawalRate: number;
+  annualReturn: number;
+  inflation: number;
+};
+
+function readStoredInputs(): Partial<StoredBasicFreedomCheck> {
+  try {
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    if (raw === null) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) return {};
+    const record = parsed as Record<string, unknown>;
+    const finiteNumber = (value: unknown): number | undefined =>
+      typeof value === "number" && Number.isFinite(value) ? value : undefined;
+    const stored: Partial<StoredBasicFreedomCheck> = {};
+    const age = finiteNumber(record.age);
+    if (age !== undefined && age >= BASIC_FREEDOM_CHECK_AGE_MIN && age <= BASIC_FREEDOM_CHECK_AGE_MAX)
+      stored.age = age;
+    const surplus = finiteNumber(record.monthlySavingsSurplus);
+    if (surplus !== undefined && surplus >= 0)
+      stored.monthlySavingsSurplus = surplus;
+    const assets = finiteNumber(record.investableAssets);
+    if (assets !== undefined && assets >= 0) stored.investableAssets = assets;
+    const expenses = finiteNumber(record.monthlyRetirementExpenses);
+    if (expenses !== undefined && expenses >= 0)
+      stored.monthlyRetirementExpenses = expenses;
+    const withdrawalRate = finiteNumber(record.withdrawalRate);
+    if (withdrawalRate !== undefined && withdrawalRate > 0 && withdrawalRate <= 0.2)
+      stored.withdrawalRate = withdrawalRate;
+    const annualReturn = finiteNumber(record.annualReturn);
+    if (annualReturn !== undefined && annualReturn >= 0 && annualReturn <= 0.3)
+      stored.annualReturn = annualReturn;
+    const inflation = finiteNumber(record.inflation);
+    if (inflation !== undefined && inflation >= 0 && inflation <= 0.2)
+      stored.inflation = inflation;
+    return stored;
+  } catch {
+    return {};
+  }
+}
+
 function describedByFor(
   id: string,
   hasDescription: boolean,
@@ -157,15 +212,16 @@ function interpretationFor(fiProgressRatio: number): string {
 
 /**
  * Basic Freedom Check — the homepage's interactive first step
- * (Website Enhancement spec §3.3).
+ * (Website Enhancement spec §3.3, Homepage Final Requirements §2–§3).
  *
  * A simplified introductory calculator: four inputs and three editable
  * assumptions estimate one indicative Freedom Number. It is NOT the
  * Freedom Score — the five-dimension engine is untouched, and the
- * copy here says so. Figures stay in this page's React state: they
- * are never sent anywhere, saved, or passed to analytics. Three
- * parameter-less lifecycle events fire from this component
- * (freedom_check_start / freedom_check_complete /
+ * copy here says so. Figures are saved on this device only, in
+ * session storage (cleared when the tab closes), so they survive
+ * going back a page; they are never sent anywhere or passed to
+ * analytics. Three parameter-less lifecycle events fire from this
+ * component (freedom_check_start / freedom_check_complete /
  * freedom_check_result_view, Website Enhancement spec §6.4) — they
  * carry no parameters at all, so no figure or identifier ever
  * leaves the page with them.
@@ -206,6 +262,55 @@ export default function BasicFreedomCheck() {
   // failed validation still counts as a start, and a later
   // successful calculation must not re-fire it.
   const startFired = useRef(false);
+
+  // Restore saved inputs on mount (Final Requirements §2). The
+  // hydrated flag keeps the save effect below from overwriting the
+  // stored values with the initial zeros before the restore lands.
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => {
+    const stored = readStoredInputs();
+    if (stored.age !== undefined) setAge(stored.age);
+    if (stored.monthlySavingsSurplus !== undefined)
+      setMonthlySavingsSurplus(stored.monthlySavingsSurplus);
+    if (stored.investableAssets !== undefined)
+      setInvestableAssets(stored.investableAssets);
+    if (stored.monthlyRetirementExpenses !== undefined)
+      setMonthlyRetirementExpenses(stored.monthlyRetirementExpenses);
+    if (stored.withdrawalRate !== undefined)
+      setWithdrawalRate(stored.withdrawalRate);
+    if (stored.annualReturn !== undefined) setAnnualReturn(stored.annualReturn);
+    if (stored.inflation !== undefined) setInflation(stored.inflation);
+    setHydrated(true);
+  }, []);
+
+  // Persist inputs on this device only (sessionStorage), after the
+  // restore above. Results are not stored — recalculate to see them.
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      const stored: StoredBasicFreedomCheck = {
+        age,
+        monthlySavingsSurplus,
+        investableAssets,
+        monthlyRetirementExpenses,
+        withdrawalRate,
+        annualReturn,
+        inflation,
+      };
+      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+    } catch {
+      // Storage unavailable (e.g. private mode) — the check still works.
+    }
+  }, [
+    hydrated,
+    age,
+    monthlySavingsSurplus,
+    investableAssets,
+    monthlyRetirementExpenses,
+    withdrawalRate,
+    annualReturn,
+    inflation,
+  ]);
 
   // freedom_check_result_view fires once per successful
   // calculation, when its results render. Each Recalculate creates
@@ -260,7 +365,7 @@ export default function BasicFreedomCheck() {
             id="basic-freedom-check-heading"
             className="mt-3 font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
           >
-            How Close Are You to Financial Freedom?
+            Estimate Your Freedom Number
           </h2>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate">
             Start with four simple inputs to estimate your financial freedom
@@ -277,7 +382,7 @@ export default function BasicFreedomCheck() {
             <CalculatorSection
               eyebrow="Your inputs"
               title="Four figures"
-              description="All four are required. Your figures stay on this page — they are never sent anywhere, saved, or used for analytics."
+              description="All four are required. Your figures are saved only on this device while this tab is open, so they are still here if you go back a page — they are never sent anywhere or used for analytics."
             >
               <div className="grid gap-6 sm:grid-cols-2">
                 <CalculatorField
@@ -313,19 +418,6 @@ export default function BasicFreedomCheck() {
                   />
                 </CalculatorField>
                 <MoneyField
-                  id="bfc-surplus"
-                  label="Monthly savings surplus"
-                  description="What is left each month after your spending — not your salary or your total monthly income."
-                  tooltipTerm="Monthly savings surplus"
-                  tooltip="Your monthly income less your monthly spending — what you could invest. This is not your salary or your total monthly income."
-                  value={monthlySavingsSurplus}
-                  onChange={(value) => {
-                    setMonthlySavingsSurplus(value);
-                    markStale();
-                  }}
-                  error={errors.monthlySavingsSurplus}
-                />
-                <MoneyField
                   id="bfc-assets"
                   label="Existing investable assets"
                   description="Investments and other assets set aside to fund financial independence."
@@ -339,10 +431,23 @@ export default function BasicFreedomCheck() {
                   error={errors.investableAssets}
                 />
                 <MoneyField
+                  id="bfc-surplus"
+                  label="Monthly savings surplus"
+                  description="What is left each month after your spending — not your salary or your total monthly income."
+                  tooltipTerm="Monthly savings surplus"
+                  tooltip="Your monthly income less your monthly spending — what you could invest. This is not your salary or your total monthly income."
+                  value={monthlySavingsSurplus}
+                  onChange={(value) => {
+                    setMonthlySavingsSurplus(value);
+                    markStale();
+                  }}
+                  error={errors.monthlySavingsSurplus}
+                />
+                <MoneyField
                   id="bfc-expenses"
-                  label="Desired monthly retirement expenses"
+                  label="Desired monthly lifestyle expenses"
                   description="The monthly spending you expect during financial independence."
-                  tooltipTerm="Monthly retirement expenses"
+                  tooltipTerm="Monthly lifestyle expenses"
                   tooltip="Your estimated monthly expenses once you are financially independent. This sets your indicative Freedom Number."
                   value={monthlyRetirementExpenses}
                   onChange={(value) => {
@@ -442,7 +547,7 @@ export default function BasicFreedomCheck() {
                         {formatSgd(result.freedomNumber)}
                       </dd>
                       <dd className="mt-2 text-sm leading-relaxed text-slate">
-                        Based on annual retirement expenses of{" "}
+                        Based on annual lifestyle expenses of{" "}
                         {formatSgd(result.annualRetirementExpenses)} at a{" "}
                         {formatWithdrawalRate(snapshot.withdrawalRate)}{" "}
                         withdrawal rate.
@@ -454,6 +559,21 @@ export default function BasicFreedomCheck() {
                       </dt>
                       <dd className="mt-1 font-display text-4xl font-extrabold text-navy">
                         {formatSgd(snapshot.investableAssets)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-display text-base font-bold text-navy">
+                        Your estimated wealth gap
+                      </dt>
+                      <dd className="mt-1 font-display text-4xl font-extrabold text-navy">
+                        {result.wealthGap === 0
+                          ? "S$0"
+                          : formatSgd(result.wealthGap ?? 0)}
+                      </dd>
+                      <dd className="mt-2 text-sm leading-relaxed text-slate">
+                        {result.wealthGap === 0
+                          ? "Your existing assets already cover your estimated Freedom Number."
+                          : "The additional wealth the check estimates you would need, at today's figures, to reach your Freedom Number — before any future growth."}
                       </dd>
                     </div>
                     {result.fiProgressRatio !== null && (
@@ -497,6 +617,52 @@ export default function BasicFreedomCheck() {
                   </p>
                 </div>
 
+                <div className="mt-8">
+                  <p className="font-display text-base font-bold text-navy">
+                    Illustrative age you could reach your Freedom Number
+                  </p>
+                  {result.projectedFreedom !== null ? (
+                    result.projectedFreedom.monthsToFreedom === 0 ? (
+                      <p className="mt-2 text-base leading-relaxed text-slate">
+                        Your existing assets already cover your estimated
+                        Freedom Number on these figures.
+                      </p>
+                    ) : (
+                      <>
+                        <p className="mt-1 font-display text-4xl font-extrabold text-navy">
+                          Around age{" "}
+                          {Math.round(result.projectedFreedom.ageAtFreedom)}
+                        </p>
+                        <p className="mt-2 text-sm leading-relaxed text-slate">
+                          About{" "}
+                          {Math.round(
+                            result.projectedFreedom.monthsToFreedom / 12,
+                          )}{" "}
+                          {Math.round(
+                            result.projectedFreedom.monthsToFreedom / 12,
+                          ) === 1
+                            ? "year"
+                            : "years"}{" "}
+                          from now, if your wealth grows at{" "}
+                          {formatWithdrawalRate(snapshot.annualReturn)} a year
+                          and you keep saving{" "}
+                          {formatSgd(snapshot.monthlySavingsSurplus)} a month.
+                          An illustration of one path at your assumed return
+                          — not a guaranteed date.
+                        </p>
+                      </>
+                    )
+                  ) : (
+                    <p className="mt-2 text-sm leading-relaxed text-slate">
+                      The check cannot project an age for reaching your
+                      Freedom Number on these figures — either the target is
+                      not reached by age 100 at your assumed return, or your
+                      Freedom Number could not be calculated. This is an
+                      illustration, not a guaranteed date.
+                    </p>
+                  )}
+                </div>
+
                 {result.fiProgressRatio !== null && (
                   <p className="mt-8 text-base leading-relaxed text-slate">
                     {interpretationFor(result.fiProgressRatio)} Your savings
@@ -534,10 +700,12 @@ export default function BasicFreedomCheck() {
               <MethodologyBox
                 title="How this check is worked out"
                 method={[
-                  "Your annual retirement expenses are your desired monthly retirement expenses × 12.",
-                  "Your indicative Freedom Number is your annual retirement expenses ÷ your withdrawal rate — the wealth the check uses as your target.",
+                  "Your annual lifestyle expenses are your desired monthly lifestyle expenses × 12.",
+                  "Your indicative Freedom Number is your annual lifestyle expenses ÷ your withdrawal rate — the wealth the check uses as your target.",
+                  "Your estimated wealth gap is your Freedom Number minus your existing investable assets — S$0 when your assets already cover it.",
                   "Your FI progress is your existing investable assets ÷ your Freedom Number. The bar caps at 100%; the figure itself is preserved uncapped.",
                   "Your projected wealth compounds your existing assets and your monthly savings surplus monthly at your assumed annual return, from now until age 65. The projection is nominal; the today's-dollars figure deflates it by your inflation assumption.",
+                  "Your illustrative age to financial independence is found month by month: the check grows your assets and monthly surplus at your assumed return until the projected wealth first reaches your Freedom Number, capped at age 100. It is one deterministic path, not a guaranteed date.",
                 ]}
                 limits={[
                   "It is a simplified introductory check, not your Freedom Score — it does not assess the five dimensions of financial freedom.",
