@@ -1,6 +1,7 @@
 import {
   cloneElement,
   isValidElement,
+  type HTMLAttributes,
   type ReactElement,
   type ReactNode,
 } from "react";
@@ -55,7 +56,7 @@ export default function CalculatorField({
     .join(" ");
 
   const input = isValidElement(children)
-    ? cloneElement(children as ReactElement, {
+    ? cloneElement(children as ReactElement<HTMLAttributes<HTMLElement>>, {
         "aria-describedby": describedBy === "" ? undefined : describedBy,
         "aria-invalid": error !== undefined,
       })
@@ -95,3 +96,4 @@ export default function CalculatorField({
     </div>
   );
 }
+
