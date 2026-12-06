@@ -64,7 +64,7 @@ export default function ResultsBar({
       <div
         className="mt-2 h-2.5 overflow-hidden rounded-full bg-sage/60"
         role="progressbar"
-        aria-valuenow={percent}
+        aria-valuenow={barPercent}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={label ?? "Progress"}
