@@ -5,6 +5,7 @@ import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import FreedomNumberExplorer from "@/components/FreedomNumberExplorer";
 import TrackedCtaLink from "@/components/TrackedCtaLink";
+import ResultsBar from "@/components/calculator/ResultsBar";
 import {
   FREEDOM_SCORE_EXAMPLE,
   FREEDOM_SCORE_EXAMPLE_NEXT_STEPS,
@@ -46,6 +47,11 @@ const CALCULATOR_HREF = "/tools/freedom-calculator";
  * CTA hierarchy: exactly TWO primary buttons in this section —
  * "Explore My Financial Freedom" (explorer) and "Calculate My
  * Freedom Score". Everything else is a text link.
+ *
+ * 2.0 PHASE 2 (PART 1): the results preview now shows FI progress as
+ * a labelled visual bar (accessible assets ÷ Freedom Number, 80%),
+ * using the shared ResultsBar from the new calculator interface.
+ * Still the same fixed illustration — no personal figures.
  */
 
 const SCORE_RING_RADIUS = 84;
@@ -342,7 +348,7 @@ export default function FreedomScoreSection() {
             <p className="mt-2 text-sm leading-relaxed text-slate">
               Every figure below is from the same illustrative example as
               the 72 above — not your figures. The full calculator
-              produces these nine items from your own numbers.
+              produces these figures from your own numbers.
             </p>
             <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
               <div>
@@ -377,6 +383,15 @@ export default function FreedomScoreSection() {
                 <dt className="text-sm text-slate">Freedom Gap</dt>
                 <dd className="mt-1 font-display text-2xl font-extrabold text-navy">
                   {formatSgd(example.freedomGap)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm text-slate">FI progress</dt>
+                <dd className="mt-1">
+                  <ResultsBar
+                    ratio={example.fiProgress}
+                    caption="Accessible investable assets as a share of your Freedom Number."
+                  />
                 </dd>
               </div>
               <div>
