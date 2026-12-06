@@ -162,13 +162,13 @@ export default function BasicFreedomCheck() {
   const [investableAssets, setInvestableAssets] = useState(0);
   const [monthlyRetirementExpenses, setMonthlyRetirementExpenses] =
     useState(0);
-  const [withdrawalRate, setWithdrawalRate] = useState(
+  const [withdrawalRate, setWithdrawalRate] = useState<number>(
     BASIC_FREEDOM_CHECK_DEFAULTS.withdrawalRate,
   );
-  const [annualReturn, setAnnualReturn] = useState(
+  const [annualReturn, setAnnualReturn] = useState<number>(
     BASIC_FREEDOM_CHECK_DEFAULTS.annualReturn,
   );
-  const [inflation, setInflation] = useState(
+  const [inflation, setInflation] = useState<number>(
     BASIC_FREEDOM_CHECK_DEFAULTS.inflation,
   );
   const [errors, setErrors] = useState<
