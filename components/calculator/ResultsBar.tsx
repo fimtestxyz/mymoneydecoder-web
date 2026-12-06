@@ -1,5 +1,6 @@
 /**
  * ResultsBar — the shared visual progress bar for calculator results
+ * Shared component: every calculator result view uses this same bar.
  * (2.0 spec §6A/§6E: dynamic visual results).
  *
  * One visual language for every "how far along are you" figure: FI
