@@ -13,11 +13,11 @@ function linkClassName(active: boolean) {
 }
 
 /**
- * Main navigation (brief v1.0 §9) — five links only, plus a distinct
- * Freedom Score CTA. The six pillars and every calculator stay out of
- * the main nav; the pillars live in the homepage pillar grid and at
- * /pillars. "Our Approach" is the /about page. The logo is the home
- * link.
+ * Main navigation (MyMoneyDecoder 2.0 §2) — the five experiences,
+ * plus a distinct Freedom Score CTA. The six pillars and every
+ * calculator stay out of the main nav as separate links; the pillars
+ * live in the homepage pillar grid and at /pillars. No dropdowns.
+ * The logo is the home link.
  */
 export default function Nav() {
   const [open, setOpen] = useState(false);
