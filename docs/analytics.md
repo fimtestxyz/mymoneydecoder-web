@@ -111,6 +111,7 @@ FIRE `comprehensive`, cash planner `cash-allocation`, SRS `srs`.
 | `blueprint_started` | Blueprint questionnaire mount | — | `components/BlueprintQuestionnaire.tsx` |
 | `blueprint_step_completed` | Leaving a Blueprint step (forward only, after validation) | `step` | `components/BlueprintQuestionnaire.tsx` |
 | `blueprint_reviewed` | Review screen reached with a valid engine result | `freedom_date_label`, `score_total` (0–100) | `components/BlueprintQuestionnaire.tsx` |
+| `blueprint_interest_click` | "Notify me when the Blueprint Report launches" form submitted (Blueprint page) — interest in the future report, not a signup or purchase | — | `components/BlueprintNotifyMe.tsx` via `components/Newsletter.tsx` (`onSubmitClick`) |
 
 Notes:
 

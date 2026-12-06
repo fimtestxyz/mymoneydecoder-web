@@ -13,8 +13,8 @@
  * saved on every change) → validation-gated steps → review screen
  * that computes from the SAME result object the PDF will later use
  * (calculateBlueprint on the mapped inputs). The Blueprint is free:
- * the review screen ends the flow with a plain note — no payment,
- * no checkout.
+ * the review screen ends the flow with a free note and an outline
+ * of the future Blueprint Report — no payment, no checkout.
  *
  * Copy rules: no "you should" directives, no buy/sell/hold
  * recommendations anywhere. All figures are illustrative projections
@@ -64,6 +64,7 @@ import {
 import type { AsOf } from "@/lib/blueprint-engine/types";
 import Wizard from "@/components/Wizard";
 import BlueprintMoneyField from "@/components/BlueprintMoneyField";
+import BlueprintReportOutline from "@/components/BlueprintReportOutline";
 import Reveal from "@/components/Reveal";
 
 export const STEP_LABELS = [
@@ -659,7 +660,7 @@ export default function BlueprintQuestionnaire() {
                   />
                   <span className="text-sm leading-relaxed text-slate">
                     <strong className="text-navy">
-                      Store my answers on this device to generate my report.
+                      Store my answers on this device to build my plan.
                     </strong>{" "}
                     My answers are saved in this browser so I can come back
                     to them. Your inputs stay in your browser and are not
@@ -1886,7 +1887,7 @@ export default function BlueprintQuestionnaire() {
                 CPF growth rate and become eligible from age 55; CPF LIFE,
                 where you gave an estimate, starts at 65 or 70 and the SA/RA
                 balance is treated as annuitised from then. The full
-                methodology is versioned — your report will state its
+                methodology is versioned — your plan states its
                 version.
               </p>
             </Section>
@@ -1896,7 +1897,7 @@ export default function BlueprintQuestionnaire() {
             <Section
               id="review-heading"
               title="Review your plan"
-              intro="Check everything before you finish. Edit any section — the figures below recompute from the same calculation the report will use."
+              intro="Check everything before you finish. Edit any section — the figures below recompute from the same calculation your plan uses."
             >
               {!review ? (
                 <p className="text-base text-slate">
@@ -2124,6 +2125,8 @@ export default function BlueprintQuestionnaire() {
                       not a recommendation to buy, sell, or hold any product.
                     </p>
                   </div>
+
+                  <BlueprintReportOutline />
                 </>
               )}
             </Section>

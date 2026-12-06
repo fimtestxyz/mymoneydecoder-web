@@ -601,6 +601,19 @@ export function trackBlueprintStepCompleted(step: number): void {
   trackEvent("blueprint_step_completed", { step });
 }
 
+/**
+ * Blueprint Report interest — the "Notify me when the Blueprint Report
+ * launches" form on /tools/freedom-blueprint (see
+ * components/BlueprintNotifyMe.tsx). Fires once per form submit, before
+ * the newsletter request — it measures interest in the future report,
+ * not a signup and never a purchase: there is no price, no checkout
+ * and no paid product. No financial inputs or PII are sent — the event
+ * carries no parameters at all.
+ */
+export function trackBlueprintInterestClick(): void {
+  trackEvent("blueprint_interest_click");
+}
+
 export function trackBlueprintReviewed(params: {
   freedom_date_label: string;
   score_total: number;
