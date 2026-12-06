@@ -33,7 +33,10 @@ export default function Tools() {
           finances.
         </p>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {/* 2 columns on mobile, 4 on desktop — the four cards collapse
+            into 2 rows on iOS/small screens (same mobile-first pattern
+            as the pillars grid). */}
+        <div className="mt-12 grid grid-cols-2 gap-6 lg:grid-cols-4">
           {FEATURED_TOOLS.map((tool) => {
             const pillar =
               PILLARS.find((p) => p.slug === tool.pillar)?.title ?? "";
