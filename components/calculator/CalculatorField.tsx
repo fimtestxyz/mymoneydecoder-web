@@ -21,7 +21,9 @@ import Tooltip from "@/components/calculator/Tooltip";
  * label, so the accessible name never changes as the slider moves).
  * An empty field is never auto-zeroed by this wrapper — it only
  * presents the input; the calculator decides what an empty field means.
- * Token classes only; no new colours.
+ * The tooltip sits beside the label, not inside it: a button inside a
+ * <label> can activate the label on click, focusing the input and
+ * closing the popup via blur. Token classes only; no new colours.
  */
 
 export default function CalculatorField({
@@ -69,20 +71,22 @@ export default function CalculatorField({
     : children;
 
   const labelElement = (
-    <label
-      htmlFor={id}
-      className="font-display text-base font-bold text-navy"
-    >
-      {label}
-      {optional && (
-        <span className="ml-2 rounded-full bg-sage/60 px-2 py-0.5 text-xs font-bold text-navy">
-          Optional
-        </span>
-      )}
+    <span className="inline-flex flex-wrap items-baseline">
+      <label
+        htmlFor={id}
+        className="font-display text-base font-bold text-navy"
+      >
+        {label}
+        {optional && (
+          <span className="ml-2 rounded-full bg-sage/60 px-2 py-0.5 text-xs font-bold text-navy">
+            Optional
+          </span>
+        )}
+      </label>
       {tooltipTerm !== undefined && tooltip !== undefined && (
         <Tooltip term={tooltipTerm}>{tooltip}</Tooltip>
       )}
-    </label>
+    </span>
   );
 
   return (
@@ -113,4 +117,3 @@ export default function CalculatorField({
     </div>
   );
 }
-
