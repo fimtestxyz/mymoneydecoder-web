@@ -18,6 +18,7 @@ import SalaryVsIncomeVisual from "@/components/SalaryVsIncomeVisual";
 import ShareButtons from "@/components/ShareButtons";
 import SixPillarsVisual from "@/components/SixPillarsVisual";
 import ArticleCard from "@/components/ArticleCard";
+import Newsletter from "@/components/Newsletter";
 import ReadingProgress from "@/components/ReadingProgress";
 import Reveal, { RevealGroup } from "@/components/Reveal";
 import SrsCalculator from "@/components/SrsCalculator";
@@ -195,9 +196,10 @@ export default async function ArticlePage({
             overrides it for that article only (deliberate exception,
             set at the user's direction). "Updated" appears only when
             the article has a real substantive update (updatedAt
-            differs from publishedAt); no review date is shown. A
-            `correctionNote` in frontmatter, when present, is shown
-            as its own line under the byline. */}
+            differs from publishedAt); "Last verified" appears
+            whenever `lastReviewed` is set in frontmatter (spec
+            format "DD MMM YYYY"). A `correctionNote` in frontmatter,
+            when present, is shown as its own line under the byline. */}
         <p className="mt-5 text-sm text-slate/70">
           {article.bylineAuthor ? (
             <>By {article.bylineAuthor} ·</>
@@ -213,6 +215,14 @@ export default async function ArticlePage({
               {" · Updated "}
               <time dateTime={article.updatedAt}>
                 {formatDate(article.updatedAt)}
+              </time>
+            </>
+          )}
+          {article.lastReviewed && (
+            <>
+              {" · Last verified "}
+              <time dateTime={article.lastReviewed}>
+                {formatDate(article.lastReviewed)}
               </time>
             </>
           )}
@@ -280,6 +290,41 @@ export default async function ArticlePage({
         />
       </RevealGroup>
 
+      {/* Sources — only when the article carries frontmatter `sources`;
+          the links are the article's own, collected from its body. */}
+      {article.sources && article.sources.length > 0 && (
+        <section aria-labelledby="sources" className="mt-14">
+          <h2
+            id="sources"
+            className="font-display text-2xl font-extrabold text-navy"
+          >
+            Sources
+          </h2>
+          <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-slate">
+            {article.sources.map((source) => (
+              <li key={source.href}>
+                <a
+                  href={source.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-emerald hover:text-navy"
+                >
+                  {source.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Tool CTA — rendered automatically by the template on every
+          article, so authors no longer embed <ArticleCtas /> in MDX. */}
+      <ArticleCtas
+        slug={article.slug}
+        title={article.title}
+        category={article.pillar}
+      />
+
       <Disclaimer />
 
       {/* Share buttons (bottom) — same component as the top, after the
@@ -332,6 +377,13 @@ export default async function ArticlePage({
           </div>
         </section>
       )}
+
+      {/* Newsletter — compact article variant of the shared Newsletter
+          form (same form and behaviour as the footer, light styling,
+          distinct element ids). Last element on the page. */}
+      <section aria-labelledby="article-newsletter-heading" className="mt-14">
+        <Newsletter source="article" variant="article" />
+      </section>
     </article>
       </div>
     </div>

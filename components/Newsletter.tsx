@@ -13,11 +13,13 @@ type Status =
   | { kind: "coming-soon" };
 
 /**
- * Newsletter signup — posts to /api/newsletter (Kit). Two variants:
- * default (the full section used on the homepage only) and compact
+ * Newsletter signup — posts to /api/newsletter (Kit). Three variants:
+ * default (the full section used on the homepage only), compact
  * (the footer: same form and behaviour, smaller copy on the navy
- * background). Article pages, /my-story and /contact do not mount
- * this form — the footer variant covers those pages.
+ * background), and article (the article template: compact copy on a
+ * light card). Article pages mount the article variant AND the footer
+ * variant, so each variant's element ids are suffixed by variant and
+ * never collide on the same page.
  * The form never pretends a signup worked: when the Kit keys are not
  * configured the API returns 503 and the "coming soon" note shows.
  */
@@ -26,7 +28,7 @@ export default function Newsletter({
   variant = "default",
 }: {
   source?: Source;
-  variant?: "default" | "compact";
+  variant?: "default" | "compact" | "article";
 }) {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
@@ -78,9 +80,10 @@ export default function Newsletter({
 
   const canSubmit = consent && email.trim().length > 0;
 
-  // IDs are suffixed by variant: the footer (compact) and a page
-  // section (default) can render on the same page, and duplicate
-  // ids would break the label associations.
+  // IDs are suffixed by variant: the footer (compact), a page
+  // section (default) and the article template (article) can render
+  // on the same page, and duplicate ids would break the label
+  // associations.
   const emailId = `newsletter-email-${variant}`;
   const consentId = `newsletter-consent-${variant}`;
 
@@ -147,6 +150,40 @@ export default function Newsletter({
         : "Thank you — you are on the list. Watch your inbox for a confirmation email."}
     </p>
   );
+
+  if (variant === "article") {
+    return (
+      <div className="mx-auto max-w-3xl rounded-2xl border border-sage bg-ivory px-6 py-8 text-center sm:px-10">
+        <h2
+          id="article-newsletter-heading"
+          className="font-display text-2xl font-extrabold leading-tight text-navy"
+        >
+          Get one email a week.
+        </h2>
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
+          Practical wealth insights and educational perspectives. No noise,
+          no hype. Unsubscribe anytime.
+        </p>
+        {status.kind === "success" ? (
+          successNote
+        ) : (
+          <>
+            {form}
+            {status.kind === "error" && (
+              <p role="alert" className="mt-4 text-sm font-medium text-navy">
+                {status.message}
+              </p>
+            )}
+            {status.kind === "coming-soon" && (
+              <p role="status" className="mt-4 text-sm font-medium text-navy">
+                The newsletter is coming soon — please check back.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
 
   if (variant === "compact") {
     return (

@@ -205,6 +205,8 @@ export const FOOTER_COLUMNS = [
       { label: "Terms of Use", href: "/legal/terms" },
       { label: "Financial Disclaimer", href: "/legal/disclaimer" },
       { label: "Editorial Policy", href: "/legal/editorial-policy" },
+      { label: "Methodology", href: "/freedom-score-methodology" },
+      { label: "Sources", href: "/legal/editorial-policy" },
     ],
   },
 ] as const;

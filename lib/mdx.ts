@@ -13,6 +13,12 @@ export type ArticleFrontmatter = {
   updatedAt: string;
   /** Date the article's facts were last checked (CPF articles). Shown on the page when present. */
   lastReviewed?: string;
+  /**
+   * Source links for the article, shown in a "Sources" section at the
+   * end of the article body. Optional; seeded on the time-sensitive
+   * articles from the links already in their bodies.
+   */
+  sources?: { label: string; href: string }[];
   /** 3–5 takeaway bullets, shown in a box near the top of longer articles. */
   takeaways?: string[];
   /** FAQ pairs, shown in the article body and emitted as FAQPage JSON-LD. */
