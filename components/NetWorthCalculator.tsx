@@ -313,6 +313,8 @@ export default function NetWorthCalculator() {
               value={cashSavings}
               onChange={handleChange(setCashSavings)}
               hint="Bank accounts and cash on hand."
+              tooltipTerm="Cash & savings"
+              tooltip="Money in bank accounts and cash on hand — the most readily available part of your net worth, and the first buffer if income stops."
             />
             <MoneyField
               id="cpf"
@@ -329,6 +331,8 @@ export default function NetWorthCalculator() {
               value={investments}
               onChange={handleChange(setInvestments)}
               hint="Shares, ETFs, REITs, bonds and funds combined."
+              tooltipTerm="Investments"
+              tooltip="Shares, funds, bonds and similar holdings at their current market value. Values move with the market, so use the latest figure you have rather than what you originally paid."
             />
             <MoneyField
               id="property-value"
@@ -336,6 +340,8 @@ export default function NetWorthCalculator() {
               value={propertyValue}
               onChange={handleChange(setPropertyValue)}
               hint="Your home and any other property, at current value."
+              tooltipTerm="Property value"
+              tooltip="Your home and any other property at what they could sell for today, not what you paid for them. The home loan is counted separately, under what you owe."
             />
             <MoneyField
               id="other-assets"
@@ -343,6 +349,8 @@ export default function NetWorthCalculator() {
               value={otherAssets}
               onChange={handleChange(setOtherAssets)}
               hint="Anything else of value that could be turned into cash within days."
+              tooltipTerm="Other assets"
+              tooltip="Anything else of real value that could be turned into cash — a car, valuables, or money owed to you. Only include things you could actually sell or collect."
             />
           </div>
         </div>
@@ -367,6 +375,8 @@ export default function NetWorthCalculator() {
               value={homeLoan}
               onChange={handleChange(setHomeLoan)}
               hint="Outstanding balance on your home loan."
+              tooltipTerm="Home loan"
+              tooltip="The amount still outstanding on your mortgage, not the original loan or the monthly repayment. It is subtracted from your property value when net worth is worked out."
             />
             <MoneyField
               id="other-loans"
@@ -374,6 +384,8 @@ export default function NetWorthCalculator() {
               value={otherLoans}
               onChange={handleChange(setOtherLoans)}
               hint="Car, personal, study and similar loans combined."
+              tooltipTerm="Other loans"
+              tooltip="Car, personal and study loans still outstanding. Enter what remains to be repaid, not the amount originally borrowed."
             />
             <MoneyField
               id="credit-card-debt"
@@ -381,6 +393,8 @@ export default function NetWorthCalculator() {
               value={creditCardDebt}
               onChange={handleChange(setCreditCardDebt)}
               hint="Credit card balances and other short-term debts."
+              tooltipTerm="Credit cards & other debts"
+              tooltip="Credit card balances and other short-term debts that are due now. These are subtracted in full — they are the most expensive debts to carry."
             />
           </div>
         </div>
