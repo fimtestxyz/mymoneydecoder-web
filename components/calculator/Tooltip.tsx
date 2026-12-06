@@ -9,8 +9,11 @@ import { useId, useState } from "react";
  * One pattern for every calculator, so a term is explained the same
  * way wherever it appears. The trigger is a real button labelled with
  * the term it explains, so it works by keyboard and touch as well as
- * hover: it opens on hover/focus, toggles on tap/click, and closes on
- * Escape or when focus leaves. The explanation is linked with
+ * hover: it opens on hover, toggles on tap/click, and closes on
+ * Escape or when focus leaves. Focus alone does not open it — opening
+ * on focus fought the click toggle (a real click focuses first, then
+ * toggles the just-opened popup shut), so a first click could never
+ * leave the popup open. The explanation is linked with
  * aria-describedby, so a screen reader announces it with the trigger.
  * Closed by default, so the explanation never clutters the page until
  * the visitor asks for it. No dependency, no new colour — token
@@ -38,7 +41,6 @@ export default function Tooltip({
         onClick={() => setOpen((wasOpen) => !wasOpen)}
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
-        onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={(event) => {
           if (event.key === "Escape") setOpen(false);
