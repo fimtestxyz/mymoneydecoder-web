@@ -151,12 +151,13 @@ export const TOOLS: Tool[] = [
 ];
 
 /**
- * The four featured tools on the homepage (Website Enhancement spec
- * §3.5) — exactly these four, all live. The Freedom Blueprint is
- * NOT a fifth card here: it is a deeper next step, introduced after
- * visitors understand their position. Descriptions are the spec's
- * one-line summaries. The /tools index still lists all five live
- * tools from TOOLS above.
+ * The four featured tools on the homepage (Homepage Final Requirements
+ * §5) — exactly these four, all live. "Freedom Number" is the FIRE &
+ * Freedom Planner and "Wealth Projection" is the Freedom Blueprint,
+ * per the user's confirmation 2026-12-06; the card labels are the
+ * spec's names and the links are the live tools. Net Worth Decoder
+ * left this featured set — it stays live on the /tools index (TOOLS
+ * above) and on its own page. Descriptions are one-line summaries.
  */
 export const FEATURED_TOOLS: Tool[] = [
   {
@@ -167,14 +168,8 @@ export const FEATURED_TOOLS: Tool[] = [
     pillar: "fire-and-freedom",
   },
   {
-    title: "Net Worth Decoder",
-    description: "Get a clearer picture of your overall financial position.",
-    href: "/tools/net-worth",
-    pillar: "wealth-foundations",
-  },
-  {
-    title: "FIRE & Freedom Planner",
-    description: "Explore different financial independence scenarios.",
+    title: "Freedom Number",
+    description: "Estimate your Freedom Number and the timeline to reach it.",
     href: "/tools/fire",
     pillar: "fire-and-freedom",
   },
@@ -184,6 +179,13 @@ export const FEATURED_TOOLS: Tool[] = [
       "Understand how your passive income supports your lifestyle.",
     href: "/tools/passive-income",
     pillar: "wealth-optimisation",
+  },
+  {
+    title: "Wealth Projection",
+    description:
+      "Turn your Freedom Score into a plan and project your wealth to your Freedom Date.",
+    href: "/tools/freedom-blueprint",
+    pillar: "life-and-money",
   },
 ];
 
@@ -227,7 +229,6 @@ export const ROADMAP_TOOLS: RoadmapTool[] = [
   { title: "Insurance & Protection" },
   { title: "Banking & Product Comparisons" },
 ];
-
 export const FOUNDER_LINE =
   "Yumi shares her personal journey and educational perspectives; this is not financial advice.";
 
