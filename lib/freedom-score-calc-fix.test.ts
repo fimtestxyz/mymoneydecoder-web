@@ -566,3 +566,94 @@ describe("hero mapping returns the missing-asset states", () => {
     expect(snap.freedomAge).toBeNull();
   });
 });
+
+describe("completeness percentage", () => {
+  it("is 25% in scenario A: only accumulation of the four required dimensions is complete", () => {
+    const result = calculateFreedomScoreV2(abcInputs());
+    expect(result.score.completeness.requiredDimensions).toEqual([
+      "financial-progress",
+      "passive-income",
+      "resilience",
+      "accumulation",
+    ]);
+    expect(result.score.completeness.completenessPercent).toBe(25);
+    expect(result.score.definitive).toBe(false);
+  });
+
+  it("is 75% in scenario B: passive income is the only missing required dimension", () => {
+    const result = calculateFreedomScoreV2(abcInputs({ cash: 100_000 }));
+    expect(result.score.completeness.missingRequiredDimensions).toEqual([
+      "passive-income",
+    ]);
+    expect(result.score.completeness.completenessPercent).toBe(75);
+    expect(result.score.definitive).toBe(false);
+  });
+
+  it("is 100% in scenario D: zero income does not block it and the total still caps at 90", () => {
+    const result = calculateFreedomScoreV2(
+      baseInputs({
+        currentAge: 55,
+        targetFreedomAge: 60,
+        annualIncomeAfterTax: 0,
+        annualCurrentExpenses: 100_000,
+        annualRetirementExpenses: 100_000,
+        annualEssentialExpenses: 72_000,
+        cash: 300_000,
+        etfs: 2_600_000,
+        sustainableDividends: 80_000,
+        bankInterest: 30_000,
+        scenarioIncomes: { "complete-retirement": 0 },
+      }),
+    );
+    expect(result.score.completeness.requiredDimensions).toEqual([
+      "financial-progress",
+      "passive-income",
+      "resilience",
+      "flexibility",
+    ]);
+    expect(result.score.completeness.completenessPercent).toBe(100);
+    expect(result.score.definitive).toBe(true);
+    expect(result.score.total).toBe(90);
+  });
+
+  it("is 100% in scenario E: all five dimensions complete", () => {
+    const result = calculateFreedomScoreV2(
+      baseInputs({
+        annualIncomeAfterTax: 168_000,
+        annualCurrentExpenses: 168_000,
+        annualRetirementExpenses: 168_000,
+        annualEssentialExpenses: 120_000,
+        cash: 5_000_000,
+        bankInterest: 0,
+        scenarioIncomes: { "complete-retirement": 0 },
+      }),
+    );
+    expect(result.score.completeness.requiredDimensions).toEqual([
+      "financial-progress",
+      "passive-income",
+      "resilience",
+      "accumulation",
+      "flexibility",
+    ]);
+    expect(result.score.completeness.completenessPercent).toBe(100);
+    expect(result.score.definitive).toBe(true);
+  });
+
+  it("counts flexibility as required once scenario income is provided", () => {
+    // Scenario A inputs plus a provided scenario income: flexibility
+    // becomes a fifth required dimension, so the same single complete
+    // dimension (accumulation) is 1 of 5, not 1 of 4.
+    const result = calculateFreedomScoreV2(
+      abcInputs({ scenarioIncomes: { "complete-retirement": 0 } }),
+    );
+    expect(result.score.completeness.requiredDimensions).toEqual([
+      "financial-progress",
+      "passive-income",
+      "resilience",
+      "accumulation",
+      "flexibility",
+    ]);
+    expect(result.score.completeness.completenessPercent).toBe(20);
+    expect(result.score.definitive).toBe(false);
+  });
+});

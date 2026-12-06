@@ -691,7 +691,7 @@ function nextStepsFor(
       return {
         title: `Complete the ${d.label} picture`,
         detail:
-          `This dimension is ${d.status === "not-applicable" ? "not applicable to your situation" : "provisional — it cannot be calculated yet"}. ` +
+          `This dimension is ${d.status === "not-applicable" ? "not applicable to your situation" : "not assessed — it cannot be calculated yet"}. ` +
           (d.missingInputs.length > 0
             ? `Providing ${d.missingInputs.map(humanizeMissing).join(", ")} would let the score reflect it. A provisional score is a floor: it can only rise as the missing information is completed.`
             : (d.reason ?? "")),
@@ -1357,13 +1357,14 @@ export default function FreedomCalculator() {
         ))}
         <li className="flex items-center gap-2">
           <span
+            aria-hidden="true"
             className={`flex h-7 w-7 items-center justify-center rounded-full ${
               step === "results"
                 ? "bg-emerald text-ivory"
                 : "bg-sage/60 text-navy"
             }`}
           >
-            7
+            ✓
           </span>
           <span className={step === "results" ? "text-navy" : ""}>
             Results
@@ -2577,7 +2578,7 @@ export default function FreedomCalculator() {
                 <p className="mt-3 font-display text-6xl font-extrabold tracking-tight sm:text-7xl">
                   <AnimatedNumber
                     value={results.score.total}
-                    easing="spring"
+                    easing="ease-out"
                     duration={600}
                     startOnView={false}
                     className="animated-number"
@@ -2595,7 +2596,9 @@ export default function FreedomCalculator() {
                     <strong>Provisional score.</strong> Some information is
                     still missing, so this is a floor — it can only rise as
                     you complete the missing inputs. The weights of the
-                    missing parts are not redistributed.
+                    missing parts are not redistributed. Assessment
+                    completeness:{" "}
+                    {results.score.completeness.completenessPercent}%.
                   </p>
                 )}
                 <p className="mt-4 text-sm text-ivory/70">
@@ -2729,7 +2732,7 @@ export default function FreedomCalculator() {
                           {d.label}
                           {d.status === "provisional" && (
                             <span className="ml-2 rounded-full bg-gold/20 px-2 py-0.5 text-xs font-bold text-navy">
-                              Provisional
+                              Not Assessed
                             </span>
                           )}
                           {d.status === "not-applicable" && (
@@ -2753,7 +2756,7 @@ export default function FreedomCalculator() {
                         <span className="text-sm text-slate">
                           {Math.round(d.weight * 100)}% weight ·{" "}
                           {d.score === null
-                            ? "not calculated · 0 pts"
+                            ? "not assessed · 0 pts"
                             : `${Math.round(d.score)} / 100 · ${(d.score * d.weight).toFixed(1)} pts`}
                         </span>
                       </div>
@@ -2783,7 +2786,7 @@ export default function FreedomCalculator() {
                         <p className="mt-1">
                           Weighted contribution:{" "}
                           {d.score === null
-                            ? "0 points — not calculated yet"
+                            ? "0 points — not assessed yet"
                             : `${d.score.toFixed(2)} × ${d.weight} = ${(d.score * d.weight).toFixed(1)} points of ${Math.round(d.weight * 100)} maximum`}
                           . Missing dimensions contribute 0 and their weight
                           is never redistributed.
@@ -2887,7 +2890,7 @@ export default function FreedomCalculator() {
                   Picked by weighted contribution — each dimension&apos;s
                   score × its weight, the points it adds to your total of{" "}
                   {results.score.total}. The three largest contributions,
-                  in order. A provisional dimension contributes 0 points
+                  in order. A not assessed dimension contributes 0 points
                   until its missing inputs are provided.
                 </p>
                 <ol className="mt-4 space-y-3">
@@ -2902,7 +2905,7 @@ export default function FreedomCalculator() {
                         </strong>
                         {f.status === "provisional" && (
                           <span className="ml-2 rounded-full bg-gold/20 px-2 py-0.5 text-xs font-bold text-navy">
-                            Provisional
+                            Not Assessed
                           </span>
                         )}
                         {f.status === "not-applicable" && (
@@ -2913,7 +2916,7 @@ export default function FreedomCalculator() {
                       </span>
                       <span className="text-sm text-slate">
                         {f.score === null
-                          ? "not calculated"
+                          ? "not assessed"
                           : `${Math.round(f.score)} / 100`}{" "}
                         · {Math.round(f.weight * 100)}% weight ·{" "}
                         <strong className="text-navy">
@@ -2930,6 +2933,19 @@ export default function FreedomCalculator() {
                 <h3 className="font-display text-lg font-bold text-navy">
                   Assessment completeness — is your score definitive?
                 </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate">
+                  Assessment completeness:{" "}
+                  <strong className="text-navy">
+                    {results.score.completeness.completenessPercent}%
+                  </strong>{" "}
+                  —{" "}
+                  {results.score.completeness.requiredDimensions.length -
+                    results.score.completeness.missingRequiredDimensions
+                      .length}{" "}
+                  of{" "}
+                  {results.score.completeness.requiredDimensions.length}{" "}
+                  required dimensions complete.
+                </p>
                 {results.score.definitive ? (
                   <p className="mt-2 text-sm leading-relaxed text-slate">
                     <strong className="text-navy">
@@ -2993,7 +3009,7 @@ export default function FreedomCalculator() {
                             ? "— complete"
                             : d.completeness === "not-applicable"
                               ? "— not applicable"
-                              : "— incomplete"}
+                              : "— not assessed"}
                         </span>
                         {d.completeness === "incomplete" &&
                           d.missingInputs.length > 0 && (
@@ -3026,7 +3042,7 @@ export default function FreedomCalculator() {
                       </span>
                       <span className="text-sm text-slate">
                         {d.score === null
-                          ? "not calculated · 0 pts"
+                          ? "not assessed · 0 pts"
                           : `${Math.round(d.score)} / 100 · ${(d.score * d.weight).toFixed(1)} pts`}
                       </span>
                     </li>

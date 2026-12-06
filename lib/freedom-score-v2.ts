@@ -427,7 +427,9 @@ export interface FlowSummary {
 
 /** Overall assessment completeness (calc-fix). `definitive` is true
  * only when every required dimension is populated; see
- * definitiveScoreAssessment for what counts as required. */
+ * definitiveScoreAssessment for what counts as required.
+ * `completenessPercent` is the share of required dimensions that
+ * are complete (required-complete ÷ required × 100, rounded). */
 export interface ScoreCompleteness {
   /** True only when every required dimension is complete. */
   definitive: boolean;
@@ -439,6 +441,12 @@ export interface ScoreCompleteness {
    * block a definitive score (e.g. accumulation for a zero-income
    * user, flexibility when no scenario income was provided). */
   supplementaryIncompleteDimensions: DimensionResult["id"][];
+  /** Share of the required dimensions that are complete, as a whole
+   * percentage (required-complete ÷ required × 100, rounded).
+   * 100% exactly when `definitive` is true. A zero-income user can
+   * still reach 100%: accumulation is not-applicable — not required
+   * — when income is exactly zero. */
+  completenessPercent: number;
 }
 
 export interface FreedomScoreV2Result {
@@ -1220,6 +1228,11 @@ export function definitiveScoreAssessment(
   const missingRequired = required.filter(
     (id) => byId.get(id)?.status !== "complete",
   );
+  const completeRequired = required.length - missingRequired.length;
+  const completenessPercent =
+    required.length === 0
+      ? 100
+      : Math.round((completeRequired / required.length) * 100);
   const supplementaryIncomplete = dimensions
     .filter(
       (d) => !required.includes(d.id) && d.status !== "complete",
@@ -1230,6 +1243,7 @@ export function definitiveScoreAssessment(
     requiredDimensions: required,
     missingRequiredDimensions: missingRequired,
     supplementaryIncompleteDimensions: supplementaryIncomplete,
+    completenessPercent,
   };
 }
 
