@@ -49,15 +49,6 @@ const BACKGROUND_EXPERTISE = [
   },
 ];
 
-const PILLAR_DESCRIPTIONS: Record<string, string> = {
-  "wealth-foundations": "Build a strong financial foundation.",
-  "wealth-building": "Grow and compound your wealth.",
-  "fire-and-freedom": "Know your number. Design your financial independence.",
-  "wealth-optimisation": "Make your wealth work smarter.",
-  "wealth-preservation": "Protect what you've built.",
-  "life-and-money": "Align your money with the life you want.",
-};
-
 const EXPERTISE_CARDS = [
   {
     title: "Banking & Financial Services",
@@ -390,7 +381,7 @@ export default function MyStoryPage() {
                 {pillar.title}
               </h3>
               <p className="mt-2 leading-relaxed text-slate">
-                {PILLAR_DESCRIPTIONS[pillar.slug]}
+                {pillar.description}
               </p>
               <p className="mt-4 font-display text-sm font-bold text-emerald">
                 Explore the pillar →

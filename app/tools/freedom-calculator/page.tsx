@@ -3,6 +3,7 @@ import Disclaimer from "@/components/Disclaimer";
 import CalculatorSection from "@/components/calculator/CalculatorSection";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
 import PrivacyControls from "@/components/calculator/PrivacyControls";
+import RelatedReading from "@/components/calculator/RelatedReading";
 import Tooltip from "@/components/calculator/Tooltip";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
@@ -134,6 +135,7 @@ export default function FreedomCalculatorPage() {
         <FreedomCalculator />
       </div>
       <MethodologyBox />
+      <RelatedReading pillar="fire-and-freedom" />
       <PrivacyControls />
       <Disclaimer />
     </div>

@@ -75,11 +75,10 @@ export default function AboutPage() {
           independent research and original financial analysis.
         </p>
         <p>
-          We use AI-assisted tools where appropriate to support research,
-          drafting and refinement. All published content undergoes
-          editorial review, including checks on factual accuracy, source
-          reliability and relevance to Singapore&apos;s financial
-          landscape.
+          MyMoneyDecoder may use AI-assisted tools to support research,
+          analysis and content development. Published material is reviewed
+          and edited for clarity, accuracy and relevance. Sources and
+          assumptions are provided where appropriate.
         </p>
         <p>
           Our aim is to provide readers with practical, thoughtful and
