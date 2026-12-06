@@ -2,7 +2,7 @@ import Image from "next/image";
 import { PILLARS, TAGLINE } from "@/content/site";
 import TrackedCtaLink from "@/components/TrackedCtaLink";
 
-const CALCULATOR_HREF = "/tools/freedom-calculator";
+const FREEDOM_CHECK_HREF = "#basic-freedom-check";
 
 export default function Hero() {
   return (
@@ -30,19 +30,19 @@ export default function Hero() {
               Decode Money. Design Freedom.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ivory/85">
-              Understand where you stand financially, discover your freedom
-              number and make smarter decisions about the wealth
-              you&rsquo;ve built.
+              Understand your wealth, discover your financial freedom
+              number and make smarter decisions to build a life on your
+              terms.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <TrackedCtaLink
-                href={CALCULATOR_HREF}
-                ctaId="hero_freedom_score"
-                ctaLabel="Discover Your Freedom Score"
+                href={FREEDOM_CHECK_HREF}
+                ctaId="hero_freedom_check"
+                ctaLabel="Start Your Free Freedom Check"
                 location="hero"
                 className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
               >
-                Discover Your Freedom Score
+                Start Your Free Freedom Check
               </TrackedCtaLink>
               <TrackedCtaLink
                 href="/articles"
@@ -70,11 +70,12 @@ export default function Hero() {
                 className="aspect-[4/3] w-full object-cover object-[center_25%]"
               />
             </div>
-            {/* No live score in the hero: the homepage shows an
-                illustrative Freedom Score example in the section
-                immediately below (components/FreedomScoreSection) and
-                computes no personal score. The full calculator is the
-                sole source of a personalised score. */}
+            {/* No live score in the hero: the homepage's interactive
+                experience is the Basic Freedom Check in the section
+                immediately below (components/BasicFreedomCheck), an
+                indicative four-input check — not a Freedom Score. The
+                full calculator remains the sole source of a
+                personalised Freedom Score. */}
           </div>
         </div>
       </div>

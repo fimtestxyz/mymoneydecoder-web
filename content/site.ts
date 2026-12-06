@@ -30,29 +30,28 @@ export const PILLARS: Pillar[] = [
     slug: "wealth-foundations",
     number: "01",
     title: "Wealth Foundations",
-    description: "Build a strong foundation for lasting financial wellbeing.",
+    description: "Build a strong foundation.",
     href: "/wealth-foundations",
   },
   {
     slug: "wealth-building",
     number: "02",
     title: "Wealth Building",
-    description: "Grow and compound your wealth over time.",
+    description: "Grow and compound.",
     href: "/wealth-building",
   },
   {
     slug: "fire-and-freedom",
     number: "03",
     title: "FIRE & Freedom",
-    description:
-      "Know your number and design your financial independence.",
+    description: "Know your number.",
     href: "/fire-and-freedom",
   },
   {
     slug: "wealth-optimisation",
     number: "04",
     title: "Wealth Optimisation",
-    description: "Make your wealth work smarter.",
+    description: "Make wealth work smarter.",
     href: "/wealth-optimisation",
   },
   {
@@ -66,34 +65,40 @@ export const PILLARS: Pillar[] = [
     slug: "life-and-money",
     number: "06",
     title: "Life & Money",
-    description: "Align your money with the life you want.",
+    description: "Align money with life.",
     href: "/life-and-money",
   },
 ];
 
 /**
- * Main navigation (MyMoneyDecoder 2.0 §2) — the five experiences,
- * each to an existing route, verified 2026-12-06: Discover Your
- * Freedom → the Freedom Score calculator; Explore Wealth Insights →
- * the articles index; Optimise Your Wealth → the tools index;
- * Design Your Freedom → the FIRE & Freedom pillar hub; About
- * MyMoneyDecoder → /about. No dropdowns: the five flat links keep
+ * Main navigation (Website Enhancement spec §2.1) — five labels, each
+ * to an existing route, verified: Discover Your Freedom → the Freedom
+ * Score calculator; Wealth Insights → the articles index; Wealth
+ * Tools → the tools index; Design Your Freedom → the FIRE & Freedom
+ * pillar hub; About → /about. No dropdowns: the five flat links keep
  * the nav (and the mobile menu) clean. The six pillars and every
  * calculator stay out of the main nav as separate links; the logo
- * is the home link.
+ * is the home link. The pillar descriptions above are the spec's
+ * short forms (§2.2/§3.4) — canonical for this enhancement.
  */
 export const NAV_LINKS = [
   { label: "Discover Your Freedom", href: "/tools/freedom-calculator" },
-  { label: "Explore Wealth Insights", href: "/articles" },
-  { label: "Optimise Your Wealth", href: "/tools" },
+  { label: "Wealth Insights", href: "/articles" },
+  { label: "Wealth Tools", href: "/tools" },
   { label: "Design Your Freedom", href: "/fire-and-freedom" },
-  { label: "About MyMoneyDecoder", href: "/about" },
+  { label: "About", href: "/about" },
 ] as const;
 
-/** Distinct navigation CTA (MyMoneyDecoder 2.0 §2). */
+/**
+ * Distinct navigation CTA (Website Enhancement spec §2.1): "Start
+ * Your Free Freedom Check". The href is the homepage anchor — the
+ * nav renders it as "#basic-freedom-check" on the homepage itself
+ * (smooth scroll, no redirect) and "/#basic-freedom-check" from
+ * other pages (see components/Nav.tsx).
+ */
 export const NAV_CTA = {
-  label: "Calculate My Freedom Score",
-  href: "/tools/freedom-calculator",
+  label: "Start Your Free Freedom Check",
+  href: "/#basic-freedom-check",
 } as const;
 
 export interface Tool {
@@ -105,10 +110,11 @@ export interface Tool {
 }
 
 /**
- * Live calculators, shown on the homepage Tools section and the /tools
- * page. Each links to its page on this site (app/tools/*) — the five
- * Next.js tools live today, in display order. Descriptions are the
- * approved one-line summaries for each tool.
+ * Live calculators, shown on the /tools page (the homepage Tools
+ * section shows the four FEATURED_TOOLS below instead). Each links
+ * to its page on this site (app/tools/*) — the five Next.js tools
+ * live today, in display order. Descriptions are the approved
+ * one-line summaries for each tool.
  */
 export const TOOLS: Tool[] = [
   {
@@ -141,6 +147,43 @@ export const TOOLS: Tool[] = [
       "An 8-step questionnaire that turns your Freedom Score into a plan, with a full review of your inputs and assumptions. Free, illustrative and educational. Not financial advice.",
     href: "/tools/freedom-blueprint",
     pillar: "life-and-money",
+  },
+];
+
+/**
+ * The four featured tools on the homepage (Website Enhancement spec
+ * §3.5) — exactly these four, all live. The Freedom Blueprint is
+ * NOT a fifth card here: it is a deeper next step, introduced after
+ * visitors understand their position. Descriptions are the spec's
+ * one-line summaries. The /tools index still lists all five live
+ * tools from TOOLS above.
+ */
+export const FEATURED_TOOLS: Tool[] = [
+  {
+    title: "Freedom Score",
+    description:
+      "Understand your financial freedom readiness across five dimensions.",
+    href: "/tools/freedom-calculator",
+    pillar: "fire-and-freedom",
+  },
+  {
+    title: "Net Worth Decoder",
+    description: "Get a clearer picture of your overall financial position.",
+    href: "/tools/net-worth",
+    pillar: "wealth-foundations",
+  },
+  {
+    title: "FIRE & Freedom Planner",
+    description: "Explore different financial independence scenarios.",
+    href: "/tools/fire",
+    pillar: "fire-and-freedom",
+  },
+  {
+    title: "Passive Income Calculator",
+    description:
+      "Understand how your passive income supports your lifestyle.",
+    href: "/tools/passive-income",
+    pillar: "wealth-optimisation",
   },
 ];
 

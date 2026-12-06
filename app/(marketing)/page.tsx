@@ -1,5 +1,5 @@
 import Hero from "@/components/Hero";
-import FreedomScoreSection from "@/components/FreedomScoreSection";
+import BasicFreedomCheck from "@/components/BasicFreedomCheck";
 import Pillars from "@/components/Pillars";
 import Tools from "@/components/Tools";
 import FeaturedArticles from "@/components/FeaturedArticles";
@@ -17,40 +17,30 @@ export const metadata = pageMetadata({
 });
 
 /**
- * Homepage — brief v1.0 §4 order, Phase 1, then MyMoneyDecoder 2.0
- * Phase 1 (2026-12-06): 2.0 pillar wording, five-experience nav,
- * hero supporting copy + secondary CTA (hero H1 unchanged per user
- * decision). Section order, as amended by the user's 2026-12-06
- * decision: Hero / Freedom Score (with the interactive
- * Freedom Number Explorer at the TOP of the Freedom Score section)
- * / The Six Pillars / Tools & Calculators / Featured Wealth
- * Intelligence / Founder / Newsletter / Footer (the footer is
- * rendered by the root layout).
+ * Homepage — Website Enhancement spec §3.1 order (Phase 1 of the
+ * coordinated release): Hero / Basic Freedom Check / Six Pillars /
+ * Featured Wealth Tools (four) / Featured Wealth Insights / Founder /
+ * Newsletter / Footer (the footer is rendered by the root layout).
  *
- * The explorer was brief §4 section 3, its own section after the
- * Freedom Score; the user moved it to the top of the Freedom Score
- * section instead, so there is no standalone explorer section any
- * more (components/FreedomNumberSection was deleted).
+ * What left the homepage in this PR, and why:
+ * - The Freedom Score sample dashboard and the Freedom Number
+ *   Explorer (components/FreedomScoreSection) are gone from the
+ *   homepage. The Basic Freedom Check replaces them as the homepage
+ *   experience: a simplified four-input indicative calculator, not a
+ *   score. The full Freedom Score — wizard, engine
+ *   (lib/freedom-score-v2.ts) and methodology page — is UNTOUCHED
+ *   and remains linked from the check's results ("Explore My Full
+ *   Freedom Score"). FreedomScoreSection.tsx and
+ *   FreedomNumberExplorer.tsx are retained (with their tests) for
+ *   possible reuse; they are simply no longer rendered here.
+ * - The dynamic Top 3 Most Read ranking (spec §3.6) is a later PR:
+ *   it needs a server-side analytics fetch against the static-only
+ *   rule. FeaturedArticles stays manually selected for now.
  *
- * FeaturedArticles stays manually selected for now: the dynamic
- * Top 3 Most Read ranking (brief §6) is Phase 2 follow-up, not part
- * of Phase 1. The Final Conversion section (brief §8) is likewise
- * held to Phase 2 with the dynamic Top 3, per the user's decision —
- * it is not on the homepage in this PR.
+ * Platform note: the spec says Framer; the site is Next.js, and
+ * this enhancement is built in Next.js, as with brief v1.0 and the
+ * 2.0 spec. No rebuild, no CMS, no database, no auth.
  *
- * Removed in Phase 1: Audience ("Who This Is For" — its positioning
- * is now the hero copy) and the five-stage Freedom Journey
- * (Calculate → Understand → Optimise → Protect → Design), a competing
- * framework. The Six Pillars are the single organising framework
- * (brief §3); the Journey component and its data were deleted with
- * it. ShareFreedom was also removed from the homepage — it is not in
- * the brief §4 order; sharing remains on article pages.
- *
- * The Freedom Score section sits immediately after the hero. It
- * shows an ILLUSTRATIVE example score of 72/100 and computes no
- * personal score — the hero carries no calculator (see
- * components/Hero.tsx). The full calculator remains the sole source
- * of a personalised Freedom Score.
  * The Newsletter section shows only when SHOW_NEWSLETTER_ON_HOMEPAGE
  * is true (config/site.ts). It follows the Founder section as the
  * closing engagement on the homepage.
@@ -71,7 +61,7 @@ export default function HomePage() {
         }}
       />
       <Hero />
-      <FreedomScoreSection />
+      <BasicFreedomCheck />
       <Pillars />
       <Tools />
       <FeaturedArticles />
