@@ -1,8 +1,6 @@
 import ArticleCard from "./ArticleCard";
-import {
-  formatUpdatedDate,
-  getTopArticlesSection,
-} from "@/lib/top-articles";
+import { formatUpdatedDate } from "@/lib/top-articles";
+import { getTopArticlesSection } from "@/lib/top-articles-server";
 
 /**
  * Top 3 Wealth Insights — the three articles readers opened most in
@@ -15,6 +13,11 @@ import {
  * script skips its overwrite when the file was hand-edited). When no
  * JSON exists, the section falls back to the three newest articles
  * with no counts shown.
+ *
+ * Server component: it reads the ranking file through the server-only
+ * `lib/top-articles-server.ts` and passes plain data down to
+ * `ArticleCard` — the card itself never imports any `fs`-bearing
+ * module, so the articles index client bundle stays `fs`-free.
  */
 export default function FeaturedArticles() {
   const { articles, fetchedAt } = getTopArticlesSection();
