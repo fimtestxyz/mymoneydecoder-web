@@ -1,5 +1,6 @@
 import NetWorthCalculator from "@/components/NetWorthCalculator";
 import Disclaimer from "@/components/Disclaimer";
+import MethodologyBox from "@/components/calculator/MethodologyBox";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -30,6 +31,20 @@ export default function NetWorthPage() {
       <div className="mt-10">
         <NetWorthCalculator />
       </div>
+      <MethodologyBox
+        title="How your net worth is worked out"
+        method={[
+          "Total net worth is all of your assets minus all of your liabilities.",
+          "Investable wealth is cash & savings + investments + other assets. Property and CPF are excluded: you cannot spend your home, and CPF is set aside for retirement and cannot be freely used.",
+          "Liquid wealth is cash & savings + other assets. This treats your other assets as reachable within days — if some of them would take longer to sell, the liquid figure here is an upper estimate.",
+          "The debt ratio is total liabilities divided by total assets.",
+        ]}
+        limits={[
+          "Property is valued at your estimate and CPF at your latest statement balance. Figures are a snapshot, not a valuation.",
+          "It is general education, not financial advice, and not a recommendation to buy or sell any product. Figures are estimates based on the figures you enter.",
+        ]}
+        methodologyHref={null}
+      />
       <Disclaimer />
     </div>
   );

@@ -32,6 +32,8 @@ import {
 import AnimatedNumber from "@/components/AnimatedNumber";
 import FireChart from "@/components/FireChart";
 import MoneyInput from "@/components/MoneyInput";
+import ResultsBar from "@/components/calculator/ResultsBar";
+import Tooltip from "@/components/calculator/Tooltip";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -563,6 +565,11 @@ export default function FireCalculator() {
             <div>
               <span className="font-display text-base font-bold text-navy">
                 Expected investment return (per year, before inflation)
+                <Tooltip term="Nominal return">
+                  The return before inflation. The projection converts it
+                  to a real return using your inflation assumption, and
+                  shows figures in today&apos;s dollars.
+                </Tooltip>
               </span>
               <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Expected return presets">
                 {RETURN_PRESETS.map((r) => (
@@ -615,7 +622,14 @@ export default function FireCalculator() {
             </div>
             <div>
               <label htmlFor="inflation" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
-                <span>Inflation (per year)</span>
+                <span>
+                  Inflation (per year)
+                  <Tooltip term="Inflation">
+                    How much prices rise each year. The projection works
+                    in today&apos;s dollars, so inflation lowers the real
+                    return your money earns.
+                  </Tooltip>
+                </span>
                 <span className="text-2xl">{formatPct(inflation)}</span>
               </label>
               <input
@@ -632,6 +646,12 @@ export default function FireCalculator() {
             <div>
               <span className="font-display text-base font-bold text-navy">
                 Withdrawal rate in retirement (per year)
+                <Tooltip term="Withdrawal rate">
+                  The share of your portfolio you assume you draw each
+                  year once retired. A common starting point is 4% a year
+                  — the 4% rule — so S$1,500,000 funds S$60,000 a year. A
+                  lower rate means a larger Freedom Number.
+                </Tooltip>
               </span>
               <p className="mt-1 text-sm text-slate">
                 The share of your portfolio you assume you draw each year once
@@ -800,37 +820,11 @@ export default function FireCalculator() {
               </dd>
             </div>
             <div className="rounded-xl border border-sage bg-white px-5 py-4">
-              <dt className="text-xs font-bold uppercase tracking-wide text-slate">
-                Funded so far
-              </dt>
-              <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-                <AnimatedNumber
-                  value={results.funded}
-                  format="percent1"
-                  easing="spring"
-                  duration={600}
-                  startOnView={false}
-                  className="animated-number"
-                />
-              </dd>
-              <dd className="mt-1 text-sm text-slate">
-                {formatSGD(investableAssets)} of {formatSGD(results.number)}.
-              </dd>
-              <div
-                className="mt-3 h-2.5 overflow-hidden rounded-full bg-sage/60"
-                role="progressbar"
-                aria-valuenow={Math.round(results.funded)}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label="Percentage of the Freedom Number funded so far"
-              >
-                <div
-                  className="funded-bar h-full rounded-full bg-emerald"
-                  style={{
-                    transform: `scaleX(${Math.min(1, Math.max(0, results.funded / 100))})`,
-                  }}
-                />
-              </div>
+              <ResultsBar
+                label="Funded so far"
+                ratio={results.funded / 100}
+                caption={`${formatSGD(investableAssets)} of ${formatSGD(results.number)} — your Freedom Number.`}
+              />
             </div>
           </dl>
 

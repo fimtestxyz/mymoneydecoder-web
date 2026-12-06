@@ -1,5 +1,7 @@
 import FireCalculator from "@/components/FireCalculator";
 import Disclaimer from "@/components/Disclaimer";
+import MethodologyBox from "@/components/calculator/MethodologyBox";
+import PrivacyControls from "@/components/calculator/PrivacyControls";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -30,6 +32,22 @@ export default function FireCalculatorPage() {
       <div className="mt-10">
         <FireCalculator />
       </div>
+      <MethodologyBox
+        title="How your FIRE plan is worked out"
+        method={[
+          "Your Freedom Number is your annual spending divided by your withdrawal rate — for example S$60,000 a year ÷ 4% = S$1,500,000.",
+          "Your projected FIRE age comes from a year-by-year projection: your portfolio grows at the real return (your expected return less inflation) and you add your annual investment each year.",
+          "Funded so far is your current investable assets divided by your Freedom Number.",
+          "The what-if sliders change one assumption at a time — extra monthly investing, lower retirement spending, or retiring later — and show the effect on your projected FIRE age.",
+        ]}
+        limits={[
+          "It does not model tax, market volatility, or income that changes over time. The return, inflation and withdrawal rate you enter are assumed to stay constant — an illustration, not a forecast.",
+          "CPF is not included, and neither is your home or other property equity — only liquid / investable assets count toward the number.",
+          "It is general education, not financial advice, and not a recommendation to buy or sell any product. Figures are estimates based on the assumptions you enter.",
+        ]}
+        methodologyHref={null}
+      />
+      <PrivacyControls blueprintCarryforward={false} />
       <Disclaimer />
     </div>
   );

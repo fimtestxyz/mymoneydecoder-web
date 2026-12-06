@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import MoneyInput from "@/components/MoneyInput";
+import CalculatorField from "@/components/calculator/CalculatorField";
+import ResultsBar from "@/components/calculator/ResultsBar";
 import {
   FIELD_DEFINITIONS,
   PASSIVE_INCOME_DEFAULTS,
@@ -265,17 +267,12 @@ export default function PassiveIncomeCalculator() {
 
       {/* Inputs */}
       <div className="space-y-8">
-        <div>
-          <label
-            htmlFor="investable-portfolio"
-            className="font-display text-base font-bold text-navy"
-          >
-            Investable portfolio (S$)
-          </label>
-          <p className="mt-1 text-sm text-slate">
-            {FIELD_DEFINITIONS.investablePortfolio}
-          </p>
-          <div className="mt-3 flex items-center gap-2">
+        <CalculatorField
+          id="investable-portfolio"
+          label="Investable portfolio (S$)"
+          description={FIELD_DEFINITIONS.investablePortfolio}
+        >
+          <div className="flex items-center gap-2">
             <span aria-hidden="true" className="text-lg font-bold text-navy">
               S$
             </span>
@@ -287,62 +284,56 @@ export default function PassiveIncomeCalculator() {
                 setInvestablePortfolio(v);
               }}
               ariaLabel="Investable portfolio, S$"
+              ariaDescribedBy="investable-portfolio-description"
             />
           </div>
-        </div>
+        </CalculatorField>
 
-        <div>
-          <label
-            htmlFor="annual-yield"
-            className="flex items-baseline justify-between font-display text-base font-bold text-navy"
-          >
-            <span>Annual yield on your portfolio</span>
-            <span className="text-2xl">{formatPct(annualYield)}</span>
-          </label>
-          <p className="mt-1 text-sm text-slate">
-            {FIELD_DEFINITIONS.annualYield}
-          </p>
-          <input
-            id="annual-yield"
-            type="range"
-            min={YIELD_LIMITS.min}
-            max={YIELD_LIMITS.max}
-            step={0.001}
-            value={annualYield}
-            onChange={(e) => {
-              noteEdit();
-              setAnnualYield(Number(e.target.value));
-            }}
-            className="fire-slider mt-3 w-full"
-          />
-          <div className="mt-3 flex items-center gap-2">
-            <MoneyInput
+        <CalculatorField
+          id="annual-yield"
+          label="Annual yield on your portfolio"
+          description={FIELD_DEFINITIONS.annualYield}
+          trailing={<span className="text-2xl">{formatPct(annualYield)}</span>}
+        >
+          <div>
+            <input
+              id="annual-yield"
+              type="range"
+              min={YIELD_LIMITS.min}
+              max={YIELD_LIMITS.max}
+              step={0.001}
               value={annualYield}
-              onChange={(v) => {
+              onChange={(e) => {
                 noteEdit();
-                setAnnualYield(v);
+                setAnnualYield(Number(e.target.value));
               }}
-              ariaLabel="Annual yield, percent"
-              toDisplay={(v) => Number((v * 100).toFixed(1))}
-              fromDisplay={(v) => v / 100}
+              className="fire-slider mt-3 w-full"
             />
-            <span aria-hidden="true" className="text-lg font-bold text-navy">
-              %
-            </span>
+            <div className="mt-3 flex items-center gap-2">
+              <MoneyInput
+                value={annualYield}
+                onChange={(v) => {
+                  noteEdit();
+                  setAnnualYield(v);
+                }}
+                ariaLabel="Annual yield, percent"
+                toDisplay={(v) => Number((v * 100).toFixed(1))}
+                fromDisplay={(v) => v / 100}
+                ariaDescribedBy="annual-yield-description"
+              />
+              <span aria-hidden="true" className="text-lg font-bold text-navy">
+                %
+              </span>
+            </div>
           </div>
-        </div>
+        </CalculatorField>
 
-        <div>
-          <label
-            htmlFor="other-passive"
-            className="font-display text-base font-bold text-navy"
-          >
-            Other monthly passive income (S$)
-          </label>
-          <p className="mt-1 text-sm text-slate">
-            {FIELD_DEFINITIONS.otherMonthlyPassiveIncome}
-          </p>
-          <div className="mt-3 flex items-center gap-2">
+        <CalculatorField
+          id="other-passive"
+          label="Other monthly passive income (S$)"
+          description={FIELD_DEFINITIONS.otherMonthlyPassiveIncome}
+        >
+          <div className="flex items-center gap-2">
             <span aria-hidden="true" className="text-lg font-bold text-navy">
               S$
             </span>
@@ -354,21 +345,17 @@ export default function PassiveIncomeCalculator() {
                 setOtherMonthlyPassiveIncome(v);
               }}
               ariaLabel="Other monthly passive income, S$"
+              ariaDescribedBy="other-passive-description"
             />
           </div>
-        </div>
+        </CalculatorField>
 
-        <div>
-          <label
-            htmlFor="monthly-need"
-            className="font-display text-base font-bold text-navy"
-          >
-            Monthly income need (S$)
-          </label>
-          <p className="mt-1 text-sm text-slate">
-            {FIELD_DEFINITIONS.monthlyIncomeNeed}
-          </p>
-          <div className="mt-3 flex items-center gap-2">
+        <CalculatorField
+          id="monthly-need"
+          label="Monthly income need (S$)"
+          description={FIELD_DEFINITIONS.monthlyIncomeNeed}
+        >
+          <div className="flex items-center gap-2">
             <span aria-hidden="true" className="text-lg font-bold text-navy">
               S$
             </span>
@@ -380,6 +367,7 @@ export default function PassiveIncomeCalculator() {
                 setMonthlyIncomeNeed(v);
               }}
               ariaLabel="Monthly income need, S$"
+              ariaDescribedBy="monthly-need-description"
             />
           </div>
           {!needEntered && (
@@ -388,7 +376,7 @@ export default function PassiveIncomeCalculator() {
               your passive income covers.
             </p>
           )}
-        </div>
+        </CalculatorField>
       </div>
 
       {/* Results */}
@@ -423,19 +411,17 @@ export default function PassiveIncomeCalculator() {
 
         <dl className="mt-4 grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-sage bg-white px-5 py-4">
-            <dt className="text-xs font-bold uppercase tracking-wide text-slate">
-              Coverage of your needs
-            </dt>
-            <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
-              {coverage === null ? "—" : formatPct(coverage)}
-            </dd>
-            <dd className="mt-1 text-sm text-slate">
-              {coverage === null
-                ? "Enter a monthly income need to see your coverage."
-                : result.fullyCovered
-                  ? "Your passive income covers your monthly need in full."
-                  : "The share of your monthly need your passive income covers."}
-            </dd>
+            <ResultsBar
+              label="Coverage of your needs"
+              ratio={coverage}
+              caption={
+                coverage === null
+                  ? "Enter a monthly income need to see your coverage."
+                  : result.fullyCovered
+                    ? "Your passive income covers your monthly need in full."
+                    : "The share of your monthly need your passive income covers."
+              }
+            />
           </div>
           <div className="rounded-xl border border-sage bg-white px-5 py-4">
             <dt className="text-xs font-bold uppercase tracking-wide text-slate">
@@ -510,31 +496,6 @@ export default function PassiveIncomeCalculator() {
             depends on it.
           </p>
         </div>
-
-        <details className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
-          <summary className="cursor-pointer font-display text-base font-bold text-navy">
-            How this is worked out
-          </summary>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate">
-            <li>
-              Monthly income from your portfolio: portfolio × annual yield ÷
-              12.
-            </li>
-            <li>
-              Total monthly passive income: that figure plus your other
-              monthly passive income.
-            </li>
-            <li>
-              Coverage: total monthly passive income ÷ your monthly income
-              need.
-            </li>
-            <li>
-              Years covered: how long the portfolio would last if you drew
-              your monthly need from it at the stated yield. If the yield
-              alone covers your need, it lasts indefinitely.
-            </li>
-          </ul>
-        </details>
 
         {/* Draft saving (opt-in) + reset */}
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-sage pt-5">
