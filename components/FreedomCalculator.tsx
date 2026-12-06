@@ -2578,7 +2578,7 @@ export default function FreedomCalculator() {
                 <p className="mt-3 font-display text-6xl font-extrabold tracking-tight sm:text-7xl">
                   <AnimatedNumber
                     value={results.score.total}
-                    easing="spring"
+                    easing="ease-out"
                     duration={600}
                     startOnView={false}
                     className="animated-number"
