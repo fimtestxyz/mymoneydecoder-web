@@ -5,7 +5,6 @@ import Pillars from "@/components/Pillars";
 import Tools from "@/components/Tools";
 import FeaturedArticles from "@/components/FeaturedArticles";
 import Founder from "@/components/Founder";
-import FinalConversion from "@/components/FinalConversion";
 import Newsletter from "@/components/Newsletter";
 import { SHOW_NEWSLETTER_ON_HOMEPAGE } from "@/config/site";
 import { organisationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
@@ -22,12 +21,13 @@ export const metadata = pageMetadata({
  * Homepage — brief v1.0 §4 order, Phase 1:
  * Hero / Freedom Score / Freedom Number Explorer / The Six Pillars /
  * Tools & Calculators / Featured Wealth Intelligence / Founder /
- * Final Conversion / Newsletter / Footer (the footer is rendered by
- * the root layout).
+ * Newsletter / Footer (the footer is rendered by the root layout).
  *
  * FeaturedArticles stays manually selected for now: the dynamic
  * Top 3 Most Read ranking (brief §6) is Phase 2 follow-up, not part
- * of Phase 1.
+ * of Phase 1. The Final Conversion section (brief §8) is likewise
+ * held to Phase 2 with the dynamic Top 3, per the user's decision —
+ * it is not on the homepage in this PR.
  *
  * Removed in Phase 1: Audience ("Who This Is For" — its positioning
  * is now the hero copy) and the five-stage Freedom Journey
@@ -43,8 +43,8 @@ export const metadata = pageMetadata({
  * components/Hero.tsx). The full calculator remains the sole source
  * of a personalised Freedom Score.
  * The Newsletter section shows only when SHOW_NEWSLETTER_ON_HOMEPAGE
- * is true (config/site.ts). It follows FinalConversion as the
- * secondary engagement, so it never competes with the primary CTA.
+ * is true (config/site.ts). It follows the Founder section as the
+ * closing engagement on the homepage.
  */
 export default function HomePage() {
   return (
@@ -68,7 +68,6 @@ export default function HomePage() {
       <Tools />
       <FeaturedArticles />
       <Founder />
-      <FinalConversion />
       {SHOW_NEWSLETTER_ON_HOMEPAGE && <Newsletter source="homepage" />}
     </>
   );

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
-import { NAV_CTA, NAV_LINKS, PILLARS } from "@/content/site";
+import { NAV_CTA, NAV_LINKS } from "@/content/site";
 
 function linkClassName(active: boolean) {
   return `text-sm font-medium transition-colors hover:text-emerald ${
@@ -15,8 +15,9 @@ function linkClassName(active: boolean) {
 /**
  * Main navigation (brief v1.0 §9) — five links only, plus a distinct
  * Freedom Score CTA. The six pillars and every calculator stay out of
- * the main nav; the pillars live at /pillars ("Our Approach") and in
- * the homepage pillar grid. The logo is the home link.
+ * the main nav; the pillars live in the homepage pillar grid and at
+ * /pillars. "Our Approach" is the /about page. The logo is the home
+ * link.
  */
 export default function Nav() {
   const [open, setOpen] = useState(false);
@@ -37,12 +38,6 @@ export default function Nav() {
     }
     if (href === "/articles") {
       return pathname === "/articles" || pathname.startsWith("/articles/");
-    }
-    if (href === "/pillars") {
-      return (
-        pathname === "/pillars" ||
-        PILLARS.some((pillar) => pillar.href === pathname)
-      );
     }
     return pathname === href;
   };

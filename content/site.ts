@@ -73,15 +73,16 @@ export const PILLARS: Pillar[] = [
 
 /**
  * Main navigation (homepage redesign brief v1.0 §9) — five links only,
- * each to an existing route. "Our Approach" has no /our-approach route;
- * it maps to /pillars, the framework page. The six pillars and every
+ * each to an existing route. "Our Approach" maps to /about, the page
+ * explaining what MyMoneyDecoder is and how it works (including the
+ * "Our Editorial Approach" section). The six pillars and every
  * calculator stay out of the main nav. The logo is the home link.
  */
 export const NAV_LINKS = [
   { label: "Freedom Score", href: "/tools/freedom-calculator" },
   { label: "Calculators", href: "/tools" },
   { label: "Wealth Insights", href: "/articles" },
-  { label: "Our Approach", href: "/pillars" },
+  { label: "Our Approach", href: "/about" },
   { label: "About Yumi", href: "/my-story" },
 ] as const;
 
