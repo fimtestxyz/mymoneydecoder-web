@@ -17,6 +17,9 @@
  *   inputs: S$5,000/month × 12 ÷ 4%.
  * - Financial Progress 80 = accessible assets ÷ Freedom Number:
  *   S$1,200,000 ÷ S$1,500,000.
+ * - FI progress 80% = accessible assets ÷ Freedom Number:
+ *   S$1,200,000 ÷ S$1,500,000 — the same ratio as Financial Progress,
+ *   shown as the visual bar in the results preview (2.0 Phase 2 part 1).
  * - Freedom Gap S$300,000 = Freedom Number − accessible assets.
  * - Passive Income 60 = 60% coverage of retirement spending:
  *   S$36,000/year sustainable passive income ÷ S$60,000/year
@@ -111,6 +114,8 @@ export const FREEDOM_SCORE_EXAMPLE = {
   accessibleInvestableAssets: 1_200_000,
   /** Freedom Number − accessible assets. */
   freedomGap: 300_000,
+  /** Accessible investable assets ÷ Freedom Number (Financial Progress 80). */
+  fiProgress: 0.8,
   /** Share of retirement spending covered by sustainable passive income. */
   passiveIncomeCoverage: 0.6,
   /** 60% × S$60,000/year retirement spending. */

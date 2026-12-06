@@ -64,6 +64,17 @@ describe("illustrative example consistency", () => {
     );
   });
 
+  it("FI progress is accessible assets ÷ Freedom Number", () => {
+    expect(FREEDOM_SCORE_EXAMPLE.fiProgress).toBe(
+      FREEDOM_SCORE_EXAMPLE.accessibleInvestableAssets /
+        FREEDOM_SCORE_EXAMPLE.freedomNumber,
+    );
+    expect(FREEDOM_SCORE_EXAMPLE.fiProgress).toBe(0.8);
+    expect(FREEDOM_SCORE_EXAMPLE.fiProgress).toBe(
+      FREEDOM_SCORE_EXAMPLE_DIMENSIONS[0].score / 100,
+    );
+  });
+
   it("Freedom Gap is Freedom Number − accessible assets", () => {
     expect(FREEDOM_SCORE_EXAMPLE.freedomGap).toBe(
       FREEDOM_SCORE_EXAMPLE.freedomNumber -

@@ -13,6 +13,11 @@
  * overriding brief v1.0 §4, which had it as its own section after
  * the Freedom Score. The explorer assertions from the deleted
  * FreedomNumberSection test now live here, plus an ordering check.
+ *
+ * 2.0 PHASE 2 (PART 1): the results preview shows FI progress as a
+ * labelled visual bar (80% of the Freedom Number), from the shared
+ * ResultsBar — asserted below, including its position between the
+ * Freedom Gap and Passive Income Coverage.
  */
 import { describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
@@ -92,6 +97,23 @@ describe("FreedomScoreSection", () => {
     expect(html).toContain("S$300,000");
     expect(html).toContain("Approaching Financial Independence");
     expect(html).toContain("Age 50");
+
+    // FI progress (2.0 Phase 2 part 1): a labelled visual bar in the
+    // results preview, between the Freedom Gap and Passive Income
+    // Coverage — 80% of the Freedom Number, from the same example.
+    expect(html).toContain("FI progress");
+    expect(html).toContain("80%");
+    expect(html).toContain('role="progressbar"');
+    expect(html).toContain('aria-valuenow="80"');
+    expect(html).toContain(
+      "Accessible investable assets as a share of your Freedom Number.",
+    );
+    expect(html.indexOf("Freedom Gap")).toBeLessThan(
+      html.indexOf("FI progress"),
+    );
+    expect(html.indexOf("FI progress")).toBeLessThan(
+      html.indexOf("Passive Income Coverage"),
+    );
 
     // Labelled illustrative, everywhere it matters.
     expect(html).toContain("Illustrative example");
