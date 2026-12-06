@@ -61,7 +61,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -109,6 +109,8 @@ import MoneyInput, {
   fmtInput,
   parseDisplay,
 } from "@/components/MoneyInput";
+import CalculatorField from "@/components/calculator/CalculatorField";
+import ResultsBar from "@/components/calculator/ResultsBar";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -192,6 +194,9 @@ function NullableMoneyField({
   onChange,
   hint,
   optional = true,
+  tooltipTerm,
+  tooltip,
+  error,
 }: {
   id: string;
   label: string;
@@ -199,6 +204,12 @@ function NullableMoneyField({
   onChange: (value: number | null) => void;
   hint?: string;
   optional?: boolean;
+  /** Term explained by the tooltip next to the label. */
+  tooltipTerm?: string;
+  /** The tooltip explanation (shown only with tooltipTerm). */
+  tooltip?: ReactNode;
+  /** Validation message; shown with role="alert" when present. */
+  error?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(() =>
@@ -266,16 +277,27 @@ function NullableMoneyField({
     input?.focus();
   }
 
+  // The description / error ids, so the input itself — not just the
+  // wrapper CalculatorField clones — announces them. CalculatorField
+  // also sets them on the wrapper div; the input is what matters.
+  const describedBy = [
+    hint ? `${id}-description` : null,
+    error ? `${id}-error` : null,
+  ]
+    .filter((part): part is string => part !== null)
+    .join(" ");
+
   return (
-    <div>
-      <label htmlFor={id} className={labelClass}>
-        {label}{" "}
-        <span className="font-normal text-slate">
-          {optional ? "(optional)" : "(required)"}
-        </span>
-      </label>
-      {hint ? <p className={hintClass}>{hint}</p> : null}
-      <div className="relative mt-3 flex items-center gap-2">
+    <CalculatorField
+      id={id}
+      label={label}
+      description={hint}
+      tooltipTerm={tooltipTerm}
+      tooltip={tooltip}
+      error={error}
+      optional={optional}
+    >
+      <div className="relative flex items-center gap-2">
         <span aria-hidden="true" className="text-lg font-bold text-navy">
           S$
         </span>
@@ -290,6 +312,8 @@ function NullableMoneyField({
             onChange={handleChange}
             onBlur={handleBlur}
             aria-label={label}
+            aria-describedby={describedBy === "" ? undefined : describedBy}
+            aria-invalid={error !== undefined}
             className={`${inputClass} pr-11`}
           />
           {text !== "" && (
@@ -305,7 +329,7 @@ function NullableMoneyField({
           )}
         </div>
       </div>
-    </div>
+    </CalculatorField>
   );
 }
 
@@ -319,6 +343,8 @@ function SliderField({
   value,
   onChange,
   hint,
+  tooltipTerm,
+  tooltip,
 }: {
   id: string;
   label: string;
@@ -329,16 +355,22 @@ function SliderField({
   value: number;
   onChange: (value: number) => void;
   hint?: string;
+  /** Term explained by the tooltip next to the label. */
+  tooltipTerm?: string;
+  /** The tooltip explanation (shown only with tooltipTerm). */
+  tooltip?: ReactNode;
 }) {
+  // The hint moves above the slider as the field description — the
+  // shared shape (label, description, input) every calculator uses.
   return (
-    <div>
-      <label
-        htmlFor={id}
-        className="flex items-baseline justify-between font-display text-base font-bold text-navy"
-      >
-        <span>{label}</span>
-        <span className="text-2xl">{display}</span>
-      </label>
+    <CalculatorField
+      id={id}
+      label={label}
+      description={hint}
+      tooltipTerm={tooltipTerm}
+      tooltip={tooltip}
+      trailing={<span className="text-2xl">{display}</span>}
+    >
       <input
         id={id}
         type="range"
@@ -349,8 +381,7 @@ function SliderField({
         onChange={(e) => onChange(Number(e.target.value))}
         className="fire-slider mt-3 w-full"
       />
-      {hint ? <p className="mt-2 text-sm text-slate">{hint}</p> : null}
-    </div>
+    </CalculatorField>
   );
 }
 
@@ -1448,15 +1479,16 @@ export default function FreedomCalculator() {
               onChange={changeTargetAge}
               hint="The age you would like to be able to choose whether you work. It stays after your current age."
             />
-            <div>
-              <label htmlFor="country" className={labelClass}>
-                Country of residence
-              </label>
+            <CalculatorField
+              id="country"
+              label="Country of residence"
+              description="Singapore is the default market; the calculator works with S$ figures wherever you are."
+            >
               <select
                 id="country"
                 value={form.country}
                 onChange={(e) => set("country", e.target.value)}
-                className={`${inputClass} mt-3`}
+                className={inputClass}
               >
                 {COUNTRIES.map((c) => (
                   <option key={c} value={c}>
@@ -1464,21 +1496,14 @@ export default function FreedomCalculator() {
                   </option>
                 ))}
               </select>
-              <p className={hintClass}>
-                Singapore is the default market; the calculator works with
-                S$ figures wherever you are.
-              </p>
-            </div>
+            </CalculatorField>
             <div className="grid gap-6 sm:grid-cols-2">
-              <div>
-                <label htmlFor="marital-status" className={labelClass}>
-                  Household status
-                </label>
+              <CalculatorField id="marital-status" label="Household status">
                 <select
                   id="marital-status"
                   value={form.maritalStatus}
                   onChange={(e) => set("maritalStatus", e.target.value)}
-                  className={`${inputClass} mt-3`}
+                  className={inputClass}
                 >
                   {MARITAL_STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -1486,35 +1511,31 @@ export default function FreedomCalculator() {
                     </option>
                   ))}
                 </select>
-              </div>
-              <div>
-                <label htmlFor="dependants" className={labelClass}>
-                  Number of dependants
-                </label>
-                <div className="mt-3">
-                  <MoneyInput
-                    id="dependants"
-                    value={form.dependants}
-                    onChange={(v) =>
-                      set(
-                        "dependants",
-                        Math.min(10, Math.max(0, Math.round(v))),
-                      )
-                    }
-                    ariaLabel="Number of dependants"
-                  />
-                </div>
-              </div>
+              </CalculatorField>
+              <CalculatorField id="dependants" label="Number of dependants">
+                <MoneyInput
+                  id="dependants"
+                  value={form.dependants}
+                  onChange={(v) =>
+                    set(
+                      "dependants",
+                      Math.min(10, Math.max(0, Math.round(v))),
+                    )
+                  }
+                  ariaLabel="Number of dependants"
+                />
+              </CalculatorField>
             </div>
-            <div>
-              <label htmlFor="employment-status" className={labelClass}>
-                Employment status <span className="font-normal">(optional)</span>
-              </label>
+            <CalculatorField
+              id="employment-status"
+              label="Employment status"
+              optional
+            >
               <select
                 id="employment-status"
                 value={form.employmentStatus}
                 onChange={(e) => set("employmentStatus", e.target.value)}
-                className={`${inputClass} mt-3`}
+                className={inputClass}
               >
                 {EMPLOYMENT_STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -1522,7 +1543,7 @@ export default function FreedomCalculator() {
                   </option>
                 ))}
               </select>
-            </div>
+            </CalculatorField>
             <NullableMoneyField
               id="spouse-income"
               label="Spouse or partner recurring income (S$ / year)"
@@ -1649,6 +1670,8 @@ export default function FreedomCalculator() {
                     set("sustainableDividends", incomeFromDisplay(v))
                   }
                   hint="Excluding any return-of-capital portion."
+                  tooltipTerm="Return of capital"
+                  tooltip="Your own capital coming back to you — not income your investments produced. It is tracked separately and excluded from sustainable income."
                 />
                 <NullableMoneyField
                   id="reit-distributions"
@@ -1661,6 +1684,8 @@ export default function FreedomCalculator() {
                     )
                   }
                   hint="Excluding any return-of-capital portion."
+                  tooltipTerm="Return of capital"
+                  tooltip="Your own capital coming back to you — not income your investments produced. It is tracked separately and excluded from sustainable income."
                 />
                 <NullableMoneyField
                   id="other-passive"
@@ -1698,6 +1723,8 @@ export default function FreedomCalculator() {
                   onChange={(v) =>
                     set("returnOfCapital", incomeFromDisplay(v))
                   }
+                  tooltipTerm="Return of capital"
+                  tooltip="Your own capital coming back to you — not income your investments produced. It is tracked separately and excluded from sustainable income."
                 />
               </div>
             </div>
@@ -1758,16 +1785,23 @@ export default function FreedomCalculator() {
                   onChange={(v) => set("knownMonthly", v)}
                   hint="Slider up to S$30,000 a month — type a larger figure below if needed."
                 />
-                <div className="mt-3 flex items-center gap-2">
-                  <span aria-hidden="true" className="text-lg font-bold text-navy">
-                    S$
-                  </span>
-                  <MoneyInput
-                    value={form.knownMonthly}
-                    onChange={(v) => set("knownMonthly", v)}
-                    ariaLabel="Current monthly household spending, S$"
-                  />
-                </div>
+                <CalculatorField
+                  id="known-monthly-spending"
+                  label="Exact monthly spending"
+                  description="Type an exact figure, or a figure above the slider's S$30,000 limit."
+                >
+                  <div className="flex items-center gap-2">
+                    <span aria-hidden="true" className="text-lg font-bold text-navy">
+                      S$
+                    </span>
+                    <MoneyInput
+                      value={form.knownMonthly}
+                      onChange={(v) => set("knownMonthly", v)}
+                      ariaLabel="Current monthly household spending, S$"
+                      ariaDescribedBy="known-monthly-spending-description"
+                    />
+                  </div>
+                </CalculatorField>
               </div>
             ) : (
               <div>
@@ -2001,16 +2035,15 @@ export default function FreedomCalculator() {
                   value={form.cpfLifeMonthlyPayout}
                   onChange={(v) => set("cpfLifeMonthlyPayout", v)}
                   hint="Expected monthly payout, self-reported. Counted only from the commencement age below."
+                  tooltipTerm="CPF LIFE"
+                  tooltip="Singapore's national longevity insurance annuity — a monthly payout for life from your commencement age, usually 65. It counts as sustainable passive income from that age."
                 />
-                <div>
-                  <label htmlFor="cpf-life-age" className={labelClass}>
-                    CPF LIFE commencement age{" "}
-                    <span className="font-normal text-slate">(optional)</span>
-                  </label>
-                  <p className={hintClass}>
-                    Between 65 and 70 in most cases; the calculator accepts
-                    55 to 100.
-                  </p>
+                <CalculatorField
+                  id="cpf-life-age"
+                  label="CPF LIFE commencement age"
+                  optional
+                  description="Between 65 and 70 in most cases; the calculator accepts 55 to 100."
+                >
                   <input
                     id="cpf-life-age"
                     type="number"
@@ -2038,9 +2071,9 @@ export default function FreedomCalculator() {
                       );
                     }}
                     aria-label="CPF LIFE commencement age"
-                    className={`${inputClass} mt-3`}
+                    className={inputClass}
                   />
-                </div>
+                </CalculatorField>
               </div>
             </div>
             <div>
@@ -2086,13 +2119,10 @@ export default function FreedomCalculator() {
                         )}
                       </div>
                       <div className="mt-4 grid gap-5 sm:grid-cols-2">
-                        <div>
-                          <label
-                            htmlFor={`property-type-${p.id}`}
-                            className={labelClass}
-                          >
-                            Type
-                          </label>
+                        <CalculatorField
+                          id={`property-type-${p.id}`}
+                          label="Type"
+                        >
                           <select
                             id={`property-type-${p.id}`}
                             value={p.type}
@@ -2101,7 +2131,7 @@ export default function FreedomCalculator() {
                                 type: e.target.value as PropertyType,
                               })
                             }
-                            className={`${inputClass} mt-3`}
+                            className={inputClass}
                           >
                             <option value="owner-occupied">
                               Owner-occupied
@@ -2111,7 +2141,7 @@ export default function FreedomCalculator() {
                             </option>
                             <option value="other">Other property</option>
                           </select>
-                        </div>
+                        </CalculatorField>
                         <NullableMoneyField
                           id={`property-value-${p.id}`}
                           label="Current market value"
@@ -2213,16 +2243,11 @@ export default function FreedomCalculator() {
                             }
                             hint="Agent, legal and stamp duty."
                           />
-                          <div>
-                            <label
-                              htmlFor={`property-sale-age-${p.id}`}
-                              className={labelClass}
-                            >
-                              Planned sale age{" "}
-                              <span className="font-normal text-slate">
-                                (optional)
-                              </span>
-                            </label>
+                          <CalculatorField
+                            id={`property-sale-age-${p.id}`}
+                            label="Planned sale age"
+                            optional
+                          >
                             <input
                               id={`property-sale-age-${p.id}`}
                               type="number"
@@ -2250,9 +2275,9 @@ export default function FreedomCalculator() {
                                 });
                               }}
                               aria-label="Planned sale age"
-                              className={`${inputClass} mt-3`}
+                              className={inputClass}
                             />
-                          </div>
+                          </CalculatorField>
                         </div>
                       )}
                     </div>
@@ -2354,34 +2379,38 @@ export default function FreedomCalculator() {
               value={form.nominalReturn}
               onChange={(v) => set("nominalReturn", v)}
               hint="The return before adjusting for inflation."
+              tooltipTerm="Nominal return"
+              tooltip="The return before adjusting for inflation. The projection converts it to a real return using your inflation assumption."
             />
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-navy">
-                Exact nominal return:
-              </span>
-              <div className="w-36">
-                <MoneyInput
-                  value={form.nominalReturn}
-                  onChange={(v) =>
-                    set(
-                      "nominalReturn",
-                      Math.min(
-                        ASSUMPTION_LIMITS.returnBefore.max,
-                        Math.max(
-                          ASSUMPTION_LIMITS.returnBefore.min,
-                          v,
+            <CalculatorField
+              id="exact-nominal-return"
+              label="Exact nominal return"
+            >
+              <div className="flex items-center gap-2">
+                <div className="w-36">
+                  <MoneyInput
+                    value={form.nominalReturn}
+                    onChange={(v) =>
+                      set(
+                        "nominalReturn",
+                        Math.min(
+                          ASSUMPTION_LIMITS.returnBefore.max,
+                          Math.max(
+                            ASSUMPTION_LIMITS.returnBefore.min,
+                            v,
+                          ),
                         ),
-                      ),
-                    )
-                  }
-                  ariaLabel="Exact nominal return, percent"
-                  toDisplay={(v) => v * 100}
-                  fromDisplay={(v) => v / 100}
-                  min={0}
-                />
+                      )
+                    }
+                    ariaLabel="Exact nominal return, percent"
+                    toDisplay={(v) => v * 100}
+                    fromDisplay={(v) => v / 100}
+                    min={0}
+                  />
+                </div>
+                <span className="text-sm text-slate">% a year</span>
               </div>
-              <span className="text-sm text-slate">% a year</span>
-            </div>
+            </CalculatorField>
             <SliderField
               id="inflation"
               label="Inflation (per year)"
@@ -2391,6 +2420,8 @@ export default function FreedomCalculator() {
               step={0.001}
               value={form.inflation}
               onChange={(v) => set("inflation", v)}
+              tooltipTerm="Inflation"
+              tooltip="How much prices rise each year. The projection works in today's dollars, so inflation lowers the real return your money earns."
             />
             <p className="rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
               Your assumed <strong>real return is {formatPct(realReturn)} a
@@ -2604,6 +2635,13 @@ export default function FreedomCalculator() {
                     your Freedom Number.
                   </p>
                 )}
+                <div className="mt-4">
+                  <ResultsBar
+                    label="FI progress"
+                    ratio={results.fiStatus.freedomRatio}
+                    caption="of your Freedom Number"
+                  />
+                </div>
                 <p className="mt-2 text-sm leading-relaxed text-slate">
                   {results.fiStatus.reason}
                 </p>
@@ -3201,6 +3239,13 @@ export default function FreedomCalculator() {
                     </dd>
                   </div>
                 </dl>
+                <div className="mt-4">
+                  <ResultsBar
+                    label="Lifestyle coverage"
+                    ratio={results.lifestyleCoverage}
+                    caption="of annual retirement spending"
+                  />
+                </div>
               </div>
 
               {/* D2 — Cash flow: surplus, savings rate, what you invest */}
