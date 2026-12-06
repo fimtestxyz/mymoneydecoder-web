@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
-import FreedomNumberExplorer from "@/components/FreedomNumberExplorer";
 import {
   FREEDOM_SCORE_EXAMPLE,
   FREEDOM_SCORE_EXAMPLE_NEXT_STEPS,
@@ -29,9 +28,9 @@ const CALCULATOR_HREF = "/tools/freedom-calculator";
  * on three inputs is removed — the homepage must never generate a
  * personal Freedom Score from insufficient inputs. Every figure in
  * this section comes from lib/freedom-score-example.ts, a fixed
- * labelled illustration; the only live arithmetic on the page is the
- * Freedom Number explorer (monthly × 12 ÷ withdrawal rate), which is
- * a scenario tool, not a score. The full calculator remains the sole
+ * labelled illustration. The Freedom Number explorer lives in its own
+ * section below this one (components/FreedomNumberSection) — a
+ * scenario tool, not a score. The full calculator remains the sole
  * source of a personalised Freedom Score.
  *
  * CTA hierarchy: exactly ONE primary button ("Calculate My Freedom
@@ -150,12 +149,13 @@ export default function FreedomScoreSection() {
                 id="freedom-score-heading"
                 className="mt-3 font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl lg:text-5xl"
               >
-                How close are you to financial freedom?
+                Discover Where You Stand on Your Financial Freedom Journey.
               </h2>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate">
-                Discover your financial position, understand your Freedom
-                Number and explore when you could achieve financial
-                independence.
+                Your financial position is more than just your net worth.
+                Understand your financial readiness across five dimensions
+                and discover opportunities to strengthen your financial
+                freedom.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link
@@ -270,10 +270,6 @@ export default function FreedomScoreSection() {
               </li>
             ))}
           </ol>
-        </Reveal>
-
-        <Reveal className="mt-16">
-          <FreedomNumberExplorer />
         </Reveal>
 
         <Reveal className="mt-16">

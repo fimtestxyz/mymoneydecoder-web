@@ -112,3 +112,83 @@ export function ChevronLeftIcon({ className }: IconProps): JSX.Element {
     </Svg>
   );
 }
+
+// ---------------------------------------------------------------------------
+// Six Wealth Pillar icons (brief v1.0 §4, suggested Lucide line icons).
+// Drawn inline in the same style as the icons above — no lucide-react
+// dependency was added, to keep the site dependency-free for icons.
+// Paths follow the Lucide line-icon shapes (landmark, trending-up,
+// flag, sliders-horizontal, shield-check, heart).
+// ---------------------------------------------------------------------------
+
+// Classical building — Wealth Foundations.
+export function LandmarkIcon({ className }: IconProps): JSX.Element {
+  return (
+    <Svg className={className}>
+      <line x1="3" y1="22" x2="21" y2="22" />
+      <line x1="6" y1="18" x2="6" y2="11" />
+      <line x1="10" y1="18" x2="10" y2="11" />
+      <line x1="14" y1="18" x2="14" y2="11" />
+      <line x1="18" y1="18" x2="18" y2="11" />
+      <polygon points="12 2 20 7 4 7" />
+    </Svg>
+  );
+}
+
+// Rising chart line — Wealth Building.
+export function TrendingUpIcon({ className }: IconProps): JSX.Element {
+  return (
+    <Svg className={className}>
+      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+      <polyline points="16 7 22 7 22 13" />
+    </Svg>
+  );
+}
+
+// Flag — FIRE & Freedom.
+export function FlagIcon({ className }: IconProps): JSX.Element {
+  return (
+    <Svg className={className}>
+      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+      <line x1="4" y1="22" x2="4" y2="15" />
+    </Svg>
+  );
+}
+
+// Horizontal sliders — Wealth Optimisation.
+export function SlidersHorizontalIcon({
+  className,
+}: IconProps): JSX.Element {
+  return (
+    <Svg className={className}>
+      <line x1="21" y1="4" x2="14" y2="4" />
+      <line x1="10" y1="4" x2="3" y2="4" />
+      <line x1="21" y1="12" x2="12" y2="12" />
+      <line x1="8" y1="12" x2="3" y2="12" />
+      <line x1="21" y1="20" x2="16" y2="20" />
+      <line x1="12" y1="20" x2="3" y2="20" />
+      <line x1="14" y1="2" x2="14" y2="6" />
+      <line x1="8" y1="10" x2="8" y2="14" />
+      <line x1="16" y1="18" x2="16" y2="22" />
+    </Svg>
+  );
+}
+
+// Shield with a check — Wealth Preservation.
+export function ShieldCheckIcon({ className }: IconProps): JSX.Element {
+  return (
+    <Svg className={className}>
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+      <path d="m9 12 2 2 4-4" />
+    </Svg>
+  );
+}
+
+// Heart — Life & Money.
+export function HeartIcon({ className }: IconProps): JSX.Element {
+  return (
+    <Svg className={className}>
+      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+    </Svg>
+  );
+}

@@ -1,5 +1,8 @@
 import Image from "next/image";
 import { PILLARS, TAGLINE } from "@/content/site";
+import TrackedCtaLink from "@/components/TrackedCtaLink";
+
+const CALCULATOR_HREF = "/tools/freedom-calculator";
 
 export default function Hero() {
   return (
@@ -20,13 +23,28 @@ export default function Hero() {
               <span className="text-emerald">decoder</span>
             </p>
             <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.05] text-ivory sm:text-5xl lg:text-6xl">
-              Understand your money. Design your freedom.
+              Decode Money. Design Freedom.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ivory/85">
-              Wealth intelligence for affluent professionals and HNW
-              individuals in Singapore — know your numbers, see where you
-              stand, and design the life your wealth is for.
+              Wealth intelligence for Singapore&rsquo;s affluent
+              professionals and individuals who want to build, optimise and
+              preserve wealth — and design a life on their own terms.
             </p>
+            <div className="mt-8">
+              <TrackedCtaLink
+                href={CALCULATOR_HREF}
+                ctaId="hero_freedom_score"
+                ctaLabel="Discover Your Freedom Score"
+                location="hero"
+                className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+              >
+                Discover Your Freedom Score
+              </TrackedCtaLink>
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-ivory/70">
+                Understand your financial position and how close you are to
+                financial independence.
+              </p>
+            </div>
             <p className="mt-12 text-xs font-bold uppercase tracking-[0.15em] text-ivory/60">
               {PILLARS.map((pillar) => pillar.title).join("  ·  ")}
             </p>

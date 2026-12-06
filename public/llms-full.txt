@@ -5,12 +5,12 @@
 ## Key pages
 
 - [Home](https://mymoneydecoder.com/)
-- [Wealth Foundations](https://mymoneydecoder.com/wealth-foundations) — The starting point: cash flow, emergency funds, CPF and the numbers every plan stands on.
-- [Wealth Building](https://mymoneydecoder.com/wealth-building) — How wealth grows: earning, saving, investing and compounding — the engine, explained from first principles.
-- [FIRE & Freedom](https://mymoneydecoder.com/fire-and-freedom) — Explore FIRE, Fat FIRE and the freedom to choose.
-- [Wealth Optimisation](https://mymoneydecoder.com/wealth-optimisation) — Understand portfolios, asset allocation and wealth efficiency.
-- [Wealth Preservation](https://mymoneydecoder.com/wealth-preservation) — Think about protecting wealth and planning for generations.
-- [Life & Money](https://mymoneydecoder.com/life-and-money) — Wealth in service of a life: lifestyle design, legacy and what money is for.
+- [Wealth Foundations](https://mymoneydecoder.com/wealth-foundations) — Build a strong financial foundation.
+- [Wealth Building](https://mymoneydecoder.com/wealth-building) — Grow and compound your wealth.
+- [FIRE & Freedom](https://mymoneydecoder.com/fire-and-freedom) — Know your number. Design your financial independence.
+- [Wealth Optimisation](https://mymoneydecoder.com/wealth-optimisation) — Make your wealth work smarter.
+- [Wealth Preservation](https://mymoneydecoder.com/wealth-preservation) — Protect what you’ve built.
+- [Life & Money](https://mymoneydecoder.com/life-and-money) — Align your money with the life you want.
 - [Resources — All Articles](https://mymoneydecoder.com/articles)
 - [My Story](https://mymoneydecoder.com/my-story)
 - [Editorial Policy](https://mymoneydecoder.com/legal/editorial-policy)
@@ -264,7 +264,7 @@ Optimising S$500,000 is less about finding the highest number on a comparison pa
 
 # Warren Buffett's Greatest Legacy: Beyond Building Wealth, He Showed Us What Money Is Really For
 
-> Warren Buffett died on 1 December 2026, aged 96. He showed the world how to build wealth — and his life showed us what wealth is ultimately for: independence, protection and living on our own terms.
+> Warren Buffett died on 1 December 2026, aged 96. His life showed what wealth is ultimately for: independence, protection and living on our own terms.
 
 - URL: https://mymoneydecoder.com/articles/warren-buffett-greatest-legacy
 - Pillar: Life & Money
@@ -379,7 +379,7 @@ The same principles apply in Singapore dollars: start early so compounding has t
 
 # Financially Independent, But Financially Invisible? The Hidden Challenges of Living Without a Monthly Salary
 
-> Thinking of retiring early or leaving your salaried job? Discover five unexpected financial challenges of living without a monthly salary in Singapore, from credit cards and mortgages to SRS and CPF planning.
+> No monthly salary? Five unexpected financial challenges in Singapore — credit cards, mortgages, SRS and CPF planning.
 
 - URL: https://mymoneydecoder.com/articles/financially-independent-without-a-salary
 - Pillar: Life & Money
@@ -442,7 +442,9 @@ This is potentially a bigger issue.
 
 In Singapore, property financing is closely linked to recognised income and debt obligations.
 
-The [Total Debt Servicing Ratio (TDSR)](https://www.mof.gov.sg/news-resources/newsroom/measures-to-cool-the-property-market/) framework requires financial institutions to assess a borrower's ability to service their property loans — currently, total monthly debt obligations, including the new mortgage, must stay within 55% of gross monthly income, and variable income (such as commissions and bonuses) and rental income are counted only after a haircut of at least 30%.
+The [Total Debt Servicing Ratio (TDSR)](https://www.mof.gov.sg/news-resources/newsroom/measures-to-cool-the-property-market/) framework requires financial institutions to assess a borrower's ability to service their property loans — currently, total monthly debt obligations, including the new mortgage, must stay within 55% of gross monthly income, and variable income (commission, bonus and allowance) and rental income are counted only after a haircut of at least 30%.
+
+There is one more route worth knowing about. Under the same MAS rules, lenders can count eligible financial assets — deposits, shares, bonds and unit trusts, among others — as income for TDSR, spread over 48 months. How much counts depends on the haircut: Singapore-dollar cash and deposits pledged with the lending bank for at least four years count in full, with no haircut; other financial assets pledged for four years count at 70% of their value; and anything left unpledged, or pledged for less than four years, counts at only 30%. These are minimum haircuts, so a bank may apply a larger one. To take a simple example, S$480,000 of savings adds S$10,000 a month to your recognised income if pledged as Singapore-dollar cash, S$7,000 if pledged as shares, and S$3,000 if left unpledged. Unpledged assets must still be in your account before the loan is disbursed — the bank checks they are not the same money used for the downpayment. MAS explains the calculation in its [Calculating TDSR for property loans](https://www.mas.gov.sg/regulation/explainers/tdsr-for-property-loans/calculating-tdsr) explainer.
 
 When your income is variable, comes from investments or is not supported by a conventional employment arrangement, the assessment may become more complicated.
 
@@ -459,7 +461,7 @@ There are several things worth considering:
 1. Plan your mortgage before leaving employment. If you anticipate buying another property or refinancing, understand the bank's income documentation requirements while you are still employed.
 2. Build a documented investment income history. Maintain bank statements, dividend records, investment statements and tax assessments where available.
 3. Speak to different banks. Banks have their own credit assessment processes. Ask whether they recognise dividend, rental, interest or other recurring income, and how they assess it.
-4. Ask about pledged or unpledged assets. Under [MAS rules](https://www.mas.gov.sg/regulation/explainers/tdsr-for-property-loans/calculating-tdsr), lenders can count eligible financial assets, such as deposits, towards income for TDSR purposes. The value is spread over 48 months, with a smaller haircut if the assets are pledged to the lender and a larger one if they are not. Policies and lock-in terms vary by bank, so ask for the written criteria before you apply.
+4. Ask about pledged or unpledged assets. Eligible financial assets can count towards income for TDSR, as explained above — but the exact haircut and lock-in terms vary by bank, so ask for the written criteria before you apply.
 5. Maintain adequate liquidity. Cash reserves that cover your mortgage instalments provide a buffer while you build a documented income history.
 6. Consider reducing leverage. Financial independence is not just about accumulating assets. It is also about managing liabilities so that your lifestyle is less dependent on external financing.
 
@@ -491,7 +493,7 @@ Consider:
 * Whether you have already reached the overall personal income tax relief cap.
 * The opportunity cost of locking money into SRS.
 
-Remember that SRS has other benefits beyond the initial tax relief, including tax-free investment returns within the account and concessionary taxation of eligible retirement withdrawals.
+Remember that SRS has other benefits beyond the initial tax relief, including tax-free investment returns within the account and concessionary taxation of eligible retirement withdrawals. For example, withdrawals from the statutory retirement age are taxed on only half the amount withdrawn, and can be spread over ten years; take money out earlier and the full amount is taxable, plus a 5% penalty.
 
 Therefore, the decision should not be based on tax relief alone.
 
@@ -570,6 +572,18 @@ Financial independence is not simply about replacing your salary with investment
 
 It is about building a sustainable financial system that can support your life through different market and economic conditions.
 
+## Two more things worth planning for
+
+Beyond the five challenges above, there are two more shifts that caught my attention once I stopped receiving a salary.
+
+### Losing employer health and insurance benefits
+
+A salary is not the only thing that stops when you leave employment. The group health cover and group life insurance your employer paid for usually stop too — or continue only if you take them over and pay for them yourself. That leaves a gap worth closing before you leave, not after: check what cover continues, what lapses on your last day, and what your own arrangements need to be. Premiums, exclusions and waiting periods vary, so this is a conversation to have while you still have the employer's cover in place.
+
+### Sequence-of-returns risk in the first years
+
+The order in which investment returns arrive matters more once you start withdrawing. A market fall in the first few years of withdrawals shrinks the base that later growth has to rebuild, so the same average return can produce very different outcomes depending on when the bad years fall. That is why the first years of withdrawals deserve their own plan — and why a liquidity reserve matters: it lets you meet living expenses without selling investments into a falling market.
+
 ## Building a financial system without a salary
 
 My experience has made me realise that financial independence requires more than reaching a particular portfolio value.
@@ -618,7 +632,7 @@ Yes, it is possible — but the proof changes. Banks assess recognised income, a
 
 ### Can I get a mortgage without employment income?
 
-It is more complicated. Under MAS rules, total monthly debt obligations — including the new mortgage — must stay within 55% of gross monthly income (TDSR), and variable income (such as commissions and bonuses) and rental income are counted only after a haircut of at least 30%. MAS rules also let lenders count eligible financial assets, such as deposits, towards income, spread over 48 months, with a smaller haircut if the assets are pledged. Ask each bank for its written criteria, and plan mortgage applications before leaving employment.
+It is more complicated. Under MAS rules, total monthly debt obligations — including the new mortgage — must stay within 55% of gross monthly income (TDSR), and variable income (commission, bonus and allowance) and rental income are counted only after a haircut of at least 30%. MAS rules also let lenders count eligible financial assets, such as deposits, towards income, spread over 48 months, with a smaller haircut if the assets are pledged. Ask each bank for its written criteria, and plan mortgage applications before leaving employment.
 
 ### Should I keep contributing to SRS after I stop working?
 
@@ -628,7 +642,7 @@ Only if the numbers still work. SRS relief is worth the tax you would otherwise 
 
 Only when there is taxable income to shelter. Eligible cash top-ups to your Special Account or Retirement Account, and to MediSave, can qualify for CPF Cash Top-up Relief — up to S$8,000 for yourself and S$8,000 for family members a year, within the S$80,000 overall relief cap. With no taxable income the relief is worth nothing, though the top-up itself can still support retirement and healthcare needs.
 
-Sources: [UOB — Income documents required for credit card applications](https://www.uob.com.sg/assets/pdfs/income-docs-required-without-myinfo.pdf), [OCBC — Credit cards](https://www.ocbc.com/personal-banking/cards/credit-card.page), [MOF / MAS — TDSR threshold tightened to 55%](https://www.mof.gov.sg/news-resources/newsroom/measures-to-cool-the-property-market/), [MAS — Calculating TDSR for property loans](https://www.mas.gov.sg/regulation/explainers/tdsr-for-property-loans/calculating-tdsr), [IRAS — Supplementary Retirement Scheme (SRS)](https://www.iras.gov.sg/IRASHome/Schemes/Individuals/Supplementary-Retirement-Scheme--SRS-/), [IRAS — Tax on SRS withdrawals](https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/special-tax-schemes/tax-on-srs-withdrawals), [IRAS — Dividends](https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/what-is-taxable-what-is-not/dividends), [IRAS — CPF Cash Top-up Relief](https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-reliefs-rebates-and-deductions/tax-reliefs/central-provident-fund-(cpf)-cash-top-up-relief?page=all). Last updated: 5 December 2026. Figures were checked against official sources on 2 December 2026; re-check before acting, as rules and rates can change.
+Sources: [UOB — Income documents required for credit card applications](https://www.uob.com.sg/assets/pdfs/income-docs-required-without-myinfo.pdf), [OCBC — Credit cards](https://www.ocbc.com/personal-banking/cards/credit-card.page), [MOF / MAS — TDSR threshold tightened to 55%](https://www.mof.gov.sg/news-resources/newsroom/measures-to-cool-the-property-market/), [MAS — Calculating TDSR for property loans](https://www.mas.gov.sg/regulation/explainers/tdsr-for-property-loans/calculating-tdsr), [IRAS — Supplementary Retirement Scheme (SRS)](https://www.iras.gov.sg/IRASHome/Schemes/Individuals/Supplementary-Retirement-Scheme--SRS-/), [IRAS — Tax on SRS withdrawals](https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/special-tax-schemes/tax-on-srs-withdrawals), [IRAS — Dividends](https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/what-is-taxable-what-is-not/dividends), [IRAS — CPF Cash Top-up Relief](https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-reliefs-rebates-and-deductions/tax-reliefs/central-provident-fund-(cpf)-cash-top-up-relief?page=all). Last updated: 5 December 2026. Figures were checked against official sources on 2 December 2026, and the TDSR figures on 5 December 2026; re-check before acting, as rules and rates can change.
 
 This article is for educational and informational purposes only. Banking, lending and tax treatment depend on individual circumstances and the policies of the relevant financial institution or authorities. Readers should verify current requirements with their banks, IRAS and CPF Board before making financial decisions.
 
@@ -1651,7 +1665,7 @@ Lean or Fat is a question of how much life a household wants its wealth to suppo
 
 # Building a Diversified Portfolio for Long-Term Wealth
 
-> Diversification means spreading wealth across asset classes and geographies so no single holding dominates the outcome. The layers, the trade-offs, and the habits that keep a portfolio on track.
+> Diversification means spreading wealth across asset classes and geographies so no single holding dominates the outcome.
 
 - URL: https://mymoneydecoder.com/articles/diversified-portfolio-long-term-wealth
 - Pillar: Wealth Optimisation

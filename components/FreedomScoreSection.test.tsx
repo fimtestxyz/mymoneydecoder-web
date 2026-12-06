@@ -39,8 +39,13 @@ describe("FreedomScoreSection", () => {
       "",
     );
 
-    // Spec content.
-    expect(html).toContain("How close are you to financial freedom?");
+    // Spec content (brief v1.0 §4, section 2 headline).
+    expect(html).toContain(
+      "Discover Where You Stand on Your Financial Freedom Journey.",
+    );
+    expect(html).toContain(
+      "Your financial position is more than just your net worth.",
+    );
     expect(html).toContain("Calculate My Freedom Score");
     expect(html).toContain("Understand How It Works");
     expect(html).toContain("Explore the Methodology");
@@ -69,11 +74,10 @@ describe("FreedomScoreSection", () => {
       "The Freedom Score measures your progress across five financial dimensions. Your financial independence status separately assesses whether your existing assets and sustainable income can support your desired lifestyle.",
     );
 
-    // Explorer: the scenario tool, with the withdrawal-rate caveat.
-    expect(html).toContain("What Freedom Number would your spending need?");
-    expect(html).toContain(
-      "The withdrawal assumption is illustrative and not a guaranteed sustainable rate.",
-    );
+    // The Freedom Number explorer moved to its own section
+    // (components/FreedomNumberSection) in the Phase 1 reorder — it
+    // must not render inside the Freedom Score section any more.
+    expect(html).not.toContain("What Freedom Number would your spending need?");
 
     // CTAs point at the right places; only one primary-styled button.
     expect(html).toContain('href="/tools/freedom-calculator"');

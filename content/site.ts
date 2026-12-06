@@ -30,16 +30,14 @@ export const PILLARS: Pillar[] = [
     slug: "wealth-foundations",
     number: "01",
     title: "Wealth Foundations",
-    description:
-      "The starting point: cash flow, emergency funds, CPF and the numbers every plan stands on.",
+    description: "Build a strong financial foundation.",
     href: "/wealth-foundations",
   },
   {
     slug: "wealth-building",
     number: "02",
     title: "Wealth Building",
-    description:
-      "How wealth grows: earning, saving, investing and compounding — the engine, explained from first principles.",
+    description: "Grow and compound your wealth.",
     href: "/wealth-building",
   },
   {
@@ -47,46 +45,59 @@ export const PILLARS: Pillar[] = [
     number: "03",
     title: "FIRE & Freedom",
     description:
-      "Explore FIRE, Fat FIRE and the freedom to choose.",
+      "Know your number. Design your financial independence.",
     href: "/fire-and-freedom",
   },
   {
     slug: "wealth-optimisation",
     number: "04",
     title: "Wealth Optimisation",
-    description:
-      "Understand portfolios, asset allocation and wealth efficiency.",
+    description: "Make your wealth work smarter.",
     href: "/wealth-optimisation",
   },
   {
     slug: "wealth-preservation",
     number: "05",
     title: "Wealth Preservation",
-    description:
-      "Think about protecting wealth and planning for generations.",
+    description: "Protect what you’ve built.",
     href: "/wealth-preservation",
   },
   {
     slug: "life-and-money",
     number: "06",
     title: "Life & Money",
-    description:
-      "Wealth in service of a life: lifestyle design, legacy and what money is for.",
+    description: "Align your money with the life you want.",
     href: "/life-and-money",
   },
 ];
 
+/**
+ * Main navigation (homepage redesign brief v1.0 §9) — five links only,
+ * each to an existing route. "Our Approach" maps to /about, the page
+ * explaining what MyMoneyDecoder is and how it works (including the
+ * "Our Editorial Approach" section). The six pillars and every
+ * calculator stay out of the main nav. The logo is the home link.
+ */
 export const NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Tools", href: "/tools" },
-  { label: "My Story", href: "/my-story" },
-  { label: "Resources", href: "/articles" },
+  { label: "Freedom Score", href: "/tools/freedom-calculator" },
+  { label: "Calculators", href: "/tools" },
+  { label: "Wealth Insights", href: "/articles" },
+  { label: "Our Approach", href: "/about" },
+  { label: "About Yumi", href: "/my-story" },
 ] as const;
+
+/** Distinct navigation CTA (brief v1.0 §9). */
+export const NAV_CTA = {
+  label: "Calculate My Freedom Score",
+  href: "/tools/freedom-calculator",
+} as const;
 
 export interface Tool {
   title: string;
   description: string;
   href: string;
+  /** Primary pillar for the tool (brief v1.0 §3/§5). */
+  pillar: PillarSlug;
 }
 
 /**
@@ -97,30 +108,35 @@ export interface Tool {
  */
 export const TOOLS: Tool[] = [
   {
+    title: "Net Worth Decoder",
+    description: "See your total, investable and liquid wealth.",
+    href: "/tools/net-worth",
+    pillar: "wealth-foundations",
+  },
+  {
     title: "Freedom Calculator",
     description: "Your Freedom Score, Number and Age.",
     href: "/tools/freedom-calculator",
+    pillar: "fire-and-freedom",
   },
   {
     title: "FIRE & Freedom Planner",
     description: "Compare six paths to financial independence.",
     href: "/tools/fire",
-  },
-  {
-    title: "Net Worth Decoder",
-    description: "See your total, investable and liquid wealth.",
-    href: "/tools/net-worth",
+    pillar: "fire-and-freedom",
   },
   {
     title: "Passive Income Calculator",
     description: "See if your investments can cover your income needs.",
     href: "/tools/passive-income",
+    pillar: "wealth-optimisation",
   },
   {
     title: "Freedom Blueprint",
     description:
       "An 8-step questionnaire that turns your Freedom Score into a plan, with a full review of your inputs and assumptions. Free, illustrative and educational. Not financial advice.",
     href: "/tools/freedom-blueprint",
+    pillar: "life-and-money",
   },
 ];
 
@@ -143,61 +159,6 @@ export const FOOTER_COLUMNS = [
       { label: "Financial Disclaimer", href: "/legal/disclaimer" },
       { label: "Editorial Policy", href: "/legal/editorial-policy" },
     ],
-  },
-] as const;
-
-export interface FreedomStage {
-  stage: string;
-  title: string;
-  description: string;
-  href: string;
-  linkLabel: string;
-}
-
-/**
- * The Freedom Journey — the five-stage spine of the site. Each stage
- * leads to the tool or pillar page where that stage happens.
- */
-export const FREEDOM_JOURNEY: FreedomStage[] = [
-  {
-    stage: "01",
-    title: "Calculate",
-    description:
-      "Get your Freedom Score, Freedom Number and Freedom Age — in minutes, from your own numbers.",
-    href: "/tools/freedom-calculator",
-    linkLabel: "Calculate your score →",
-  },
-  {
-    stage: "02",
-    title: "Understand",
-    description:
-      "See your net worth and where you stand today, without judgement and without guesswork.",
-    href: "/tools/net-worth",
-    linkLabel: "Decode your net worth →",
-  },
-  {
-    stage: "03",
-    title: "Optimise",
-    description:
-      "Make your money work harder, and close the gap to financial freedom.",
-    href: "/tools/fire",
-    linkLabel: "Plan your FIRE number →",
-  },
-  {
-    stage: "04",
-    title: "Protect",
-    description:
-      "Protect what you have built — risk, succession and the generations after you.",
-    href: "/wealth-preservation",
-    linkLabel: "Explore preservation →",
-  },
-  {
-    stage: "05",
-    title: "Design",
-    description:
-      "Design the life your wealth is for — what is the money for?",
-    href: "/life-and-money",
-    linkLabel: "Design your life →",
   },
 ] as const;
 

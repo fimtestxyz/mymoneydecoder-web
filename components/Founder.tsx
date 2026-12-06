@@ -13,13 +13,17 @@ export default function Founder() {
             id="founder-heading"
             className="mt-4 font-display text-3xl font-extrabold leading-tight text-ivory sm:text-4xl"
           >
-            From Banking to Building a Life of Freedom.
+            Banking Expertise. A Personal Understanding of Financial
+            Freedom.
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-ivory/85">
+            With 17+ years in banking — spanning digital acquisition,
+            wealth sales analytics and data-driven business decisions —
             Yumi spent her career inside a bank, watching how wealth is
-            actually built — and how rarely anyone explains it plainly. After
-            becoming a mother at 43, she began designing a different kind of
-            life: one where money serves freedom, not the other way around.
+            actually built — and how rarely anyone explains it plainly.
+            After becoming a mother at 43, she began designing a different
+            kind of life: one where money serves freedom, not the other way
+            around. That is why she created MyMoneyDecoder.
           </p>
           <p className="mt-4 text-base leading-relaxed text-ivory/70">
             {FOUNDER_LINE}
@@ -28,7 +32,7 @@ export default function Founder() {
             href="/my-story"
             className="mt-8 inline-block rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
           >
-            Meet Yumi
+            Read My Story
           </Link>
         </div>
       </div>
