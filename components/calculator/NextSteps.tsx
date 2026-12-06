@@ -8,11 +8,12 @@ export type NextStepLink = {
 
 /**
  * NextSteps — the shared "where to go next" section for calculator
- * pages (Website Enhancement spec §4.5: every calculator ends with a
- * next-step CTA, not a dead end). Two links: the most useful next
- * calculator or hub for this tool. Placed below the calculator, above
- * MethodologyBox. The Freedom Score page already has its own "Next
- * steps" section in the wizard results; this is the page-level
+ * pages and pillar hubs (Website Enhancement spec §4.5/§5.1: every
+ * calculator and pillar page ends with a next-step CTA, not a dead
+ * end). Two links: the most useful next calculator or hub for this
+ * page. Placed below the calculator, above MethodologyBox — or after
+ * the FAQ on a pillar hub. The Freedom Score page already has its own
+ * "Next steps" section in the wizard results; this is the page-level
  * equivalent for the other calculators.
  */
 export default function NextSteps({ links }: { links: NextStepLink[] }) {

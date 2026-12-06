@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
-import type { PillarSlug } from "@/content/site";
+import { PILLARS, type PillarSlug } from "@/content/site";
 
 export type ArticleFrontmatter = {
   title: string;
@@ -82,6 +82,15 @@ const REQUIRED_FIELDS: (keyof ArticleFrontmatter)[] = [
   "disclaimer",
 ];
 
+/**
+ * The six pillar slugs. An article with any other pillar value would
+ * silently vanish from pillar pages and related reading, so the build
+ * fails on it instead.
+ */
+const VALID_PILLAR_SLUGS = new Set<string>(
+  PILLARS.map((pillar) => pillar.slug),
+);
+
 function readingTimeMinutes(content: string): number {
   const words = content.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 200));
@@ -97,6 +106,12 @@ function parseArticleFile(filePath: string): Article {
         `Article ${path.basename(filePath)} is missing frontmatter field: ${field}`,
       );
     }
+  }
+
+  if (!VALID_PILLAR_SLUGS.has(data.pillar)) {
+    throw new Error(
+      `Article ${path.basename(filePath)} has an invalid pillar: ${String(data.pillar)} (expected one of ${PILLARS.map((pillar) => pillar.slug).join(", ")})`,
+    );
   }
 
   const frontmatter = data as unknown as ArticleFrontmatter;

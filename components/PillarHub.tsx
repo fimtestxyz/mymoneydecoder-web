@@ -2,15 +2,52 @@ import Link from "next/link";
 import ArticleCard from "@/components/ArticleCard";
 import ReadingProgress from "@/components/ReadingProgress";
 import Reveal from "@/components/Reveal";
+import NextSteps from "@/components/calculator/NextSteps";
+import {
+  FlagIcon,
+  HeartIcon,
+  LandmarkIcon,
+  ShieldCheckIcon,
+  SlidersHorizontalIcon,
+  TrendingUpIcon,
+} from "@/components/icons";
 import type { Pillar, PillarSlug } from "@/content/site";
-import { PILLAR_FAQS, PILLAR_INTROS, SITE_URL } from "@/content/site";
+import {
+  PILLAR_FAQS,
+  PILLAR_INTROS,
+  PILLARS,
+  SITE_URL,
+  TOOLS,
+} from "@/content/site";
 import { getArticlesByPillar } from "@/lib/mdx";
 import { breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
+
+/** Brief v1.0 §4 suggested icons, one per pillar (same map as the homepage Pillars section). */
+const PILLAR_ICONS: Record<
+  PillarSlug,
+  React.ComponentType<{ className?: string }>
+> = {
+  "wealth-foundations": LandmarkIcon,
+  "wealth-building": TrendingUpIcon,
+  "fire-and-freedom": FlagIcon,
+  "wealth-optimisation": SlidersHorizontalIcon,
+  "wealth-preservation": ShieldCheckIcon,
+  "life-and-money": HeartIcon,
+};
 
 export default function PillarHub({ pillar }: { pillar: Pillar }) {
   const intro = PILLAR_INTROS[pillar.slug as PillarSlug];
   const faqs = PILLAR_FAQS[pillar.slug as PillarSlug];
   const articles = getArticlesByPillar(pillar.slug as PillarSlug);
+  const tools = TOOLS.filter((tool) => tool.pillar === pillar.slug);
+  const relatedPillars = PILLARS.filter((other) => other.slug !== pillar.slug);
+  const Icon = PILLAR_ICONS[pillar.slug as PillarSlug];
+  // The pillar's most relevant tool for the next-action section — the
+  // Freedom Calculator itself is the second link, so for
+  // fire-and-freedom this picks the FIRE Planner instead.
+  const nextTool =
+    tools.find((tool) => tool.href !== "/tools/freedom-calculator") ??
+    tools[0];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
@@ -34,7 +71,10 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
       />
 
       <header className="max-w-3xl">
-        <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-sage text-emerald">
+          <Icon className="h-7 w-7" />
+        </div>
+        <p className="mt-5 text-xs font-bold uppercase tracking-[0.25em] text-emerald">
           Pillar {pillar.number}
         </p>
         <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
@@ -65,6 +105,85 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
         </p>
       )}
 
+      <section aria-labelledby="related-tools-heading" className="mt-16">
+        <Reveal variant="wipe">
+          <h2
+            id="related-tools-heading"
+            className="font-display text-2xl font-extrabold text-navy"
+          >
+            Related tools
+          </h2>
+        </Reveal>
+        <Reveal delay={80}>
+          {tools.length > 0 ? (
+            <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {tools.map((tool) => (
+                <article key={tool.href} className="h-full">
+                  <Link
+                    href={tool.href}
+                    className="group flex h-full flex-col rounded-2xl border border-sage bg-white p-6 transition-colors hover:border-emerald"
+                  >
+                    <h3 className="font-display text-xl font-bold text-navy transition-colors group-hover:text-emerald">
+                      {tool.title}
+                    </h3>
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-slate">
+                      {tool.description}
+                    </p>
+                    <span className="mt-4 text-sm font-semibold text-emerald group-hover:text-navy">
+                      Use the tool →
+                    </span>
+                  </Link>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-6 max-w-3xl rounded-xl border border-sage bg-white p-6 text-slate">
+              No calculator is mapped to this pillar yet. Browse the full
+              set in{" "}
+              <Link
+                href="/tools"
+                className="content-link font-medium"
+              >
+                Tools &amp; Calculators
+              </Link>
+              .
+            </p>
+          )}
+        </Reveal>
+      </section>
+
+      <section aria-labelledby="related-pillars-heading" className="mt-16">
+        <Reveal variant="wipe">
+          <h2
+            id="related-pillars-heading"
+            className="font-display text-2xl font-extrabold text-navy"
+          >
+            Related pillars
+          </h2>
+        </Reveal>
+        <Reveal delay={80}>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {relatedPillars.map((other) => (
+              <Link
+                key={other.slug}
+                href={other.href}
+                className="group rounded-2xl border border-sage bg-white p-5 transition-colors hover:border-emerald"
+              >
+                <p className="font-display text-sm font-bold text-emerald">
+                  {other.number}
+                </p>
+                <p className="mt-1 font-display text-lg font-bold leading-snug text-navy group-hover:text-emerald">
+                  {other.title}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-slate">
+                  {other.description}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
       <section aria-labelledby="faq-heading" className="mt-16 max-w-3xl">
         <Reveal variant="wipe">
           <h2
@@ -87,6 +206,31 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
           </dl>
         </Reveal>
       </section>
+
+      <div className="mt-6 max-w-3xl">
+        <NextSteps
+          links={[
+            nextTool
+              ? {
+                  href: nextTool.href,
+                  title: nextTool.title,
+                  description: nextTool.description,
+                }
+              : {
+                  href: "/tools",
+                  title: "Browse all calculators",
+                  description:
+                    "Net Worth Decoder, FIRE Planner, Passive Income Calculator and more.",
+                },
+            {
+              href: "/tools/freedom-calculator",
+              title: "Check your Freedom Score",
+              description:
+                "See your score across five dimensions — and what is still missing.",
+            },
+          ]}
+        />
+      </div>
     </div>
   );
 }
