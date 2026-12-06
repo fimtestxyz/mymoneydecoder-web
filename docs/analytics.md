@@ -251,7 +251,7 @@ Notes:
   `article_view` (§1.2) measures the article page itself. Both are
   needed: the click is the funnel step from a card, the view is the
   landing. `article_view` by `article_slug` remains the cleaner
-  metric for article ranking (see §6).
+  metric for article ranking once it reaches GA4 (see §6.6).
 - `TrackedLink` (`components/TrackedLink.tsx`) is the shared client
   leaf that fires the card-click events: server components cannot
   attach `onClick` handlers, so the tracking lives there instead of
@@ -490,10 +490,9 @@ are empty.
   Explore report on `article_engaged` + `article_scroll_90` + `scroll`
   for depth: which articles are actually read to 90%. **§6.5
   metrics:** article engagement (the `article_engaged` / scroll-depth
-  Explore report above); top 3 articles by page views (`article_view`
-  by `article_slug`, rolling 30 days — the same ranking that feeds
-  the §3.6 dynamic Top 3 when it is built; do not use `page_view`
-  for the ranking, it is navigation-scoped).
+  Explore report above); top 3 articles by page views (see §6.6 — the homepage
+  ranking uses the GA4 Data API, `screenPageViews` by `pagePath`,
+  not `article_view`).
 - **Calculator** — Explore report: events `calculator_view`,
   `calculator_start`, `calculator_step_complete`, `calculator_complete`,
   `calculator_result_view`, `calculator_report_preview`; breakdown
@@ -526,6 +525,50 @@ are empty.
   Reports → Library → publish the "Search Console" collection
   (Queries: Impressions, Clicks, CTR, Average position; Landing
   pages). Until the link is made, GSC data will not appear in GA4.
+
+### 6.6 Homepage Top 3 ranking — data source (dynamic Top 3, 2026-12-06)
+
+The homepage "Top 3 Wealth Insights" section is ranked by actual GA4
+page views, not by the custom `article_view` event. §6's earlier
+prescription ("top 3 articles by page views (`article_view` by
+`article_slug`)") is corrected here: `article_view` only reaches GA4
+after the still-outstanding GTM tagging (§3.3) plus the `article_slug`
+custom dimension (§3.4), so the homepage ranking must not wait for it.
+The Data API metric below counts the same article loads through GA4's
+own built-in page-view data, which flows today through the live Google
+tag.
+
+- **Data source:** GA4 Data API `runReport`, dimension `pagePath`,
+  metric `screenPageViews`, rolling 30 days ending yesterday
+  (`scripts/fetch-top-articles.mjs`, run from `prebuild`).
+- **Metric shown:** TOTAL views (e.g. "12,408 views"). The Data API has
+  no "unique page views" metric, so the earlier specs' "unique page
+  views" wording is not literally implementable; total views is the
+  settled metric. Bot filtering is automatic at collection (GA4
+  excludes known bots); the internal-traffic filter (§8) is still
+  outstanding, so the team's own reading is not excluded yet.
+- **Freshness:** the numbers are baked into the static page at build
+  time. A Vercel Cron (02:00 UTC, `vercel.json` `crons`) hits
+  `/api/cron/refresh-top-articles`, which triggers a production rebuild
+  through the Vercel Deploy Hook — the rebuild re-runs the fetch, so
+  the numbers update once a day. The build never fails on a GA4 error:
+  the fetch keeps the last committed `data/top-articles.json`.
+- **Manual update unchanged:** `data/top-articles.json` stays
+  hand-editable and is the source of truth — editing it and deploying
+  updates the Top 3 immediately. The fetch script only replaces it on
+  a successful GA4 fetch, and skips the overwrite when the file was
+  hand-edited (see the script header); the daily refresh resumes on a
+  later build whose HEAD did not touch the file.
+- **Display:** counts appear on the homepage Top 3 cards only
+  (`components/ArticleCard.tsx` optional `pageViews` prop); pillar
+  hubs and Related Reading show no counts. Articles with no GA4 row
+  (backfilled from the newest) show no count line, never "0 views".
+  The section footer reads "Page views from Google Analytics, last 30
+  days · Updated <date>" from the JSON's `fetchedAt`.
+- **Not required for this feature:** the GTM tagging (§3.3) and custom
+  dimensions (§3.4) remain outstanding only for the §6.5 dashboard and
+  the custom events. The `article_view` by `article_slug` Explore
+  report in §6 can still be built later, once tagging is done.
 
 ## 7. Consent + PDPA
 

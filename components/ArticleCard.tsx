@@ -3,6 +3,7 @@ import TrackedLink, {
   type TrackedClickEvent,
 } from "@/components/TrackedLink";
 import type { ArticleMeta } from "@/lib/mdx";
+import { formatPageViews } from "@/lib/top-articles";
 
 function formatDate(isoDate: string): string {
   return new Date(`${isoDate}T00:00:00+08:00`).toLocaleDateString("en-SG", {
@@ -13,7 +14,18 @@ function formatDate(isoDate: string): string {
   });
 }
 
-export default function ArticleCard({ article }: { article: ArticleMeta }) {
+export default function ArticleCard({
+  article,
+  pageViews,
+}: {
+  article: ArticleMeta;
+  /**
+   * Total GA4 page views in the last 30 days. Only the homepage Top 3
+   * passes this — pillar hubs and Related Reading render without it.
+   * Undefined means no count line (backfilled article), never "0 views".
+   */
+  pageViews?: number;
+}) {
   // Both card links (image and title) fire article_click (§6.4) —
   // one event per click, with the article slug as the identifier.
   const events: TrackedClickEvent[] = [
@@ -55,6 +67,12 @@ export default function ArticleCard({ article }: { article: ArticleMeta }) {
           </time>
           {" · "}
           {article.readingTimeMinutes} min read
+          {pageViews !== undefined ? (
+            <>
+              {" · "}
+              {formatPageViews(pageViews)}
+            </>
+          ) : null}
         </p>
       </div>
     </article>
