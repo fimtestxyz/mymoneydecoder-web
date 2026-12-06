@@ -733,7 +733,7 @@ export default function BasicFreedomCheck() {
                     }
                     className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
                   >
-                    Explore My Full Freedom Score
+                    Discover My Freedom Score
                   </Link>
                   <Link
                     href="/articles"
