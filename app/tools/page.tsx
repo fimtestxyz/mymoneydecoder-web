@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Disclaimer from "@/components/Disclaimer";
-import { TOOLS } from "@/content/site";
+import { PILLARS, TOOLS } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -30,29 +30,35 @@ export default function ToolsPage() {
       </p>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {TOOLS.map((tool) => (
-          <article
-            key={tool.href}
-            className="flex flex-col rounded-xl border border-sage bg-ivory p-6"
-          >
-            <p className="font-display text-sm font-bold text-gold">Live</p>
-            <h2 className="mt-3 font-display text-xl font-bold text-navy">
-              <Link href={tool.href} className="hover:text-emerald">
-                {tool.title}
-              </Link>
-            </h2>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-slate">
-              {tool.description}
-            </p>
-            <Link
-              href={tool.href}
-              className="mt-4 text-sm font-semibold text-emerald hover:text-navy"
-              aria-label={`Open ${tool.title}`}
+        {TOOLS.map((tool) => {
+          const pillar =
+            PILLARS.find((p) => p.slug === tool.pillar)?.title ?? "";
+          return (
+            <article
+              key={tool.href}
+              className="flex flex-col rounded-xl border border-sage bg-ivory p-6"
             >
-              Open →
-            </Link>
-          </article>
-        ))}
+              <p className="font-display text-sm font-bold text-gold">
+                Live · {pillar}
+              </p>
+              <h2 className="mt-3 font-display text-xl font-bold text-navy">
+                <Link href={tool.href} className="hover:text-emerald">
+                  {tool.title}
+                </Link>
+              </h2>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate">
+                {tool.description}
+              </p>
+              <Link
+                href={tool.href}
+                className="mt-4 text-sm font-semibold text-emerald hover:text-navy"
+                aria-label={`Open ${tool.title}`}
+              >
+                Open →
+              </Link>
+            </article>
+          );
+        })}
       </div>
 
       <p className="mt-10 max-w-2xl text-sm leading-relaxed text-slate">
