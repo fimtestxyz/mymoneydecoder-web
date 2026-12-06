@@ -1,6 +1,5 @@
 import Hero from "@/components/Hero";
 import FreedomScoreSection from "@/components/FreedomScoreSection";
-import FreedomNumberSection from "@/components/FreedomNumberSection";
 import Pillars from "@/components/Pillars";
 import Tools from "@/components/Tools";
 import FeaturedArticles from "@/components/FeaturedArticles";
@@ -18,10 +17,17 @@ export const metadata = pageMetadata({
 });
 
 /**
- * Homepage — brief v1.0 §4 order, Phase 1:
- * Hero / Freedom Score / Freedom Number Explorer / The Six Pillars /
- * Tools & Calculators / Featured Wealth Intelligence / Founder /
- * Newsletter / Footer (the footer is rendered by the root layout).
+ * Homepage — brief v1.0 §4 order, Phase 1, as amended by the user's
+ * 2026-12-06 decision: Hero / Freedom Score (with the interactive
+ * Freedom Number Explorer at the TOP of the Freedom Score section)
+ * / The Six Pillars / Tools & Calculators / Featured Wealth
+ * Intelligence / Founder / Newsletter / Footer (the footer is
+ * rendered by the root layout).
+ *
+ * The explorer was brief §4 section 3, its own section after the
+ * Freedom Score; the user moved it to the top of the Freedom Score
+ * section instead, so there is no standalone explorer section any
+ * more (components/FreedomNumberSection was deleted).
  *
  * FeaturedArticles stays manually selected for now: the dynamic
  * Top 3 Most Read ranking (brief §6) is Phase 2 follow-up, not part
@@ -63,7 +69,6 @@ export default function HomePage() {
       />
       <Hero />
       <FreedomScoreSection />
-      <FreedomNumberSection />
       <Pillars />
       <Tools />
       <FeaturedArticles />
