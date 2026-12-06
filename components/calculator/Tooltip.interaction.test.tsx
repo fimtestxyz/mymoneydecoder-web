@@ -3,13 +3,22 @@
 /**
  * Tooltip — interaction test.
  *
- * Regression test for the 2026-12-06 first-click bug: the trigger used to
- * open on focus AND toggle on click, so a real mouse click focused the
- * button (opening the popup) and then toggled it shut again — a first
- * click could never leave the popup open. Focus alone must not open the
- * popup; the click toggle does the opening. Hover, Escape and keyboard
- * Enter are covered too. Runs in jsdom via @testing-library/react (see
- * devDependencies); the existing Tooltip.test.tsx stays SSR-only.
+ * Regression tests for the 2026-12-06 tooltip bugs. The first bug: the
+ * trigger opened on focus AND toggled on click, so a real mouse click
+ * focused the button (opening the popup) and then toggled it shut —
+ * a first click could never leave the popup open. The second, deeper
+ * bug: a real mouse click's pointer moves over the trigger first, so
+ * hover opens the popup and the click's toggle then shuts it again —
+ * removing the focus handler (PR #10's first commit) did not fix
+ * that. The tests below therefore simulate the real event sequences a
+ * browser produces — hover before click, and click without hover for
+ * the keyboard Enter path — because a bare click with no preceding
+ * hover passes while real browsers fail. Runs in jsdom via
+ * @testing-library/react (see devDependencies); the existing
+ * Tooltip.test.tsx stays SSR-only.
+ *
+ * NOTE: this test has never been executed — local vitest was not run
+ * when it was written (see PR #10). Run `npm test` to validate it.
  */
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -30,18 +39,52 @@ function tooltipIsOpen() {
 }
 
 describe("Tooltip interaction", () => {
-  it("opens on first click and closes on second click", () => {
+  it("click while hovering keeps the popup open; a second click without moving closes it", () => {
     const trigger = renderTooltip();
     expect(tooltipIsOpen()).toBe(false);
 
-    fireEvent.click(trigger);
+    // A real mouse click's pointer moves over the trigger first, so
+    // hover opens the popup before the click arrives.
+    fireEvent.mouseEnter(trigger);
     expect(tooltipIsOpen()).toBe(true);
-    expect(screen.getByText(/annual retirement spending/)).toBeTruthy();
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
 
+    // First click while hovering must NOT toggle it shut.
+    fireEvent.click(trigger);
+    expect(tooltipIsOpen()).toBe(true);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText(/annual retirement spending/)).toBeTruthy();
+
+    // Second click, pointer still over the trigger, closes it.
     fireEvent.click(trigger);
     expect(tooltipIsOpen()).toBe(false);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("stays open when the pointer leaves after a click pinned it", () => {
+    const trigger = renderTooltip();
+
+    fireEvent.mouseEnter(trigger);
+    fireEvent.click(trigger);
+    expect(tooltipIsOpen()).toBe(true);
+
+    fireEvent.mouseLeave(trigger);
+    expect(tooltipIsOpen()).toBe(true);
+
+    fireEvent.keyDown(trigger, { key: "Escape" });
+    expect(tooltipIsOpen()).toBe(false);
+  });
+
+  it("click without hovering toggles open and closed", () => {
+    const trigger = renderTooltip();
+
+    // No hover involved — the keyboard Enter path, which fires a click
+    // on the focused button.
+    fireEvent.click(trigger);
+    expect(tooltipIsOpen()).toBe(true);
+
+    fireEvent.click(trigger);
+    expect(tooltipIsOpen()).toBe(false);
   });
 
   it("opens on hover and closes when the pointer leaves", () => {
