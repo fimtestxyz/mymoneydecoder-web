@@ -148,7 +148,7 @@ export default function FreedomScoreMethodologyPage() {
         </p>
         <p className={p}>
           A dimension that cannot be calculated — because an input is
-          missing — is labelled provisional, contributes 0 to the total,
+          missing — is labelled Not Assessed, contributes 0 to the total,
           and its weight is never redistributed to the other dimensions.
           The overall score is then flagged provisional: it is a floor
           that can only rise as the missing information is completed.
@@ -191,8 +191,18 @@ export default function FreedomScoreMethodologyPage() {
           partial weighted score, a floor that can only rise as the
           missing information is completed, never presented as final
           and never comparable with a definitive score. The results
-          page shows which dimensions are complete, incomplete or not
+          page shows which dimensions are complete, not assessed or not
           applicable, and what is still missing for a definitive score.
+        </p>
+        <p className={p}>
+          Assessment completeness is shown as a percentage on the
+          results page: the share of required dimensions that are
+          complete (required dimensions complete ÷ required dimensions
+          × 100). A definitive score is always 100%. A dimension that
+          cannot be calculated is labelled{" "}
+          <strong className="text-navy">Not Assessed</strong> on the
+          results page — it is not scored, and it is never silently
+          treated as zero.
         </p>
       </section>
 
