@@ -1,4 +1,7 @@
+import Link from "next/link";
+import BlueprintNotifyMe from "@/components/BlueprintNotifyMe";
 import BlueprintQuestionnaire from "@/components/BlueprintQuestionnaire";
+import BlueprintReportOutline from "@/components/BlueprintReportOutline";
 import Disclaimer from "@/components/Disclaimer";
 import { pageMetadata } from "@/lib/seo";
 
@@ -28,8 +31,55 @@ export default function FreedomBlueprintPage() {
         These are illustrative estimates for education, not a plan and not
         advice. Change any assumption and the results change with it.
       </p>
+      <section aria-labelledby="blueprint-tiers-heading" className="mt-10">
+        <h2
+          id="blueprint-tiers-heading"
+          className="font-display text-2xl font-extrabold leading-tight text-navy"
+        >
+          What&apos;s free today — and what&apos;s coming later
+        </h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-2xl border border-sage bg-white px-6 py-6">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+              Free today
+            </p>
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate">
+              <li>
+                <Link
+                  href="/#basic-freedom-check"
+                  className="font-medium text-navy underline underline-offset-2 hover:text-emerald"
+                >
+                  Basic Freedom Check
+                </Link>
+                {" — "}a four-input indicative check on the homepage.
+              </li>
+              <li>
+                <Link
+                  href="/tools/freedom-calculator"
+                  className="font-medium text-navy underline underline-offset-2 hover:text-emerald"
+                >
+                  Full Freedom Score
+                </Link>
+                {" — "}the five-dimension assessment and methodology.
+              </li>
+              <li>
+                <strong className="text-navy">Freedom Blueprint</strong>
+                {" — "}this eight-step questionnaire and review, free to
+                use.
+              </li>
+            </ul>
+            <p className="mt-4 text-sm leading-relaxed text-slate">
+              There is nothing to pay and no checkout.
+            </p>
+          </div>
+          <BlueprintReportOutline />
+        </div>
+      </section>
       <div className="mt-10">
         <BlueprintQuestionnaire />
+      </div>
+      <div id="blueprint-report-notify" className="mt-10">
+        <BlueprintNotifyMe />
       </div>
       <Disclaimer />
     </div>

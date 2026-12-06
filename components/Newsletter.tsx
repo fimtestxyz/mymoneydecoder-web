@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { trackNewsletterSignup } from "@/lib/analytics";
 
-type Source = "homepage" | "article" | "my-story" | "contact" | "footer";
+type Source = "homepage" | "article" | "my-story" | "contact" | "footer" | "blueprint";
 
 type Status =
   | { kind: "idle" }
@@ -13,22 +13,35 @@ type Status =
   | { kind: "coming-soon" };
 
 /**
- * Newsletter signup — posts to /api/newsletter (Kit). Three variants:
+ * Newsletter signup — posts to /api/newsletter (Kit). Four variants:
  * default (the full section used on the homepage only), compact
  * (the footer: same form and behaviour, smaller copy on the navy
- * background), and article (the article template: compact copy on a
- * light card). Article pages mount the article variant AND the footer
- * variant, so each variant's element ids are suffixed by variant and
- * never collide on the same page.
+ * background), article (the article template: compact copy on a
+ * light card), and blueprint (the Blueprint page notify-me box: same
+ * light card as article, with Blueprint Report copy). Article pages
+ * mount the article variant AND the footer variant, so each variant's
+ * element ids are suffixed by variant and never collide on the same
+ * page.
+ *
+ * The blueprint variant takes an optional `onSubmitClick`, fired when
+ * the form is submitted — the Blueprint page uses it for the
+ * `blueprint_interest_click` event (interest in the future report).
+ * `source: "blueprint"` is not yet in the /api/newsletter allowlist,
+ * so the signup is recorded on the same Kit form without a
+ * signup_source field until that allowlist is extended — the signup
+ * itself still succeeds.
  * The form never pretends a signup worked: when the Kit keys are not
  * configured the API returns 503 and the "coming soon" note shows.
  */
 export default function Newsletter({
   source = "homepage",
   variant = "default",
+  onSubmitClick,
 }: {
   source?: Source;
-  variant?: "default" | "compact" | "article";
+  variant?: "default" | "compact" | "article" | "blueprint";
+  /** Fired once when the form is submitted (after the consent guard). */
+  onSubmitClick?: () => void;
 }) {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
@@ -37,6 +50,7 @@ export default function Newsletter({
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!consent) return;
+    onSubmitClick?.();
     setStatus({ kind: "loading" });
     try {
       const res = await fetch("/api/newsletter", {
@@ -150,6 +164,41 @@ export default function Newsletter({
         : "Thank you — you are on the list. Watch your inbox for a confirmation email."}
     </p>
   );
+
+  if (variant === "blueprint") {
+    return (
+      <div className="mx-auto max-w-3xl rounded-2xl border border-sage bg-ivory px-6 py-8 text-center sm:px-10">
+        <h2
+          id="blueprint-newsletter-heading"
+          className="font-display text-2xl font-extrabold leading-tight text-navy"
+        >
+          Be first to know when the Blueprint Report launches.
+        </h2>
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
+          Leave your email and we will let you know when the downloadable
+          Blueprint Report is ready. The report is not available yet — this
+          only puts you on the list to hear about it.
+        </p>
+        {status.kind === "success" ? (
+          successNote
+        ) : (
+          <>
+            {form}
+            {status.kind === "error" && (
+              <p role="alert" className="mt-4 text-sm font-medium text-navy">
+                {status.message}
+              </p>
+            )}
+            {status.kind === "coming-soon" && (
+              <p role="status" className="mt-4 text-sm font-medium text-navy">
+                The newsletter is coming soon — please check back.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
 
   if (variant === "article") {
     return (
