@@ -271,6 +271,8 @@ export default function PassiveIncomeCalculator() {
           id="investable-portfolio"
           label="Investable portfolio (S$)"
           description={FIELD_DEFINITIONS.investablePortfolio}
+          tooltipTerm="Investable portfolio"
+          tooltip="This is the amount your passive income is calculated from, so it should only include money that is actually invested or available to invest. Including money you need for daily spending would overstate the income you can count on."
         >
           <div className="flex items-center gap-2">
             <span aria-hidden="true" className="text-lg font-bold text-navy">
@@ -293,6 +295,8 @@ export default function PassiveIncomeCalculator() {
           id="annual-yield"
           label="Annual yield on your portfolio"
           description={FIELD_DEFINITIONS.annualYield}
+          tooltipTerm="Annual yield"
+          tooltip="Yield is the income your portfolio produces in a year, as a percentage of its value. It is an assumption you set — not a promise — and it can fall as well as rise, so try a lower figure to see how much the answer depends on it."
           trailing={<span className="text-2xl">{formatPct(annualYield)}</span>}
         >
           <div>
@@ -332,6 +336,8 @@ export default function PassiveIncomeCalculator() {
           id="other-passive"
           label="Other monthly passive income (S$)"
           description={FIELD_DEFINITIONS.otherMonthlyPassiveIncome}
+          tooltipTerm="Other passive income"
+          tooltip="Income that arrives regularly without selling investments — rent, interest, or dividends paid out in cash. It is counted separately because it does not depend on your portfolio’s yield."
         >
           <div className="flex items-center gap-2">
             <span aria-hidden="true" className="text-lg font-bold text-navy">
@@ -354,6 +360,8 @@ export default function PassiveIncomeCalculator() {
           id="monthly-need"
           label="Monthly income need (S$)"
           description={FIELD_DEFINITIONS.monthlyIncomeNeed}
+          tooltipTerm="Monthly income need"
+          tooltip="The monthly spending your passive income has to cover. Use your essential spending as a starting point, then try a fuller lifestyle figure to see how much more income that would need."
         >
           <div className="flex items-center gap-2">
             <span aria-hidden="true" className="text-lg font-bold text-navy">
