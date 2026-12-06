@@ -7,8 +7,8 @@ const FREEDOM_CHECK_HREF = "#basic-freedom-check";
 export default function Hero() {
   return (
     <section className="bg-navy text-ivory">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:py-24">
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20 lg:py-24">
+        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="font-display text-sm font-bold uppercase tracking-[0.2em] text-gold">
               {TAGLINE}
@@ -17,44 +17,41 @@ export default function Hero() {
                 (navy on light backgrounds) and "decoder" in emerald. */}
             <p
               aria-label="mymoneydecoder"
-              className="mt-6 font-display text-2xl font-extrabold tracking-tight sm:text-3xl"
+              className="mt-4 font-display text-2xl font-extrabold tracking-tight sm:mt-6 sm:text-3xl"
             >
               <span className="text-ivory">my money</span>
               <span className="text-emerald">decoder</span>
             </p>
-            {/* H1 stays "Decode Money. Design Freedom." — user decision
-                2026-12-06: the 2.0 headline "YOUR WEALTH. YOUR FREEDOM.
-                YOUR NEXT CHAPTER." was NOT adopted. The 2.0 supporting
-                copy and secondary CTA below are used instead. */}
-            <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.05] text-ivory sm:text-5xl lg:text-6xl">
+            {/* H1 stays "Decode Money. Design Freedom." — standing user
+                decision 2026-12-06, confirmed again for the Homepage
+                Final Requirements (2026-12-06): the spec headline "How
+                close are you to financial freedom?" was NOT adopted as
+                the H1, or anywhere else on the page. Supporting copy and
+                the single primary CTA below are the spec text. */}
+            <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.05] text-ivory sm:mt-6 sm:text-5xl lg:text-6xl">
               Decode Money. Design Freedom.
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ivory/85">
-              Understand your wealth, discover your financial freedom
-              number and make smarter decisions to build a life on your
-              terms.
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-ivory/85 sm:mt-6">
+              Understand your financial position, discover your Freedom
+              Number and see how your wealth can support the life you
+              want.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            {/* Single CTA (Final Requirements §1): the Basic Freedom
+                Check is the primary entry point — no competing CTAs
+                above the calculator. The secondary "Explore Wealth
+                Insights" CTA was removed by user approval 2026-12-06. */}
+            <div className="mt-6 sm:mt-8">
               <TrackedCtaLink
                 href={FREEDOM_CHECK_HREF}
                 ctaId="hero_freedom_check"
-                ctaLabel="Start Your Free Freedom Check"
+                ctaLabel="Calculate My Freedom Number"
                 location="hero"
                 className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
               >
-                Start Your Free Freedom Check
-              </TrackedCtaLink>
-              <TrackedCtaLink
-                href="/articles"
-                ctaId="hero_wealth_insights"
-                ctaLabel="Explore Wealth Insights"
-                location="hero"
-                className="inline-flex items-center rounded-full border border-ivory/60 px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-ivory/10"
-              >
-                Explore Wealth Insights
+                Calculate My Freedom Number
               </TrackedCtaLink>
             </div>
-            <p className="mt-12 text-xs font-bold uppercase tracking-[0.15em] text-ivory/60">
+            <p className="mt-8 text-xs font-bold uppercase tracking-[0.15em] text-ivory/60 sm:mt-12">
               {PILLARS.map((pillar) => pillar.title).join("  ·  ")}
             </p>
           </div>
@@ -67,7 +64,7 @@ export default function Hero() {
                 width={1120}
                 height={2240}
                 priority
-                className="aspect-[4/3] w-full object-cover object-[center_25%]"
+                className="aspect-[16/9] w-full object-cover object-[center_25%] sm:aspect-[4/3]"
               />
             </div>
             {/* No live score in the hero: the homepage's interactive

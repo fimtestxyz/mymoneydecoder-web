@@ -1,6 +1,7 @@
 /**
  * Basic Freedom Check — the simplified introductory calculator on the
- * homepage (Website Enhancement spec §3.3).
+ * homepage (Website Enhancement spec §3.3, Homepage Final Requirements
+ * §2–§3).
  *
  * This is an INDICATIVE introductory calculator, NOT the Freedom Score.
  * It answers one question — "how close are you to financial freedom?"
@@ -10,9 +11,9 @@
  * of a personalised score. The homepage must never present this check
  * as a score, and the engine below must never be wired into one.
  *
- * Methodology (spec §3.3):
- *   A. Annual retirement expenses = monthly retirement expenses × 12.
- *   B. Indicative Freedom Number = annual retirement expenses ÷
+ * Methodology (spec §3.3, Final Requirements §2–§3):
+ *   A. Annual lifestyle expenses = monthly lifestyle expenses × 12.
+ *   B. Indicative Freedom Number = annual lifestyle expenses ÷
  *      withdrawal rate.
  *   C. FI progress = existing investable assets ÷ Freedom Number ×
  *      100. The displayed progress is capped at 100% by the UI; the
@@ -24,6 +25,16 @@
  *      by the inflation assumption so the UI can show, separately,
  *      what it is worth in today's dollars. Nominal and
  *      inflation-adjusted values are never mixed into one figure.
+ *   E. Estimated wealth gap = Freedom Number − existing investable
+ *      assets, floored at S$0 (already covered when assets are at or
+ *      above the Freedom Number).
+ *   F. Illustrative age to financial independence: the same monthly
+ *      compounding model as (D), solved month by month for the first
+ *      month projected wealth reaches the Freedom Number, capped at
+ *      age 100. It is an illustration of one deterministic path, not
+ *      a guaranteed date — when the target is not reached by age 100
+ *      (or the Freedom Number cannot be calculated) there is no
+ *      projected age.
  *
  * Pure functions, no DOM, all money in SGD, rates as fractions
  * (0.035 = 3.5%). Invalid inputs throw, like lib/freedom-number.ts —
@@ -32,6 +43,9 @@
 
 /** The projection runs from the visitor's current age to this age. */
 export const BASIC_FREEDOM_CHECK_RETIREMENT_AGE = 65;
+
+/** The projected age to financial independence is never shown past this age. */
+export const BASIC_FREEDOM_CHECK_FREEDOM_AGE_CAP = 100;
 
 /** Reasonable age range for the check (spec §3.3: validate the range). */
 export const BASIC_FREEDOM_CHECK_AGE_MIN = 18;
@@ -51,7 +65,7 @@ export interface BasicFreedomCheckInput {
   monthlySavingsSurplus: number;
   /** Existing investments and other assets set aside to fund financial independence — not the primary residence. */
   investableAssets: number;
-  /** Estimated monthly expenses during financial independence. */
+  /** Estimated monthly lifestyle expenses during financial independence. */
   monthlyRetirementExpenses: number;
   /** Annual withdrawal rate as a fraction, e.g. 0.035 for 3.5%. */
   withdrawalRate: number;
@@ -61,13 +75,24 @@ export interface BasicFreedomCheckInput {
   inflation: number;
 }
 
+export interface ProjectedFreedom {
+  /** Whole months from now until projected wealth first reaches the Freedom Number (0 when already covered). */
+  monthsToFreedom: number;
+  /** Projected age at that point, to one decimal place. */
+  ageAtFreedom: number;
+}
+
 export interface BasicFreedomCheckResult {
-  /** A: monthly retirement expenses × 12. */
+  /** A: monthly lifestyle expenses × 12. */
   annualRetirementExpenses: number;
-  /** B: indicative Freedom Number, or null when it cannot be calculated (monthly retirement expenses of S$0). */
+  /** B: indicative Freedom Number, or null when it cannot be calculated (monthly lifestyle expenses of S$0). */
   freedomNumber: number | null;
   /** C: investable assets ÷ Freedom Number, uncapped (1.25 = 125%) — the UI caps the display at 100%. Null when the Freedom Number is null. */
   fiProgressRatio: number | null;
+  /** E: Freedom Number − investable assets, floored at S$0. Null when the Freedom Number is null. */
+  wealthGap: number | null;
+  /** F: illustrative projected age to financial independence, or null when it cannot be projected. */
+  projectedFreedom: ProjectedFreedom | null;
   /** Years from the visitor's current age to age 65 (0 when already 65 or older). */
   projectionYears: number;
   /** D: projected wealth at age 65, NOMINAL, rounded to the nearest dollar. */
@@ -89,7 +114,7 @@ export type BasicFreedomCheckField =
 
 /**
  * Field-level validation, one plain-language message per problem.
- * An empty result means the input is valid. Monthly retirement
+ * An empty result means the input is valid. Monthly lifestyle
  * expenses of S$0 pass validation — the calculation still runs and
  * reports the Freedom Number as uncalculable (see
  * calculateBasicFreedomCheck), rather than blocking the visitor.
@@ -120,7 +145,7 @@ export function validateBasicFreedomCheckInput(
     input.monthlyRetirementExpenses < 0
   ) {
     errors.monthlyRetirementExpenses =
-      "Enter your desired monthly retirement expenses (S$0 or more).";
+      "Enter your desired monthly lifestyle expenses (S$0 or more).";
   }
   if (
     !Number.isFinite(input.withdrawalRate) ||
@@ -185,9 +210,55 @@ export function projectWealth(
 }
 
 /**
+ * Solve month by month for when projected wealth first reaches the
+ * Freedom Number, using exactly the same monthly compounding model
+ * as projectWealth (assets grow at the monthly rate, each month's
+ * surplus is added at the end of the month and then grows too).
+ *
+ * Returns null when the Freedom Number cannot be calculated
+ * (monthly lifestyle expenses of S$0) or when the target is not
+ * reached by age 100. Returns 0 months when existing assets already
+ * cover the Freedom Number. Throws on invalid inputs.
+ */
+export function projectedFreedomAge(
+  input: BasicFreedomCheckInput,
+): ProjectedFreedom | null {
+  const errors = validateBasicFreedomCheckInput(input);
+  const firstError = Object.values(errors)[0];
+  if (firstError !== undefined) {
+    throw new Error(firstError);
+  }
+  if (input.monthlyRetirementExpenses === 0) {
+    return null;
+  }
+  const freedomNumber = Math.round(
+    (input.monthlyRetirementExpenses * 12) / input.withdrawalRate,
+  );
+  if (input.investableAssets >= freedomNumber) {
+    return { monthsToFreedom: 0, ageAtFreedom: input.age };
+  }
+  const maxMonths = Math.max(
+    0,
+    (BASIC_FREEDOM_CHECK_FREEDOM_AGE_CAP - input.age) * 12,
+  );
+  const monthlyRate = input.annualReturn / 12;
+  let wealth = input.investableAssets;
+  for (let month = 1; month <= maxMonths; month++) {
+    wealth = wealth * (1 + monthlyRate) + input.monthlySavingsSurplus;
+    if (wealth >= freedomNumber) {
+      return {
+        monthsToFreedom: month,
+        ageAtFreedom: Math.round((input.age + month / 12) * 10) / 10,
+      };
+    }
+  }
+  return null;
+}
+
+/**
  * Run the Basic Freedom Check. Throws on invalid inputs (see
  * validateBasicFreedomCheckInput) instead of returning a misleading
- * figure. A monthly retirement expense of S$0 is valid input and
+ * figure. A monthly lifestyle expense of S$0 is valid input and
  * yields a null Freedom Number with a reason — the projection still
  * runs, because it does not depend on expenses.
  */
@@ -224,11 +295,13 @@ export function calculateBasicFreedomCheck(
       annualRetirementExpenses,
       freedomNumber: null,
       fiProgressRatio: null,
+      wealthGap: null,
+      projectedFreedom: null,
       projectionYears,
       projectedWealthNominal,
       projectedWealthTodayDollars,
       cannotCalculateReason:
-        "Add your desired monthly retirement expenses — without them there is no Freedom Number to calculate.",
+        "Add your desired monthly lifestyle expenses — without them there is no Freedom Number to calculate.",
     };
   }
 
@@ -242,6 +315,8 @@ export function calculateBasicFreedomCheck(
       freedomNumber === 0
         ? null
         : input.investableAssets / freedomNumber,
+    wealthGap: Math.max(0, freedomNumber - input.investableAssets),
+    projectedFreedom: projectedFreedomAge(input),
     projectionYears,
     projectedWealthNominal,
     projectedWealthTodayDollars,

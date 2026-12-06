@@ -3,6 +3,7 @@ import {
   BASIC_FREEDOM_CHECK_DEFAULTS,
   BASIC_FREEDOM_CHECK_RETIREMENT_AGE,
   calculateBasicFreedomCheck,
+  projectedFreedomAge,
   projectWealth,
   validateBasicFreedomCheckInput,
   type BasicFreedomCheckInput,
@@ -51,7 +52,7 @@ describe("calculateBasicFreedomCheck — Freedom Number (spec §3.3 A–B)", () 
     expect(result.freedomNumber).toBeNull();
     expect(result.fiProgressRatio).toBeNull();
     expect(result.cannotCalculateReason).toContain(
-      "monthly retirement expenses",
+      "monthly lifestyle expenses",
     );
     // The projection does not depend on expenses, so it still runs.
     expect(result.projectedWealthNominal).toBeGreaterThan(0);
@@ -80,6 +81,103 @@ describe("calculateBasicFreedomCheck — FI progress (spec §3.3 C)", () => {
       calculateBasicFreedomCheck(input({ monthlyRetirementExpenses: 0 }))
         .fiProgressRatio,
     ).toBeNull();
+  });
+});
+
+describe("calculateBasicFreedomCheck — wealth gap (Final Requirements §3)", () => {
+  it("is the Freedom Number minus current assets", () => {
+    // 1,714,286 − 200,000 = 1,514,286.
+    expect(calculateBasicFreedomCheck(input()).wealthGap).toBe(1_514_286);
+  });
+
+  it("is S$0 when assets already cover the Freedom Number", () => {
+    expect(
+      calculateBasicFreedomCheck(input({ investableAssets: 2_000_000 }))
+        .wealthGap,
+    ).toBe(0);
+    expect(
+      calculateBasicFreedomCheck(input({ investableAssets: 1_714_286 }))
+        .wealthGap,
+    ).toBe(0);
+  });
+
+  it("is null when the Freedom Number cannot be calculated", () => {
+    expect(
+      calculateBasicFreedomCheck(input({ monthlyRetirementExpenses: 0 }))
+        .wealthGap,
+    ).toBeNull();
+  });
+});
+
+describe("projectedFreedomAge — illustrative age to FI (Final Requirements §3)", () => {
+  it("solves month by month for when projected wealth first reaches the Freedom Number", () => {
+    // Age 40, S$200,000 + S$2,000/month at 5%, target S$1,714,286.
+    // Closed form, same model as projectWealth (monthly rate
+    // r = 0.05/12): 200,000·g + 2,000·(g−1)/r = 1,714,286 with
+    // g = (1+r)^n gives g ≈ 3.2269, n ≈ 281.7 months — so the first
+    // month at or above the target is month 282, age 40 + 23.5 = 63.5.
+    // Cross-check: projectWealth at 281 months is S$1,707,454 (below),
+    // at 282 months S$1,716,569 (above).
+    const result = projectedFreedomAge(input());
+    expect(result).not.toBeNull();
+    expect(result?.monthsToFreedom).toBe(282);
+    expect(result?.ageAtFreedom).toBe(63.5);
+  });
+
+  it("reaches the target on assets alone when there is no surplus", () => {
+    // S$100,000 at 5%, no surplus: 100,000·g = 1,714,286 gives
+    // g ≈ 17.1429, n ≈ 683.4 months — first month at or above is
+    // month 684, age 40 + 57 = 97. Cross-check: projectWealth at 683
+    // months is S$1,711,441 (below), at 684 months S$1,718,572 (above).
+    const result = projectedFreedomAge(
+      input({ investableAssets: 100_000, monthlySavingsSurplus: 0 }),
+    );
+    expect(result).not.toBeNull();
+    expect(result?.monthsToFreedom).toBe(684);
+    expect(result?.ageAtFreedom).toBe(97);
+  });
+
+  it("is already reached when assets cover the Freedom Number", () => {
+    const result = projectedFreedomAge(
+      input({ investableAssets: 2_000_000 }),
+    );
+    expect(result).toEqual({ monthsToFreedom: 0, ageAtFreedom: 40 });
+  });
+
+  it("is null when the target is not reached by age 100", () => {
+    // Age 99 leaves only 12 months to age 100 — far short of the
+    // ~282 months the standard case needs.
+    expect(projectedFreedomAge(input({ age: 99 }))).toBeNull();
+  });
+
+  it("is null when wealth cannot grow to the target", () => {
+    // No assets, no surplus, no growth: wealth stays S$0 forever.
+    expect(
+      projectedFreedomAge(
+        input({
+          investableAssets: 0,
+          monthlySavingsSurplus: 0,
+          annualReturn: 0,
+        }),
+      ),
+    ).toBeNull();
+  });
+
+  it("is null when the Freedom Number cannot be calculated", () => {
+    expect(
+      projectedFreedomAge(input({ monthlyRetirementExpenses: 0 })),
+    ).toBeNull();
+    expect(
+      calculateBasicFreedomCheck(input({ monthlyRetirementExpenses: 0 }))
+        .projectedFreedom,
+    ).toBeNull();
+  });
+
+  it("throws on invalid input instead of returning a figure", () => {
+    expect(() => projectedFreedomAge(input({ age: 12 }))).toThrow();
+    expect(() =>
+      projectedFreedomAge(input({ monthlySavingsSurplus: -500 })),
+    ).toThrow();
   });
 });
 
