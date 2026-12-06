@@ -1,9 +1,17 @@
-import fs from "fs";
-import path from "path";
-import { getAllArticleMeta, type ArticleMeta } from "@/lib/mdx";
+import type { ArticleMeta } from "@/lib/mdx";
 
 /**
  * Homepage Top 3 Wealth Insights — ranking data.
+ *
+ * CLIENT-SAFE: this module is imported by client components
+ * (`components/ArticleCard.tsx`, via `components/ArticlesIndex.tsx`),
+ * so it must never import Node-only modules (`fs`, `path`) or value
+ * imports from `@/lib/mdx` (which imports `fs`). Importing `fs` here
+ * broke the build: Turbopack cannot resolve `fs` in the browser bundle
+ * (PR #21 preview deployment dpl_6vJidSHB2GoAGs1C3i21v8 failed with
+ * "Module not found: Can't resolve 'fs'" in this file and in
+ * lib/mdx.ts). The file reading lives in `lib/top-articles-server.ts`,
+ * which only server components import.
  *
  * Source of truth is the committed `data/top-articles.json`, written by
  * `scripts/fetch-top-articles.mjs` (GA4 Data API, `screenPageViews` by
@@ -48,49 +56,6 @@ export type TopArticlesSection = {
 
 export const TOP_ARTICLES_COUNT = 3;
 
-const TOP_ARTICLES_PATH = path.join(process.cwd(), "data", "top-articles.json");
-
-/** Read and validate the committed ranking file; null on any problem. */
-export function readTopArticlesData(): TopArticlesData | null {
-  let raw: string;
-  try {
-    raw = fs.readFileSync(TOP_ARTICLES_PATH, "utf8");
-  } catch {
-    return null;
-  }
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (!parsed || typeof parsed !== "object") return null;
-  const data = parsed as Partial<TopArticlesData>;
-  if (typeof data.fetchedAt !== "string" || !Array.isArray(data.articles)) {
-    return null;
-  }
-  const articles: TopArticleEntry[] = [];
-  for (const entry of data.articles) {
-    if (!entry || typeof entry !== "object") continue;
-    const slug = (entry as { slug?: unknown }).slug;
-    const pageViews = (entry as { pageViews?: unknown }).pageViews;
-    if (typeof slug !== "string") continue;
-    if (
-      pageViews !== null &&
-      (typeof pageViews !== "number" || !Number.isFinite(pageViews))
-    ) {
-      continue;
-    }
-    articles.push({ slug, pageViews });
-  }
-  return {
-    fetchedAt: data.fetchedAt,
-    windowStart: typeof data.windowStart === "string" ? data.windowStart : null,
-    windowEnd: typeof data.windowEnd === "string" ? data.windowEnd : null,
-    articles,
-  };
-}
-
 /**
  * Pure ranking: take GA4-ranked entries in order, map them to article
  * metadata (unknown slugs — e.g. a removed article — are skipped, never
@@ -117,24 +82,6 @@ export function rankTopArticles(
     picked.push({ article, pageViews: null });
   }
   return picked.slice(0, count);
-}
-
-/** The homepage section data: ranked articles + the file's fetch date. */
-export function getTopArticlesSection(): TopArticlesSection {
-  const all = getAllArticleMeta();
-  const data = readTopArticlesData();
-  if (!data) {
-    return {
-      articles: all
-        .slice(0, TOP_ARTICLES_COUNT)
-        .map((article) => ({ article, pageViews: null })),
-      fetchedAt: null,
-    };
-  }
-  return {
-    articles: rankTopArticles(data.articles, all),
-    fetchedAt: data.fetchedAt,
-  };
 }
 
 /** "12,408 views" (en-SG thousands separators; singular "1 view"). */
