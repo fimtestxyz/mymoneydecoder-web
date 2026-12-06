@@ -1,13 +1,15 @@
 import FireCalculator from "@/components/FireCalculator";
 import Disclaimer from "@/components/Disclaimer";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
+import NextSteps from "@/components/calculator/NextSteps";
 import PrivacyControls from "@/components/calculator/PrivacyControls";
+import RelatedReading from "@/components/calculator/RelatedReading";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "FIRE & Freedom Planner",
   description:
-    "Compare six paths to financial independence — an illustrative, educational tool based on your own assumptions. Not financial advice.",
+    "Estimate your Freedom Number and the timeline to reach it — an illustrative, educational tool based on your own assumptions. Not financial advice.",
   path: "/tools/fire",
 });
 
@@ -32,6 +34,22 @@ export default function FireCalculatorPage() {
       <div className="mt-10">
         <FireCalculator />
       </div>
+      <NextSteps
+        links={[
+          {
+            href: "/tools/freedom-calculator",
+            title: "Check your Freedom Score",
+            description:
+              "See your score across five dimensions — and what is still missing.",
+          },
+          {
+            href: "/fire-and-freedom",
+            title: "Read about FIRE & Freedom",
+            description:
+              "The pillar hub: articles and ideas on designing financial independence.",
+          },
+        ]}
+      />
       <MethodologyBox
         title="How your FIRE plan is worked out"
         method={[
@@ -47,6 +65,7 @@ export default function FireCalculatorPage() {
         ]}
         methodologyHref={null}
       />
+      <RelatedReading pillar="fire-and-freedom" />
       <PrivacyControls blueprintCarryforward={false} />
       <Disclaimer />
     </div>

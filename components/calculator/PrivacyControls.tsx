@@ -30,10 +30,19 @@ import {
  * sentence is left out — while the stored-state line and Clear my data
  * stay, because they describe what is on this device, whatever page
  * the reader is on.
+ *
+ * `draftKeys` lists the localStorage keys a calculator may have
+ * written when the reader opted into "Save my entries on this device"
+ * (the Net Worth and Passive Income drafts). When given, the
+ * stored-state line reports a saved draft, and "Clear my data"
+ * removes it alongside the Blueprint carry-forward. Without it, a
+ * saved draft would be invisible here — the section would wrongly
+ * report that nothing is saved.
  */
 
 export default function PrivacyControls({
   blueprintCarryforward = true,
+  draftKeys = [],
 }: {
   /**
    * Whether this calculator can write the Blueprint carry-forward
@@ -41,21 +50,39 @@ export default function PrivacyControls({
    * sentence out of the copy.
    */
   blueprintCarryforward?: boolean;
+  /**
+   * localStorage keys this calculator may have written when the reader
+   * opted into "Save my entries on this device". When given, the
+   * stored-state line reports a saved draft and "Clear my data"
+   * removes it. Pages that never save a draft leave this out.
+   */
+  draftKeys?: string[];
 }) {
   const [stored, setStored] = useState<boolean | null>(null);
+  const [draftStored, setDraftStored] = useState<boolean | null>(null);
   const [cleared, setCleared] = useState(false);
 
   useEffect(() => {
     try {
       setStored(window.localStorage.getItem(CARRYFORWARD_KEY) !== null);
+      setDraftStored(
+        draftKeys.some(
+          (key) => window.localStorage.getItem(key) !== null,
+        ),
+      );
     } catch {
       setStored(false);
+      setDraftStored(false);
     }
+    // draftKeys is a static prop per page; the check runs once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function clearMyData() {
     removeStorage(CARRYFORWARD_KEY);
+    draftKeys.forEach((key) => removeStorage(key));
     setStored(false);
+    setDraftStored(false);
     setCleared(true);
   }
 
@@ -75,17 +102,25 @@ export default function PrivacyControls({
       </h2>
       <p className="mt-3 text-sm leading-relaxed text-slate sm:text-base">
         The figures you enter stay in this browser tab while you use the
-        calculator. They are not sent to MyMoneyDecoder, not sent to
-        analytics, and not saved on this device.
+        calculator. They are not sent to MyMoneyDecoder and not sent to
+        analytics.
+        {draftKeys.length > 0
+          ? " They are not saved on this device unless you switch on “Save my entries on this device” in the calculator above."
+          : " They are not saved on this device."}
         {blueprintCarryforward &&
+          draftKeys.length === 0 &&
           " The only thing this calculator ever saves is your answers for the Freedom Blueprint — and only when you tap “Continue to your Blueprint” on the results page."}
       </p>
       <p className="mt-3 text-sm leading-relaxed text-slate sm:text-base">
-        {stored === null
+        {stored === null || draftStored === null
           ? "Checking what is stored on this device…"
-          : stored
-            ? "Your Blueprint answers are currently saved on this device."
-            : "Nothing of yours is currently saved on this device."}
+          : stored && draftStored
+            ? "Your Blueprint answers and your saved entries for this calculator are currently saved on this device."
+            : stored
+              ? "Your Blueprint answers are currently saved on this device."
+              : draftStored
+                ? "Your saved entries for this calculator are currently saved on this device."
+                : "Nothing of yours is currently saved on this device."}
       </p>
       <button
         type="button"

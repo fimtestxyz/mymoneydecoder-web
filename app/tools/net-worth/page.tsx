@@ -1,6 +1,10 @@
 import NetWorthCalculator from "@/components/NetWorthCalculator";
 import Disclaimer from "@/components/Disclaimer";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
+import NextSteps from "@/components/calculator/NextSteps";
+import PrivacyControls from "@/components/calculator/PrivacyControls";
+import RelatedReading from "@/components/calculator/RelatedReading";
+import { NET_WORTH_DRAFT_KEY } from "@/config/net-worth-assumptions";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -17,7 +21,7 @@ export default function NetWorthPage() {
         Tools · Net Worth
       </p>
       <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
-        How financially healthy are you
+        How financially healthy are you?
       </h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate">
         Add up what you own, subtract what you owe, and see where you
@@ -31,6 +35,22 @@ export default function NetWorthPage() {
       <div className="mt-10">
         <NetWorthCalculator />
       </div>
+      <NextSteps
+        links={[
+          {
+            href: "/tools/passive-income",
+            title: "See what your wealth could earn",
+            description:
+              "Work out how much monthly income your portfolio could produce — and how much of your spending that covers.",
+          },
+          {
+            href: "/tools/fire",
+            title: "Plan your path to freedom",
+            description:
+              "Estimate your Freedom Number and the timeline to reach it.",
+          },
+        ]}
+      />
       <MethodologyBox
         title="How your net worth is worked out"
         method={[
@@ -44,6 +64,11 @@ export default function NetWorthPage() {
           "It is general education, not financial advice, and not a recommendation to buy or sell any product. Figures are estimates based on the figures you enter.",
         ]}
         methodologyHref={null}
+      />
+      <RelatedReading pillar="wealth-foundations" />
+      <PrivacyControls
+        blueprintCarryforward={false}
+        draftKeys={[NET_WORTH_DRAFT_KEY]}
       />
       <Disclaimer />
     </div>
