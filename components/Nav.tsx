@@ -13,15 +13,24 @@ function linkClassName(active: boolean) {
 }
 
 /**
- * Main navigation (MyMoneyDecoder 2.0 §2) — the five experiences,
- * plus a distinct Freedom Score CTA. The six pillars and every
- * calculator stay out of the main nav as separate links; the pillars
- * live in the homepage pillar grid and at /pillars. No dropdowns.
- * The logo is the home link.
+ * Main navigation (Website Enhancement spec §2.1) — the five labels,
+ * plus the distinct "Start Your Free Freedom Check" CTA. The CTA
+ * scrolls to the Basic Freedom Check on the homepage itself
+ * ("#basic-freedom-check") and links to "/#basic-freedom-check"
+ * from every other page. The six pillars and every calculator stay
+ * out of the main nav as separate links; the pillars live in the
+ * homepage pillar grid and at /pillars. No dropdowns. The logo is
+ * the home link.
  */
 export default function Nav() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+
+  // The nav CTA is the homepage anchor: a plain "#…" href on the
+  // homepage itself (smooth scroll, no redirect — see the
+  // scroll-behavior rule in app/globals.css), the full "/#…" path
+  // from anywhere else.
+  const ctaHref = pathname === "/" ? "#basic-freedom-check" : NAV_CTA.href;
 
   const isActive = (href: string): boolean => {
     if (href === "/tools/freedom-calculator") {
@@ -74,7 +83,7 @@ export default function Nav() {
 
         <div className="flex items-center gap-3">
           <Link
-            href={NAV_CTA.href}
+            href={ctaHref}
             className="hidden rounded-full bg-emerald px-5 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:bg-emerald/85 sm:inline-flex"
           >
             {NAV_CTA.label}
@@ -110,7 +119,7 @@ export default function Nav() {
             ))}
             <li className="py-3">
               <Link
-                href={NAV_CTA.href}
+                href={ctaHref}
                 className="inline-flex rounded-full bg-emerald px-5 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:bg-emerald/85"
                 onClick={() => setOpen(false)}
               >

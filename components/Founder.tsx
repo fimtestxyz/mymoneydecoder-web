@@ -13,8 +13,7 @@ export default function Founder() {
             id="founder-heading"
             className="mt-4 font-display text-3xl font-extrabold leading-tight text-ivory sm:text-4xl"
           >
-            Banking Expertise. A Personal Understanding of Financial
-            Freedom.
+            Built on Financial Experience. Designed for Financial Freedom.
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-ivory/85">
             With 17+ years in banking — spanning digital acquisition,

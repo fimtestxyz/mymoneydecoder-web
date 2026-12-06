@@ -109,7 +109,7 @@ export default function Newsletter({
         >
           {status.kind === "loading"
             ? "Joining…"
-            : "Join the MyMoneyDecoder Newsletter"}
+            : "Subscribe"}
         </button>
       </div>
       <label
@@ -186,11 +186,11 @@ export default function Newsletter({
           id="newsletter-heading"
           className="font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
         >
-          Make smarter money decisions. Build a freer future.
+          Make Smarter Money Decisions. Design More Freedom.
         </h2>
         <p className="mx-auto mt-4 max-w-xl leading-relaxed text-slate">
-          Practical wealth insights and educational perspectives, once a week.
-          No noise, no hype.
+          Get practical wealth insights, financial independence ideas and
+          updates from MyMoneyDecoder.
         </p>
 
         {status.kind === "success" ? (

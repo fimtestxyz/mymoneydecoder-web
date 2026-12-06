@@ -35,11 +35,11 @@ export default function Pillars() {
             id="what-is-heading"
             className="mx-auto mt-3 max-w-3xl text-center font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
           >
-            Explore Your Wealth Journey.
+            Explore the Six Pillars of Wealth
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-center leading-relaxed text-slate">
-            Six pillars. One integrated approach to building wealth and
-            designing financial freedom.
+            Build, grow and protect your wealth while designing the life
+            you want.
           </p>
         </Reveal>
 

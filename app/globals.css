@@ -387,3 +387,18 @@ body {
     transition: none;
   }
 }
+
+/* Smooth scrolling for same-page anchors (Website Enhancement spec
+   §3.2: the hero and nav CTAs scroll to the Basic Freedom Check).
+   The sticky header is 4rem tall; sections that are anchor targets
+   carry their own scroll-mt so the header never covers them.
+   Respects reduced-motion: those users get the instant jump. */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
