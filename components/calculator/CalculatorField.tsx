@@ -1,0 +1,97 @@
+import {
+  cloneElement,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import Tooltip from "@/components/calculator/Tooltip";
+
+/**
+ * CalculatorField — the shared input wrapper for every calculator
+ * (2.0 spec §6E: clear input descriptions and grouping, tooltips,
+ * accessible labels, validation messages).
+ *
+ * Every field gets the same shape: a label, an optional plain-language
+ * description, an optional tooltip for the term, and an error message
+ * when validation fails. The error is wired to the input with
+ * aria-describedby and aria-invalid, so it is announced with the field.
+ * An empty field is never auto-zeroed by this wrapper — it only
+ * presents the input; the calculator decides what an empty field means.
+ * Token classes only; no new colours.
+ */
+
+export default function CalculatorField({
+  id,
+  label,
+  description,
+  tooltipTerm,
+  tooltip,
+  error,
+  optional = false,
+  children,
+}: {
+  /** The input's id; the label points at it. */
+  id: string;
+  /** The field label. */
+  label: string;
+  /** Plain-language description of what to enter and why. */
+  description?: string;
+  /** Term explained by the tooltip next to the label. */
+  tooltipTerm?: string;
+  /** The tooltip explanation (shown only with tooltipTerm). */
+  tooltip?: ReactNode;
+  /** Validation message; shown with role="alert" when present. */
+  error?: string;
+  /** Whether the field may be left empty. */
+  optional?: boolean;
+  /** The input element. */
+  children: ReactNode;
+}) {
+  const describedBy = [
+    description ? `${id}-description` : null,
+    error ? `${id}-error` : null,
+  ]
+    .filter((part): part is string => part !== null)
+    .join(" ");
+
+  const input = isValidElement(children)
+    ? cloneElement(children as ReactElement, {
+        "aria-describedby": describedBy === "" ? undefined : describedBy,
+        "aria-invalid": error !== undefined,
+      })
+    : children;
+
+  return (
+    <div>
+      <label
+        htmlFor={id}
+        className="font-display text-base font-bold text-navy"
+      >
+        {label}
+        {optional && (
+          <span className="ml-2 rounded-full bg-sage/60 px-2 py-0.5 text-xs font-bold text-navy">
+            Optional
+          </span>
+        )}
+        {tooltipTerm !== undefined && tooltip !== undefined && (
+          <Tooltip term={tooltipTerm}>{tooltip}</Tooltip>
+        )}
+      </label>
+      {description !== undefined && (
+        <p id={`${id}-description`} className="mt-1 text-sm text-slate">
+          {description}
+        </p>
+      )}
+      <div className="mt-2">{input}</div>
+      {error !== undefined && (
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="mt-2 text-sm font-bold text-navy"
+        >
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
