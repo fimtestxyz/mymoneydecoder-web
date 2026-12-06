@@ -4,12 +4,16 @@ import TrackedLink, {
 } from "@/components/TrackedLink";
 
 /**
- * Homepage featured tools (Website Enhancement spec §3.5) — exactly
- * four cards, all live: Freedom Score, Net Worth Decoder, FIRE &
- * Freedom Planner, Passive Income Calculator. The Freedom Blueprint
- * is deliberately NOT a fifth card here: it is a deeper next step,
- * introduced after visitors understand their position. No tool is
- * presented as live unless it is — all four of these are.
+ * Homepage featured tools (Homepage Final Requirements §5) — exactly
+ * four cards, all live: Freedom Score, Freedom Number, Passive Income
+ * Calculator, Wealth Projection. "Freedom Number" is the FIRE &
+ * Freedom Planner and "Wealth Projection" is the Freedom Blueprint
+ * (user confirmation 2026-12-06); the card labels are the spec's
+ * names and the links are the live tools. Net Worth Decoder left
+ * this featured set — it stays live on the /tools index and on its
+ * own page. No tool is presented as live unless it is — all four of
+ * these are. The Basic Freedom Check remains the primary entry point;
+ * these cards carry no hero-competing CTAs.
  */
 export default function Tools() {
   return (
@@ -35,7 +39,9 @@ export default function Tools() {
               PILLARS.find((p) => p.slug === tool.pillar)?.title ?? "";
             // Every tool card click fires wealth_tool_click; the
             // Freedom Calculator card also fires
-            // full_freedom_score_click (§6.4).
+            // full_freedom_score_click (§6.4). The tool identifier is
+            // the href slug, so the Wealth Projection card fires
+            // wealth_tool_click with tool "freedom-blueprint".
             const events: TrackedClickEvent[] = [
               {
                 event: "wealth_tool_click",
