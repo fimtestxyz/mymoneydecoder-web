@@ -35,6 +35,7 @@ export default function FireCalculatorPage() {
         <FireCalculator />
       </div>
       <NextSteps
+        location="calculator-next-steps"
         links={[
           {
             href: "/tools/freedom-calculator",

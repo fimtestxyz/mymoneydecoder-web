@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import MoneyInput from "@/components/MoneyInput";
 import CalculatorField from "@/components/calculator/CalculatorField";
@@ -8,6 +8,12 @@ import CalculatorSection from "@/components/calculator/CalculatorSection";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
 import ResultsBar from "@/components/calculator/ResultsBar";
 import { formatSgd, formatWithdrawalRate } from "@/lib/freedom-number";
+import {
+  trackFreedomCheckComplete,
+  trackFreedomCheckResultView,
+  trackFreedomCheckStart,
+  trackFullFreedomScoreClick,
+} from "@/lib/analytics";
 import {
   BASIC_FREEDOM_CHECK_AGE_MAX,
   BASIC_FREEDOM_CHECK_AGE_MIN,
@@ -157,8 +163,12 @@ function interpretationFor(fiProgressRatio: number): string {
  * assumptions estimate one indicative Freedom Number. It is NOT the
  * Freedom Score — the five-dimension engine is untouched, and the
  * copy here says so. Figures stay in this page's React state: they
- * are never sent anywhere, saved, or passed to analytics, and no
- * analytics events are fired from this component.
+ * are never sent anywhere, saved, or passed to analytics. Three
+ * parameter-less lifecycle events fire from this component
+ * (freedom_check_start / freedom_check_complete /
+ * freedom_check_result_view, Website Enhancement spec §6.4) — they
+ * carry no parameters at all, so no figure or identifier ever
+ * leaves the page with them.
  */
 export default function BasicFreedomCheck() {
   const [age, setAge] = useState(0);
@@ -190,6 +200,19 @@ export default function BasicFreedomCheck() {
   const snapshot = calculation?.input ?? null;
   const [calculated, setCalculated] = useState(false);
   const [stale, setStale] = useState(false);
+  // freedom_check_start fires once per page load, on the first
+  // Calculate / Recalculate click (the calculation action — spec
+  // §6.4). The ref, not the `calculated` state, is the guard: a
+  // failed validation still counts as a start, and a later
+  // successful calculation must not re-fire it.
+  const startFired = useRef(false);
+
+  // freedom_check_result_view fires once per successful
+  // calculation, when its results render. Each Recalculate creates
+  // a new calculation object, so the effect runs once per run.
+  useEffect(() => {
+    if (calculation !== null) trackFreedomCheckResultView();
+  }, [calculation]);
 
   function markStale() {
     if (calculation !== null) setStale(true);
@@ -197,6 +220,10 @@ export default function BasicFreedomCheck() {
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!startFired.current) {
+      startFired.current = true;
+      trackFreedomCheckStart();
+    }
     const input: BasicFreedomCheckInput = {
       age,
       monthlySavingsSurplus,
@@ -215,6 +242,7 @@ export default function BasicFreedomCheck() {
     setCalculation({ input, result: calculateBasicFreedomCheck(input) });
     setCalculated(true);
     setStale(false);
+    trackFreedomCheckComplete();
   }
 
   return (
@@ -530,6 +558,11 @@ export default function BasicFreedomCheck() {
                 <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
                   <Link
                     href="/tools/freedom-calculator"
+                    onClick={() =>
+                      trackFullFreedomScoreClick({
+                        location: "basic-freedom-check-results",
+                      })
+                    }
                     className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
                   >
                     Explore My Full Freedom Score

@@ -1,0 +1,78 @@
+"use client";
+
+import Link from "next/link";
+import type { ReactNode } from "react";
+import {
+  trackArticleClick,
+  trackFullFreedomScoreClick,
+  trackPillarClick,
+  trackWealthToolClick,
+} from "@/lib/analytics";
+
+/**
+ * TrackedLink — a next/link that fires one or more §6.4 analytics
+ * events on click (Website Enhancement spec §6.4). Server components
+ * cannot attach onClick handlers, so the tracking lives in this
+ * small client leaf instead of turning whole pages client-side.
+ *
+ * Every event here carries only slugs / titles / locations — no
+ * financial inputs, no PII, ever. A link with an empty `events`
+ * list behaves exactly like a plain Link.
+ */
+export type TrackedClickEvent =
+  | { event: "pillar_click"; pillar: string; location: string }
+  | { event: "wealth_tool_click"; tool: string; location: string }
+  | {
+      event: "article_click";
+      article_slug: string;
+      article_title?: string;
+      location: string;
+    }
+  | { event: "full_freedom_score_click"; location: string };
+
+export default function TrackedLink({
+  href,
+  events,
+  className,
+  ariaLabel,
+  children,
+}: {
+  href: string;
+  events: TrackedClickEvent[];
+  className?: string;
+  ariaLabel?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className={className}
+      aria-label={ariaLabel}
+      onClick={() => {
+        for (const tracked of events) {
+          if (tracked.event === "pillar_click") {
+            trackPillarClick({
+              pillar: tracked.pillar,
+              location: tracked.location,
+            });
+          } else if (tracked.event === "wealth_tool_click") {
+            trackWealthToolClick({
+              tool: tracked.tool,
+              location: tracked.location,
+            });
+          } else if (tracked.event === "article_click") {
+            trackArticleClick({
+              article_slug: tracked.article_slug,
+              article_title: tracked.article_title,
+              location: tracked.location,
+            });
+          } else {
+            trackFullFreedomScoreClick({ location: tracked.location });
+          }
+        }
+      }}
+    >
+      {children}
+    </Link>
+  );
+}

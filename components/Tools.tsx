@@ -1,5 +1,7 @@
-import Link from "next/link";
 import { FEATURED_TOOLS, PILLARS } from "@/content/site";
+import TrackedLink, {
+  type TrackedClickEvent,
+} from "@/components/TrackedLink";
 
 /**
  * Homepage featured tools (Website Enhancement spec §3.5) — exactly
@@ -31,6 +33,22 @@ export default function Tools() {
           {FEATURED_TOOLS.map((tool) => {
             const pillar =
               PILLARS.find((p) => p.slug === tool.pillar)?.title ?? "";
+            // Every tool card click fires wealth_tool_click; the
+            // Freedom Calculator card also fires
+            // full_freedom_score_click (§6.4).
+            const events: TrackedClickEvent[] = [
+              {
+                event: "wealth_tool_click",
+                tool: tool.href.replace("/tools/", ""),
+                location: "homepage-tools",
+              },
+            ];
+            if (tool.href === "/tools/freedom-calculator") {
+              events.push({
+                event: "full_freedom_score_click",
+                location: "homepage-tools",
+              });
+            }
             return (
               <article
                 key={tool.href}
@@ -40,20 +58,25 @@ export default function Tools() {
                   Live · {pillar}
                 </p>
                 <h3 className="mt-3 font-display text-xl font-bold text-navy">
-                  <Link href={tool.href} className="hover:text-emerald">
+                  <TrackedLink
+                    href={tool.href}
+                    events={events}
+                    className="hover:text-emerald"
+                  >
                     {tool.title}
-                  </Link>
+                  </TrackedLink>
                 </h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-slate">
                   {tool.description}
                 </p>
-                <Link
+                <TrackedLink
                   href={tool.href}
+                  events={events}
                   className="mt-4 text-sm font-semibold text-emerald hover:text-navy"
-                  aria-label={`Open ${tool.title}`}
+                  ariaLabel={`Open ${tool.title}`}
                 >
                   Open →
-                </Link>
+                </TrackedLink>
               </article>
             );
           })}
