@@ -44,7 +44,9 @@ export default function Pillars() {
         </Reveal>
 
         <Reveal className="mt-12">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {/* 2 columns on mobile, 3 on desktop (Homepage Final
+              Requirements §6). */}
+          <div className="grid grid-cols-2 gap-6 lg:grid-cols-3">
             {PILLARS.map((pillar) => {
               const Icon = PILLAR_ICONS[pillar.slug];
               const isFire = pillar.slug === "fire-and-freedom";
