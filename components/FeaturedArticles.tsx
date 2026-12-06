@@ -1,16 +1,23 @@
 import ArticleCard from "./ArticleCard";
-import { getAllArticleMeta } from "@/lib/mdx";
+import {
+  formatUpdatedDate,
+  getTopArticlesSection,
+} from "@/lib/top-articles";
 
 /**
- * Featured Wealth Insights — manually selected for now (Website
- * Enhancement spec §3.6). The automatic ranking by actual page
- * views (rolling 30-day, daily refresh) is a later PR in the same
- * release: it needs a server-side analytics fetch, which the static
- * site does not have yet. Rankings are not hardcoded and not faked
- * as dynamic — these are the first three published articles.
+ * Top 3 Wealth Insights — the three articles readers opened most in
+ * the last 30 days, ranked by actual GA4 page views
+ * (`scripts/fetch-top-articles.mjs` → `data/top-articles.json`,
+ * refreshed on every build and daily by the Vercel Cron rebuild).
+ *
+ * The committed JSON is the source of truth and stays hand-editable: a
+ * manual edit + deploy updates this section immediately (the fetch
+ * script skips its overwrite when the file was hand-edited). When no
+ * JSON exists, the section falls back to the three newest articles
+ * with no counts shown.
  */
 export default function FeaturedArticles() {
-  const articles = getAllArticleMeta().slice(0, 3);
+  const { articles, fetchedAt } = getTopArticlesSection();
 
   return (
     <section aria-labelledby="featured-heading" className="bg-sage/40">
@@ -18,25 +25,34 @@ export default function FeaturedArticles() {
         <div className="flex items-end justify-between gap-6">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
-              Featured Wealth Insights
+              Most Read
             </p>
             <h2
               id="featured-heading"
               className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl"
             >
-              Wealth Insights
+              Top 3 Wealth Insights
             </h2>
             <p className="mt-4 max-w-2xl leading-relaxed text-slate">
-              Practical perspectives to help you make smarter financial
-              decisions.
+              The three articles readers opened most in the last 30 days.
             </p>
           </div>
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {articles.map((article) => (
-            <ArticleCard key={article.slug} article={article} />
+          {articles.map(({ article, pageViews }) => (
+            <ArticleCard
+              key={article.slug}
+              article={article}
+              pageViews={pageViews ?? undefined}
+            />
           ))}
         </div>
+        {fetchedAt ? (
+          <p className="mt-8 text-xs text-slate/70">
+            Page views from Google Analytics, last 30 days · Updated{" "}
+            {formatUpdatedDate(fetchedAt)}
+          </p>
+        ) : null}
       </div>
     </section>
   );

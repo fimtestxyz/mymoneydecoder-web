@@ -3,13 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "prebuild": "node scripts/build-llms-full.mjs",
     "build": "next build",
-    "start": "next start",
+    "dev": "next dev",
     "lint": "eslint",
-    "test": "vitest run",
-    "llms": "node scripts/build-llms-full.mjs"
+    "llms": "node scripts/build-llms-full.mjs",
+    "prebuild": "node scripts/build-llms-full.mjs && node scripts/fetch-top-articles.mjs",
+    "start": "next start",
+    "test": "vitest run"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
