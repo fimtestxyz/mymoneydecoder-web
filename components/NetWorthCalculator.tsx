@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   NET_WORTH_CALCULATOR_TYPE,
@@ -18,6 +18,7 @@ import {
   trackEvent,
 } from "@/lib/analytics";
 import MoneyInput from "@/components/MoneyInput";
+import CalculatorField from "@/components/calculator/CalculatorField";
 
 const DISCLAIMER =
   "This calculator provides illustrative estimates for educational purposes only, based on the figures and assumptions you entered. It does not constitute financial, investment, tax or legal advice.";
@@ -26,8 +27,6 @@ function formatSGD(value: number): string {
   return `S$${Math.round(value).toLocaleString("en-SG")}`;
 }
 
-const labelClass = "font-display text-base font-bold text-navy";
-const hintClass = "mt-1 text-sm text-slate";
 const sectionClass = "mt-6 space-y-8";
 
 function MoneyField({
@@ -36,20 +35,31 @@ function MoneyField({
   value,
   onChange,
   hint,
+  tooltipTerm,
+  tooltip,
 }: {
   id: string;
   label: string;
   value: number;
   onChange: (value: number) => void;
   hint?: string;
+  /** Term explained by the tooltip next to the label. */
+  tooltipTerm?: string;
+  /** The tooltip explanation (shown only with tooltipTerm). */
+  tooltip?: ReactNode;
 }) {
+  // The S$ prefix row is the field; the input itself gets the
+  // description id directly, because CalculatorField's cloneElement
+  // only reaches the wrapper div for a component child.
   return (
-    <div>
-      <label htmlFor={id} className={labelClass}>
-        {label}
-      </label>
-      {hint ? <p className={hintClass}>{hint}</p> : null}
-      <div className="mt-3 flex items-center gap-2">
+    <CalculatorField
+      id={id}
+      label={label}
+      description={hint}
+      tooltipTerm={tooltipTerm}
+      tooltip={tooltip}
+    >
+      <div className="flex items-center gap-2">
         <span aria-hidden="true" className="text-lg font-bold text-navy">
           S$
         </span>
@@ -58,9 +68,10 @@ function MoneyField({
           value={value}
           onChange={onChange}
           ariaLabel={label}
+          ariaDescribedBy={hint ? `${id}-description` : undefined}
         />
       </div>
-    </div>
+    </CalculatorField>
   );
 }
 
@@ -309,6 +320,8 @@ export default function NetWorthCalculator() {
               value={cpf}
               onChange={handleChange(setCpf)}
               hint="Ordinary, Special and MediSave balances combined."
+              tooltipTerm="CPF"
+              tooltip="CPF counts toward your net worth, but not toward investable wealth — it is set aside for retirement and cannot be freely used."
             />
             <MoneyField
               id="investments"
