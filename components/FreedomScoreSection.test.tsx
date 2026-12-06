@@ -7,6 +7,12 @@
  * snapshot", no projected-age message. Rendered with
  * react-dom/server so no browser is needed; next/link is mocked to
  * a plain anchor so the test asserts the hrefs, not Next's router.
+ *
+ * USER DECISION 2026-12-06: the interactive Freedom Number Explorer
+ * sits at the TOP of this section, before the illustrative score —
+ * overriding brief v1.0 §4, which had it as its own section after
+ * the Freedom Score. The explorer assertions from the deleted
+ * FreedomNumberSection test now live here, plus an ordering check.
  */
 import { describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
@@ -31,13 +37,35 @@ vi.mock("next/link", () => ({
 }));
 
 describe("FreedomScoreSection", () => {
-  it("renders the illustrative example, labelled, with no live-score copy", () => {
+  it("renders the explorer at the top, then the illustrative example, labelled, with no live-score copy", () => {
     // React inserts <!-- --> between adjacent text/expression nodes
     // in SSR output ("Age <!-- -->50"), so strip comments first.
     const html = renderToString(<FreedomScoreSection />).replace(
       /<!-- -->/g,
       "",
     );
+
+    // The explorer is at the TOP of the section, before the score
+    // headline and before the illustrative 72.
+    expect(html).toContain("Know Your Freedom Number.");
+    expect(html).toContain(
+      "Explore how your desired lifestyle, retirement spending and assumptions influence the wealth you may need",
+    );
+    expect(html).toContain("What Freedom Number would your spending need?");
+    expect(html).toContain(
+      "The withdrawal assumption is illustrative and not a guaranteed sustainable rate.",
+    );
+    expect(html).toContain("monthly retirement expenses × 12 ÷ your withdrawal rate");
+    expect(html).toContain("does not assess your assets, income or Freedom Score");
+    expect(html).toContain("Explore My Financial Freedom");
+    expect(
+      html.indexOf("Know Your Freedom Number."),
+    ).toBeLessThan(
+      html.indexOf("Discover Where You Stand on Your Financial Freedom Journey."),
+    );
+    expect(
+      html.indexOf("Know Your Freedom Number."),
+    ).toBeLessThan(html.indexOf("Illustrative example"));
 
     // Spec content (brief v1.0 §4, section 2 headline).
     expect(html).toContain(
@@ -74,15 +102,12 @@ describe("FreedomScoreSection", () => {
       "The Freedom Score measures your progress across five financial dimensions. Your financial independence status separately assesses whether your existing assets and sustainable income can support your desired lifestyle.",
     );
 
-    // The Freedom Number explorer moved to its own section
-    // (components/FreedomNumberSection) in the Phase 1 reorder — it
-    // must not render inside the Freedom Score section any more.
-    expect(html).not.toContain("What Freedom Number would your spending need?");
-
-    // CTAs point at the right places; only one primary-styled button.
+    // CTAs point at the right places; two primary-styled buttons
+    // in this section now: the explorer CTA and "Calculate My
+    // Freedom Score".
     expect(html).toContain('href="/tools/freedom-calculator"');
     expect(html).toContain('href="/freedom-score-methodology"');
-    expect(html.match(/bg-emerald px-7 py-3\.5/g)?.length).toBe(1);
+    expect(html.match(/bg-emerald px-7 py-3\.5/g)?.length).toBe(2);
 
     // NO live-score copy from the removed hero mini-calculator.
     expect(html).not.toContain("Provisional");
