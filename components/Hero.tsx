@@ -22,15 +22,19 @@ export default function Hero() {
               <span className="text-ivory">my money</span>
               <span className="text-emerald">decoder</span>
             </p>
+            {/* H1 stays "Decode Money. Design Freedom." — user decision
+                2026-12-06: the 2.0 headline "YOUR WEALTH. YOUR FREEDOM.
+                YOUR NEXT CHAPTER." was NOT adopted. The 2.0 supporting
+                copy and secondary CTA below are used instead. */}
             <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.05] text-ivory sm:text-5xl lg:text-6xl">
               Decode Money. Design Freedom.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ivory/85">
-              Wealth intelligence for Singapore&rsquo;s affluent
-              professionals and individuals who want to build, optimise and
-              preserve wealth — and design a life on their own terms.
+              Understand where you stand financially, discover your freedom
+              number and make smarter decisions about the wealth
+              you&rsquo;ve built.
             </p>
-            <div className="mt-8">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <TrackedCtaLink
                 href={CALCULATOR_HREF}
                 ctaId="hero_freedom_score"
@@ -40,10 +44,15 @@ export default function Hero() {
               >
                 Discover Your Freedom Score
               </TrackedCtaLink>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-ivory/70">
-                Understand your financial position and how close you are to
-                financial independence.
-              </p>
+              <TrackedCtaLink
+                href="/articles"
+                ctaId="hero_wealth_insights"
+                ctaLabel="Explore Wealth Insights"
+                location="hero"
+                className="inline-flex items-center rounded-full border border-ivory/60 px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-ivory/10"
+              >
+                Explore Wealth Insights
+              </TrackedCtaLink>
             </div>
             <p className="mt-12 text-xs font-bold uppercase tracking-[0.15em] text-ivory/60">
               {PILLARS.map((pillar) => pillar.title).join("  ·  ")}

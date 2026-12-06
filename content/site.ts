@@ -30,14 +30,14 @@ export const PILLARS: Pillar[] = [
     slug: "wealth-foundations",
     number: "01",
     title: "Wealth Foundations",
-    description: "Build a strong financial foundation.",
+    description: "Build a strong foundation for lasting financial wellbeing.",
     href: "/wealth-foundations",
   },
   {
     slug: "wealth-building",
     number: "02",
     title: "Wealth Building",
-    description: "Grow and compound your wealth.",
+    description: "Grow and compound your wealth over time.",
     href: "/wealth-building",
   },
   {
@@ -45,7 +45,7 @@ export const PILLARS: Pillar[] = [
     number: "03",
     title: "FIRE & Freedom",
     description:
-      "Know your number. Design your financial independence.",
+      "Know your number and design your financial independence.",
     href: "/fire-and-freedom",
   },
   {
@@ -72,21 +72,25 @@ export const PILLARS: Pillar[] = [
 ];
 
 /**
- * Main navigation (homepage redesign brief v1.0 §9) — five links only,
- * each to an existing route. "Our Approach" maps to /about, the page
- * explaining what MyMoneyDecoder is and how it works (including the
- * "Our Editorial Approach" section). The six pillars and every
- * calculator stay out of the main nav. The logo is the home link.
+ * Main navigation (MyMoneyDecoder 2.0 §2) — the five experiences,
+ * each to an existing route, verified 2026-12-06: Discover Your
+ * Freedom → the Freedom Score calculator; Explore Wealth Insights →
+ * the articles index; Optimise Your Wealth → the tools index;
+ * Design Your Freedom → the FIRE & Freedom pillar hub; About
+ * MyMoneyDecoder → /about. No dropdowns: the five flat links keep
+ * the nav (and the mobile menu) clean. The six pillars and every
+ * calculator stay out of the main nav as separate links; the logo
+ * is the home link.
  */
 export const NAV_LINKS = [
-  { label: "Freedom Score", href: "/tools/freedom-calculator" },
-  { label: "Calculators", href: "/tools" },
-  { label: "Wealth Insights", href: "/articles" },
-  { label: "Our Approach", href: "/about" },
-  { label: "About Yumi", href: "/my-story" },
+  { label: "Discover Your Freedom", href: "/tools/freedom-calculator" },
+  { label: "Explore Wealth Insights", href: "/articles" },
+  { label: "Optimise Your Wealth", href: "/tools" },
+  { label: "Design Your Freedom", href: "/fire-and-freedom" },
+  { label: "About MyMoneyDecoder", href: "/about" },
 ] as const;
 
-/** Distinct navigation CTA (brief v1.0 §9). */
+/** Distinct navigation CTA (MyMoneyDecoder 2.0 §2). */
 export const NAV_CTA = {
   label: "Calculate My Freedom Score",
   href: "/tools/freedom-calculator",

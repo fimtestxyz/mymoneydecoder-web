@@ -17,8 +17,11 @@ export const metadata = pageMetadata({
 });
 
 /**
- * Homepage — brief v1.0 §4 order, Phase 1, as amended by the user's
- * 2026-12-06 decision: Hero / Freedom Score (with the interactive
+ * Homepage — brief v1.0 §4 order, Phase 1, then MyMoneyDecoder 2.0
+ * Phase 1 (2026-12-06): 2.0 pillar wording, five-experience nav,
+ * hero supporting copy + secondary CTA (hero H1 unchanged per user
+ * decision). Section order, as amended by the user's 2026-12-06
+ * decision: Hero / Freedom Score (with the interactive
  * Freedom Number Explorer at the TOP of the Freedom Score section)
  * / The Six Pillars / Tools & Calculators / Featured Wealth
  * Intelligence / Founder / Newsletter / Footer (the footer is
