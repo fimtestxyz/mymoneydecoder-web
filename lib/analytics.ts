@@ -817,6 +817,97 @@ export function trackCtaClick(params: {
 }
 
 /* ------------------------------------------------------------------ */
+/* Website Enhancement §6.4 events                                     */
+/*                                                                     */
+/* The eight canonical events from the Enhancement spec §6.4 table.    */
+/* Privacy: the three Basic Freedom Check lifecycle events carry ZERO  */
+/* parameters — the check's figures never leave the page (see          */
+/* components/BasicFreedomCheck.tsx). The click events carry only      */
+/* slugs / titles / locations — no financial inputs, no PII, ever.     */
+/* These are NEW GA4 event names; one GTM event tag per name is a      */
+/* human GTM/GA4-Admin step (see docs/analytics.md §3.3).              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * homepage_view — the homepage mounted (once per mount). The funnel
+ * denominator for the homepage → Basic Freedom Check start rate.
+ * Distinct from the GTM Google tag's initial-load `page_view` and
+ * from the code-side soft-nav `page_view` — this is a separate code
+ * event, so it does not double-count with Enhanced Measurement's
+ * page_view.
+ */
+export function trackHomepageView(): void {
+  trackEvent("homepage_view");
+}
+
+/**
+ * Basic Freedom Check lifecycle — zero parameters, always. Start is
+ * the first Recalculate / Calculate click (the calculation action);
+ * complete is a calculation that passed validation; result view is
+ * the results rendering. No figure, no identifier, no PII is ever
+ * attached — the check's inputs stay in the page's React state.
+ */
+export function trackFreedomCheckStart(): void {
+  trackEvent("freedom_check_start");
+}
+
+export function trackFreedomCheckComplete(): void {
+  trackEvent("freedom_check_complete");
+}
+
+export function trackFreedomCheckResultView(): void {
+  trackEvent("freedom_check_result_view");
+}
+
+/**
+ * full_freedom_score_click — a click on a link to the full Freedom
+ * Score calculator. `location` is where the click happened
+ * ("basic-freedom-check-results" | "tools-page" | "homepage-tools" |
+ * "pillar-next-steps" | "calculator-next-steps" | "article-cta").
+ * No financial inputs, no PII.
+ */
+export function trackFullFreedomScoreClick(params: {
+  location: string;
+}): void {
+  trackEvent("full_freedom_score_click", params);
+}
+
+/**
+ * wealth_tool_click — a click on a tool card. `tool` is the tool's
+ * path segment from its href (e.g. "freedom-calculator",
+ * "net-worth", "fire", "passive-income", "freedom-blueprint").
+ */
+export function trackWealthToolClick(params: {
+  tool: string;
+  location: string;
+}): void {
+  trackEvent("wealth_tool_click", params);
+}
+
+/**
+ * pillar_click — a click on a pillar card. `pillar` is the pillar
+ * slug (e.g. "fire-and-freedom").
+ */
+export function trackPillarClick(params: {
+  pillar: string;
+  location: string;
+}): void {
+  trackEvent("pillar_click", params);
+}
+
+/**
+ * article_click — a click on an article card. `article_title` is
+ * optional; the slug is the stable identifier.
+ */
+export function trackArticleClick(params: {
+  article_slug: string;
+  location: string;
+  article_title?: string;
+}): void {
+  trackEvent("article_click", params);
+}
+
+/* ------------------------------------------------------------------ */
 /* Newsletter (G8)                                                     */
 /* ------------------------------------------------------------------ */
 

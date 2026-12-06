@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero";
+import HomepageViewTracker from "@/components/HomepageViewTracker";
 import BasicFreedomCheck from "@/components/BasicFreedomCheck";
 import Pillars from "@/components/Pillars";
 import Tools from "@/components/Tools";
@@ -48,6 +49,7 @@ export const metadata = pageMetadata({
 export default function HomePage() {
   return (
     <>
+      <HomepageViewTracker />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

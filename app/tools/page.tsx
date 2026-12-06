@@ -1,5 +1,8 @@
 import Link from "next/link";
 import Disclaimer from "@/components/Disclaimer";
+import TrackedLink, {
+  type TrackedClickEvent,
+} from "@/components/TrackedLink";
 import { PILLARS, TOOLS } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 
@@ -33,6 +36,22 @@ export default function ToolsPage() {
         {TOOLS.map((tool) => {
           const pillar =
             PILLARS.find((p) => p.slug === tool.pillar)?.title ?? "";
+          // Every tool card click fires wealth_tool_click; the
+          // Freedom Calculator card also fires
+          // full_freedom_score_click (§6.4).
+          const events: TrackedClickEvent[] = [
+            {
+              event: "wealth_tool_click",
+              tool: tool.href.replace("/tools/", ""),
+              location: "tools-page",
+            },
+          ];
+          if (tool.href === "/tools/freedom-calculator") {
+            events.push({
+              event: "full_freedom_score_click",
+              location: "tools-page",
+            });
+          }
           return (
             <article
               key={tool.href}
@@ -42,20 +61,25 @@ export default function ToolsPage() {
                 Live · {pillar}
               </p>
               <h2 className="mt-3 font-display text-xl font-bold text-navy">
-                <Link href={tool.href} className="hover:text-emerald">
+                <TrackedLink
+                  href={tool.href}
+                  events={events}
+                  className="hover:text-emerald"
+                >
                   {tool.title}
-                </Link>
+                </TrackedLink>
               </h2>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-slate">
                 {tool.description}
               </p>
-              <Link
+              <TrackedLink
                 href={tool.href}
+                events={events}
                 className="mt-4 text-sm font-semibold text-emerald hover:text-navy"
-                aria-label={`Open ${tool.title}`}
+                ariaLabel={`Open ${tool.title}`}
               >
                 Open →
-              </Link>
+              </TrackedLink>
             </article>
           );
         })}

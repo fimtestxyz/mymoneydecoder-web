@@ -1,12 +1,16 @@
 # GA4 + GTM Analytics — event catalogue, GTM setup, and verification
 
-> **Status (2026-12-04, Phase 3).** The code side is done and headlessly
-> verified on the production build (branch `analytics-ga4-implementation`,
-> commit `54f2c2a`; see §11 for the evidence). **The GTM side is not done:**
-> the served container has a Google tag for `G-ST8N6D4NQ6` but **zero GA4
-> Event tags** for the custom events below, so today none of them reaches
-> GA4. §3 lists exactly what must be created in tagmanager.google.com, and
-> §11 gives the 10-minute checklist to confirm it in DebugView. Do not
+> **Status (2026-12-06, Website Enhancement §6.4–6.5).** The code side
+> is done and headlessly verified on the production build (branch
+> `analytics-ga4-implementation`, commit `54f2c2a`; see §11 for the
+> evidence), plus the eight §6.4 events added in §1.8 (branch
+> `enhancement-phase2-analytics-events` — Vercel preview is the
+> verification; the new helpers' tests were written but never
+> executed). **The GTM side is not done:** the served container has a
+> Google tag for `G-ST8N6D4NQ6` but **zero GA4 Event tags** for the
+> custom events below, so today none of them reaches GA4. §3 lists
+> exactly what must be created in tagmanager.google.com, and §11
+> gives the 10-minute checklist to confirm it in DebugView. Do not
 > treat anything in this doc as "verified in GA4" until that checklist
 > has been run in a real browser.
 >
@@ -158,7 +162,7 @@ deploy onward; the replacement buckets above are the continuity mapping.
 | `cta_click` | Any tracked CTA: hero CTAs, article CTAs, Freedom results CTA | `cta_id`, `cta_label`, `destination`, `location` |
 | `freedom_calculator_click` | In-article "Calculate Your Freedom Score" CTA (dual-fires `cta_click` with `cta_id: freedom-calculator-article`) | `article_slug`, `article_title`, `cta_placement: "article-cta"` |
 | `freedom_blueprint_click` | In-article "Explore the Freedom Blueprint" CTA (dual-fires `cta_click` with `cta_id: freedom-blueprint-article`) | `article_slug`, `article_title`, `cta_placement: "article-cta"` |
-| `newsletter_signup` | Newsletter signup succeeds (dual-fires `sign_up`) | `source` (`homepage` \| `footer`; the `article` / `my-story` / `contact` source values have no mount — only homepage + footer forms exist), `already_subscribed` (bool) |
+| `newsletter_signup` | Newsletter signup succeeds (dual-fires `sign_up`) | `source` (`homepage` \| `article` \| `my-story` \| `contact` \| `footer` \| `blueprint` — the `article` mount arrived with the PR B article template, the `blueprint` mount with the §6.2 notify-me box; note `source: "blueprint"` is not yet in the `/api/newsletter` allowlist, so those signups succeed but land without a `signup_source` field), `already_subscribed` (bool) |
 
 `cta_id` values in use: `hero-freedom-calculator`,
 `hero-explore-insights`, `freedom-calculator-article`,
@@ -172,6 +176,15 @@ note the destination is the calculator page, not the Blueprint page;
 the button navigates via `router.push("/tools/freedom-blueprint")`).
 
 ### 1.7 Homepage Freedom Score section events
+
+> **Dead since Enhancement Phase 1 (PR #11, 2026-12-06).** The
+> homepage Freedom Score section left the homepage — the Basic
+> Freedom Check replaced it — and it is not rendered on
+> `/tools/freedom-calculator` either (that page mounts the wizard).
+> These events therefore almost certainly never fire any more. The
+> helpers are kept deliberately (the section component and its tests
+> are retained for possible reuse), but do not build reports on
+> these names and do not count them in any funnel.
 
 The homepage Freedom Score section (2026-12-05) shows an
 ILLUSTRATIVE example (72/100) and computes no personal score, so
@@ -200,6 +213,49 @@ are tracked by the calculator itself
 `paid_product_clicked` is **gone**. It misnamed the free Blueprint CTA as
 a paid-product click; it is replaced by `calculator_report_preview` and
 must not be re-added while there is no paid product.
+
+### 1.8 Website Enhancement §6.4 events (2026-12-06)
+
+The eight canonical events from the Enhancement spec §6.4 table. All
+eight are live in code; like every other custom event they still need
+a GTM event tag each (§3.3) before they reach GA4. Privacy: the three
+Basic Freedom Check lifecycle events carry **zero parameters** — the
+check's figures never leave the page. The click events carry only
+slugs / titles / locations — no financial inputs, no PII, ever.
+
+| Event | Trigger | Parameters | Where it fires |
+|---|---|---|---|
+| `homepage_view` | Homepage mount, once per mount. The funnel denominator for the homepage → Basic Freedom Check start rate. Distinct from the GTM Google tag's initial-load `page_view` and the code-side soft-nav `page_view` — a separate code event, so it does not double-count with Enhanced Measurement's `page_view`. | — | `components/HomepageViewTracker.tsx` (rendered by `app/(marketing)/page.tsx`) |
+| `freedom_check_start` | First Calculate / Recalculate click on the Basic Freedom Check (the calculation action), once per page load — a failed validation still counts as a start | — | `components/BasicFreedomCheck.tsx` (`handleSubmit`, ref-guarded) |
+| `freedom_check_complete` | A Basic Freedom Check calculation that passed validation, once per successful run | — | `components/BasicFreedomCheck.tsx` (`handleSubmit`, after validation passes) |
+| `freedom_check_result_view` | The Basic Freedom Check results render, once per successful calculation | — | `components/BasicFreedomCheck.tsx` (effect on the calculation snapshot) |
+| `full_freedom_score_click` | A click on a link to the full Freedom Score calculator | `location` (`basic-freedom-check-results` \| `tools-page` \| `homepage-tools` \| `pillar-next-steps` \| `calculator-next-steps` \| `article-cta`) | Basic Freedom Check results CTA; Freedom Calculator card on `/tools` and the homepage Tools section; `components/calculator/NextSteps.tsx` (pillar hubs + FIRE / Passive Income pages); article CTAs (dual-fired alongside `freedom_calculator_click` — see §1.5) |
+| `wealth_tool_click` | A click on a tool card | `tool` (path segment from the tool href, e.g. `freedom-calculator`), `location` (`homepage-tools` \| `tools-page`) | `components/Tools.tsx`, `app/tools/page.tsx` (via `components/TrackedLink.tsx`) |
+| `pillar_click` | A click on a pillar card | `pillar` (pillar slug, e.g. `fire-and-freedom`), `location` (`homepage-pillars` \| `pillar-hub-related-pillars`) | `components/Pillars.tsx`, `components/PillarHub.tsx` (via `components/TrackedLink.tsx`) |
+| `article_click` | A click on an article card (image or title link — one event per click) | `article_slug`, `location: "article-card"`, `article_title` (optional) | `components/ArticleCard.tsx` (via `components/TrackedLink.tsx`) — so every surface that renders a card is covered: homepage Featured Insights, pillar hubs, Related Reading |
+
+Notes:
+
+- `homepage_view` is **not** a replacement for `page_view`: the
+  initial-load `page_view` still comes from the GTM Google tag and
+  soft-nav `page_view`s still come from `AnalyticsTrackers`. It is an
+  additional event so the homepage → check funnel has a clean
+  denominator that is not navigation-scoped.
+- The Basic Freedom Check's previous posture was "no analytics events
+  are fired from this component" (PR #11). That changed with this
+  section: the three lifecycle events are parameter-less by design,
+  and the component's header comment now says so. The figures are
+  still never sent, saved, or used for analytics — the events prove
+  only that a calculation happened, never what it contained.
+- `article_click` measures the click that leads to an article;
+  `article_view` (§1.2) measures the article page itself. Both are
+  needed: the click is the funnel step from a card, the view is the
+  landing. `article_view` by `article_slug` remains the cleaner
+  metric for article ranking (see §6).
+- `TrackedLink` (`components/TrackedLink.tsx`) is the shared client
+  leaf that fires the card-click events: server components cannot
+  attach `onClick` handlers, so the tracking lives there instead of
+  turning whole pages client-side.
 
 ## 2. Old → new event-name mapping (historical data stays interpretable)
 
@@ -261,7 +317,14 @@ Do these in tagmanager.google.com, container `GTM-MFWKD462`:
    dataLayer variables. **Do not create two tags for one dataLayer
    event** — that is the most common double-counting cause. Note
    `blueprint_*` events need their own tags; no existing trigger
-   catches them.
+   catches them. The eight §6.4 events (§1.8) need tags too:
+   `homepage_view`, `freedom_check_start`, `freedom_check_complete`,
+   `freedom_check_result_view`, `full_freedom_score_click`,
+   `wealth_tool_click`, `pillar_click`, `article_click`.
+   `homepage_view` is a distinct event name from EM's `page_view`, so
+   tagging it does **not** double-count with Enhanced Measurement —
+   the EM conflict in step 2 is about `page_view` itself, not about
+   `homepage_view`.
 2. **Resolve the Enhanced Measurement conflicts before tagging the
    code events — one mechanism per event, not both.** The container
    currently has EM on for exactly the events the code also pushes:
@@ -313,7 +376,8 @@ parameter will not be available in reports:
 `lifestyle`, `calculator_id`, `source`, `already_subscribed`,
 `method`, `freedom_date_label`, `internal_traffic`,
 `transaction_id`, `item_id`, `item_name` (last three dormant — register
-when the paid product exists, not before).
+when the paid product exists, not before), `tool`, `pillar` (the two
+new §6.4 click dimensions).
 
 Custom **metrics** (event scope): `freedom_score`, `score_total`.
 (`value` is a standard ecommerce param — no custom metric needed.)
@@ -331,6 +395,8 @@ toggle "Mark as key event"):
 |---|---|---|
 | `calculator_complete` | The core conversion: a calculator run finished with a valid result (all three calculators share this name; break down by `calculator_type`) | Live in code; needs GTM event tag first (§3.3) |
 | `sign_up` | Newsletter signup (GA4 recommended event; dual-fired with `newsletter_signup`) | Live in code; needs GTM event tag first |
+| `freedom_check_complete` | The Basic Freedom Check finished with a valid result — the homepage funnel's core conversion (§6.4) | Live in code; needs GTM event tag first (§3.3) |
+| `full_freedom_score_click` | A click through to the full Freedom Score — the result → full-score rate (§6.5) | Live in code; needs GTM event tag first (§3.3) |
 | `begin_checkout` | First step of paid-report checkout | **Dormant** — no checkout exists. Mark it only when the product ships. |
 | `purchase` | Completed paid-report purchase | **Dormant** — same. Do not mark a dormant event as key; it will sit at zero and confuse reporting. |
 
@@ -379,6 +445,28 @@ Legacy-name funnel (for continuity with pre–Phase 2 data): replace
 steps 2–3 with `freedom_calculator_start` → `freedom_calculator_complete`
 (Freedom only). Do not mix legacy and canonical names in one funnel.
 
+**Basic Freedom Check funnel (Website Enhancement §6.4–6.5).** The
+homepage no longer runs a calculator, so the funnel that starts on
+the homepage is the check's own lifecycle, not the calculator
+funnel above. Explore → Funnel exploration, closed funnel, session
+scope:
+
+1. `homepage_view` — Homepage viewed (the denominator).
+2. `freedom_check_start` — Basic Freedom Check started (first
+   Calculate / Recalculate click).
+3. `freedom_check_complete` — Check completed with a valid result.
+   Start → Complete is the check's completion rate.
+4. `freedom_check_result_view` — Results rendered.
+5. `full_freedom_score_click` — Clicked through to the full Freedom
+   Score. Result view → click is the result → full-score click rate
+   (§6.5).
+
+Break down step 5 by `location` to see which surface drives the
+click-through (Basic Freedom Check results, Tools page, homepage
+Tools, pillar / calculator next-steps, article CTAs). The funnel is
+deliberately parameter-less at steps 2–4 — no figure ever leaves the
+page (§1.8) — so there is no amount/age breakdown for it, by design.
+
 ## 6. Dashboard spec (GA4 Reports Library / Explore — configuration checklist)
 
 State plainly: **these cannot be created from here.** They need someone
@@ -391,14 +479,21 @@ are empty.
 - **Acquisition** — Traffic acquisition: `Session source / medium`,
   `Session campaign`, `Session default channel group`; metrics Users,
   Sessions, Engaged sessions. Purpose: which channels bring readers;
-  ties to the UTM guidance in §10.
+  ties to the UTM guidance in §10. **§6.5 metrics:** total users
+  (Users), organic users (Users filtered to Session default channel
+  group = Organic Search), engaged sessions (Engaged sessions).
 - **Engagement** — Pages and screens: `Page path and screen class`,
   Views, Users, Average engagement time; filter `Page path` to
   `/articles/*` for article ranking. `article_view` (dimension
   `article_slug`) is the cleaner article metric — it fires once per
   article load, unlike `page_view` which is navigation-scoped. Add an
   Explore report on `article_engaged` + `article_scroll_90` + `scroll`
-  for depth: which articles are actually read to 90%.
+  for depth: which articles are actually read to 90%. **§6.5
+  metrics:** article engagement (the `article_engaged` / scroll-depth
+  Explore report above); top 3 articles by page views (`article_view`
+  by `article_slug`, rolling 30 days — the same ranking that feeds
+  the §3.6 dynamic Top 3 when it is built; do not use `page_view`
+  for the ranking, it is navigation-scoped).
 - **Calculator** — Explore report: events `calculator_view`,
   `calculator_start`, `calculator_step_complete`, `calculator_complete`,
   `calculator_result_view`, `calculator_report_preview`; breakdown
@@ -406,7 +501,12 @@ are empty.
   view broken down by `calculator_amount_range` and `*_age_decade` to
   see the distribution of results (coarse buckets only — §1.4). Add
   `step` + `step_direction` to see where Freedom/FIRE runs stall or
-  go back.
+  go back. **§6.5 conversion metrics (build the same funnel from
+  §5, Basic Freedom Check funnel):** homepage → calculator start
+  rate = `freedom_check_start` ÷ `homepage_view`; completion rate =
+  `freedom_check_complete` ÷ `freedom_check_start`; result → full-score
+  click rate = `full_freedom_score_click` ÷
+  `freedom_check_result_view` (break down by `location`).
 - **Monetisation** — Events `calculator_report_preview`,
   `begin_checkout`, `purchase`; metrics Event count, Total revenue
   (from `purchase` `value`/`currency`). **Dormant until paid reports
@@ -415,7 +515,12 @@ are empty.
 - **Newsletter** — Events `sign_up` / `newsletter_signup`; breakdown
   `source`, `already_subscribed`; metric Event count. Compare against
   the session source/medium of the signup session for campaign
-  attribution (§10).
+  attribution (§10). **§6.5 metric:** newsletter conversion =
+  `sign_up` ÷ Users (or ÷ Sessions — pick one and keep it; the
+  doc's §6.5 definition is the conversion rate, not the count).
+  Break down by `source` to see which mount converts
+  (`homepage` / `article` / `my-story` / `contact` / `footer` /
+  `blueprint`).
 - **Search Console** (separate admin step): Admin → Product links →
   link the Search Console property for mymoneydecoder.com, then
   Reports → Library → publish the "Search Console" collection
@@ -622,6 +727,10 @@ in §1 except the dormant rows; soft-nav `page_view`; consent mode v2 +
 banner + persistence; `?internal=1` device flag; bucketed calculator
 amounts/ages; dual-fired legacy names; `file_download` on calculator
 exports; outbound `click`; `form_submit` on comment + contact forms.
+The eight §6.4 events (§1.8) are live in code too, but were **not**
+headlessly verified — their helpers have tests that were written but
+never executed, and the Vercel preview build is the verification to
+watch (see the §6.4 PR body).
 
 **Dormant (defined in code, never fires):** `report_preview`,
 `begin_checkout`, `purchase`, `report_download` — no checkout, no paid
@@ -639,7 +748,8 @@ until the product ships.
   page-view history tracking and EM scroll/click/download/form are ON
   and will double-count the code events if both are tagged.
 - Register every custom dimension/metric (§3.4).
-- Mark key events (§4) — `calculator_complete`, `sign_up` now;
+- Mark key events (§4) — `calculator_complete`, `sign_up`,
+  `freedom_check_complete`, `full_freedom_score_click` now;
   `begin_checkout` / `purchase` only when the product ships.
 - Build the funnel (§5) and dashboard reports (§6) in GA4 Explore /
   Library.

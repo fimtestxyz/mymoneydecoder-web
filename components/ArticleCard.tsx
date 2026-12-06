@@ -1,5 +1,7 @@
-import Link from "next/link";
 import ArticleHeroImage from "./ArticleHeroImage";
+import TrackedLink, {
+  type TrackedClickEvent,
+} from "@/components/TrackedLink";
 import type { ArticleMeta } from "@/lib/mdx";
 
 function formatDate(isoDate: string): string {
@@ -12,22 +14,37 @@ function formatDate(isoDate: string): string {
 }
 
 export default function ArticleCard({ article }: { article: ArticleMeta }) {
+  // Both card links (image and title) fire article_click (§6.4) —
+  // one event per click, with the article slug as the identifier.
+  const events: TrackedClickEvent[] = [
+    {
+      event: "article_click",
+      article_slug: article.slug,
+      article_title: article.title,
+      location: "article-card",
+    },
+  ];
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-xl border border-sage bg-white shadow-sm transition-shadow hover:shadow-md">
-      <Link href={`/articles/${article.slug}`} aria-label={article.title}>
+      <TrackedLink
+        href={`/articles/${article.slug}`}
+        events={events}
+        ariaLabel={article.title}
+      >
         <ArticleHeroImage article={article} />
-      </Link>
+      </TrackedLink>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-xs font-bold uppercase tracking-widest text-emerald">
           {article.pillar.replaceAll("-", " ")}
         </p>
         <h3 className="mt-2 font-display text-lg font-bold leading-snug text-navy">
-          <Link
+          <TrackedLink
             href={`/articles/${article.slug}`}
+            events={events}
             className="hover:text-emerald"
           >
             {article.title}
-          </Link>
+          </TrackedLink>
         </h3>
         <p className="mt-2 flex-1 text-sm leading-relaxed text-slate">
           {article.description}

@@ -36,6 +36,7 @@ export default function NetWorthPage() {
         <NetWorthCalculator />
       </div>
       <NextSteps
+        location="calculator-next-steps"
         links={[
           {
             href: "/tools/passive-income",

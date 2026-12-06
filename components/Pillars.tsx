@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { PILLARS, type PillarSlug } from "@/content/site";
 import Reveal from "@/components/Reveal";
+import TrackedLink from "@/components/TrackedLink";
 import {
   FlagIcon,
   HeartIcon,
@@ -50,9 +50,16 @@ export default function Pillars() {
               const isFire = pillar.slug === "fire-and-freedom";
               return (
                 <article key={pillar.slug} className="h-full">
-                  <Link
+                  <TrackedLink
                     href={pillar.href}
-                    aria-label={`Explore ${pillar.title}`}
+                    events={[
+                      {
+                        event: "pillar_click",
+                        pillar: pillar.slug,
+                        location: "homepage-pillars",
+                      },
+                    ]}
+                    ariaLabel={`Explore ${pillar.title}`}
                     className={`group flex h-full flex-col rounded-xl border p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${
                       isFire
                         ? "border-emerald bg-emerald/5 hover:border-emerald"
@@ -74,7 +81,7 @@ export default function Pillars() {
                     <span className="mt-4 text-sm font-semibold text-emerald group-hover:text-navy">
                       Explore →
                     </span>
-                  </Link>
+                  </TrackedLink>
                 </article>
               );
             })}

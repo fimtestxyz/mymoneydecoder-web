@@ -38,6 +38,7 @@ export default function PassiveIncomeCalculatorPage() {
         <PassiveIncomeCalculator />
       </div>
       <NextSteps
+        location="calculator-next-steps"
         links={[
           {
             href: "/tools/fire",

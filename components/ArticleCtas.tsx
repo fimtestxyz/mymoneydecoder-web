@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   trackFreedomBlueprintClick,
   trackFreedomCalculatorClick,
+  trackFullFreedomScoreClick,
 } from "@/lib/analytics";
 
 /**
@@ -43,13 +44,17 @@ export default function ArticleCtas({
       <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
         <Link
           href="/tools/freedom-calculator"
-          onClick={() =>
+          onClick={() => {
             trackFreedomCalculatorClick({
               article_slug: slug,
               article_title: title,
               cta_placement: placement,
-            })
-          }
+            });
+            // §6.4: the same click also counts as a
+            // full_freedom_score_click (the generic CTA funnel keeps
+            // its existing freedom_calculator_click + cta_click).
+            trackFullFreedomScoreClick({ location: "article-cta" });
+          }}
           className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
         >
           Calculate Your Freedom Score

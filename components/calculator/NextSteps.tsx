@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import TrackedLink from "@/components/TrackedLink";
 
 export type NextStepLink = {
   href: string;
@@ -15,8 +18,20 @@ export type NextStepLink = {
  * the FAQ on a pillar hub. The Freedom Score page already has its own
  * "Next steps" section in the wizard results; this is the page-level
  * equivalent for the other calculators.
+ *
+ * Client component (§6.4): a link to the full Freedom Score
+ * calculator fires `full_freedom_score_click` with the `location`
+ * the caller passes ("pillar-next-steps" from a pillar hub,
+ * "calculator-next-steps" from a calculator page). Other links are
+ * plain Links — no event.
  */
-export default function NextSteps({ links }: { links: NextStepLink[] }) {
+export default function NextSteps({
+  links,
+  location,
+}: {
+  links: NextStepLink[];
+  location?: string;
+}) {
   return (
     <section
       aria-labelledby="next-steps-heading"
@@ -32,21 +47,40 @@ export default function NextSteps({ links }: { links: NextStepLink[] }) {
         Where to go next
       </h2>
       <ul className="mt-4 space-y-4">
-        {links.map((link) => (
-          <li key={link.href}>
-            <p className="font-display text-base font-bold text-navy">
-              <Link
-                href={link.href}
-                className="hover:text-emerald"
-              >
-                {link.title} →
-              </Link>
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-slate">
-              {link.description}
-            </p>
-          </li>
-        ))}
+        {links.map((link) =>
+          link.href === "/tools/freedom-calculator" ? (
+            <li key={link.href}>
+              <p className="font-display text-base font-bold text-navy">
+                <TrackedLink
+                  href={link.href}
+                  events={[
+                    {
+                      event: "full_freedom_score_click",
+                      location: location ?? "next-steps",
+                    },
+                  ]}
+                  className="hover:text-emerald"
+                >
+                  {link.title} →
+                </TrackedLink>
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-slate">
+                {link.description}
+              </p>
+            </li>
+          ) : (
+            <li key={link.href}>
+              <p className="font-display text-base font-bold text-navy">
+                <Link href={link.href} className="hover:text-emerald">
+                  {link.title} →
+                </Link>
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-slate">
+                {link.description}
+              </p>
+            </li>
+          ),
+        )}
       </ul>
     </section>
   );

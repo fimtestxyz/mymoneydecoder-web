@@ -2,6 +2,7 @@ import Link from "next/link";
 import ArticleCard from "@/components/ArticleCard";
 import ReadingProgress from "@/components/ReadingProgress";
 import Reveal from "@/components/Reveal";
+import TrackedLink from "@/components/TrackedLink";
 import NextSteps from "@/components/calculator/NextSteps";
 import {
   FlagIcon,
@@ -164,9 +165,16 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
         <Reveal delay={80}>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {relatedPillars.map((other) => (
-              <Link
+              <TrackedLink
                 key={other.slug}
                 href={other.href}
+                events={[
+                  {
+                    event: "pillar_click",
+                    pillar: other.slug,
+                    location: "pillar-hub-related-pillars",
+                  },
+                ]}
                 className="group rounded-2xl border border-sage bg-white p-5 transition-colors hover:border-emerald"
               >
                 <p className="font-display text-sm font-bold text-emerald">
@@ -178,7 +186,7 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
                 <p className="mt-1 text-sm leading-relaxed text-slate">
                   {other.description}
                 </p>
-              </Link>
+              </TrackedLink>
             ))}
           </div>
         </Reveal>
@@ -209,6 +217,7 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
 
       <div className="mt-6 max-w-3xl">
         <NextSteps
+          location="pillar-next-steps"
           links={[
             nextTool
               ? {
