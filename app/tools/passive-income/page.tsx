@@ -1,6 +1,10 @@
 import PassiveIncomeCalculator from "@/components/PassiveIncomeCalculator";
 import Disclaimer from "@/components/Disclaimer";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
+import NextSteps from "@/components/calculator/NextSteps";
+import PrivacyControls from "@/components/calculator/PrivacyControls";
+import RelatedReading from "@/components/calculator/RelatedReading";
+import { PASSIVE_INCOME_DRAFT_KEY } from "@/components/PassiveIncomeCalculator";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -33,6 +37,22 @@ export default function PassiveIncomeCalculatorPage() {
       <div className="mt-10">
         <PassiveIncomeCalculator />
       </div>
+      <NextSteps
+        links={[
+          {
+            href: "/tools/fire",
+            title: "Plan your path to freedom",
+            description:
+              "Estimate your Freedom Number and the timeline to reach it.",
+          },
+          {
+            href: "/tools/freedom-calculator",
+            title: "Check your Freedom Score",
+            description:
+              "See your score across five dimensions — and what is still missing.",
+          },
+        ]}
+      />
       <MethodologyBox
         title="How your passive income is worked out"
         method={[
@@ -46,6 +66,11 @@ export default function PassiveIncomeCalculatorPage() {
           "It is general education, not financial advice, and not a recommendation to buy or sell any product. Figures are estimates based on the assumptions you enter.",
         ]}
         methodologyHref={null}
+      />
+      <RelatedReading pillar="wealth-optimisation" />
+      <PrivacyControls
+        blueprintCarryforward={false}
+        draftKeys={[PASSIVE_INCOME_DRAFT_KEY]}
       />
       <Disclaimer />
     </div>

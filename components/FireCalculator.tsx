@@ -380,11 +380,12 @@ export default function FireCalculator() {
         ))}
         <li className="flex items-center gap-2">
           <span
+            aria-hidden="true"
             className={`flex h-7 w-7 items-center justify-center rounded-full ${
               step === "results" ? "bg-emerald text-ivory" : "bg-sage/60 text-navy"
             }`}
           >
-            5
+            ✓
           </span>
           <span className={step === "results" ? "text-navy" : ""}>Results</span>
         </li>
@@ -750,7 +751,7 @@ export default function FireCalculator() {
               <AnimatedNumber
                 value={results.number}
                 format="sgd"
-                easing="spring"
+                easing="ease-out"
                 duration={600}
                 startOnView={false}
                 className="animated-number"
@@ -775,7 +776,7 @@ export default function FireCalculator() {
                     Age{" "}
                     <AnimatedNumber
                       value={results.fireAge}
-                      easing="spring"
+                      easing="ease-out"
                       duration={600}
                       startOnView={false}
                       className="animated-number"
@@ -802,7 +803,7 @@ export default function FireCalculator() {
                     <AnimatedNumber
                       value={results.gap}
                       format="sgd"
-                      easing="spring"
+                      easing="ease-out"
                       duration={600}
                       startOnView={false}
                       className="animated-number"

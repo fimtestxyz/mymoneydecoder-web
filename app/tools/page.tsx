@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Tools & Calculators",
   description:
-    "Five free tools to decode your money: your Freedom Score, FIRE paths, net worth, passive income and a Freedom Blueprint. Illustrative and educational — not financial advice.",
+    "Five free tools to decode your money: your Freedom Score, FIRE planning, net worth, passive income and a Freedom Blueprint. Illustrative and educational — not financial advice.",
   path: "/tools",
 });
 

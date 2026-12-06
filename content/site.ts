@@ -131,7 +131,7 @@ export const TOOLS: Tool[] = [
   },
   {
     title: "FIRE & Freedom Planner",
-    description: "Compare six paths to financial independence.",
+    description: "Estimate your Freedom Number and the timeline to reach it.",
     href: "/tools/fire",
     pillar: "fire-and-freedom",
   },

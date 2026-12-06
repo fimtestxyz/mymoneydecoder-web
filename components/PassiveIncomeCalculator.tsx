@@ -45,7 +45,8 @@ import { calculatorAmountRange, trackEvent } from "@/lib/analytics";
 
 const CALCULATOR_TYPE = "passive-income";
 const CALCULATOR_VERSION = "1.0";
-const DRAFT_KEY = "mmd-passive-income-draft";
+export const PASSIVE_INCOME_DRAFT_KEY = "mmd-passive-income-draft";
+const DRAFT_KEY = PASSIVE_INCOME_DRAFT_KEY;
 
 const DISCLAIMER =
   "This calculator provides illustrative estimates for educational purposes only, based on the assumptions you enter. It does not constitute financial, investment, tax or legal advice.";
@@ -389,7 +390,13 @@ export default function PassiveIncomeCalculator() {
 
       {/* Results */}
       <div className="mt-10">
-        <div className="rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
+        <h2
+          id="results-heading"
+          className="font-display text-2xl font-extrabold text-navy"
+        >
+          Your illustrative results
+        </h2>
+        <div className="mt-4 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
           <p className="text-xs font-bold uppercase tracking-[0.15em] text-ivory/70">
             Your total monthly passive income
           </p>
