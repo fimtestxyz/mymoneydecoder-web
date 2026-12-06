@@ -1,0 +1,547 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import Link from "next/link";
+import MoneyInput from "@/components/MoneyInput";
+import CalculatorField from "@/components/calculator/CalculatorField";
+import CalculatorSection from "@/components/calculator/CalculatorSection";
+import MethodologyBox from "@/components/calculator/MethodologyBox";
+import ResultsBar from "@/components/calculator/ResultsBar";
+import { formatSgd, formatWithdrawalRate } from "@/lib/freedom-number";
+import {
+  BASIC_FREEDOM_CHECK_AGE_MAX,
+  BASIC_FREEDOM_CHECK_AGE_MIN,
+  BASIC_FREEDOM_CHECK_DEFAULTS,
+  BASIC_FREEDOM_CHECK_RETIREMENT_AGE,
+  calculateBasicFreedomCheck,
+  validateBasicFreedomCheckInput,
+  type BasicFreedomCheckField,
+  type BasicFreedomCheckInput,
+  type BasicFreedomCheckResult,
+} from "@/lib/basic-freedom-check";
+
+const INPUT_CLASS =
+  "w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald focus:outline-none";
+
+function describedByFor(
+  id: string,
+  hasDescription: boolean,
+  hasError: boolean,
+): string | undefined {
+  const parts = [
+    hasDescription ? `${id}-description` : null,
+    hasError ? `${id}-error` : null,
+  ].filter((part): part is string => part !== null);
+  return parts.length > 0 ? parts.join(" ") : undefined;
+}
+
+function MoneyField({
+  id,
+  label,
+  description,
+  tooltipTerm,
+  tooltip,
+  value,
+  onChange,
+  error,
+}: {
+  id: string;
+  label: string;
+  description: string;
+  tooltipTerm: string;
+  tooltip: ReactNode;
+  value: number;
+  onChange: (value: number) => void;
+  error?: string;
+}) {
+  // Same S$ prefix row as the other calculators (see Net Worth's
+  // MoneyField): the input itself gets the description id directly,
+  // because CalculatorField's cloneElement only reaches the wrapper
+  // div for a component child.
+  return (
+    <CalculatorField
+      id={id}
+      label={label}
+      description={description}
+      tooltipTerm={tooltipTerm}
+      tooltip={tooltip}
+      error={error}
+    >
+      <div className="flex items-center gap-2">
+        <span aria-hidden="true" className="text-lg font-bold text-navy">
+          S$
+        </span>
+        <MoneyInput
+          id={id}
+          value={value}
+          onChange={onChange}
+          ariaLabel={label}
+          ariaDescribedBy={describedByFor(id, true, error !== undefined)}
+          ariaInvalid={error !== undefined}
+        />
+      </div>
+    </CalculatorField>
+  );
+}
+
+function PercentField({
+  id,
+  label,
+  description,
+  tooltipTerm,
+  tooltip,
+  value,
+  onChange,
+  error,
+}: {
+  id: string;
+  label: string;
+  description: string;
+  tooltipTerm: string;
+  tooltip: ReactNode;
+  /** The rate as a fraction, e.g. 0.035 for 3.5%. */
+  value: number;
+  onChange: (value: number) => void;
+  error?: string;
+}) {
+  return (
+    <CalculatorField
+      id={id}
+      label={label}
+      description={description}
+      tooltipTerm={tooltipTerm}
+      tooltip={tooltip}
+      error={error}
+    >
+      <div className="flex items-center gap-2">
+        <MoneyInput
+          id={id}
+          value={value}
+          onChange={onChange}
+          ariaLabel={`${label}, percent`}
+          ariaDescribedBy={describedByFor(id, true, error !== undefined)}
+          ariaInvalid={error !== undefined}
+          toDisplay={(v) => v * 100}
+          fromDisplay={(v) => v / 100}
+        />
+        <span aria-hidden="true" className="text-lg font-bold text-navy">
+          %
+        </span>
+      </div>
+    </CalculatorField>
+  );
+}
+
+function interpretationFor(fiProgressRatio: number): string {
+  if (fiProgressRatio >= 1) {
+    return "Your existing assets already cover your estimated Freedom Number — what matters next is keeping the surplus going and the assumptions honest.";
+  }
+  if (fiProgressRatio >= 0.5) {
+    return "Your existing assets represent a substantial portion of your estimated Freedom Number.";
+  }
+  if (fiProgressRatio >= 0.25) {
+    return "Your existing assets represent a portion of your estimated Freedom Number.";
+  }
+  return "You have made a starting point towards your financial independence goal.";
+}
+
+/**
+ * Basic Freedom Check — the homepage's interactive first step
+ * (Website Enhancement spec §3.3).
+ *
+ * A simplified introductory calculator: four inputs and three editable
+ * assumptions estimate one indicative Freedom Number. It is NOT the
+ * Freedom Score — the five-dimension engine is untouched, and the
+ * copy here says so. Figures stay in this page's React state: they
+ * are never sent anywhere, saved, or passed to analytics, and no
+ * analytics events are fired from this component.
+ */
+export default function BasicFreedomCheck() {
+  const [age, setAge] = useState(0);
+  const [monthlySavingsSurplus, setMonthlySavingsSurplus] = useState(0);
+  const [investableAssets, setInvestableAssets] = useState(0);
+  const [monthlyRetirementExpenses, setMonthlyRetirementExpenses] =
+    useState(0);
+  const [withdrawalRate, setWithdrawalRate] = useState(
+    BASIC_FREEDOM_CHECK_DEFAULTS.withdrawalRate,
+  );
+  const [annualReturn, setAnnualReturn] = useState(
+    BASIC_FREEDOM_CHECK_DEFAULTS.annualReturn,
+  );
+  const [inflation, setInflation] = useState(
+    BASIC_FREEDOM_CHECK_DEFAULTS.inflation,
+  );
+  const [errors, setErrors] = useState<
+    Partial<Record<BasicFreedomCheckField, string>>
+  >({});
+  // The calculation and the inputs it was run with, together: results
+  // must always render the snapshot, never the live inputs — editing
+  // an input after calculating must not silently change the figures
+  // shown until Recalculate is pressed.
+  const [calculation, setCalculation] = useState<{
+    input: BasicFreedomCheckInput;
+    result: BasicFreedomCheckResult;
+  } | null>(null);
+  const result = calculation?.result ?? null;
+  const snapshot = calculation?.input ?? null;
+  const [calculated, setCalculated] = useState(false);
+  const [stale, setStale] = useState(false);
+
+  function markStale() {
+    if (calculation !== null) setStale(true);
+  }
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const input: BasicFreedomCheckInput = {
+      age,
+      monthlySavingsSurplus,
+      investableAssets,
+      monthlyRetirementExpenses,
+      withdrawalRate,
+      annualReturn,
+      inflation,
+    };
+    const validationErrors = validateBasicFreedomCheckInput(input);
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) {
+      setCalculation(null);
+      return;
+    }
+    setCalculation({ input, result: calculateBasicFreedomCheck(input) });
+    setCalculated(true);
+    setStale(false);
+  }
+
+  return (
+    <section
+      id="basic-freedom-check"
+      aria-labelledby="basic-freedom-check-heading"
+      className="scroll-mt-24 bg-ivory"
+    >
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-3xl">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
+            Basic Freedom Check
+          </p>
+          <h2
+            id="basic-freedom-check-heading"
+            className="mt-3 font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
+          >
+            How Close Are You to Financial Freedom?
+          </h2>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate">
+            Start with four simple inputs to estimate your financial freedom
+            number and understand where you stand today.
+          </p>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate">
+            This is a simplified first look — not your Freedom Score. It
+            estimates one indicative number from four inputs and three
+            assumptions; the full Freedom Score assesses your position
+            across five dimensions.
+          </p>
+
+          <form onSubmit={handleSubmit} noValidate>
+            <CalculatorSection
+              eyebrow="Your inputs"
+              title="Four figures"
+              description="All four are required. Your figures stay on this page — they are never sent anywhere, saved, or used for analytics."
+            >
+              <div className="grid gap-6 sm:grid-cols-2">
+                <CalculatorField
+                  id="bfc-age"
+                  label="Current age"
+                  description="Your age today."
+                  tooltipTerm="Current age"
+                  tooltip="Your age today. The projection runs from now until age 65."
+                  error={errors.age}
+                >
+                  <input
+                    id="bfc-age"
+                    type="number"
+                    inputMode="numeric"
+                    min={BASIC_FREEDOM_CHECK_AGE_MIN}
+                    max={BASIC_FREEDOM_CHECK_AGE_MAX}
+                    value={age === 0 ? "" : age}
+                    onChange={(event) => {
+                      setAge(
+                        Number.parseInt(event.target.value, 10) || 0,
+                      );
+                      markStale();
+                    }}
+                    aria-label="Current age"
+                    aria-describedby={describedByFor(
+                      "bfc-age",
+                      true,
+                      errors.age !== undefined,
+                    )}
+                    aria-invalid={errors.age !== undefined}
+                    placeholder="e.g. 40"
+                    className={INPUT_CLASS}
+                  />
+                </CalculatorField>
+                <MoneyField
+                  id="bfc-surplus"
+                  label="Monthly savings surplus"
+                  description="What is left each month after your spending — not your salary or your total monthly income."
+                  tooltipTerm="Monthly savings surplus"
+                  tooltip="Your monthly income less your monthly spending — what you could invest. This is not your salary or your total monthly income."
+                  value={monthlySavingsSurplus}
+                  onChange={(value) => {
+                    setMonthlySavingsSurplus(value);
+                    markStale();
+                  }}
+                  error={errors.monthlySavingsSurplus}
+                />
+                <MoneyField
+                  id="bfc-assets"
+                  label="Existing investable assets"
+                  description="Investments and other assets set aside to fund financial independence."
+                  tooltipTerm="Investable assets"
+                  tooltip="Include existing investments and other assets intended to fund financial independence. Do not include your primary residence, and do not include mortgage cash reserves unless you choose to count them."
+                  value={investableAssets}
+                  onChange={(value) => {
+                    setInvestableAssets(value);
+                    markStale();
+                  }}
+                  error={errors.investableAssets}
+                />
+                <MoneyField
+                  id="bfc-expenses"
+                  label="Desired monthly retirement expenses"
+                  description="The monthly spending you expect during financial independence."
+                  tooltipTerm="Monthly retirement expenses"
+                  tooltip="Your estimated monthly expenses once you are financially independent. This sets your indicative Freedom Number."
+                  value={monthlyRetirementExpenses}
+                  onChange={(value) => {
+                    setMonthlyRetirementExpenses(value);
+                    markStale();
+                  }}
+                  error={errors.monthlyRetirementExpenses}
+                />
+              </div>
+            </CalculatorSection>
+
+            <CalculatorSection
+              eyebrow="Assumptions"
+              title="Change the assumptions if you like"
+              description="These are illustrative assumptions, not guaranteed returns. Change any of them and the results change with it."
+            >
+              <div className="grid gap-6 sm:grid-cols-3">
+                <PercentField
+                  id="bfc-withdrawal-rate"
+                  label="Withdrawal rate"
+                  description="The share of your Freedom Number you would draw each year."
+                  tooltipTerm="Withdrawal rate"
+                  tooltip="The share of your Freedom Number you would draw each year in retirement. An assumption you choose — not a guaranteed sustainable rate. A lower rate gives a larger Freedom Number."
+                  value={withdrawalRate}
+                  onChange={(value) => {
+                    setWithdrawalRate(value);
+                    markStale();
+                  }}
+                  error={errors.withdrawalRate}
+                />
+                <PercentField
+                  id="bfc-annual-return"
+                  label="Investment return"
+                  description="The annual return your wealth is assumed to grow at."
+                  tooltipTerm="Investment return"
+                  tooltip="The annual return used to project your wealth. An assumption, not a forecast — markets do not grow in a straight line."
+                  value={annualReturn}
+                  onChange={(value) => {
+                    setAnnualReturn(value);
+                    markStale();
+                  }}
+                  error={errors.annualReturn}
+                />
+                <PercentField
+                  id="bfc-inflation"
+                  label="Inflation"
+                  description="The annual rise in prices assumed in the projection."
+                  tooltipTerm="Inflation"
+                  tooltip="The annual rise in prices. Inflation reduces what future dollars can buy, so the projection is shown both in nominal dollars and in today's dollars."
+                  value={inflation}
+                  onChange={(value) => {
+                    setInflation(value);
+                    markStale();
+                  }}
+                  error={errors.inflation}
+                />
+              </div>
+            </CalculatorSection>
+
+            <div className="mt-8">
+              <button
+                type="submit"
+                className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+              >
+                {calculated ? "Recalculate" : "Calculate my Freedom Number"}
+              </button>
+              {stale && result !== null && (
+                <p className="mt-3 text-sm font-medium text-navy" role="status">
+                  Your inputs have changed — recalculate to update your
+                  results.
+                </p>
+              )}
+            </div>
+          </form>
+
+          {result !== null && snapshot !== null && (
+            <div aria-live="polite">
+              <CalculatorSection
+                eyebrow="Your results"
+                title="Your indicative Freedom Number"
+                description="An estimate from the figures and assumptions above — for education, not a plan and not advice. Change any input or assumption and recalculate."
+              >
+                {result.freedomNumber === null ? (
+                  <p
+                    role="status"
+                    className="rounded-xl border border-sage bg-white p-6 text-base leading-relaxed text-navy"
+                  >
+                    {result.cannotCalculateReason}
+                  </p>
+                ) : (
+                  <dl className="space-y-8">
+                    <div>
+                      <dt className="font-display text-base font-bold text-navy">
+                        Your estimated Freedom Number
+                      </dt>
+                      <dd className="mt-1 font-display text-4xl font-extrabold text-navy">
+                        {formatSgd(result.freedomNumber)}
+                      </dd>
+                      <dd className="mt-2 text-sm leading-relaxed text-slate">
+                        Based on annual retirement expenses of{" "}
+                        {formatSgd(result.annualRetirementExpenses)} at a{" "}
+                        {formatWithdrawalRate(snapshot.withdrawalRate)}{" "}
+                        withdrawal rate.
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-display text-base font-bold text-navy">
+                        Your current investable assets
+                      </dt>
+                      <dd className="mt-1 font-display text-4xl font-extrabold text-navy">
+                        {formatSgd(snapshot.investableAssets)}
+                      </dd>
+                    </div>
+                    {result.fiProgressRatio !== null && (
+                      <div>
+                        <ResultsBar
+                          label="Your current FI progress"
+                          ratio={Math.min(1, result.fiProgressRatio)}
+                          caption="of your indicative Freedom Number"
+                        />
+                        {result.fiProgressRatio >= 1 && (
+                          <p className="mt-2 text-sm leading-relaxed text-slate">
+                            You have already passed your indicative Freedom
+                            Number.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </dl>
+                )}
+
+                <div className="mt-8">
+                  <p className="font-display text-base font-bold text-navy">
+                    Your projected wealth at age{" "}
+                    {BASIC_FREEDOM_CHECK_RETIREMENT_AGE}
+                  </p>
+                  <p className="mt-1 font-display text-4xl font-extrabold text-navy">
+                    {formatSgd(result.projectedWealthNominal)}
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-slate">
+                    This projection is nominal — it shows the dollar figure
+                    at age {BASIC_FREEDOM_CHECK_RETIREMENT_AGE}, not what
+                    those dollars will buy. At{" "}
+                    {formatWithdrawalRate(snapshot.inflation)} inflation, the same
+                    wealth would be worth about{" "}
+                    {formatSgd(result.projectedWealthTodayDollars)} in
+                    today&apos;s dollars. It assumes your monthly savings
+                    surplus stays the same and your wealth grows at{" "}
+                    {formatWithdrawalRate(snapshot.annualReturn)} a year, compounded
+                    monthly — an illustration, not a forecast, and not a
+                    guaranteed retirement date.
+                  </p>
+                </div>
+
+                {result.fiProgressRatio !== null && (
+                  <p className="mt-8 text-base leading-relaxed text-slate">
+                    {interpretationFor(result.fiProgressRatio)} Your savings
+                    surplus and investment horizon are important factors in
+                    your projection.
+                  </p>
+                )}
+
+                <div className="mt-8">
+                  <p className="font-display text-base font-bold text-navy">
+                    Key assumptions
+                  </p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate">
+                    <li>
+                      Withdrawal rate:{" "}
+                      {formatWithdrawalRate(snapshot.withdrawalRate)}
+                    </li>
+                    <li>
+                      Annual investment return:{" "}
+                      {formatWithdrawalRate(snapshot.annualReturn)}
+                    </li>
+                    <li>
+                      Inflation: {formatWithdrawalRate(snapshot.inflation)}
+                    </li>
+                    <li>
+                      Projection horizon: age {snapshot.age} to age{" "}
+                      {BASIC_FREEDOM_CHECK_RETIREMENT_AGE} (
+                      {result.projectionYears}{" "}
+                      {result.projectionYears === 1 ? "year" : "years"})
+                    </li>
+                  </ul>
+                </div>
+              </CalculatorSection>
+
+              <MethodologyBox
+                title="How this check is worked out"
+                method={[
+                  "Your annual retirement expenses are your desired monthly retirement expenses × 12.",
+                  "Your indicative Freedom Number is your annual retirement expenses ÷ your withdrawal rate — the wealth the check uses as your target.",
+                  "Your FI progress is your existing investable assets ÷ your Freedom Number. The bar caps at 100%; the figure itself is preserved uncapped.",
+                  "Your projected wealth compounds your existing assets and your monthly savings surplus monthly at your assumed annual return, from now until age 65. The projection is nominal; the today's-dollars figure deflates it by your inflation assumption.",
+                ]}
+                limits={[
+                  "It is a simplified introductory check, not your Freedom Score — it does not assess the five dimensions of financial freedom.",
+                  "It does not model tax, market volatility, changing income or spending, or CPF. The projected wealth is one deterministic path at your assumed return — an illustration, not a forecast.",
+                  "It is general education, not financial advice, and not a recommendation to buy or sell any product.",
+                ]}
+                methodologyHref={null}
+              />
+
+              <div className="mt-10 rounded-2xl border border-sage bg-white p-6 sm:p-8">
+                <h3 className="font-display text-2xl font-extrabold text-navy">
+                  Want a more complete picture of your financial freedom?
+                </h3>
+                <p className="mt-3 leading-relaxed text-slate">
+                  Explore your full Freedom Score to understand your wealth
+                  position across five dimensions.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <Link
+                    href="/tools/freedom-calculator"
+                    className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+                  >
+                    Explore My Full Freedom Score
+                  </Link>
+                  <Link
+                    href="/articles"
+                    className="text-base font-semibold text-emerald hover:text-navy"
+                  >
+                    Read Wealth Insights →
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
