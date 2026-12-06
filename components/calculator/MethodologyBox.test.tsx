@@ -42,4 +42,25 @@ describe("MethodologyBox", () => {
     expect(html).toContain('href="/freedom-score-methodology"');
     expect(html).toContain("Read the full methodology");
   });
+
+  it("renders another calculator's method and limits, with no link when there is no methodology page", () => {
+    const html = renderToString(
+      <MethodologyBox
+        title="How your FIRE plan is worked out"
+        method={[
+          "Your Freedom Number is your annual spending divided by your withdrawal rate.",
+        ]}
+        limits={["It does not model tax or market volatility."]}
+        methodologyHref={null}
+      />,
+    );
+    expect(html).toContain("How your FIRE plan is worked out");
+    expect(html).toContain(
+      "Your Freedom Number is your annual spending divided by your withdrawal rate.",
+    );
+    expect(html).toContain("What this calculator does not do");
+    expect(html).toContain("It does not model tax or market volatility.");
+    expect(html).not.toContain("Read the full methodology");
+    expect(html).not.toContain("/freedom-score-methodology");
+  });
 });

@@ -38,6 +38,25 @@ describe("CalculatorField", () => {
     expect(html).toContain('aria-invalid="true"');
   });
 
+  it("shows a slider's live value to the right of the label", () => {
+    const html = renderToString(
+      <CalculatorField
+        id="current-age"
+        label="Your age now"
+        description="Between 18 and 80."
+        trailing={<span className="text-2xl">35</span>}
+      >
+        <input id="current-age" type="range" />
+      </CalculatorField>,
+    );
+    expect(html).toContain("Your age now");
+    expect(html).toContain("Between 18 and 80.");
+    // The live value sits next to the label, not inside it: the label
+    // element itself holds only the field name.
+    expect(html).toContain(">35<");
+    expect(html).toContain('aria-describedby="current-age-description"');
+  });
+
   it("marks optional fields and renders cleanly without an error", () => {
     const html = renderToString(
       <CalculatorField

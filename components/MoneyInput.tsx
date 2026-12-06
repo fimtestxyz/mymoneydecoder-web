@@ -66,6 +66,16 @@ type MoneyInputProps = {
   fromDisplay?: (value: number) => number;
   /** Floor for the value; the × and typing both respect it (default 0). */
   min?: number;
+  /**
+   * Passed through to the input when a shared CalculatorField wraps this
+   * input: the id(s) of the description / error the field announces.
+   * CalculatorField's cloneElement also sets these on the wrapper, which
+   * a component child drops — so callers that need the association on
+   * the input itself pass it here explicitly.
+   */
+  ariaDescribedBy?: string;
+  /** Whether the field currently fails validation (wired by CalculatorField). */
+  ariaInvalid?: boolean;
   placeholder?: string;
   /**
    * Called after the blur formatting, for callers that need to enforce
@@ -87,6 +97,8 @@ export default function MoneyInput({
   min = 0,
   placeholder,
   onBlur,
+  ariaDescribedBy,
+  ariaInvalid,
 }: MoneyInputProps) {
   // Display text, kept in step with the DOM value (see the note above).
   // It only drives the × visibility; the input itself is uncontrolled.
@@ -168,6 +180,8 @@ export default function MoneyInput({
         onChange={handleChange}
         onBlur={handleBlur}
         aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
+        aria-invalid={ariaInvalid}
         className={`${inputClassName} pr-11`}
       />
       {text !== "" && (

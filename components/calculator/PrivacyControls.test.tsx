@@ -22,4 +22,16 @@ describe("PrivacyControls", () => {
     expect(html).toContain("Checking what is stored on this device");
     expect(html).toContain("Clear my data");
   });
+
+  it("leaves the Blueprint sentence out for calculators that never save it", () => {
+    const html = renderToString(
+      <PrivacyControls blueprintCarryforward={false} />,
+    );
+    expect(html).toContain("Your figures stay yours");
+    expect(html).toContain(
+      "The figures you enter stay in this browser tab while you use the calculator.",
+    );
+    expect(html).not.toContain("Freedom Blueprint");
+    expect(html).toContain("Clear my data");
+  });
 });

@@ -23,9 +23,25 @@ import {
  * that is stored and deletes it — "Clear my data" — alongside the
  * calculator's own Start again reset. Financial inputs are never put
  * in URLs, logs or analytics events.
+ *
+ * `blueprintCarryforward` is true for the Freedom Calculator, the only
+ * calculator that writes the Blueprint carry-forward. Other calculators
+ * pass false: their figures are never saved at all, so the Blueprint
+ * sentence is left out — while the stored-state line and Clear my data
+ * stay, because they describe what is on this device, whatever page
+ * the reader is on.
  */
 
-export default function PrivacyControls() {
+export default function PrivacyControls({
+  blueprintCarryforward = true,
+}: {
+  /**
+   * Whether this calculator can write the Blueprint carry-forward
+   * (only the Freedom Calculator does). False leaves the Blueprint
+   * sentence out of the copy.
+   */
+  blueprintCarryforward?: boolean;
+}) {
   const [stored, setStored] = useState<boolean | null>(null);
   const [cleared, setCleared] = useState(false);
 
@@ -60,10 +76,9 @@ export default function PrivacyControls() {
       <p className="mt-3 text-sm leading-relaxed text-slate sm:text-base">
         The figures you enter stay in this browser tab while you use the
         calculator. They are not sent to MyMoneyDecoder, not sent to
-        analytics, and not saved on this device. The only thing this
-        calculator ever saves is your answers for the Freedom Blueprint —
-        and only when you tap “Continue to your Blueprint” on the results
-        page.
+        analytics, and not saved on this device.
+        {blueprintCarryforward &&
+          " The only thing this calculator ever saves is your answers for the Freedom Blueprint — and only when you tap “Continue to your Blueprint” on the results page."}
       </p>
       <p className="mt-3 text-sm leading-relaxed text-slate sm:text-base">
         {stored === null

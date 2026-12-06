@@ -16,6 +16,9 @@ import Tooltip from "@/components/calculator/Tooltip";
  * description, an optional tooltip for the term, and an error message
  * when validation fails. The error is wired to the input with
  * aria-describedby and aria-invalid, so it is announced with the field.
+ * A slider field can also pass `trailing` — its live display value,
+ * shown to the right of the label (the value itself is not part of the
+ * label, so the accessible name never changes as the slider moves).
  * An empty field is never auto-zeroed by this wrapper — it only
  * presents the input; the calculator decides what an empty field means.
  * Token classes only; no new colours.
@@ -29,6 +32,7 @@ export default function CalculatorField({
   tooltip,
   error,
   optional = false,
+  trailing,
   children,
 }: {
   /** The input's id; the label points at it. */
@@ -45,6 +49,8 @@ export default function CalculatorField({
   error?: string;
   /** Whether the field may be left empty. */
   optional?: boolean;
+  /** Content shown to the right of the label, e.g. a slider's live value. */
+  trailing?: ReactNode;
   /** The input element. */
   children: ReactNode;
 }) {
@@ -62,22 +68,33 @@ export default function CalculatorField({
       })
     : children;
 
+  const labelElement = (
+    <label
+      htmlFor={id}
+      className="font-display text-base font-bold text-navy"
+    >
+      {label}
+      {optional && (
+        <span className="ml-2 rounded-full bg-sage/60 px-2 py-0.5 text-xs font-bold text-navy">
+          Optional
+        </span>
+      )}
+      {tooltipTerm !== undefined && tooltip !== undefined && (
+        <Tooltip term={tooltipTerm}>{tooltip}</Tooltip>
+      )}
+    </label>
+  );
+
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="font-display text-base font-bold text-navy"
-      >
-        {label}
-        {optional && (
-          <span className="ml-2 rounded-full bg-sage/60 px-2 py-0.5 text-xs font-bold text-navy">
-            Optional
-          </span>
-        )}
-        {tooltipTerm !== undefined && tooltip !== undefined && (
-          <Tooltip term={tooltipTerm}>{tooltip}</Tooltip>
-        )}
-      </label>
+      {trailing !== undefined ? (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          {labelElement}
+          {trailing}
+        </div>
+      ) : (
+        labelElement
+      )}
       {description !== undefined && (
         <p id={`${id}-description`} className="mt-1 text-sm text-slate">
           {description}
