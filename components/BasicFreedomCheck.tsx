@@ -121,7 +121,11 @@ function PercentField({
           ariaLabel={`${label}, percent`}
           ariaDescribedBy={describedByFor(id, true, error !== undefined)}
           ariaInvalid={error !== undefined}
-          toDisplay={(v) => v * 100}
+          // Round to two decimals: 0.035 * 100 is 3.5000000000000004
+          // in binary floating point, and the raw product would show
+          // in the input. The stored value stays the exact fraction.
+          // (Same idiom as formatWithdrawalRate in lib/freedom-number.)
+          toDisplay={(v) => Number((v * 100).toFixed(2))}
           fromDisplay={(v) => v / 100}
         />
         <span aria-hidden="true" className="text-lg font-bold text-navy">
