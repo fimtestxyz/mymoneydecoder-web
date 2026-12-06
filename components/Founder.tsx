@@ -15,14 +15,12 @@ export default function Founder() {
           >
             Built on Financial Experience. Designed for Financial Freedom.
           </h2>
+          {/* Intro is the Homepage Final Requirements §8 text, verbatim. */}
           <p className="mt-6 text-lg leading-relaxed text-ivory/85">
-            With 17+ years in banking — spanning digital acquisition,
-            wealth sales analytics and data-driven business decisions —
-            Yumi spent her career inside a bank, watching how wealth is
-            actually built — and how rarely anyone explains it plainly.
-            After becoming a mother at 43, she began designing a different
-            kind of life: one where money serves freedom, not the other way
-            around. That is why she created MyMoneyDecoder.
+            Banking professional turned entrepreneur. With over 17 years of
+            experience in banking, digital acquisition and wealth analytics,
+            I created MyMoneyDecoder to make wealth and financial
+            independence easier to understand.
           </p>
           <p className="mt-4 text-base leading-relaxed text-ivory/70">
             {FOUNDER_LINE}
@@ -31,7 +29,7 @@ export default function Founder() {
             href="/my-story"
             className="mt-8 inline-block rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
           >
-            Read My Story
+            Discover My Story
           </Link>
         </div>
       </div>
