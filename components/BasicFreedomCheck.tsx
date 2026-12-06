@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import MoneyInput from "@/components/MoneyInput";
+import BasicFreedomCheckShare from "@/components/BasicFreedomCheckShare";
 import CalculatorField from "@/components/calculator/CalculatorField";
 import CalculatorSection from "@/components/calculator/CalculatorSection";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
@@ -28,6 +29,17 @@ import {
 
 const INPUT_CLASS =
   "w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald focus:outline-none";
+
+/** Labels for the incompleteness summary: the error names the field. */
+const FIELD_LABELS: Record<BasicFreedomCheckField, string> = {
+  age: "Current age",
+  monthlySavingsSurplus: "Monthly savings surplus",
+  investableAssets: "Existing investable assets",
+  monthlyRetirementExpenses: "Desired monthly lifestyle expenses",
+  withdrawalRate: "Withdrawal rate",
+  annualReturn: "Investment return",
+  inflation: "Inflation",
+};
 
 /**
  * On-device storage for the check's inputs (Final Requirements §2:
@@ -108,7 +120,11 @@ function MoneyField({
 }: {
   id: string;
   label: string;
-  description: string;
+  /** No description line is rendered for the Basic Freedom Check
+      fields: every field already has a tooltip explaining it, so the
+      extra row under the label was redundant. The prop stays
+      optional so the helper still works if one is ever passed. */
+  description?: string;
   tooltipTerm: string;
   tooltip: ReactNode;
   value: number;
@@ -137,7 +153,11 @@ function MoneyField({
           value={value}
           onChange={onChange}
           ariaLabel={label}
-          ariaDescribedBy={describedByFor(id, true, error !== undefined)}
+          ariaDescribedBy={describedByFor(
+            id,
+            description !== undefined,
+            error !== undefined,
+          )}
           ariaInvalid={error !== undefined}
         />
       </div>
@@ -157,7 +177,8 @@ function PercentField({
 }: {
   id: string;
   label: string;
-  description: string;
+  /** No description line — see MoneyField above. */
+  description?: string;
   tooltipTerm: string;
   tooltip: ReactNode;
   /** The rate as a fraction, e.g. 0.035 for 3.5%. */
@@ -180,7 +201,11 @@ function PercentField({
           value={value}
           onChange={onChange}
           ariaLabel={`${label}, percent`}
-          ariaDescribedBy={describedByFor(id, true, error !== undefined)}
+          ariaDescribedBy={describedByFor(
+            id,
+            description !== undefined,
+            error !== undefined,
+          )}
           ariaInvalid={error !== undefined}
           // Round to two decimals: 0.035 * 100 is 3.5000000000000004
           // in binary floating point, and the raw product would show
@@ -244,6 +269,14 @@ export default function BasicFreedomCheck() {
   const [errors, setErrors] = useState<
     Partial<Record<BasicFreedomCheckField, string>>
   >({});
+  // Plain-language summary of why the Freedom Number could not be
+  // calculated, shown above the Calculate button (role="alert").
+  // Set on submit only: on invalid inputs it names each missing or
+  // invalid field; when the calculation runs but the Freedom Number
+  // is uncalculable (lifestyle expenses of S$0) it carries the
+  // engine's reason. Cleared when the visitor edits an input or a
+  // calculation succeeds.
+  const [submitError, setSubmitError] = useState<string[] | null>(null);
   // The calculation and the inputs it was run with, together: results
   // must always render the snapshot, never the live inputs — editing
   // an input after calculating must not silently change the figures
@@ -321,6 +354,7 @@ export default function BasicFreedomCheck() {
 
   function markStale() {
     if (calculation !== null) setStale(true);
+    setSubmitError(null);
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -340,13 +374,30 @@ export default function BasicFreedomCheck() {
     };
     const validationErrors = validateBasicFreedomCheckInput(input);
     setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) {
+    const errorFields = Object.keys(
+      validationErrors,
+    ) as BasicFreedomCheckField[];
+    if (errorFields.length > 0) {
+      // Name each field and why it blocks the calculation, so the
+      // visitor knows exactly what is incomplete — a bare
+      // per-field message under the input is easy to miss.
+      setSubmitError(
+        errorFields.map(
+          (field) => `${FIELD_LABELS[field]} — ${validationErrors[field]}`,
+        ),
+      );
       setCalculation(null);
       return;
     }
-    setCalculation({ input, result: calculateBasicFreedomCheck(input) });
+    const calculated = calculateBasicFreedomCheck(input);
+    setCalculation({ input, result: calculated });
     setCalculated(true);
     setStale(false);
+    setSubmitError(
+      calculated.freedomNumber === null
+        ? [calculated.cannotCalculateReason ?? "Your Freedom Number could not be calculated."]
+        : null,
+    );
     trackFreedomCheckComplete();
   }
 
@@ -384,11 +435,15 @@ export default function BasicFreedomCheck() {
               title="Four figures"
               description="All four are required. Your figures are saved only on this device while this tab is open, so they are still here if you go back a page — they are never sent anywhere or used for analytics."
             >
-              <div className="grid gap-6 sm:grid-cols-2">
+              {/* Two columns even on mobile (2×2 inputs): the
+                  four inputs are compact enough to sit side by side,
+                  so the check stays short on a phone. Desktop
+                  unchanged. No description lines under the labels —
+                  each field's tooltip already explains it. */}
+              <div className="grid grid-cols-2 gap-4 sm:gap-6">
                 <CalculatorField
                   id="bfc-age"
                   label="Current age"
-                  description="Your age today."
                   tooltipTerm="Current age"
                   tooltip="Your age today. The projection runs from now until age 65."
                   error={errors.age}
@@ -409,7 +464,7 @@ export default function BasicFreedomCheck() {
                     aria-label="Current age"
                     aria-describedby={describedByFor(
                       "bfc-age",
-                      true,
+                      false,
                       errors.age !== undefined,
                     )}
                     aria-invalid={errors.age !== undefined}
@@ -420,7 +475,6 @@ export default function BasicFreedomCheck() {
                 <MoneyField
                   id="bfc-assets"
                   label="Existing investable assets"
-                  description="Investments and other assets set aside to fund financial independence."
                   tooltipTerm="Investable assets"
                   tooltip="Include existing investments and other assets intended to fund financial independence. Do not include your primary residence, and do not include mortgage cash reserves unless you choose to count them."
                   value={investableAssets}
@@ -433,7 +487,6 @@ export default function BasicFreedomCheck() {
                 <MoneyField
                   id="bfc-surplus"
                   label="Monthly savings surplus"
-                  description="What is left each month after your spending — not your salary or your total monthly income."
                   tooltipTerm="Monthly savings surplus"
                   tooltip="Your monthly income less your monthly spending — what you could invest. This is not your salary or your total monthly income."
                   value={monthlySavingsSurplus}
@@ -446,7 +499,6 @@ export default function BasicFreedomCheck() {
                 <MoneyField
                   id="bfc-expenses"
                   label="Desired monthly lifestyle expenses"
-                  description="The monthly spending you expect during financial independence."
                   tooltipTerm="Monthly lifestyle expenses"
                   tooltip="Your estimated monthly expenses once you are financially independent. This sets your indicative Freedom Number."
                   value={monthlyRetirementExpenses}
@@ -464,11 +516,14 @@ export default function BasicFreedomCheck() {
               title="Change the assumptions if you like"
               description="These are illustrative assumptions, not guaranteed returns. Change any of them and the results change with it."
             >
-              <div className="grid gap-6 sm:grid-cols-3">
+              {/* Three across even on mobile (one row): the
+                  assumption fields are short percent inputs. Desktop
+                  unchanged. No description lines — the tooltips
+                  explain each assumption. */}
+              <div className="grid grid-cols-3 gap-3 sm:gap-6">
                 <PercentField
                   id="bfc-withdrawal-rate"
                   label="Withdrawal rate"
-                  description="The share of your Freedom Number you would draw each year."
                   tooltipTerm="Withdrawal rate"
                   tooltip="The share of your Freedom Number you would draw each year in retirement. An assumption you choose — not a guaranteed sustainable rate. A lower rate gives a larger Freedom Number."
                   value={withdrawalRate}
@@ -481,7 +536,6 @@ export default function BasicFreedomCheck() {
                 <PercentField
                   id="bfc-annual-return"
                   label="Investment return"
-                  description="The annual return your wealth is assumed to grow at."
                   tooltipTerm="Investment return"
                   tooltip="The annual return used to project your wealth. An assumption, not a forecast — markets do not grow in a straight line."
                   value={annualReturn}
@@ -494,7 +548,6 @@ export default function BasicFreedomCheck() {
                 <PercentField
                   id="bfc-inflation"
                   label="Inflation"
-                  description="The annual rise in prices assumed in the projection."
                   tooltipTerm="Inflation"
                   tooltip="The annual rise in prices. Inflation reduces what future dollars can buy, so the projection is shown both in nominal dollars and in today's dollars."
                   value={inflation}
@@ -508,6 +561,21 @@ export default function BasicFreedomCheck() {
             </CalculatorSection>
 
             <div className="mt-8">
+              {submitError !== null && (
+                <div
+                  role="alert"
+                  className="mb-6 rounded-xl border border-gold/60 bg-white p-5"
+                >
+                  <p className="font-display text-base font-bold text-navy">
+                    We can&apos;t calculate your Freedom Number yet
+                  </p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate">
+                    {submitError.map((message) => (
+                      <li key={message}>{message}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <button
                 type="submit"
                 className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
@@ -538,7 +606,78 @@ export default function BasicFreedomCheck() {
                     {result.cannotCalculateReason}
                   </p>
                 ) : (
-                  <dl className="space-y-8">
+                  <>
+                    {/* Visual summary: a progress ring for FI
+                        progress, next to the headline figures. The
+                        bar below (ResultsBar) and the metric cards
+                        are unchanged — the numbers are the same. */}
+                    {result.fiProgressRatio !== null && (
+                      <div className="mb-8 flex items-center gap-5">
+                        <svg
+                          width="120"
+                          height="120"
+                          viewBox="0 0 120 120"
+                          role="img"
+                          aria-label={`FI progress ${Math.round(
+                            Math.min(1, result.fiProgressRatio) * 100,
+                          )}% of your Freedom Number`}
+                          className="shrink-0"
+                        >
+                          <circle
+                            cx="60"
+                            cy="60"
+                            r="48"
+                            fill="none"
+                            stroke="#DCE9E1"
+                            strokeWidth="12"
+                          />
+                          <circle
+                            cx="60"
+                            cy="60"
+                            r="48"
+                            fill="none"
+                            stroke="#18865B"
+                            strokeWidth="12"
+                            strokeLinecap="round"
+                            strokeDasharray={2 * Math.PI * 48}
+                            strokeDashoffset={
+                              2 *
+                              Math.PI *
+                              48 *
+                              (1 -
+                                Math.min(1, result.fiProgressRatio))
+                            }
+                            transform="rotate(-90 60 60)"
+                          />
+                          <text
+                            x="60"
+                            y="58"
+                            textAnchor="middle"
+                            fill="#10233E"
+                            fontSize="24"
+                            fontWeight="800"
+                          >
+                            {Math.round(
+                              Math.min(1, result.fiProgressRatio) * 100,
+                            )}
+                            %
+                          </text>
+                          <text
+                            x="60"
+                            y="78"
+                            textAnchor="middle"
+                            fill="#334155"
+                            fontSize="11"
+                          >
+                            of your number
+                          </text>
+                        </svg>
+                        <p className="text-base leading-relaxed text-slate">
+                          {interpretationFor(result.fiProgressRatio)}
+                        </p>
+                      </div>
+                    )}
+                    <dl className="space-y-8">
                     <div>
                       <dt className="font-display text-base font-bold text-navy">
                         Your estimated Freedom Number
@@ -592,6 +731,7 @@ export default function BasicFreedomCheck() {
                       </div>
                     )}
                   </dl>
+                  </>
                 )}
 
                 <div className="mt-8">
@@ -696,6 +836,13 @@ export default function BasicFreedomCheck() {
                   </ul>
                 </div>
               </CalculatorSection>
+
+              {/* Share / save as a photo — only when there is a
+                  Freedom Number to share. The image is drawn in the
+                  browser with Canvas 2D and never leaves the device. */}
+              {result.freedomNumber !== null && (
+                <BasicFreedomCheckShare result={result} snapshot={snapshot} />
+              )}
 
               <MethodologyBox
                 title="How this check is worked out"

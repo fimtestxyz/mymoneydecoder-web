@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { PILLARS, TAGLINE } from "@/content/site";
+import { PILLARS } from "@/content/site";
 import TrackedCtaLink from "@/components/TrackedCtaLink";
 
 const FREEDOM_CHECK_HREF = "#basic-freedom-check";
@@ -10,9 +10,6 @@ export default function Hero() {
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20 lg:py-24">
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
           <div>
-            <p className="font-display text-sm font-bold uppercase tracking-[0.2em] text-gold">
-              {TAGLINE}
-            </p>
             {/* Brand wordmark, colour-coded like the logo: "my money" in ivory
                 (navy on light backgrounds) and "decoder" in emerald. */}
             <p
