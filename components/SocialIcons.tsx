@@ -72,9 +72,9 @@ const FILLS: Record<"youtube" | "threads" | "x" | "linkedin" | "facebook", strin
 /**
  * Flat single-colour Instagram glyph — the same simple-icons path as the
  * gradient brand icon above, filled with currentColor so it inherits the
- * link's text colour. Used for the icon-led "follow the founder" links
- * (my-story button, footer, contact page): the icon says Instagram, so
- * the link text is just the handle.
+ * link's text colour. Used for the icon-led "follow the founder" link
+ * (my-story button): the icon says Instagram, so the link text is just
+ * the handle.
  */
 export function InstagramIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -154,10 +154,8 @@ export function configuredSocials(): { key: SocialKey; label: string; url: strin
 export default function SocialIcons({
   exclude = [],
 }: {
-  /** Platform keys to hide — the footer passes ["instagram"] so it shows
-      only Yumi's personal account (@yumi.moneydecoder, a text link in
-      Footer). The publication account stays in socials.json and in the
-      JSON-LD sameAs list. */
+  /** Platform keys to hide — currently unused; the footer shows every
+      configured profile from socials.json. */
   exclude?: SocialKey[];
 }) {
   // Unique gradient id per render, so two footers on one page never clash.

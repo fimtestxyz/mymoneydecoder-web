@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FOUNDER_INSTAGRAM_URL, SITE_NAME, SITE_URL } from "@/content/site";
+import { SITE_NAME, SITE_URL } from "@/content/site";
 import { configuredSocials } from "@/components/SocialIcons";
 import type { ArticleMeta } from "./mdx";
 
@@ -237,15 +237,13 @@ export function aboutPageJsonLd() {
 }
 
 /** JSON-LD Person for the founder (used on /my-story). sameAs lists
-    the founder's personal Instagram first, then the publication's
-    configured profiles. The UOB line below is pre-existing published
-    content (founder-supplied); resume verification is still an open
-    item — see the /my-story page notes. */
+    only the publication's configured profiles — the founder's personal
+    Instagram was removed in About v3.0 PR 2. The UOB line below is
+    pre-existing published content (founder-supplied); resume
+    verification is still an open item — see the /my-story page notes.
+    This whole helper is rewritten/deleted in About v3.0 PR 3. */
 export function personJsonLd() {
-  const sameAs = [
-    FOUNDER_INSTAGRAM_URL,
-    ...configuredSocials().map((profile) => profile.url),
-  ];
+  const sameAs = configuredSocials().map((profile) => profile.url);
   return {
     "@context": "https://schema.org",
     "@type": "Person",

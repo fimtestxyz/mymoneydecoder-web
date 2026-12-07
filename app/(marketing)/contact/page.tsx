@@ -1,17 +1,11 @@
 import ContactForm from "@/components/ContactForm";
-import { InstagramIcon } from "@/components/SocialIcons";
-import {
-  CONTACT_EMAIL,
-  FOUNDER_INSTAGRAM_HANDLE,
-  FOUNDER_INSTAGRAM_URL,
-  SITE_URL,
-} from "@/content/site";
+import { CONTACT_EMAIL, SITE_URL } from "@/content/site";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Contact",
   description:
-    "How to reach MyMoneyDecoder: email us, follow the founder on Instagram, or join the newsletter for weekly wealth insights.",
+    "How to reach MyMoneyDecoder: email us, or join the newsletter for weekly wealth insights.",
   path: "/contact",
 });
 
@@ -42,9 +36,9 @@ export default function ContactPage() {
 
         <div className="mdx-content mt-10">
           <p>
-            Questions, corrections and conversation are welcome — by email
-            or on Instagram — and the newsletter is the best place to
-            follow along week by week.
+            Questions, corrections and conversation are welcome by email,
+            and the newsletter is the best place to follow along week by
+            week.
           </p>
 
           <h2>Email</h2>
@@ -63,21 +57,6 @@ export default function ContactPage() {
             </a>
           </p>
 
-          <h2>Instagram</h2>
-          <p>
-            Follow the founder at{" "}
-            <a
-              href={FOUNDER_INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5"
-            >
-              <InstagramIcon className="h-4 w-4" />
-              {FOUNDER_INSTAGRAM_HANDLE}
-            </a>{" "}
-            — founder updates and short money notes — or send a direct
-            message there.
-          </p>
         </div>
 
         <ContactForm />
