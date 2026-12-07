@@ -118,6 +118,12 @@ import MoneyInput, {
 import CalculatorField from "@/components/calculator/CalculatorField";
 import CapitalProgressChart from "@/components/calculator/CapitalProgressChart";
 import PassiveIncomeChart from "@/components/calculator/PassiveIncomeChart";
+import LiveFeedback from "@/components/calculator/LiveFeedback";
+import {
+  accessibleAssetsRatio,
+  essentialSpendingShare,
+  passiveIncomeCoverageRatio,
+} from "@/lib/freedom-score-live-feedback";
 import ResultsBar from "@/components/calculator/ResultsBar";
 import FreedomChart from "@/components/FreedomChart";
 import ScenarioComparison from "@/components/calculator/ScenarioComparison";
@@ -323,37 +329,38 @@ function NullableMoneyField({
       optional={optional}
       badge={badge}
     >
-      <div className="relative flex items-center gap-2">
-        <span aria-hidden="true" className="text-lg font-bold text-navy">
+      <div className="relative flex-1">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-bold text-navy"
+        >
           S$
         </span>
-        <div className="relative flex-1">
-          <input
-            ref={inputRef}
-            id={id}
-            type="text"
-            inputMode="decimal"
-            defaultValue={value === null ? "" : fmtInput(value)}
-            placeholder="Leave blank if not applicable"
-            onChange={handleChange}
-            onBlur={handleBlur}
-            aria-label={label}
-            aria-describedby={describedBy === "" ? undefined : describedBy}
-            aria-invalid={error !== undefined}
-            className={`${inputClass} pr-11`}
-          />
-          {text !== "" && (
-            <button
-              type="button"
-              onClick={handleClear}
-              aria-label={`Clear ${label}`}
-              title="Clear this value"
-              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-sage/70 text-lg leading-none text-slate hover:bg-sage hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-            >
-              ×
-            </button>
-          )}
-        </div>
+        <input
+          ref={inputRef}
+          id={id}
+          type="text"
+          inputMode="decimal"
+          defaultValue={value === null ? "" : fmtInput(value)}
+          placeholder="Leave blank if not applicable"
+          onChange={handleChange}
+          onBlur={handleBlur}
+          aria-label={label}
+          aria-describedby={describedBy === "" ? undefined : describedBy}
+          aria-invalid={error !== undefined}
+          className={`${inputClass} pl-12 pr-11`}
+        />
+        {text !== "" && (
+          <button
+            type="button"
+            onClick={handleClear}
+            aria-label={`Clear ${label}`}
+            title="Clear this value"
+            className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-sage/70 text-lg leading-none text-slate hover:bg-sage hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          >
+            ×
+          </button>
+        )}
       </div>
     </CalculatorField>
   );
@@ -1117,6 +1124,36 @@ export default function FreedomCalculator() {
         : null,
     [scenarioBApplied],
   );
+
+  // WP4 live feedback (spec 3.5): display-only ratios from entered
+  // values and existing engine outputs. They re-compute on every form
+  // change because `results` and `annualCurrentExpenses` do. Guarded
+  // by `results !== null`, exactly like the Step 4 surplus line.
+  // The passive-income ratio deliberately does NOT reuse
+  // results.lifestyleCoverage — that divides by annual *retirement*
+  // expenses, while the in-step indicator is coverage of *current
+  // monthly* spending.
+  const passiveIncomeCoverage =
+    results !== null
+      ? passiveIncomeCoverageRatio(
+          results.passiveIncome.sustainablePassiveIncome,
+          annualCurrentExpenses,
+        )
+      : null;
+  const essentialShare =
+    results !== null
+      ? essentialSpendingShare(
+          form.annualEssentialExpenses,
+          annualCurrentExpenses,
+        )
+      : null;
+  const assetsRatio =
+    results !== null
+      ? accessibleAssetsRatio(
+          results.accessibleInvestableAssets,
+          results.freedomNumber.value,
+        )
+      : null;
 
   // Date of calculation: read client-side only (same deferred
   // requestAnimationFrame pattern as currentYear above, so the
@@ -2131,34 +2168,30 @@ export default function FreedomCalculator() {
           <div className={sectionClass}>
             {form.expenseMode === "known" ? (
               <div>
+                <CalculatorField
+                  id="known-monthly-spending"
+                  label="Exact monthly spending"
+                  description="Type your exact monthly spending."
+                >
+                  <MoneyInput
+                    value={form.knownMonthly}
+                    onChange={(v) => set("knownMonthly", v)}
+                    ariaLabel="Current monthly household spending, S$"
+                    ariaDescribedBy="known-monthly-spending-description"
+                    prefix="S$"
+                  />
+                </CalculatorField>
                 <SliderField
                   id="monthly-spending"
-                  label="Current monthly household spending"
+                  label="Adjust with the slider"
                   display={formatSGD(form.knownMonthly)}
                   min={0}
                   max={30000}
                   step={100}
                   value={Math.min(form.knownMonthly, 30000)}
                   onChange={(v) => set("knownMonthly", v)}
-                  hint="Slider up to S$30,000 a month — type a larger figure below if needed."
+                  hint="Optional — drag to adjust the figure above. The slider goes up to S$30,000 a month; type a larger figure above if needed."
                 />
-                <CalculatorField
-                  id="known-monthly-spending"
-                  label="Exact monthly spending"
-                  description="Type an exact figure, or a figure above the slider's S$30,000 limit."
-                >
-                  <div className="flex items-center gap-2">
-                    <span aria-hidden="true" className="text-lg font-bold text-navy">
-                      S$
-                    </span>
-                    <MoneyInput
-                      value={form.knownMonthly}
-                      onChange={(v) => set("knownMonthly", v)}
-                      ariaLabel="Current monthly household spending, S$"
-                      ariaDescribedBy="known-monthly-spending-description"
-                    />
-                  </div>
-                </CalculatorField>
               </div>
             ) : (
               <div>
@@ -2256,6 +2289,42 @@ export default function FreedomCalculator() {
                   results will show what closing the gap could do.
                 </p>
               )}
+            <LiveFeedback
+              passiveIncomeCoverage={
+                passiveIncomeCoverage !== null &&
+                results !== null &&
+                results.passiveIncome.sustainablePassiveIncome !== null
+                  ? {
+                      ratio: passiveIncomeCoverage,
+                      sustainableAnnual:
+                        results.passiveIncome.sustainablePassiveIncome,
+                      currentAnnual: annualCurrentExpenses,
+                    }
+                  : null
+              }
+              essentialShare={
+                essentialShare !== null &&
+                form.annualEssentialExpenses !== null
+                  ? {
+                      share: essentialShare,
+                      essentialAnnual: form.annualEssentialExpenses,
+                      currentAnnual: annualCurrentExpenses,
+                    }
+                  : null
+              }
+              hints={[
+                ...(passiveIncomeCoverage === null
+                  ? [
+                      "Add your passive income on the previous step and your monthly spending here to see this.",
+                    ]
+                  : []),
+                ...(essentialShare === null
+                  ? [
+                      "Add your essential spending above to see the essential vs discretionary split.",
+                    ]
+                  : []),
+              ]}
+            />
           </div>
         </section>
       )}
@@ -2727,6 +2796,28 @@ export default function FreedomCalculator() {
                 />
               </div>
             </div>
+            <LiveFeedback
+              assetsRatio={
+                assetsRatio !== null &&
+                results !== null &&
+                results.accessibleInvestableAssets !== null &&
+                results.freedomNumber.value !== null
+                  ? {
+                      ratio: assetsRatio,
+                      accessible: results.accessibleInvestableAssets,
+                      freedomNumber: results.freedomNumber.value,
+                      withdrawalRate: results.freedomNumber.withdrawalRate,
+                    }
+                  : null
+              }
+              hints={
+                assetsRatio === null
+                  ? [
+                      "Add your expected spending after financial freedom on the previous step — or use your current spending — to see how your assets compare with your Freedom Number.",
+                    ]
+                  : []
+              }
+            />
           </div>
         </section>
       )}
