@@ -1,12 +1,19 @@
 import FreedomCalculator from "@/components/FreedomCalculator";
 import Disclaimer from "@/components/Disclaimer";
 import CalculatorSection from "@/components/calculator/CalculatorSection";
+import FaqSection from "@/components/FaqSection";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
 import PrivacyControls from "@/components/calculator/PrivacyControls";
 import RelatedReading from "@/components/calculator/RelatedReading";
 import Tooltip from "@/components/calculator/Tooltip";
 import Link from "next/link";
-import { pageMetadata } from "@/lib/seo";
+import { SITE_URL } from "@/content/site";
+import { CALCULATOR_FAQS } from "@/lib/freedom-faqs";
+import {
+  faqPageJsonLd,
+  pageMetadata,
+  webApplicationJsonLd,
+} from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Freedom Calculator",
@@ -30,6 +37,25 @@ export const metadata = pageMetadata({
 export default function FreedomCalculatorPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqPageJsonLd(CALCULATOR_FAQS)),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            webApplicationJsonLd({
+              name: "Freedom Calculator",
+              url: `${SITE_URL}/tools/freedom-calculator`,
+              description:
+                "How financially free are you? Get your personalised Freedom Score, Freedom Number and projected Freedom Age — an illustrative, educational tool based on your own assumptions. Not financial advice.",
+            }),
+          ),
+        }}
+      />
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
         Tools · Freedom Score
       </p>
@@ -147,6 +173,7 @@ export default function FreedomCalculatorPage() {
         <FreedomCalculator />
       </div>
       <MethodologyBox />
+      <FaqSection faqs={CALCULATOR_FAQS} />
       <RelatedReading pillar="fire-and-freedom" />
       <PrivacyControls />
       <Disclaimer />

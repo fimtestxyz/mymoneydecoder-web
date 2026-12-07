@@ -11,7 +11,15 @@ import { organisationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
 import { SITE_DESCRIPTION } from "@/content/site";
 
 export const metadata = pageMetadata({
-  title: "Decode Money. Design Freedom.",
+  // Title tag only, absolute (bypasses the root layout's
+  // " — MyMoneyDecoder" template so the brand is not repeated):
+  // the H1 ("Decode Money. Design Freedom.") is unchanged. The
+  // title carries the terms the publication ranks for — Singapore,
+  // wealth intelligence, financial freedom — using the SEO title
+  // wording approved in the V2 spec.
+  title: "MyMoneyDecoder Singapore | Wealth Intelligence & Financial Freedom",
+  absoluteTitle:
+    "MyMoneyDecoder Singapore | Wealth Intelligence & Financial Freedom",
   description: SITE_DESCRIPTION,
   path: "/",
   ogImage: "/og/home.png",

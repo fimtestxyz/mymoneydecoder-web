@@ -3,7 +3,7 @@
 A premium wealth intelligence publication for affluent professionals and high-net-worth individuals in Singapore.
 
 **Tagline:** Decode Money. Design Freedom.
-**Founder:** Yumi — former UOB banker, became a mother at 43. Positioning: Fat FIRE, lifestyle freedom.
+**Founder:** Yumi — former banking professional with 20 years of experience across banking, digital banking and wealth management, became a mother at 43. Positioning: Fat FIRE, lifestyle freedom.
 
 **Repository:** `fimtestxyz/mymoneydecoder-web` (private). This project is a NEW publication site — it is not the MyMoneyDecoder bank-rate pipeline (`fimtestxyz/mymoneydecoder`).
 
