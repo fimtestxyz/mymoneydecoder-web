@@ -122,7 +122,7 @@ FIRE `comprehensive`, cash planner `cash-allocation`, SRS `srs`.
 
 Notes:
 
-- FIRE has 4 steps + results; Freedom has 6 steps + results. Back-button
+- FIRE has 4 steps + results; Freedom has 7 steps + results. Back-button
   steps are tracked (`step_direction: "back"`); "Start again" / "Clear all"
   from results fire nothing (a reset, not a step move) and do not re-fire
   a completion.
