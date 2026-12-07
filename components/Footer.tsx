@@ -1,14 +1,8 @@
 import Link from "next/link";
 import Logo from "./Logo";
 import FooterNewsletter from "./FooterNewsletter";
-import SocialIcons, { InstagramIcon } from "./SocialIcons";
-import {
-  FOOTER_COLUMNS,
-  FOUNDER_INSTAGRAM_HANDLE,
-  FOUNDER_INSTAGRAM_URL,
-  SITE_NAME,
-  TAGLINE,
-} from "@/content/site";
+import SocialIcons from "./SocialIcons";
+import { FOOTER_COLUMNS, SITE_NAME, TAGLINE } from "@/content/site";
 
 export default function Footer() {
   // Static year: Cache Components forbids new Date() during prerendering.
@@ -33,21 +27,10 @@ export default function Footer() {
               affluent professionals and high-net-worth individuals in
               Singapore.
             </p>
-            {/* Footer shows only Yumi's personal Instagram (@yumi.moneydecoder,
-                linked below) — the publication account is excluded here but
-                stays in content/socials.json and the JSON-LD sameAs list. */}
-            <SocialIcons exclude={["instagram"]} />
-            <p className="mt-4 text-sm">
-              <a
-                href={FOUNDER_INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 font-medium text-ivory/80 transition-colors hover:text-ivory"
-              >
-                <InstagramIcon className="h-5 w-5" />
-                {FOUNDER_INSTAGRAM_HANDLE}
-              </a>
-            </p>
+            {/* Official MyMoneyDecoder social profiles from
+                content/socials.json (Instagram + YouTube). The founder's
+                personal Instagram was removed here in About v3.0 PR 2. */}
+            <SocialIcons />
           </div>
 
           <nav aria-label="Footer navigation" className="flex gap-16">
