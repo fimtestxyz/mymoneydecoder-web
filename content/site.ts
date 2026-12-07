@@ -228,8 +228,6 @@ export const ROADMAP_TOOLS: RoadmapTool[] = [
   { title: "Insurance & Protection" },
   { title: "Banking & Product Comparisons" },
 ];
-export const FOUNDER_LINE =
-  "Yumi shares her personal journey and educational perspectives; this is not financial advice.";
 
 /** Contact email for the site — shown on /contact as a mailto link. */
 export const CONTACT_EMAIL = "mymoneydecoder@gmail.com";
