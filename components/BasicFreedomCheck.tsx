@@ -163,8 +163,11 @@ function MoneyField({
         tooltip={tooltip}
         error={error}
       >
-        <div className="flex items-center gap-2">
-          <span aria-hidden="true" className="text-lg font-bold text-navy">
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="shrink-0 text-lg font-bold text-navy"
+          >
             S$
           </span>
           <MoneyInput
@@ -172,6 +175,7 @@ function MoneyField({
             value={value}
             onChange={onChange}
             ariaLabel={label}
+            className="relative min-w-0 flex-1"
             ariaDescribedBy={describedByFor(
               id,
               description !== undefined,
@@ -725,12 +729,16 @@ export default function BasicFreedomCheck() {
               title="Your starting point"
               description="All four are required. Your figures are saved only on this device while this tab is open, so they are still here if you go back a page — they are never sent anywhere or used for analytics."
             >
-              {/* Two columns even on mobile (2×2 inputs): the
-                  four inputs are compact enough to sit side by side,
-                  so the check stays short on a phone. Desktop
-                  unchanged. No description lines under the labels —
-                  each field's tooltip already explains it. */}
-              <div className="grid grid-cols-2 gap-4 sm:gap-6">
+              {/* Single column on phones, 2×2 from sm up. The 2×2-on-mobile
+                  layout (PR #20) left a 7-digit value invisible on
+                  iPhone: in a ~131px column the S$ prefix, the gap and
+                  the 44px clear button's reserved space left only ~29px
+                  for the digits. Single-column below sm gives the value
+                  ~177px of room, so "1,000,000" fits with room to
+                  spare. Desktop/tablet 2×2 unchanged. No description
+                  lines under the labels — each field's tooltip already
+                  explains it. */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
                 {/* Centre-aligned label (redesign Phase 1): the
                     wrapper centres this field's label only — same
                     BFC-scoped idiom as MoneyField below. */}
