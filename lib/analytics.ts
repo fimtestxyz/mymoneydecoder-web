@@ -268,7 +268,8 @@ export type CalculatorType =
   | "cash-allocation"
   | "srs"
   | "net-worth"
-  | "passive-income";
+  | "passive-income"
+  | "basic-freedom-check";
 
 export const FREEDOM_CALCULATOR_TYPE: CalculatorType = "simple";
 export const FIRE_CALCULATOR_TYPE: CalculatorType = "comprehensive";
@@ -278,6 +279,10 @@ export const SRS_CALCULATOR_TYPE: CalculatorType = "srs";
 export const NET_WORTH_CALCULATOR_TYPE: CalculatorType = "net-worth";
 export const PASSIVE_INCOME_CALCULATOR_TYPE: CalculatorType =
   "passive-income";
+
+export const BASIC_FREEDOM_CHECK_TYPE: CalculatorType =
+  "basic-freedom-check";
+export const BASIC_FREEDOM_CHECK_VERSION = "1.0";
 
 export const FREEDOM_CALCULATOR_VERSION = "2.0";
 export const FIRE_CALCULATOR_VERSION = "1.0";
@@ -826,6 +831,9 @@ export function trackCtaClick(params: {
 /* slugs / titles / locations — no financial inputs, no PII, ever.     */
 /* These are NEW GA4 event names; one GTM event tag per name is a      */
 /* human GTM/GA4-Admin step (see docs/analytics.md §3.3).              */
+/* Free Basic Freedom Score redesign Phase 5 (spec Part 16, §1.9)     */
+/* adds six more event names for the Basic Freedom Check below; the    */
+/* same GTM-tag rule applies to each of them.                          */
 /* ------------------------------------------------------------------ */
 
 /**
@@ -857,6 +865,79 @@ export function trackFreedomCheckComplete(): void {
 
 export function trackFreedomCheckResultView(): void {
   trackEvent("freedom_check_result_view");
+}
+
+/**
+ * Free Basic Freedom Score redesign Phase 5 (spec Part 16): the
+ * remaining check events. (a) calculator_view is the existing
+ * generic helper (trackCalculatorView) with the new
+ * "basic-freedom-check" type — decision 9's default; the type and
+ * version identify the tool only, never the visitor or any figure.
+ * (b), (c), (f) and (g) below carry ZERO parameters, like
+ * freedom_check_start / complete / result_view. (h) and (i) carry
+ * the selected educational preference only — never a figure, age,
+ * amount or identifier.
+ */
+export function trackFreedomCheckFirstInput(): void {
+  trackEvent("freedom_check_first_input");
+}
+
+export function trackFreedomCheckInputsComplete(): void {
+  trackEvent("freedom_check_inputs_complete");
+}
+
+export function trackFreedomCheckAssumptionsExpanded(): void {
+  trackEvent("freedom_check_assumptions_expanded");
+}
+
+export function trackFreedomCheckPathwayView(): void {
+  trackEvent("freedom_check_pathway_view");
+}
+
+/**
+ * freedom_check_funding_selected — a funding approach was picked in
+ * the Basic Freedom Check (spec Part 10). `funding_approach` is one
+ * of "portfolio" | "passive-income" | "hybrid" | "flexible-work":
+ * an educational preference, not a financial input. Fires on every
+ * selection; clearing a selection fires nothing.
+ */
+export function trackFreedomCheckFundingSelected(params: {
+  funding_approach: string;
+}): void {
+  trackEvent("freedom_check_funding_selected", params);
+}
+
+/**
+ * freedom_check_lifestyle_selected — a desired lifestyle was picked
+ * (spec Part 11). `lifestyle` is one of "Lean" | "Comfortable" |
+ * "Affluent": an educational preference, not a financial input.
+ * Fires on every selection; clearing a selection fires nothing.
+ */
+export function trackFreedomCheckLifestyleSelected(params: {
+  lifestyle: string;
+}): void {
+  trackEvent("freedom_check_lifestyle_selected", params);
+}
+
+/**
+ * freedom_blueprint_click from the Basic Freedom Check's own
+ * Blueprint CTA (spec Part 12). The article helper
+ * trackFreedomBlueprintClick cannot be reused here: its parameters
+ * are article_slug / article_title / cta_placement, and there is no
+ * article in this call site. This sibling fires the same event name
+ * with `location` only, and dual-fires the same cta_click shape with
+ * a BFC-specific cta_id.
+ */
+export function trackBasicFreedomCheckBlueprintClick(params: {
+  location: string;
+}): void {
+  trackEvent("freedom_blueprint_click", params);
+  trackCtaClick({
+    cta_id: "freedom-blueprint-basic-freedom-check",
+    cta_label: "Explore My Freedom Blueprint",
+    destination: "/tools/freedom-blueprint",
+    location: params.location,
+  });
 }
 
 /**
