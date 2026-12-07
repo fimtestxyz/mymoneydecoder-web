@@ -26,6 +26,11 @@ import {
   type BasicFreedomCheckInput,
   type BasicFreedomCheckResult,
 } from "@/lib/basic-freedom-check";
+import {
+  freedomFiStatusV2,
+  type FreedomFiStatus,
+  type WithdrawalRate,
+} from "@/lib/freedom-score-v2";
 
 const INPUT_CLASS =
   "w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald focus:outline-none";
@@ -230,17 +235,51 @@ function PercentField({
   );
 }
 
-function interpretationFor(fiProgressRatio: number): string {
-  if (fiProgressRatio >= 1) {
+/**
+ * Spec status labels (Free Basic Freedom Score redesign, decision 3):
+ * the spec's wording, not the engine's ("Building Towards Financial
+ * Independence" / "Approaching Financial Independence" /
+ * "Financial Independence Achieved"). The thresholds behind them are
+ * the engine's — freedomFiStatusV2 applies ratio >= 1 and >= 0.5 —
+ * so only the displayed words differ, never the cut-points.
+ */
+const FREEDOM_STATUS_LABELS: Record<FreedomFiStatus["status"], string> = {
+  achieved: "Financial Freedom Achieved.",
+  approaching: "Approaching Financial Freedom.",
+  building: "Building Financial Freedom.",
+  "insufficient-information": "Insufficient Information",
+};
+
+/**
+ * Key financial insight (spec Part 7C): one concise explanation of
+ * the most important factor influencing the result, derived strictly
+ * from the calculation outputs and the snapshot inputs — no generic
+ * statements, no invented figures. The lever it names is the one the
+ * numbers point at: assets already covering the number; a S$0
+ * surplus (nothing new is being added); assets already at least
+ * half the number; or, when the projection never reaches the
+ * number by age 100, the surplus and the assumed return.
+ */
+function keyInsightFor(
+  result: BasicFreedomCheckResult,
+  snapshot: BasicFreedomCheckInput,
+): string {
+  const ratio = result.fiProgressRatio;
+  if (ratio !== null && ratio >= 1) {
     return "Your existing assets already cover your estimated Freedom Number — what matters next is keeping the surplus going and the assumptions honest.";
   }
-  if (fiProgressRatio >= 0.5) {
-    return "Your existing assets represent a substantial portion of your estimated Freedom Number.";
+  if (snapshot.monthlySavingsSurplus === 0) {
+    return "Your monthly surplus is S$0, so nothing new is being added — only your existing assets grow, which makes your surplus the biggest lever on your timeline.";
   }
-  if (fiProgressRatio >= 0.25) {
-    return "Your existing assets represent a portion of your estimated Freedom Number.";
+  if (ratio !== null && ratio >= 0.5) {
+    return `Your existing assets cover ${Math.round(ratio * 100)}% of your estimated Freedom Number — more than half the target — so your assets are the main driver, with your ${formatSgd(snapshot.monthlySavingsSurplus)} monthly surplus closing the rest.`;
   }
-  return "You have made a starting point towards your financial independence goal.";
+  if (result.projectedFreedom === null) {
+    return `On these figures your wealth does not reach your Freedom Number by age 100 — your ${formatSgd(snapshot.monthlySavingsSurplus)} monthly surplus and your assumed return are the levers that would change that.`;
+  }
+  const years = Math.round(result.projectedFreedom.monthsToFreedom / 12);
+  const percent = ratio === null ? 0 : Math.round(ratio * 100);
+  return `Your assets cover only ${percent}% of your Freedom Number, so the ${formatSgd(snapshot.monthlySavingsSurplus)} you save each month — and the ${years} ${years === 1 ? "year" : "years"} it has to grow — is what closes the gap.`;
 }
 
 /**
@@ -300,6 +339,30 @@ export default function BasicFreedomCheck() {
   } | null>(null);
   const result = calculation?.result ?? null;
   const snapshot = calculation?.input ?? null;
+  // Freedom Status (spec Part 7B, decision 3): read from the
+  // existing engine helper freedomFiStatusV2 — never reimplemented
+  // here, so the >= 1 / >= 0.5 thresholds are the engine's own.
+  // The helper takes a WithdrawalRate (the full calculator's fixed
+  // 2.5% / 3% / 3.5% / 4% options); the check's rate is a free
+  // user-editable number, so it is cast — safe because the helper
+  // uses the rate only arithmetically (annual expenses / rate) to
+  // rebuild the Freedom Number, exactly as this engine does.
+  // The helper must NOT be called when the Freedom Number is
+  // uncalculable (monthly expenses S$0): it would treat a S$0
+  // target as already covered. That state stays
+  // "Insufficient Information", per the spec.
+  const fiStatus: FreedomFiStatus | null =
+    result !== null && snapshot !== null && result.freedomNumber !== null
+      ? freedomFiStatusV2(
+          snapshot.investableAssets,
+          result.annualRetirementExpenses,
+          snapshot.withdrawalRate as WithdrawalRate,
+        )
+      : null;
+  const freedomStatusLabel =
+    fiStatus !== null
+      ? FREEDOM_STATUS_LABELS[fiStatus.status]
+      : FREEDOM_STATUS_LABELS["insufficient-information"];
   const [calculated, setCalculated] = useState(false);
   const [stale, setStale] = useState(false);
   // freedom_check_start fires once per page load, on the first
@@ -735,20 +798,37 @@ export default function BasicFreedomCheck() {
                 description="An estimate from the figures and assumptions above — for education, not a plan and not advice. Change any input or assumption and recalculate."
               >
                 {result.freedomNumber === null ? (
-                  <p
-                    role="status"
-                    className="rounded-xl border border-sage bg-ivory p-6 text-base leading-relaxed text-navy"
-                  >
-                    {result.cannotCalculateReason}
-                  </p>
+                  <div className="rounded-xl border border-sage bg-ivory p-6">
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+                      Your freedom status
+                    </p>
+                    <p className="mt-1 font-display text-2xl font-extrabold text-navy">
+                      Insufficient Information
+                    </p>
+                    <p
+                      role="status"
+                      className="mt-2 text-base leading-relaxed text-navy"
+                    >
+                      {result.cannotCalculateReason}
+                    </p>
+                  </div>
                 ) : (
                   <>
-                    {/* Visual summary: a progress ring for FI
-                        progress, next to the headline figures. The
-                        bar below (ResultsBar) and the metric cards
-                        are unchanged — the numbers are the same. */}
+                    {/* Visual summary (redesign Phase 3, spec
+                        Part 7): the FI-progress ring, the Freedom
+                        Status from the engine helper, and the key
+                        insight — in that order. The ring is a
+                        progress visual, never a score: the check
+                        produces no 0–100 score (decision 2), and the
+                        ring still shows FI progress %, not a score.
+                        Stacked on mobile so the status text is never
+                        squeezed beside the ring; side by side from
+                        sm up. The bar below (ResultsBar) and the
+                        metric cards are unchanged — the numbers are
+                        the same. */}
                     {result.fiProgressRatio !== null && (
-                      <div className="mb-8 flex items-center gap-5">
+                      <div className="mb-8">
+                      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
                         <svg
                           width="120"
                           height="120"
@@ -808,9 +888,23 @@ export default function BasicFreedomCheck() {
                             of your number
                           </text>
                         </svg>
-                        <p className="text-base leading-relaxed text-slate">
-                          {interpretationFor(result.fiProgressRatio)}
-                        </p>
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+                            Your freedom status
+                          </p>
+                          <p className="mt-1 font-display text-2xl font-extrabold text-navy">
+                            {freedomStatusLabel}
+                          </p>
+                          {fiStatus !== null && (
+                            <p className="mt-2 text-sm leading-relaxed text-slate">
+                              {fiStatus.reason}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <p className="mt-5 text-base leading-relaxed text-slate">
+                        {keyInsightFor(result, snapshot)}
+                      </p>
                       </div>
                     )}
                     <dl className="space-y-8">
@@ -939,14 +1033,6 @@ export default function BasicFreedomCheck() {
                   )}
                 </div>
 
-                {result.fiProgressRatio !== null && (
-                  <p className="mt-8 text-base leading-relaxed text-slate">
-                    {interpretationFor(result.fiProgressRatio)} Your savings
-                    surplus and investment horizon are important factors in
-                    your projection.
-                  </p>
-                )}
-
                 <div className="mt-8">
                   <p className="font-display text-base font-bold text-navy">
                     Key assumptions
@@ -991,12 +1077,49 @@ export default function BasicFreedomCheck() {
                   "Your illustrative age to financial independence is found month by month: the check grows your assets and monthly surplus at your assumed return until the projected wealth first reaches your Freedom Number, capped at age 100. It is one deterministic path, not a guaranteed date.",
                 ]}
                 limits={[
-                  "It is a simplified introductory check, not your Freedom Score — it does not assess the five dimensions of financial freedom.",
+                  "It is a simplified introductory check, not the full Freedom Score — it does not assess the five dimensions of financial freedom.",
                   "It does not model tax, market volatility, changing income or spending, or CPF. The projected wealth is one deterministic path at your assumed return — an illustration, not a forecast.",
                   "It is general education, not financial advice, and not a recommendation to buy or sell any product.",
                 ]}
                 methodologyHref={null}
               />
+
+              {/* Educational disclosure (redesign Phase 3, spec
+                  Part 8): what the check measures — and what it does
+                  not. Shown with the results, before the CTA card.
+                  Copy reworded per decisions 1 and 10: "Basic
+                  Freedom Score" throughout, never bare "Freedom
+                  Score" for the free tool. It states plainly that
+                  the check is primarily a portfolio-funded
+                  retirement framework (expense-based Freedom Number
+                  + withdrawal rate) and explains the passive-income
+                  distinction, without implying the check assesses
+                  passive-income sustainability — it does not. */}
+              <div className="mt-10 rounded-2xl border border-sage bg-white p-6 sm:p-8">
+                <h3 className="font-display text-2xl font-extrabold text-navy">
+                  What Does Your Basic Freedom Score Measure?
+                </h3>
+                <p className="mt-3 leading-relaxed text-slate">
+                  Your Basic Freedom Score provides an initial
+                  assessment of your financial independence position
+                  using our standard financial planning framework. It
+                  is primarily a portfolio-funded retirement
+                  framework: it estimates the wealth needed to fund
+                  your lifestyle expenses from portfolio withdrawals,
+                  using your expense-based Freedom Number and your
+                  chosen withdrawal rate.
+                </p>
+                <p className="mt-3 leading-relaxed text-slate">
+                  There are different ways to achieve financial
+                  freedom. Some people rely primarily on investment
+                  portfolio withdrawals, while others build recurring
+                  passive income through dividends, interest, rental
+                  income or a combination of income sources. Your
+                  preferred lifestyle and funding strategy will
+                  influence the financial independence plan that is
+                  right for you.
+                </p>
+              </div>
 
               <div className="mt-10 rounded-2xl border border-sage bg-ivory p-6 sm:p-8">
                 <h3 className="font-display text-2xl font-extrabold text-navy">
@@ -1016,7 +1139,7 @@ export default function BasicFreedomCheck() {
                     }
                     className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
                   >
-                    Discover My Freedom Score
+                    Discover My Full Freedom Score
                   </Link>
                   <Link
                     href="/articles"

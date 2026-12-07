@@ -100,7 +100,11 @@ function drawShareImage(
   ctx.fillText(formatSgd(freedomNumber), margin, 388);
   ctx.font = `400 30px ${FONT}`;
   ctx.fillStyle = "rgba(247, 246, 241, 0.85)";
-  ctx.fillText("per month, every month, for life", margin, 436);
+  ctx.fillText(
+    `to fund ${formatSgd(snapshot.monthlyRetirementExpenses)} a month, every month, for life`,
+    margin,
+    436,
+  );
 
   // FI progress.
   const ratio = result.fiProgressRatio ?? 0;
