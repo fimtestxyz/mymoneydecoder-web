@@ -19,6 +19,20 @@ const nextConfig: NextConfig = {
         destination: "/tools/fire",
         permanent: true,
       },
+      // About v3.0 decision 3: the founder page /my-story was
+      // consolidated into /about — the old URL 301s to /about.
+      {
+        source: "/my-story",
+        destination: "/about",
+        permanent: true,
+      },
+      // Defensive: /about-yumi was never a route, but redirect it
+      // too in case the URL was ever published or linked externally.
+      {
+        source: "/about-yumi",
+        destination: "/about",
+        permanent: true,
+      },
     ];
   },
   turbopack: {
