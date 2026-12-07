@@ -44,7 +44,7 @@ export const PILLARS: Pillar[] = [
     slug: "fire-and-freedom",
     number: "03",
     title: "FIRE & Freedom",
-    description: "Know your number.",
+    description: "Know your number. Design financial independence.",
     href: "/fire-and-freedom",
   },
   {
@@ -86,7 +86,7 @@ export const NAV_LINKS = [
   { label: "Wealth Insights", href: "/articles" },
   { label: "Wealth Tools", href: "/tools" },
   { label: "Design Your Freedom", href: "/fire-and-freedom" },
-  { label: "About", href: "/about" },
+  { label: "About MyMoneyDecoder", href: "/about" },
 ] as const;
 
 /**
@@ -194,7 +194,7 @@ export const FOOTER_COLUMNS = [
     heading: "Publication",
     links: [
       { label: "Tools & Calculators", href: "/tools" },
-      { label: "About", href: "/about" },
+      { label: "About MyMoneyDecoder", href: "/about" },
       { label: "About Yumi", href: "/my-story" },
       { label: "Wealth Building", href: "/wealth-building" },
       { label: "Contact", href: "/contact" },
