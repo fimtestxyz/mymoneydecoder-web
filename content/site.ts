@@ -196,7 +196,6 @@ export const FOOTER_COLUMNS = [
       { label: "Tools & Calculators", href: "/tools" },
       { label: "About MyMoneyDecoder", href: "/about" },
       { label: "Our Framework", href: "/pillars" },
-      { label: "About Yumi", href: "/my-story" },
       { label: "Wealth Building", href: "/wealth-building" },
       { label: "Contact", href: "/contact" },
     ],
@@ -231,15 +230,6 @@ export const ROADMAP_TOOLS: RoadmapTool[] = [
 ];
 export const FOUNDER_LINE =
   "Yumi shares her personal journey and educational perspectives; this is not financial advice.";
-
-/** Founder's personal Instagram — now used ONLY by /my-story (About
-    v3.0 PR 3 deletes the page and these constants together). Kept in
-    PR 2 because deleting them now would break the /my-story build.
-    Distinct from the publication account (@mymoneydecoder) in
-    content/socials.json. Do not use for new links. */
-export const FOUNDER_INSTAGRAM_URL =
-  "https://www.instagram.com/yumi.moneydecoder";
-export const FOUNDER_INSTAGRAM_HANDLE = "@yumi.moneydecoder";
 
 /** Contact email for the site — shown on /contact as a mailto link. */
 export const CONTACT_EMAIL = "mymoneydecoder@gmail.com";
