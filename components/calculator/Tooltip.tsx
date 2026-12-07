@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 /**
  * Tooltip — the shared plain-language explainer for calculator inputs
@@ -27,7 +27,22 @@ import { useId, useRef, useState } from "react";
  * the trigger. Closed by default, so the explanation never clutters
  * the page until the visitor asks for it. No dependency, no new
  * colour — token classes only.
+ *
+ * The popup never runs past the viewport edge: it is 256px wide
+ * (w-64) and absolutely positioned at the trigger's left edge, so
+ * for a trigger near the right edge — e.g. a right-column field on
+ * a 375px iPhone — it would extend ~130px past the screen and,
+ * with nothing containing horizontal overflow, shift the whole page
+ * sideways (the 2026-12-07 iOS bug). On open, the popup is shifted
+ * so it stays inside the viewport with 16px margins. The width is
+ * known (w-64, capped by max-w-[calc(100vw-2rem)]), so the shift is
+ * computable from the trigger rect alone, before the popup renders
+ * — no measurement flash. The shift is re-computed on resize while
+ * the popup is open (e.g. rotating the phone with a tooltip showing).
  */
+
+const POPUP_WIDTH = 256; // w-64
+const VIEWPORT_MARGIN = 16;
 
 export default function Tooltip({
   term,
@@ -39,15 +54,34 @@ export default function Tooltip({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [shift, setShift] = useState(0);
   const tooltipId = useId();
+  const triggerRef = useRef<HTMLSpanElement>(null);
   // Whether the pointer is over the trigger; hover opens the popup.
   const hoverOpen = useRef(false);
   // Whether a click while hovering pinned the popup open.
   const pinned = useRef(false);
 
+  const computeShift = (): number => {
+    const trigger = triggerRef.current;
+    if (!trigger || typeof window === "undefined") return 0;
+    const vw = window.innerWidth;
+    const width = Math.min(POPUP_WIDTH, vw - VIEWPORT_MARGIN * 2);
+    const left = trigger.getBoundingClientRect().left;
+    const minLeft = VIEWPORT_MARGIN;
+    const maxLeft = Math.max(minLeft, vw - VIEWPORT_MARGIN - width);
+    const desiredLeft = Math.min(Math.max(left, minLeft), maxLeft);
+    return desiredLeft - left;
+  };
+
+  const openPopup = () => {
+    setShift(computeShift());
+    setOpen(true);
+  };
+
   const handleMouseEnter = () => {
     hoverOpen.current = true;
-    setOpen(true);
+    openPopup();
   };
 
   const handleMouseLeave = () => {
@@ -63,10 +97,12 @@ export default function Tooltip({
       // hovering unpins (closes) it.
       pinned.current = !pinned.current;
       setOpen(pinned.current);
-    } else {
+    } else if (!open) {
       // No hover involved (keyboard Enter, touch without hover):
-      // plain toggle.
-      setOpen((wasOpen) => !wasOpen);
+      // plain toggle, opening with the viewport clamp applied.
+      openPopup();
+    } else {
+      setOpen(false);
     }
   };
 
@@ -75,8 +111,19 @@ export default function Tooltip({
     setOpen(false);
   };
 
+  // Re-clamp if the viewport changes size while the popup is open.
+  useEffect(() => {
+    if (!open) return;
+    const onResize = () => setShift(computeShift());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+    // computeShift only reads a ref and window; re-running on `open`
+    // alone is enough.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open ]);
+
   return (
-    <span className="relative inline-block">
+    <span ref={triggerRef} className="relative inline-block">
       <button
         type="button"
         aria-expanded={open}
@@ -100,7 +147,8 @@ export default function Tooltip({
         <span
           role="tooltip"
           id={tooltipId}
-          className="absolute left-0 top-full z-10 mt-2 w-64 rounded-xl border border-sage bg-white px-4 py-3 text-left text-sm font-normal leading-relaxed text-slate shadow-lg"
+          style={{ transform: `translateX(${shift}px)` }}
+          className="absolute left-0 top-full z-10 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-sage bg-white px-4 py-3 text-left text-sm font-normal leading-relaxed text-slate shadow-lg"
         >
           {children}
         </span>
