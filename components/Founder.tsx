@@ -32,7 +32,7 @@ export default function Founder() {
             href="/about"
             className="mt-8 inline-block rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
           >
-            Discover My Story
+            About MyMoneyDecoder
           </Link>
         </div>
       </div>
