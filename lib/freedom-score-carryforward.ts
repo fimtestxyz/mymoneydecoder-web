@@ -378,3 +378,18 @@ export function consumeFreedomScoreCarryForward(): ParsedFreedomScoreCarryForwar
   removeSession(FREEDOM_SCORE_CARRYFORWARD_KEY);
   return parseFreedomScoreCarryForward(raw);
 }
+
+/**
+ * Read the stored payload WITHOUT removing it — the writer's
+ * verification step. The homepage CTA writes the payload and reads
+ * it back before navigating, so a navigation can never happen
+ * without a payload the calculator can actually consume: a failed
+ * or unverifiable write stays on the homepage with a visible note
+ * instead of landing on calculator defaults with nothing carried.
+ * Returns null when there is no payload or nothing valid in it.
+ */
+export function peekFreedomScoreCarryForward(): ParsedFreedomScoreCarryForward | null {
+  return parseFreedomScoreCarryForward(
+    readSession(FREEDOM_SCORE_CARRYFORWARD_KEY),
+  );
+}
