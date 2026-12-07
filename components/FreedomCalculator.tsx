@@ -122,6 +122,10 @@ import {
 } from "@/components/CalculatorExport";
 import { buildCarryForwardPayload } from "@/lib/blueprint-questionnaire/carryforward";
 import {
+  consumeFreedomScoreCarryForward,
+  type FreedomScoreCarryForwardPayload,
+} from "@/lib/freedom-score-carryforward";
+import {
   CARRYFORWARD_KEY,
   writeStorage,
 } from "@/lib/blueprint-questionnaire/storage";
@@ -163,6 +167,18 @@ export function realReturnFromNominal(
   return (1 + nominalReturn) / (1 + inflation) - 1;
 }
 
+/**
+ * The withdrawal-rate option nearest to a carried rate. The
+ * calculator only offers 3%, 3.5%, 4% and 4.5%; a homepage rate
+ * between options (e.g. a user-edited 3.2%) is matched to the
+ * nearest one and the original is kept for the Step 6 note.
+ */
+function nearestWithdrawalRate(rate: number): WithdrawalRate {
+  return WITHDRAWAL_RATE_OPTIONS.reduce((best, option) =>
+    Math.abs(option - rate) < Math.abs(best - rate) ? option : best,
+  );
+}
+
 type Step = 1 | 2 | 3 | 4 | 5 | 6 | "results";
 
 const STEP_LABELS: Record<number, string> = {
@@ -197,6 +213,7 @@ function NullableMoneyField({
   tooltipTerm,
   tooltip,
   error,
+  badge,
 }: {
   id: string;
   label: string;
@@ -210,6 +227,9 @@ function NullableMoneyField({
   tooltip?: ReactNode;
   /** Validation message; shown with role="alert" when present. */
   error?: string;
+  /** Optional small label rendered beside the field label, e.g. the
+      "From your homepage check" badge for carried-forward values. */
+  badge?: ReactNode;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(() =>
@@ -296,6 +316,7 @@ function NullableMoneyField({
       tooltip={tooltip}
       error={error}
       optional={optional}
+      badge={badge}
     >
       <div className="relative flex items-center gap-2">
         <span aria-hidden="true" className="text-lg font-bold text-navy">
@@ -345,6 +366,7 @@ function SliderField({
   hint,
   tooltipTerm,
   tooltip,
+  badge,
 }: {
   id: string;
   label: string;
@@ -359,6 +381,9 @@ function SliderField({
   tooltipTerm?: string;
   /** The tooltip explanation (shown only with tooltipTerm). */
   tooltip?: ReactNode;
+  /** Optional small label rendered beside the field label, e.g. the
+      "From your homepage check" badge for carried-forward values. */
+  badge?: ReactNode;
 }) {
   // The hint moves above the slider as the field description — the
   // shared shape (label, description, input) every calculator uses.
@@ -370,6 +395,7 @@ function SliderField({
       tooltipTerm={tooltipTerm}
       tooltip={tooltip}
       trailing={<span className="text-2xl">{display}</span>}
+      badge={badge}
     >
       <input
         id={id}
@@ -446,6 +472,11 @@ interface FormState {
   bonds: number | null;
   unitTrusts: number | null;
   otherMarketableSecurities: number | null;
+  /** Investable assets carried from the homepage check, not yet
+   * split across the Step 5 sub-fields above. Null = none carried
+   * (or already split). NOT counted in any result until the user
+   * allocates it — the engine never sees this field. */
+  unallocatedAssets: number | null;
   cpfOa: number | null;
   cpfSa: number | null;
   cpfRa: number | null;
@@ -518,6 +549,7 @@ function initialForm(): FormState {
     bonds: null,
     unitTrusts: null,
     otherMarketableSecurities: null,
+    unallocatedAssets: null,
     cpfOa: null,
     cpfSa: null,
     cpfRa: null,
@@ -796,6 +828,95 @@ export default function FreedomCalculator() {
   const [currentYear, setCurrentYear] = useState<number | null>(null);
   const [calcDate, setCalcDate] = useState<string | null>(null);
 
+  // Freedom Score 2.0 Phase 2 carry-forward: values carried from the
+  // homepage check (BasicFreedomCheck) via sessionStorage, read once
+  // on mount. `carried` is the set of field keys whose current value
+  // came from the homepage check — each renders a "From your
+  // homepage check" badge until the user edits it or resets it.
+  // `carriedBasicResults` is the homepage check's own display-only
+  // results, shown in the Step 1 banner. The carried withdrawal
+  // rate is snapped to the nearest withdrawal-rate option (the
+  // calculator only offers 3%, 3.5%, 4%, 4.5%); the raw carried
+  // value is kept so the Step 6 note can say so.
+  const [carried, setCarried] = useState<Set<string>>(new Set());
+  const [carriedBasicResults, setCarriedBasicResults] = useState<
+    | NonNullable<
+        FreedomScoreCarryForwardPayload["basicFreeResults"]
+      >
+    | null
+  >(null);
+  const [carriedWithdrawalRateRaw, setCarriedWithdrawalRateRaw] =
+    useState<number | null>(null);
+
+  // Shared "From your homepage check" badge for carried fields.
+  const carriedBadge = (
+    <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald">
+      From your homepage check
+    </span>
+  );
+
+  const clearCarried = (key: string) =>
+    setCarried((prev) => {
+      if (!prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
+
+  const clearAllCarried = () => {
+    setCarried(new Set());
+    setCarriedBasicResults(null);
+    setCarriedWithdrawalRateRaw(null);
+  };
+
+  // One-tap reset: carried values back to the calculator defaults,
+  // and the carried markers (and the homepage results banner)
+  // cleared. Only fields that were actually carried are reset.
+  function resetCarriedValues() {
+    const defaults: Partial<FormState> = {};
+    if (carried.has("currentAge"))
+      defaults.currentAge = FREEDOM_DEFAULTS.currentAge;
+    if (carried.has("unallocatedAssets")) defaults.unallocatedAssets = null;
+    if (carried.has("annualRetirementExpenses"))
+      defaults.annualRetirementExpenses = null;
+    if (carried.has("withdrawalRate"))
+      defaults.withdrawalRate = DEFAULT_WITHDRAWAL_RATE;
+    if (carried.has("nominalReturn"))
+      defaults.nominalReturn = FREEDOM_DEFAULTS.returnBefore;
+    if (carried.has("inflation"))
+      defaults.inflation = FREEDOM_DEFAULTS.inflation;
+    setForm((f) => ({ ...f, ...defaults }));
+    clearAllCarried();
+  }
+
+  // Step 6 only: carried assumptions back to the calculator defaults
+  // (4% withdrawal, 6% return, 3% inflation).
+  function resetCarriedAssumptions() {
+    const defaults: Partial<FormState> = {};
+    if (carried.has("withdrawalRate"))
+      defaults.withdrawalRate = DEFAULT_WITHDRAWAL_RATE;
+    if (carried.has("nominalReturn"))
+      defaults.nominalReturn = FREEDOM_DEFAULTS.returnBefore;
+    if (carried.has("inflation"))
+      defaults.inflation = FREEDOM_DEFAULTS.inflation;
+    setForm((f) => ({ ...f, ...defaults }));
+    setCarried((prev) => {
+      const next = new Set(prev);
+      next.delete("withdrawalRate");
+      next.delete("nominalReturn");
+      next.delete("inflation");
+      return next;
+    });
+    setCarriedWithdrawalRateRaw(null);
+  }
+
+  // The carried "not yet split" holding is dismissed once the user
+  // has split it across the Step 5 sub-fields.
+  function dismissUnallocated() {
+    setForm((f) => ({ ...f, unallocatedAssets: null }));
+    clearCarried("unallocatedAssets");
+  }
+
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
 
@@ -821,6 +942,87 @@ export default function FreedomCalculator() {
       nextPropertyId.current += 1;
       setDemoNoteShown(true);
       setStep("results");
+    }
+  }, []);
+
+  // Freedom Score 2.0 Phase 2 carry-forward: read the homepage
+  // payload once on mount and clear the key (one-shot — a stale
+  // payload can never prepopulate a later visit). It runs after the
+  // demo effect and skips when ?demo= is present, so the demo
+  // figures always win. It also re-runs when Next.js restores this
+  // route from a cached <Activity> (the homepage writes a fresh
+  // payload before navigating here, so a re-run only ever applies a
+  // payload the visitor has just created). A partial payload applies
+  // only the fields present; nothing is invented for the rest.
+  // Direct entry (no payload) changes nothing.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("demo") !== null) return;
+    const payload = consumeFreedomScoreCarryForward();
+    if (payload === null) return;
+    const keys: string[] = [];
+    if (payload.age !== undefined) keys.push("currentAge");
+    if (
+      payload.investableAssets !== undefined &&
+      payload.investableAssets.total > 0
+    ) {
+      keys.push("unallocatedAssets");
+    }
+    if (payload.retirementExpensesAnnual !== undefined) {
+      keys.push("annualRetirementExpenses");
+    }
+    if (payload.withdrawalRate !== undefined) {
+      keys.push("withdrawalRate");
+      if (
+        nearestWithdrawalRate(payload.withdrawalRate.value) !==
+        payload.withdrawalRate.value
+      ) {
+        setCarriedWithdrawalRateRaw(payload.withdrawalRate.value);
+      }
+    }
+    if (payload.realReturn !== undefined) keys.push("nominalReturn");
+    if (payload.inflation !== undefined) keys.push("inflation");
+    setForm((f) => {
+      const next = { ...f };
+      if (payload.age !== undefined) {
+        const age = Math.min(
+          AGE_LIMITS.current.max,
+          Math.max(AGE_LIMITS.current.min, payload.age),
+        );
+        next.currentAge = age;
+        if (next.targetFreedomAge <= age) next.targetFreedomAge = age + 1;
+      }
+      if (
+        payload.investableAssets !== undefined &&
+        payload.investableAssets.total > 0
+      ) {
+        next.unallocatedAssets = payload.investableAssets.total;
+      }
+      if (payload.retirementExpensesAnnual !== undefined) {
+        next.annualRetirementExpenses = payload.retirementExpensesAnnual;
+      }
+      if (payload.withdrawalRate !== undefined) {
+        next.withdrawalRate = nearestWithdrawalRate(
+          payload.withdrawalRate.value,
+        );
+      }
+      if (payload.realReturn !== undefined) {
+        // The payload's "realReturn" is the homepage check's annual
+        // return — a NOMINAL return (see
+        // lib/freedom-score-carryforward.ts). It maps to the
+        // calculator's nominal return (returnBefore), not to a real
+        // return.
+        next.nominalReturn = payload.realReturn.value;
+      }
+      if (payload.inflation !== undefined) {
+        next.inflation = payload.inflation.value;
+      }
+      return next;
+    });
+    if (keys.length > 0) setCarried(new Set(keys));
+    if (payload.basicFreeResults !== undefined) {
+      setCarriedBasicResults(payload.basicFreeResults);
     }
   }, []);
 
@@ -850,6 +1052,39 @@ export default function FreedomCalculator() {
     form.nominalReturn,
     form.inflation,
   );
+
+  // The Step 5 sub-fields the carried "not yet split" holding can be
+  // allocated across (Decision 10): liquid assets + listed
+  // investments only — CPF and property are never investable assets
+  // in the homepage check's sense.
+  const allocatedAssets =
+    (form.cash ?? 0) +
+    (form.savings ?? 0) +
+    (form.fixedDeposits ?? 0) +
+    (form.otherLiquidDeposits ?? 0) +
+    (form.sgStocks ?? 0) +
+    (form.overseasStocks ?? 0) +
+    (form.etfs ?? 0) +
+    (form.reits ?? 0) +
+    (form.bonds ?? 0) +
+    (form.unitTrusts ?? 0) +
+    (form.otherMarketableSecurities ?? 0);
+
+  // Summary line for the Step 6 carried-assumptions note (Decisions
+  // 3/4): only the assumptions actually carried are named.
+  const carriedAssumptionSummary = [
+    carried.has("withdrawalRate")
+      ? `withdrawal rate ${formatPct(form.withdrawalRate)}${carriedWithdrawalRateRaw !== null ? ` (your check used ${formatPct(carriedWithdrawalRateRaw)} — matched to the nearest option)` : ""}`
+      : null,
+    carried.has("nominalReturn")
+      ? `investment return ${formatPct(form.nominalReturn)} a year`
+      : null,
+    carried.has("inflation")
+      ? `inflation ${formatPct(form.inflation)} a year`
+      : null,
+  ]
+    .filter((part): part is string => part !== null)
+    .join(", ");
 
   // Income fields are stored annual; the period toggle only changes display.
   const periodLabel = form.incomePeriod === "monthly" ? "month" : "year";
@@ -1004,6 +1239,8 @@ export default function FreedomCalculator() {
       AGE_LIMITS.current.max,
       Math.max(AGE_LIMITS.current.min, age),
     );
+    // An edited age is no longer the homepage figure.
+    clearCarried("currentAge");
     setForm((f) => ({
       ...f,
       currentAge: clamped,
@@ -1055,6 +1292,8 @@ export default function FreedomCalculator() {
     setForm(demoScenarioC(nextPropertyId.current));
     nextPropertyId.current += 1;
     setDemoNoteShown(true);
+    // The demo figures replace everything, carried values included.
+    clearAllCarried();
     goTo("results");
   }
 
@@ -1062,6 +1301,7 @@ export default function FreedomCalculator() {
     setForm(initialForm());
     setDemoNoteShown(false);
     setPlanNoteShown(false);
+    clearAllCarried();
   }
 
   function fillTypicalScenarios() {
@@ -1385,6 +1625,48 @@ export default function FreedomCalculator() {
             Get your personalised Freedom Score and discover how close you
             are to having the freedom to choose whether you work.
           </p>
+          {(carried.size > 0 || carriedBasicResults !== null) && (
+            <div className="mt-6 rounded-xl border border-emerald/40 bg-emerald/5 px-5 py-4">
+              <p className="font-display text-base font-bold text-navy">
+                We carried your figures over from your homepage check
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-slate">
+                The values are filled in below and marked “From your
+                homepage check” — change any of them.{" "}
+                {carried.has("unallocatedAssets") &&
+                  "Your investable assets are waiting on Step 5 for you to split across the asset fields. "}
+                These figures are saved only on this device while this
+                tab is open, and are not recovered after closing the
+                browser.
+              </p>
+              {carriedBasicResults !== null && (
+                <p className="mt-2 text-sm leading-relaxed text-slate">
+                  Your homepage check gave a Freedom Number of{" "}
+                  <strong className="text-navy">
+                    {formatSGD(carriedBasicResults.freedomNumber)}
+                  </strong>{" "}
+                  —{" "}
+                  {formatCoverage(carriedBasicResults.fiProgress)}{" "}
+                  funded, with projected wealth at 65 of{" "}
+                  <strong className="text-navy">
+                    {formatSGD(carriedBasicResults.projectedWealthAt65)}
+                  </strong>{" "}
+                  {carriedBasicResults.projectedFreedomAge ===
+                  "Not yet projected"
+                    ? "and no projected freedom age yet"
+                    : `and freedom ${carriedBasicResults.projectedFreedomAge.toLowerCase()}`}
+                  .
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={resetCarriedValues}
+                className="mt-3 rounded-full border border-sage bg-white px-5 py-2.5 font-display text-base font-bold text-navy pressable hover:border-emerald"
+              >
+                Start with the calculator defaults instead
+              </button>
+            </div>
+          )}
           <ul className="mt-6 space-y-3 text-base leading-relaxed text-slate">
             <li>
               <strong className="text-navy">Your Freedom Score</strong> — one
@@ -1468,6 +1750,7 @@ export default function FreedomCalculator() {
               value={form.currentAge}
               onChange={changeCurrentAge}
               hint="Between 18 and 80."
+              badge={carried.has("currentAge") ? carriedBadge : undefined}
             />
             <SliderField
               id="target-age"
@@ -1837,17 +2120,25 @@ export default function FreedomCalculator() {
                 id="retirement-spending"
                 label={`Expected spending after financial freedom (S$ / ${periodLabel})`}
                 value={incomeDisplay(form.annualRetirementExpenses)}
-                onChange={(v) =>
-                  set("annualRetirementExpenses", incomeFromDisplay(v))
-                }
+                onChange={(v) => {
+                  set("annualRetirementExpenses", incomeFromDisplay(v));
+                  // An edited figure is no longer the homepage figure.
+                  clearCarried("annualRetirementExpenses");
+                }}
                 hint="The annual spending your Freedom Number is built from. Defaults to nothing — leave it blank and the Freedom Number stays provisional."
+                badge={
+                  carried.has("annualRetirementExpenses")
+                    ? carriedBadge
+                    : undefined
+                }
               />
               {form.annualRetirementExpenses === null && (
                 <button
                   type="button"
-                  onClick={() =>
-                    set("annualRetirementExpenses", annualCurrentExpenses)
-                  }
+                  onClick={() => {
+                    set("annualRetirementExpenses", annualCurrentExpenses);
+                    clearCarried("annualRetirementExpenses");
+                  }}
                   className="mt-2 text-sm font-bold text-emerald underline underline-offset-2 hover:text-navy"
                 >
                   Use current spending ({formatSGD(annualCurrentExpenses)} a
@@ -1913,6 +2204,50 @@ export default function FreedomCalculator() {
             money you can spend before retirement.
           </p>
           <div className={sectionClass}>
+            {form.unallocatedAssets !== null &&
+              form.unallocatedAssets > 0 && (
+                <div className="rounded-xl border border-emerald/40 bg-emerald/5 px-5 py-4">
+                  <p className="font-display text-base font-bold text-navy">
+                    {formatSGD(form.unallocatedAssets)} from your homepage
+                    check — not yet split
+                    {carried.has("unallocatedAssets") && carriedBadge}
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-slate">
+                    Your homepage check gave one total for investable
+                    assets. Split it across the fields below — only the
+                    amounts in those fields count toward your results.
+                    Money still sitting here isn&apos;t counted yet.
+                  </p>
+                  <p className="mt-2 text-sm text-navy">
+                    Allocated so far:{" "}
+                    <strong>{formatSGD(allocatedAssets)}</strong> · Still
+                    to split:{" "}
+                    <strong>
+                      {formatSGD(
+                        Math.max(
+                          0,
+                          form.unallocatedAssets - allocatedAssets,
+                        ),
+                      )}
+                    </strong>
+                  </p>
+                  {allocatedAssets >= form.unallocatedAssets && (
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <p className="text-sm font-bold text-emerald">
+                        Fully split — every dollar is now in the fields
+                        below.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={dismissUnallocated}
+                        className="rounded-full border border-sage bg-white px-4 py-2 font-display text-sm font-bold text-navy pressable hover:border-emerald"
+                      >
+                        Done — hide this
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             <div>
               <p className={labelClass}>Liquid assets</p>
               <p className={hintClass}>
@@ -2342,6 +2677,7 @@ export default function FreedomCalculator() {
             <div>
               <p className={labelClass}>
                 Withdrawal rate (required)
+                {carried.has("withdrawalRate") && carriedBadge}
               </p>
               <p className={hintClass}>
                 The share of your Freedom Number you would draw each year.
@@ -2357,7 +2693,12 @@ export default function FreedomCalculator() {
                   <button
                     key={r}
                     type="button"
-                    onClick={() => set("withdrawalRate", r)}
+                    onClick={() => {
+                      set("withdrawalRate", r);
+                      // An edited rate is no longer the homepage figure.
+                      clearCarried("withdrawalRate");
+                      setCarriedWithdrawalRateRaw(null);
+                    }}
                     aria-pressed={form.withdrawalRate === r}
                     className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
                       form.withdrawalRate === r
@@ -2378,20 +2719,25 @@ export default function FreedomCalculator() {
               max={ASSUMPTION_LIMITS.returnBefore.max}
               step={0.001}
               value={form.nominalReturn}
-              onChange={(v) => set("nominalReturn", v)}
+              onChange={(v) => {
+                set("nominalReturn", v);
+                clearCarried("nominalReturn");
+              }}
               hint="The return before adjusting for inflation."
               tooltipTerm="Nominal return"
               tooltip="The return before adjusting for inflation. The projection converts it to a real return using your inflation assumption."
+              badge={carried.has("nominalReturn") ? carriedBadge : undefined}
             />
             <CalculatorField
               id="exact-nominal-return"
               label="Exact nominal return"
+              badge={carried.has("nominalReturn") ? carriedBadge : undefined}
             >
               <div className="flex items-center gap-2">
                 <div className="w-36">
                   <MoneyInput
                     value={form.nominalReturn}
-                    onChange={(v) =>
+                    onChange={(v) => {
                       set(
                         "nominalReturn",
                         Math.min(
@@ -2401,8 +2747,9 @@ export default function FreedomCalculator() {
                             v,
                           ),
                         ),
-                      )
-                    }
+                      );
+                      clearCarried("nominalReturn");
+                    }}
                     ariaLabel="Exact nominal return, percent"
                     toDisplay={(v) => v * 100}
                     fromDisplay={(v) => v / 100}
@@ -2420,9 +2767,13 @@ export default function FreedomCalculator() {
               max={ASSUMPTION_LIMITS.inflation.max}
               step={0.001}
               value={form.inflation}
-              onChange={(v) => set("inflation", v)}
+              onChange={(v) => {
+                set("inflation", v);
+                clearCarried("inflation");
+              }}
               tooltipTerm="Inflation"
               tooltip="How much prices rise each year. The projection works in today's dollars, so inflation lowers the real return your money earns."
+              badge={carried.has("inflation") ? carriedBadge : undefined}
             />
             <p className="rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
               Your assumed <strong>real return is {formatPct(realReturn)} a
@@ -2431,6 +2782,27 @@ export default function FreedomCalculator() {
               inflation: (1 + nominal) ÷ (1 + inflation) − 1. The
               projection uses this real return, in today&apos;s dollars.
             </p>
+            {(carried.has("withdrawalRate") ||
+              carried.has("nominalReturn") ||
+              carried.has("inflation")) && (
+              <div className="rounded-xl border border-emerald/40 bg-emerald/5 px-5 py-4">
+                <p className="font-display text-base font-bold text-navy">
+                  Assumptions from your homepage check
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-slate">
+                  {carriedAssumptionSummary} came from your homepage
+                  check. The calculator&apos;s defaults are 4%
+                  withdrawal, 6% return and 3% inflation.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetCarriedAssumptions}
+                  className="mt-3 rounded-full border border-sage bg-white px-5 py-2.5 font-display text-base font-bold text-navy pressable hover:border-emerald"
+                >
+                  Use the calculator defaults instead
+                </button>
+              </div>
+            )}
             <SliderField
               id="longevity"
               label="Plan until age (longevity, required)"

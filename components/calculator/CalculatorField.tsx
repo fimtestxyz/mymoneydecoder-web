@@ -35,6 +35,7 @@ export default function CalculatorField({
   error,
   optional = false,
   trailing,
+  badge,
   children,
 }: {
   /** The input's id; the label points at it. */
@@ -53,6 +54,9 @@ export default function CalculatorField({
   optional?: boolean;
   /** Content shown to the right of the label, e.g. a slider's live value. */
   trailing?: ReactNode;
+  /** Optional small label rendered beside the field label, e.g. the
+      "From your homepage check" badge for carried-forward values. */
+  badge?: ReactNode;
   /** The input element. */
   children: ReactNode;
 }) {
@@ -83,6 +87,7 @@ export default function CalculatorField({
           </span>
         )}
       </label>
+      {badge}
       {tooltipTerm !== undefined && tooltip !== undefined && (
         <Tooltip term={tooltipTerm}>{tooltip}</Tooltip>
       )}

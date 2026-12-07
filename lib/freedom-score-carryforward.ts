@@ -181,3 +181,200 @@ export interface FreedomScoreCarryForwardPayload {
   /** The selected freedom aspiration, UI only. */
   aspiration?: FreedomAspirationId;
 }
+
+/* ------------------------------------------------------------------ */
+/* Phase 2 wiring — writer (homepage CTA) and reader (calculator mount) */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Input to buildFreedomScoreCarryForwardPayload: the BFC snapshot
+ * (BasicFreedomCheckInput) plus the display-only results, when the
+ * Freedom Number could be calculated. Monthly surplus is deliberately
+ * NOT an input — it is never carried (Decision 1 / contract header).
+ */
+export interface BuildFreedomScoreCarryForwardInput {
+  age: number;
+  investableAssets: number;
+  monthlyRetirementExpenses: number;
+  withdrawalRate: number;
+  annualReturn: number;
+  inflation: number;
+  basicFreeResults?: FreedomScoreCarryForwardPayload["basicFreeResults"];
+}
+
+/**
+ * Build the payload from a BFC snapshot. The BFC's `annualReturn`
+ * (5%) is stored as the payload's `realReturn` — that field name is
+ * a Phase 1 wart: the BFC's annual return is a NOMINAL return (its
+ * projection runs nominal to age 65), and the reader maps it to the
+ * full calculator's nominal return (returnBefore). Do not "fix" the
+ * name by deflating the value: the carried 5% is the nominal figure
+ * the visitor saw on the homepage.
+ */
+export function buildFreedomScoreCarryForwardPayload(
+  input: BuildFreedomScoreCarryForwardInput,
+): FreedomScoreCarryForwardPayload {
+  return {
+    source: "basic-freedom-check",
+    age: input.age,
+    investableAssets: { allocation: "not-yet-split", total: input.investableAssets },
+    retirementExpensesAnnual: input.monthlyRetirementExpenses * 12,
+    withdrawalRate: { value: input.withdrawalRate, source: "homepage-check" },
+    realReturn: { value: input.annualReturn, source: "homepage-check" },
+    inflation: { value: input.inflation, source: "homepage-check" },
+    ...(input.basicFreeResults !== undefined
+      ? { basicFreeResults: input.basicFreeResults }
+      : {}),
+  };
+}
+
+/** Session-scoped storage for the carry-forward payload (Decision 2). */
+function readSession(key: string): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeSession(key: string, value: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    window.sessionStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function removeSession(key: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(key);
+  } catch {
+    /* Storage unavailable — nothing to remove. */
+  }
+}
+
+/**
+ * Write the payload to sessionStorage (written when the homepage CTA
+ * is clicked). Returns false when storage is unavailable (private
+ * mode) — the caller must still navigate, with no payload.
+ */
+export function writeFreedomScoreCarryForward(
+  payload: FreedomScoreCarryForwardPayload,
+): boolean {
+  return writeSession(
+    FREEDOM_SCORE_CARRYFORWARD_KEY,
+    JSON.stringify(payload),
+  );
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isValidCarriedAssumption(value: unknown): value is CarriedAssumption {
+  if (!value || typeof value !== "object") return false;
+  const a = value as Partial<CarriedAssumption>;
+  return (
+    isFiniteNumber(a.value) &&
+    a.value >= 0 &&
+    a.value < 1 &&
+    a.source === "homepage-check"
+  );
+}
+
+const ASPIRATION_IDS: FreedomAspirationId[] = [
+  "traditional-fire",
+  "passive-income-fire",
+  "coast-fire",
+  "barista-fire",
+  "fat-fire",
+  "lifestyle-freedom",
+];
+
+/**
+ * A payload as read back — lenient by design. The writer always
+ * writes a complete payload, but a stored payload may be partial
+ * (older key, hand-edited, or truncated): every field is validated
+ * on its own, invalid or missing fields are dropped, and the reader
+ * applies only what survived. Nothing is ever invented to fill a
+ * gap. Returns null when the envelope itself is wrong (not an
+ * object, or a different source) — there is nothing to apply.
+ */
+export type ParsedFreedomScoreCarryForward = {
+  source: "basic-freedom-check";
+} & Partial<Omit<FreedomScoreCarryForwardPayload, "source">>;
+
+export function parseFreedomScoreCarryForward(
+  raw: string | null,
+): ParsedFreedomScoreCarryForward | null {
+  if (!raw) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== "object") return null;
+  const p = parsed as Partial<FreedomScoreCarryForwardPayload>;
+  if (p.source !== "basic-freedom-check") return null;
+  const out: ParsedFreedomScoreCarryForward = { source: "basic-freedom-check" };
+  if (isFiniteNumber(p.age) && p.age >= 18 && p.age <= 99) out.age = p.age;
+  if (
+    p.investableAssets &&
+    typeof p.investableAssets === "object" &&
+    p.investableAssets.allocation === "not-yet-split" &&
+    isFiniteNumber(p.investableAssets.total) &&
+    p.investableAssets.total >= 0
+  ) {
+    out.investableAssets = p.investableAssets;
+  }
+  if (
+    isFiniteNumber(p.retirementExpensesAnnual) &&
+    p.retirementExpensesAnnual >= 0
+  ) {
+    out.retirementExpensesAnnual = p.retirementExpensesAnnual;
+  }
+  if (isValidCarriedAssumption(p.withdrawalRate)) {
+    out.withdrawalRate = p.withdrawalRate;
+  }
+  if (isValidCarriedAssumption(p.realReturn)) {
+    out.realReturn = p.realReturn;
+  }
+  if (isValidCarriedAssumption(p.inflation)) {
+    out.inflation = p.inflation;
+  }
+  const r = p.basicFreeResults;
+  if (
+    r &&
+    typeof r === "object" &&
+    isFiniteNumber(r.freedomNumber) &&
+    isFiniteNumber(r.fiProgress) &&
+    isFiniteNumber(r.projectedWealthAt65) &&
+    typeof r.projectedFreedomAge === "string"
+  ) {
+    out.basicFreeResults = r;
+  }
+  if (
+    p.aspiration !== undefined &&
+    ASPIRATION_IDS.includes(p.aspiration)
+  ) {
+    out.aspiration = p.aspiration;
+  }
+  return out;
+}
+
+/**
+ * Read the payload ONCE and clear the key — the one-shot discipline
+ * (Decision 2). The key is removed even when the payload is corrupt,
+ * so a bad payload can never linger and prepopulate a later visit.
+ * Returns null when there is no payload or nothing valid in it.
+ */
+export function consumeFreedomScoreCarryForward(): ParsedFreedomScoreCarryForward | null {
+  const raw = readSession(FREEDOM_SCORE_CARRYFORWARD_KEY);
+  removeSession(FREEDOM_SCORE_CARRYFORWARD_KEY);
+  return parseFreedomScoreCarryForward(raw);
+}
