@@ -1,26 +1,73 @@
+import Link from "next/link";
 import ArticleCard from "./ArticleCard";
-import { formatUpdatedDate } from "@/lib/top-articles";
-import { getTopArticlesSection } from "@/lib/top-articles-server";
+import { getArticleBySlug } from "@/lib/mdx";
 
 /**
- * Top 3 Wealth Insights — the three articles readers opened most in
- * the last 30 days, ranked by actual GA4 page views
- * (`scripts/fetch-top-articles.mjs` → `data/top-articles.json`,
- * refreshed on every build and daily by the Vercel Cron rebuild).
+ * Featured Editorial — three strategically selected editorial articles
+ * (Homepage Featured Articles Enhancement v1.0, 2026-12-07).
  *
- * The committed JSON is the source of truth and stays hand-editable: a
- * manual edit + deploy updates this section immediately (the fetch
- * script skips its overwrite when the file was hand-edited). When no
- * JSON exists, the section falls back to the three newest articles
- * with no counts shown.
+ * This section replaces the dynamic Top 3 Wealth Insights (PR #21):
+ * the three articles are fixed, in this order, with display-only
+ * title/description/alt overrides — the articles' frontmatter titles,
+ * H1s and meta descriptions are untouched. The Top 3 ranking system
+ * (data/top-articles.json, scripts/fetch-top-articles.mjs, the daily
+ * Vercel Cron rebuild, lib/top-articles*.ts) is retired in the
+ * follow-up PR; this PR only stops reading the ranking.
  *
- * Server component: it reads the ranking file through the server-only
- * `lib/top-articles-server.ts` and passes plain data down to
- * `ArticleCard` — the card itself never imports any `fs`-bearing
- * module, so the articles index client bundle stays `fs`-free.
+ * Section copy is verbatim from the spec (§2, §3, §5). Article 1's
+ * card description is the spec's first sentence plus a replacement
+ * second sentence (see the FEATURED_ARTICLES entry): the spec's
+ * original second sentence promised a tour of different FI lifestyles
+ * the article does not deliver — the article is about the practical
+ * friction of living without a salary (credit cards, mortgages/TDSR,
+ * SRS, CPF, financial identity).
  */
+type FeaturedOverride = {
+  slug: string;
+  title: string;
+  description: string;
+  imageAlt: string;
+};
+
+const FEATURED_ARTICLES: FeaturedOverride[] = [
+  {
+    slug: "financially-independent-without-a-salary",
+    title: "Financially Independent Without A Salary",
+    description:
+      "Financial independence does not necessarily mean having a job, earning a monthly salary or following a conventional retirement path. Discover the practical frictions that surface when banks, lenders and tax rules still expect a monthly payslip — from credit cards and mortgages to SRS and CPF planning.",
+    imageAlt:
+      "Financial independence and lifestyle freedom without relying on a monthly salary.",
+  },
+  {
+    slug: "continue-working-after-financial-independence",
+    title: "Continue Working After Financial Independence",
+    description:
+      "Reaching financial independence does not mean you have to stop working. Discover why some people continue working, start businesses or pursue meaningful projects even when their financial security no longer depends on a salary.",
+    imageAlt:
+      "Choosing meaningful work after achieving financial independence.",
+  },
+  {
+    slug: "when-you-have-enough-money-what-are-you-optimising-for",
+    title: "When You Have Enough Money, What Are You Optimising For?",
+    description:
+      "When accumulating more wealth is no longer the only priority, the questions change. Consider how time, family, security, fulfilment and lifestyle freedom influence the way you think about money.",
+    imageAlt:
+      "Financial freedom, lifestyle choices and what matters beyond wealth accumulation.",
+  },
+];
+
 export default function FeaturedArticles() {
-  const { articles, fetchedAt } = getTopArticlesSection();
+  const featured = FEATURED_ARTICLES.map((override) => {
+    const article = getArticleBySlug(override.slug);
+    if (!article) {
+      throw new Error(
+        `Featured article not found: ${override.slug} (expected content/articles/${override.slug}.mdx)`,
+      );
+    }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- _content is omitted from the meta on purpose
+    const { content: _content, ...meta } = article;
+    return { article: meta, override };
+  });
 
   return (
     <section aria-labelledby="featured-heading" className="bg-sage/40">
@@ -28,34 +75,54 @@ export default function FeaturedArticles() {
         <div className="flex items-end justify-between gap-6">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
-              Most Read
+              Featured Editorial
             </p>
             <h2
               id="featured-heading"
               className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl"
             >
-              Top 3 Wealth Insights
+              Beyond Building Wealth
             </h2>
             <p className="mt-4 max-w-2xl leading-relaxed text-slate">
-              The three articles readers opened most in the last 30 days.
+              Financial independence is not just about reaching a number. It’s
+              about understanding what financial freedom means, making choices
+              on your own terms, and designing a life that matters to you.
+            </p>
+            <p className="mt-2 max-w-2xl leading-relaxed text-slate">
+              Explore perspectives on financial independence, work and what
+              wealth ultimately means.
             </p>
           </div>
         </div>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {articles.map(({ article, pageViews }) => (
+        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {featured.map(({ article, override }) => (
             <ArticleCard
               key={article.slug}
               article={article}
-              pageViews={pageViews ?? undefined}
+              wholeCardClickable
+              display={{
+                title: override.title,
+                description: override.description,
+                imageAlt: override.imageAlt,
+              }}
             />
           ))}
         </div>
-        {fetchedAt ? (
-          <p className="mt-8 text-xs text-slate/70">
-            Page views from Google Analytics, last 30 days · Updated{" "}
-            {formatUpdatedDate(fetchedAt)}
+        <div className="mt-12 text-center">
+          <h3 className="font-display text-2xl font-extrabold text-navy">
+            Continue exploring MyMoneyDecoder
+          </h3>
+          <p className="mx-auto mt-3 max-w-xl leading-relaxed text-slate">
+            Discover more insights across wealth building, financial
+            independence and lifestyle freedom.
           </p>
-        ) : null}
+          <Link
+            href="/articles"
+            className="mt-6 inline-block rounded-full bg-navy px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-navy/85"
+          >
+            Explore All Articles →
+          </Link>
+        </div>
       </div>
     </section>
   );
