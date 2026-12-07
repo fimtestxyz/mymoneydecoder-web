@@ -7,29 +7,38 @@ import type { ArticleMeta } from "@/lib/mdx";
  * that is supplied later — while the file is absent, a branded placeholder
  * (navy/sage gradient + emblem) is rendered instead. Stock photography and
  * AI-generated images are never substituted.
+ *
+ * `altOverride` / `imageClassName` are display-only: the homepage featured
+ * cards show spec copy (title/description/alt overrides) and a subtle
+ * hover zoom, without touching the article's frontmatter.
  */
 export default function ArticleHeroImage({
   article,
   sizes = "(max-width: 768px) 100vw, 768px",
   className = "",
+  altOverride,
+  imageClassName = "",
 }: {
   article: ArticleMeta;
   sizes?: string;
   className?: string;
+  altOverride?: string;
+  imageClassName?: string;
 }) {
   // Existence is precomputed on the server (lib/mdx.ts) — this component
   // also renders inside client components, so it must not import fs.
   const exists = article.heroImageExists ?? false;
+  const alt = altOverride ?? article.title;
 
   if (exists) {
     return (
       <div className={`relative aspect-[16/9] w-full overflow-hidden rounded-xl ${className}`}>
         <Image
           src={article.heroImage}
-          alt={article.title}
+          alt={alt}
           fill
           sizes={sizes}
-          className="object-cover"
+          className={`object-cover ${imageClassName}`}
         />
       </div>
     );
@@ -39,7 +48,7 @@ export default function ArticleHeroImage({
     <div
       className={`relative flex aspect-[16/9] w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-xl bg-navy ${className}`}
       role="img"
-      aria-label={`Branded placeholder for the hero image of “${article.title}” — photography to be supplied`}
+      aria-label={`Branded placeholder for the hero image of “${alt}” — photography to be supplied`}
     >
       <div className="absolute inset-0 bg-linear-to-br from-navy via-navy to-emerald opacity-90" />
       <Emblem className="relative h-14 w-14" />

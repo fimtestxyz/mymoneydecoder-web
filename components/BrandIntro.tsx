@@ -6,8 +6,12 @@ import { Emblem } from "@/components/Logo";
  * (Homepage Founder Section – Replacement Specification, 2026-12-07).
  * MyMoneyDecoder is the primary brand here; professional experience
  * supports its credibility rather than a founder personal journey.
- * Copy is verbatim from the spec; the credibility statement uses the
- * same domain list as the About page (§3) with no years figure.
+ * Copy is verbatim from the spec, except the headline: the Featured
+ * Articles Enhancement (2026-12-07) shortened it from "Beyond Building
+ * Wealth. Towards Financial Freedom." to "Towards Financial Freedom."
+ * because the featured section directly above this one now carries
+ * "Beyond Building Wealth" as its H2. The credibility statement uses
+ * the same domain list as the About page (§3) with no years figure.
  */
 export default function BrandIntro() {
   return (
@@ -22,7 +26,7 @@ export default function BrandIntro() {
             id="brand-intro-heading"
             className="mt-4 font-display text-3xl font-extrabold leading-tight text-ivory sm:text-4xl"
           >
-            Beyond Building Wealth. Towards Financial Freedom.
+            Towards Financial Freedom.
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-ivory/85">
             MyMoneyDecoder brings together financial insights, practical
