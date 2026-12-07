@@ -5,8 +5,10 @@
 import { describe, expect, it } from "vitest";
 import {
   applyCarryForward,
+  buildBasicFreedomCheckCarryForwardPayload,
   buildCarryForwardPayload,
   parseCarryForward,
+  type BasicFreedomCheckCarryState,
   type FreeCalculatorCarryState,
 } from "./carryforward";
 import { emptyQuestionnaireState } from "./mapping";
@@ -78,7 +80,12 @@ describe("buildCarryForwardPayload / parseCarryForward", () => {
     expect(parsed?.version).toBe(1);
     expect(parsed?.source).toBe("freedom-calculator");
     expect(parsed?.currentAge).toBe(42);
-    expect(parsed?.freeResults.freedomScore).toBe(62);
+    // Narrowed: only the freedom-calculator variant carries freeResults.
+    if (parsed?.source === "freedom-calculator") {
+      expect(parsed.freeResults.freedomScore).toBe(62);
+    } else {
+      throw new Error("expected a freedom-calculator payload");
+    }
   });
 
   it("rejects corrupt JSON, a wrong version, and a wrong source", () => {
@@ -259,5 +266,134 @@ describe("applyCarryForward", () => {
       emptyQuestionnaireState(),
     );
     expect(single.state.mode).toBe("individual");
+  });
+});
+
+describe("basic-freedom-check carry-forward (Phase 4, decision 8)", () => {
+  function bfcState(
+    overrides: Partial<BasicFreedomCheckCarryState> = {},
+  ): BasicFreedomCheckCarryState {
+    return {
+      currentAge: 40,
+      investableAssets: 200000,
+      monthlyRetirementExpenses: 5000,
+      withdrawalRate: 0.035,
+      annualReturn: 0.05,
+      inflation: 0.025,
+      fundingApproach: "hybrid",
+      lifestyle: "Comfortable",
+      basicFreeResults: {
+        freedomNumber: 1714286,
+        projectedFreedomAge: 64,
+        fiProgressRatio: 0.1167,
+      },
+      ...overrides,
+    };
+  }
+
+  it("round-trips through JSON with the basic-freedom-check source", () => {
+    const payload = buildBasicFreedomCheckCarryForwardPayload(bfcState());
+    const parsed = parseCarryForward(JSON.stringify(payload));
+    expect(parsed).not.toBeNull();
+    expect(parsed?.version).toBe(1);
+    expect(parsed?.source).toBe("basic-freedom-check");
+    expect(parsed?.currentAge).toBe(40);
+    if (parsed?.source === "basic-freedom-check") {
+      expect(parsed.basicFreeResults.freedomNumber).toBe(1714286);
+      expect(parsed.fundingApproach).toBe("hybrid");
+      expect(parsed.lifestyle).toBe("Comfortable");
+    } else {
+      throw new Error("expected a basic-freedom-check payload");
+    }
+  });
+
+  it("rejects a basic-freedom-check payload with a bad funding approach or missing numbers", () => {
+    expect(
+      parseCarryForward(
+        JSON.stringify({
+          ...buildBasicFreedomCheckCarryForwardPayload(bfcState()),
+          fundingApproach: "lottery",
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      parseCarryForward(
+        JSON.stringify({
+          version: 1,
+          source: "basic-freedom-check",
+          currentAge: 40,
+        }),
+      ),
+    ).toBeNull();
+  });
+
+  it("pre-fills only what the check collected, and marks it carried", () => {
+    const { state, carried } = applyCarryForward(
+      buildBasicFreedomCheckCarryForwardPayload(
+        bfcState({ annualReturn: 0.07 }),
+      ),
+      emptyQuestionnaireState(),
+    );
+    expect(state.carrySource).toBe("basic-freedom-check");
+    expect(state.persons[0].age).toBe(40);
+    // No target freedom age: the check never asked for one.
+    expect(state.persons[0].targetFreedomAge).toBeNull();
+    const byKind = Object.fromEntries(state.assets.map((a) => [a.kind, a]));
+    expect(byKind["stocks-etfs"].value).toBe(200000);
+    expect(byKind["bonds"].value).toBeNull();
+    expect(byKind["cash"].value).toBeNull();
+    expect(state.inflation).toBe(0.025);
+    expect(state.returnBefore).toBe(0.07);
+    expect(state.withdrawalRate).toBe(0.035);
+    // The check has one return assumption: it maps to returnBefore
+    // only — returnDuring keeps the questionnaire default (0.05)
+    // for the user to confirm in Step 8.
+    expect(state.returnDuring).toBe(0.05);
+    expect(state.lifestyle).toBe("Comfortable");
+    expect(state.fundingApproach).toBe("hybrid");
+    expect(state.basicFreeResults?.freedomNumber).toBe(1714286);
+    expect(carried.has("persons[0].age")).toBe(true);
+    expect(carried.has("assets.stocks-etfs")).toBe(true);
+    expect(carried.has("assumptions.inflation")).toBe(true);
+    expect(carried.has("assumptions.returnBefore")).toBe(true);
+  });
+
+  it("does NOT carry the monthly surplus, income, expenses or CPF — the check never collected them", () => {
+    const { state } = applyCarryForward(
+      buildBasicFreedomCheckCarryForwardPayload(bfcState()),
+      emptyQuestionnaireState(),
+    );
+    // Stated savings must come from the user (mapping spec §2.5).
+    expect(state.monthlySavings).toBeNull();
+    expect(state.monthlyInvestment).toBeNull();
+    // Income rows stay untouched (null amounts).
+    expect(
+      state.income.every((row) => row.monthlyAmount === null),
+    ).toBe(true);
+    // Expense categories stay empty — the single expenses total is
+    // never invented into a 12-category split.
+    expect(
+      state.expenses.every(
+        (row) => row.essential === null && row.desired === null,
+      ),
+    ).toBe(true);
+    expect(state.carriedExpenseTotals).toBeNull();
+    expect(state.carriedCpfLump).toBeNull();
+    expect(state.persons[0].cpfOa).toBeNull();
+    expect(state.persons[0].cpfSaRa).toBeNull();
+    // The check produces no 0–100 score.
+    expect(state.freeResults).toBeNull();
+  });
+
+  it("works without optional pathway selections", () => {
+    const { state } = applyCarryForward(
+      buildBasicFreedomCheckCarryForwardPayload(
+        bfcState({ fundingApproach: undefined, lifestyle: undefined }),
+      ),
+      emptyQuestionnaireState(),
+    );
+    expect(state.fundingApproach).toBeNull();
+    expect(state.lifestyle).toBe("");
+    expect(state.persons[0].age).toBe(40);
   });
 });

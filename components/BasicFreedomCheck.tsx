@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import MoneyInput from "@/components/MoneyInput";
 import BasicFreedomCheckShare from "@/components/BasicFreedomCheckShare";
 import CalculatorField from "@/components/calculator/CalculatorField";
@@ -31,6 +32,12 @@ import {
   type FreedomFiStatus,
   type WithdrawalRate,
 } from "@/lib/freedom-score-v2";
+import { buildBasicFreedomCheckCarryForwardPayload } from "@/lib/blueprint-questionnaire/carryforward";
+import {
+  CARRYFORWARD_KEY,
+  writeStorage,
+} from "@/lib/blueprint-questionnaire/storage";
+import type { FundingApproach } from "@/lib/blueprint-questionnaire/types";
 
 const INPUT_CLASS =
   "w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald focus:outline-none";
@@ -283,6 +290,105 @@ function keyInsightFor(
 }
 
 /**
+ * Pathways (spec Part 9): four educational descriptions of what
+ * financial freedom can mean. These are MyMoneyDecoder's own
+ * descriptions, not standardised classifications — and funding
+ * method (Part 10) is a separate choice from desired lifestyle
+ * (Part 11), so the three sections below stay distinct.
+ */
+const PATHWAYS: {
+  title: string;
+  description: string;
+  focus: string;
+}[] = [
+  {
+    title: "Traditional Portfolio FIRE",
+    description:
+      "Build a portfolio large enough to fund your lifestyle from planned withdrawals in retirement.",
+    focus: "Portfolio size and sustainable withdrawals.",
+  },
+  {
+    title: "Passive Income FIRE",
+    description:
+      "Build income-producing assets — dividends, REITs, bonds, rental and other income assets — that cover your expenses.",
+    focus: "Sustainable income covering expenses.",
+  },
+  {
+    title: "Hybrid FIRE",
+    description:
+      "Combine passive income with portfolio withdrawals, and possibly employment or business income, for a more flexible path.",
+    focus: "Multiple sources and flexibility.",
+  },
+  {
+    title: "Flexible Work FIRE",
+    description:
+      "Reach the security to reduce your hours, consult, or run a business on your own terms.",
+    focus: "Security, plus work and lifestyle flexibility.",
+  },
+];
+
+/**
+ * Funding-approach options (spec Part 10): an educational preference,
+ * never an input — selecting one changes no figure.
+ */
+const FUNDING_OPTIONS: {
+  value: FundingApproach;
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: "portfolio",
+    label: "Portfolio withdrawals",
+    description: "Draw from your investment portfolio to fund your lifestyle.",
+  },
+  {
+    value: "passive-income",
+    label: "Passive income",
+    description: "Live from recurring income — dividends, interest, rental.",
+  },
+  {
+    value: "hybrid",
+    label: "Hybrid",
+    description:
+      "A mix of withdrawals, passive income and possibly work income.",
+  },
+  {
+    value: "flexible-work",
+    label: "Flexible work",
+    description:
+      "Work less, or on your own terms, with wealth as a safety net.",
+  },
+];
+
+/**
+ * Desired-lifestyle options (spec Part 11): a personal choice, never
+ * an input — selecting one changes no figure. The values match the
+ * Blueprint questionnaire's RETIREMENT_LIFESTYLES entries exactly,
+ * so the choice carries forward and pre-selects there (decision 7).
+ */
+const LIFESTYLE_OPTIONS: {
+  value: "Lean" | "Comfortable" | "Affluent";
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: "Lean",
+    label: "Lean",
+    description: "A simple life, covering the essentials.",
+  },
+  {
+    value: "Comfortable",
+    label: "Comfortable",
+    description: "Maintain your current lifestyle.",
+  },
+  {
+    value: "Affluent",
+    label: "Affluent",
+    description: "More flexibility, travel and spending.",
+  },
+];
+
+/**
  * Basic Freedom Check — the homepage's interactive first step
  * (Website Enhancement spec §3.3, Homepage Final Requirements §2–§3,
  * "Complete Free Basic Freedom Score" redesign, Phase 1).
@@ -386,6 +492,21 @@ export default function BasicFreedomCheck() {
   // artificial delay is introduced and no output changes.
   const [calculating, setCalculating] = useState(false);
   const submittingRef = useRef(false);
+  const router = useRouter();
+  // Pathway selections (redesign Phase 4, spec Parts 10–11):
+  // optional educational preferences, stored in component state
+  // only. They never change the score or any figure — there is no
+  // calculation input here — and they reach the Blueprint only when
+  // the visitor clicks through (see handleBlueprintClick).
+  const [fundingApproach, setFundingApproach] =
+    useState<FundingApproach | null>(null);
+  const [lifestyle, setLifestyle] = useState<
+    "Lean" | "Comfortable" | "Affluent" | null
+  >(null);
+  // Shown when the on-device write for the Blueprint carry-forward
+  // fails (e.g. private mode): stay here and say so — never navigate
+  // with nothing carried forward.
+  const [blueprintNoteShown, setBlueprintNoteShown] = useState(false);
 
   // Restore saved inputs on mount (Final Requirements §2). The
   // hydrated flag keeps the save effect below from overwriting the
@@ -510,6 +631,46 @@ export default function BasicFreedomCheck() {
     trackFreedomCheckComplete();
     submittingRef.current = false;
     setCalculating(false);
+  }
+
+  // Carry forward to the Blueprint (redesign Phase 4, spec Part 12,
+  // decision 8): write the snapshot inputs — never the live edited
+  // inputs — plus the three assumptions and any pathway selections,
+  // then navigate. The monthly surplus is deliberately NOT carried
+  // (stated savings must come from the user); the single expenses
+  // total is not carried as categories either. If the write fails,
+  // stay here and say so — never navigate with nothing carried.
+  function handleBlueprintClick() {
+    if (
+      result === null ||
+      snapshot === null ||
+      result.freedomNumber === null
+    ) {
+      return;
+    }
+    const payload = buildBasicFreedomCheckCarryForwardPayload({
+      currentAge: snapshot.age,
+      investableAssets: snapshot.investableAssets,
+      monthlyRetirementExpenses: snapshot.monthlyRetirementExpenses,
+      withdrawalRate: snapshot.withdrawalRate,
+      annualReturn: snapshot.annualReturn,
+      inflation: snapshot.inflation,
+      ...(fundingApproach !== null ? { fundingApproach } : {}),
+      ...(lifestyle !== null ? { lifestyle } : {}),
+      basicFreeResults: {
+        freedomNumber: result.freedomNumber,
+        projectedFreedomAge:
+          result.projectedFreedom !== null
+            ? Math.round(result.projectedFreedom.ageAtFreedom)
+            : null,
+        fiProgressRatio: result.fiProgressRatio,
+      },
+    });
+    if (writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload))) {
+      router.push("/tools/freedom-blueprint");
+    } else {
+      setBlueprintNoteShown(true);
+    }
   }
 
   return (
@@ -878,12 +1039,16 @@ export default function BasicFreedomCheck() {
                             )}
                             %
                           </text>
+                          {/* Ring-caption fix (redesign Phase 4, from
+                              the Phase 3 live check): at 11px the caption
+                              slightly overlapped the ring stroke. At 10px
+                              and y=76 it clears the stroke with room. */}
                           <text
                             x="60"
-                            y="78"
+                            y="76"
                             textAnchor="middle"
                             fill="#334155"
-                            fontSize="11"
+                            fontSize="10"
                           >
                             of your number
                           </text>
@@ -1120,6 +1285,175 @@ export default function BasicFreedomCheck() {
                   right for you.
                 </p>
               </div>
+
+              {/* Pathway (redesign Phase 4, spec Parts 9–12): shown
+                  only once a Freedom Number exists — pathway discovery
+                  comes AFTER the score result. The four cards are
+                  educational descriptions, not choices; the choices
+                  are the funding approach and lifestyle below. None
+                  of this changes the score or any figure above. */}
+              {result.freedomNumber !== null && (
+                <>
+                  <div className="mt-10">
+                    <h3 className="font-display text-2xl font-extrabold text-navy">
+                      What Does Financial Freedom Mean to You?
+                    </h3>
+                    <p className="mt-3 leading-relaxed text-slate">
+                      There is more than one way to achieve financial
+                      freedom. Choose the approach that best reflects the
+                      life you want.
+                    </p>
+                    <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                      {PATHWAYS.map((pathway) => (
+                        <div
+                          key={pathway.title}
+                          className="rounded-2xl border border-sage bg-white p-5 sm:p-6"
+                        >
+                          <p className="font-display text-lg font-extrabold text-navy">
+                            {pathway.title}
+                          </p>
+                          <p className="mt-2 text-sm leading-relaxed text-slate">
+                            {pathway.description}
+                          </p>
+                          <p className="mt-3 text-sm leading-relaxed text-slate">
+                            <span className="font-bold text-navy">
+                              Focus:{" "}
+                            </span>
+                            {pathway.focus}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-4 text-sm leading-relaxed text-slate">
+                      These are MyMoneyDecoder&apos;s educational
+                      descriptions — not standardised classifications.
+                      How you fund your lifestyle and the lifestyle you
+                      want are two different choices, made below.
+                    </p>
+                  </div>
+
+                  <div className="mt-10">
+                    <h3 className="font-display text-2xl font-extrabold text-navy">
+                      How Do You Want to Fund Your Lifestyle?
+                    </h3>
+                    <p className="mt-3 leading-relaxed text-slate">
+                      Pick the approach that feels closest — this is an
+                      educational preference, not a calculation input,
+                      and it does not change your Basic Freedom Score or
+                      any figure above.
+                    </p>
+                    <div
+                      className="mt-6 grid gap-4 sm:grid-cols-2"
+                      role="group"
+                      aria-label="Funding approach"
+                    >
+                      {FUNDING_OPTIONS.map((option) => {
+                        const selected = fundingApproach === option.value;
+                        return (
+                          <button
+                            key={option.value}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() =>
+                              setFundingApproach(
+                                selected ? null : option.value,
+                              )
+                            }
+                            className={`rounded-2xl border px-5 py-4 text-left transition-colors ${
+                              selected
+                                ? "border-emerald bg-emerald/10 text-navy"
+                                : "border-sage bg-white text-navy hover:border-navy"
+                            }`}
+                          >
+                            <span className="font-display text-base font-bold">
+                              {option.label}
+                            </span>
+                            <span className="mt-1 block text-sm font-normal leading-relaxed text-slate">
+                              {option.description}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="mt-10">
+                    <h3 className="font-display text-2xl font-extrabold text-navy">
+                      What Lifestyle Do You Want Your Wealth to Support?
+                    </h3>
+                    <p className="mt-3 leading-relaxed text-slate">
+                      Your lifestyle is a personal choice — it shapes the
+                      freedom target that is right for you. Choosing one
+                      here does not change your Basic Freedom Score or
+                      its projections.
+                    </p>
+                    <div
+                      className="mt-6 grid gap-4 sm:grid-cols-3"
+                      role="group"
+                      aria-label="Desired lifestyle"
+                    >
+                      {LIFESTYLE_OPTIONS.map((option) => {
+                        const selected = lifestyle === option.value;
+                        return (
+                          <button
+                            key={option.value}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() =>
+                              setLifestyle(selected ? null : option.value)
+                            }
+                            className={`rounded-2xl border px-5 py-4 text-left transition-colors ${
+                              selected
+                                ? "border-emerald bg-emerald/10 text-navy"
+                                : "border-sage bg-white text-navy hover:border-navy"
+                            }`}
+                          >
+                            <span className="font-display text-base font-bold">
+                              {option.label}
+                            </span>
+                            <span className="mt-1 block text-sm font-normal leading-relaxed text-slate">
+                              {option.description}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="mt-10 rounded-2xl bg-navy px-6 py-8 text-center text-ivory sm:px-8">
+                    <h3 className="font-display text-2xl font-extrabold text-ivory">
+                      Ready to Build Your Financial Freedom Plan?
+                    </h3>
+                    <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
+                      Go beyond your basic Freedom Score. Explore your
+                      financial position, projected financial independence
+                      timeline, passive income sustainability and
+                      opportunities to accelerate your journey.
+                    </p>
+                    <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
+                      Your age, investable assets and assumptions carry
+                      forward, along with any funding or lifestyle choice
+                      above — so you don&apos;t re-enter them. Your
+                      monthly surplus is not carried: the Blueprint asks
+                      for your savings directly.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleBlueprintClick}
+                      className="mt-6 rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+                    >
+                      Explore My Freedom Blueprint
+                    </button>
+                    {blueprintNoteShown && (
+                      <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
+                        We couldn&apos;t save your answers on this device,
+                        so they won&apos;t carry forward — you can still
+                        start the Blueprint and enter them there.
+                      </p>
+                    )}
+                  </div>
+                </>
+              )}
 
               <div className="mt-10 rounded-2xl border border-sage bg-ivory p-6 sm:p-8">
                 <h3 className="font-display text-2xl font-extrabold text-navy">

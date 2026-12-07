@@ -108,9 +108,21 @@ export const RELOCATION_OPTIONS = [
   { value: "move-overseas", label: "Relocate overseas" },
 ] as const;
 
+/**
+ * Retirement lifestyle options (Step 1, optional). The first four are
+ * the original options; Lean / Comfortable / Affluent were added by
+ * the Free Basic Freedom Score redesign Phase 4 (decision 7) as NEW
+ * options alongside them — the Basic Freedom Check's lifestyle
+ * selection carries one of these three forward, and the questionnaire
+ * keeps all seven so an existing answer is never orphaned.
+ */
 export const RETIREMENT_LIFESTYLES = [
   "Keep my current lifestyle",
   "Simplify and spend less",
   "Spend more on travel and leisure",
   "Split time between Singapore and elsewhere",
+  "Lean",
+  "Comfortable",
+  "Affluent",
 ] as const;
+

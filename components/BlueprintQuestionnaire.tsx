@@ -52,8 +52,9 @@ import {
   removeStorage,
   writeStorage,
 } from "@/lib/blueprint-questionnaire/storage";
-import type {
-  QuestionnaireState,
+import {
+  FUNDING_APPROACH_LABELS,
+  type QuestionnaireState,
 } from "@/lib/blueprint-questionnaire/types";
 import { emptyQuestionnaireState } from "@/lib/blueprint-questionnaire/mapping";
 import {
@@ -552,13 +553,28 @@ export default function BlueprintQuestionnaire() {
       {carried.size > 0 && (
         <div className="rounded-2xl border border-gold/60 bg-gold/10 px-5 py-4">
           <p className="text-sm font-bold text-navy">
-            Carried forward from your Freedom Score
+            {draft.carrySource === "basic-freedom-check"
+              ? "Carried forward from your Basic Freedom Score"
+              : "Carried forward from your Freedom Score"}
           </p>
           <p className="mt-1 text-sm leading-relaxed text-slate">
-            Answers you gave in the free calculator are already filled in
-            below and marked “Carried forward”. Check them, split the CPF
-            lump into OA and SA/RA in Step 2, and fill in anything that
-            starts empty — the free calculator never asked for it.
+            {draft.carrySource === "basic-freedom-check" ? (
+              <>
+                Your age, investable assets and assumptions from the
+                Basic Freedom Check are already filled in below and
+                marked “Carried forward”. Check them and fill in
+                anything that starts empty — the check only asked for
+                four figures and three assumptions.
+              </>
+            ) : (
+              <>
+                Answers you gave in the free calculator are already
+                filled in below and marked “Carried forward”. Check
+                them, split the CPF lump into OA and SA/RA in Step 2,
+                and fill in anything that starts empty — the free
+                calculator never asked for it.
+              </>
+            )}
           </p>
           <button
             type="button"
@@ -578,6 +594,26 @@ export default function BlueprintQuestionnaire() {
           {draft.freeResults.projectedFreedomAge !== null
             ? `, with a projected Freedom Age of ${draft.freeResults.projectedFreedomAge}`
             : ", with no projected Freedom Age yet"}
+          . The Blueprint builds on those answers.
+        </p>
+      )}
+      {/* Basic Freedom Check continuity (redesign Phase 4): the check
+          produces no 0–100 score, so this paragraph names the Freedom
+          Number instead — and confirms the funding approach when one
+          was chosen. */}
+      {draft.basicFreeResults && step === 1 && (
+        <p className="mt-4 text-sm leading-relaxed text-slate">
+          Your Basic Freedom Score estimated a Freedom Number of{" "}
+          <strong className="text-navy">
+            {draft.basicFreeResults.freedomNumber !== null
+              ? formatSGD(draft.basicFreeResults.freedomNumber)
+              : "—"}
+          </strong>
+          {draft.basicFreeResults.projectedFreedomAge !== null
+            ? `, with a projected Freedom Age of ${draft.basicFreeResults.projectedFreedomAge}`
+            : ", with no projected Freedom Age yet"}
+          {draft.fundingApproach !== null &&
+            `. Your preferred funding approach is ${FUNDING_APPROACH_LABELS[draft.fundingApproach].toLowerCase()}`}
           . The Blueprint builds on those answers.
         </p>
       )}
@@ -2191,6 +2227,11 @@ function ReviewInputs({
           : []),
         `Dependants: ${draft.dependants ?? "—"}`,
         ...(draft.lifestyle ? [`Retirement lifestyle: ${draft.lifestyle}`] : []),
+        ...(draft.fundingApproach
+          ? [
+              `Funding approach: ${FUNDING_APPROACH_LABELS[draft.fundingApproach]}`,
+            ]
+          : []),
         ...(draft.educationCommitments
           ? [`Education commitments: ${draft.educationCommitments}`]
           : []),

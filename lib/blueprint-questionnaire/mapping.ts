@@ -141,6 +141,9 @@ export function emptyQuestionnaireState(): QuestionnaireState {
     carriedExpenseTotals: null,
     carriedCpfLump: null,
     carriedFields: [],
+    carrySource: null,
+    fundingApproach: null,
+    basicFreeResults: null,
   };
 }
 
