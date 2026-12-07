@@ -138,7 +138,7 @@ export function articleJsonLd(article: ArticleMeta) {
       ? {
           "@type": "Person",
           name: article.bylineAuthor,
-          url: `${SITE_URL}/my-story`,
+          url: `${SITE_URL}/about`,
         }
       : {
           "@type": "Organization",
@@ -172,7 +172,7 @@ export function organisationJsonLd() {
     founder: {
       "@type": "Person",
       name: "Yumi",
-      url: `${SITE_URL}/my-story`,
+      url: `${SITE_URL}/about`,
     },
   };
 }
@@ -205,7 +205,8 @@ export function websiteJsonLd() {
  * JSON-LD AboutPage + Organization for /about (About v3.0 §6).
  * sameAs lists only the official MyMoneyDecoder profiles configured
  * in content/socials.json — never the founder's personal accounts.
- * (About v3.0 PR 1; personJsonLd changes belong to PR 3.)
+ * (About v3.0 PR 1; personJsonLd was deleted in About v3.0 PR 3
+ * along with /my-story.)
  */
 export function aboutPageJsonLd() {
   const sameAs = configuredSocials().map((profile) => profile.url);
@@ -232,36 +233,6 @@ export function aboutPageJsonLd() {
         description,
         ...(sameAs.length > 0 ? { sameAs } : {}),
       },
-    ],
-  };
-}
-
-/** JSON-LD Person for the founder (used on /my-story). sameAs lists
-    only the publication's configured profiles — the founder's personal
-    Instagram was removed in About v3.0 PR 2. The UOB line below is
-    pre-existing published content (founder-supplied); resume
-    verification is still an open item — see the /my-story page notes.
-    This whole helper is rewritten/deleted in About v3.0 PR 3. */
-export function personJsonLd() {
-  const sameAs = configuredSocials().map((profile) => profile.url);
-  return {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Yumi Han",
-    url: `${SITE_URL}/my-story`,
-    jobTitle: "Founder, MyMoneyDecoder",
-    description:
-      "Former UOB banker with 17+ years of banking experience, former Vice President in Digital Acquisition & Wealth Sales Analytics, and founder of MyMoneyDecoder, a wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Personally financially independent; became a mother at 43 and writes about Fat FIRE and lifestyle freedom.",
-    sameAs,
-    knowsAbout: [
-      "Personal finance",
-      "Financial independence",
-      "Fat FIRE",
-      "Wealth preservation",
-      "Banking",
-      "Wealth analytics",
-      "Data analytics",
-      "Digital acquisition",
     ],
   };
 }
