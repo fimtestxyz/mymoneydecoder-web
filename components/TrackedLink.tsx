@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   trackArticleClick,
+  trackExploreAllArticlesClick,
+  trackFeaturedArticleClick,
   trackFullFreedomScoreClick,
   trackPillarClick,
   trackWealthToolClick,
@@ -28,7 +30,14 @@ export type TrackedClickEvent =
       article_title?: string;
       location: string;
     }
-  | { event: "full_freedom_score_click"; location: string };
+  | { event: "full_freedom_score_click"; location: string }
+  | {
+      event: "featured_article_click";
+      article_title: string;
+      article_position: number;
+      article_url: string;
+    }
+  | { event: "explore_all_articles_click" };
 
 export default function TrackedLink({
   href,
@@ -66,6 +75,14 @@ export default function TrackedLink({
               article_title: tracked.article_title,
               location: tracked.location,
             });
+          } else if (tracked.event === "featured_article_click") {
+            trackFeaturedArticleClick({
+              article_title: tracked.article_title,
+              article_position: tracked.article_position,
+              article_url: tracked.article_url,
+            });
+          } else if (tracked.event === "explore_all_articles_click") {
+            trackExploreAllArticlesClick();
           } else {
             trackFullFreedomScoreClick({ location: tracked.location });
           }

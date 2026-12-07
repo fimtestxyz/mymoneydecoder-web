@@ -989,6 +989,52 @@ export function trackArticleClick(params: {
 }
 
 /* ------------------------------------------------------------------ */
+/* Homepage Featured Articles (Enhancement v1.0 §9)                    */
+/*                                                                     */
+/* Three events for the fixed editorial section that replaced the      */
+/* dynamic Top 3 (PR #34 section rebuild; this PR adds the tracking   */
+/* and retires the ranking system). Privacy: these carry only          */
+/* titles / positions / paths / the page URL — no financial inputs,    */
+/* no PII, ever. Like every other custom event they still need a GTM   */
+/* event tag each (§3.3) before they reach GA4 — the container still   */
+/* has zero GA4 Event tags, so today they land in the dataLayer only.  */
+/* ------------------------------------------------------------------ */
+
+/** Section impression — fires once, when the section enters the viewport. */
+export function trackFeaturedSectionView(): void {
+  trackEvent("featured_section_view", {
+    section: "homepage-featured-articles",
+  });
+}
+
+/**
+ * featured_article_click — a click on a homepage featured article
+ * card. Replaces article_click on these cards only (user decision 8):
+ * pillar hubs and Related Reading keep firing article_click.
+ * `article_title` is the DISPLAYED title (the spec override, e.g.
+ * "Financially Independent Without A Salary"); `article_position`
+ * is 1, 2 or 3 in the fixed section order; `article_url` is the
+ * article path; `page_location` is the full page URL, computed here
+ * (same pattern as trackShareClick's article_share alias).
+ */
+export function trackFeaturedArticleClick(params: {
+  article_title: string;
+  article_position: number;
+  article_url: string;
+}): void {
+  trackEvent("featured_article_click", {
+    ...params,
+    page_location:
+      typeof window !== "undefined" ? window.location.href : "",
+  });
+}
+
+/** "Explore All Articles →" CTA below the featured cards. */
+export function trackExploreAllArticlesClick(): void {
+  trackEvent("explore_all_articles_click");
+}
+
+/* ------------------------------------------------------------------ */
 /* Newsletter (G8)                                                     */
 /* ------------------------------------------------------------------ */
 
