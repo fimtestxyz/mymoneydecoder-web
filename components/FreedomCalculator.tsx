@@ -82,7 +82,6 @@ import {
   FLEXIBILITY_SCENARIO_LABELS,
   validateFreedomScoreV2Inputs,
   type DimensionResult,
-  type DimensionStatus,
   type FlexibilityScenarioId,
   type FreedomScoreV2Inputs,
   type FreedomScoreV2Result,
@@ -119,6 +118,22 @@ import MoneyInput, {
 import CalculatorField from "@/components/calculator/CalculatorField";
 import ResultsBar from "@/components/calculator/ResultsBar";
 import ScenarioComparison from "@/components/calculator/ScenarioComparison";
+import ScoreRing from "@/components/calculator/ScoreRing";
+import FiProfileSection from "@/components/calculator/FiProfileSection";
+import ResultsInsights from "@/components/calculator/ResultsInsights";
+import {
+  humanizeMissing,
+  keyFactorsFor,
+  nextStepsFor,
+} from "@/lib/freedom-score-results";
+import { resultsMoveLinksFor } from "@/lib/freedom-score-results-links";
+import {
+  formatCoverage,
+  formatMonths,
+  formatPct,
+  formatSGD,
+  formatSGDOrDash,
+} from "@/lib/freedom-number";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -139,35 +154,6 @@ import {
   CARRYFORWARD_KEY,
   writeStorage,
 } from "@/lib/blueprint-questionnaire/storage";
-
-function formatSGD(value: number | null | undefined): string {
-  if (value === null || value === undefined || !Number.isFinite(value))
-    return "Not provided";
-  return `S$${Math.round(value).toLocaleString("en-SG")}`;
-}
-
-function formatSGDOrDash(value: number | null | undefined): string {
-  if (value === null || value === undefined || !Number.isFinite(value))
-    return "—";
-  return `S$${Math.round(value).toLocaleString("en-SG")}`;
-}
-
-function formatPct(value: number): string {
-  const pct = value * 100;
-  return `${pct.toFixed(pct % 1 === 0 ? 0 : 1)}%`;
-}
-
-function formatCoverage(ratio: number | null | undefined): string {
-  if (ratio === null || ratio === undefined || !Number.isFinite(ratio))
-    return "—";
-  return `${Math.round(ratio * 100)}%`;
-}
-
-function formatMonths(months: number | null | undefined): string {
-  if (months === null || months === undefined || !Number.isFinite(months))
-    return "—";
-  return `${months.toFixed(1)} months`;
-}
 
 /** Real (inflation-adjusted) return from a nominal return + inflation. */
 export function realReturnFromNominal(
@@ -701,29 +687,6 @@ function stepForMissingInput(missing: string): Step {
   return 6;
 }
 
-/** Human-readable labels for the engine's missing-input strings. */
-const MISSING_LABELS: Record<string, string> = {
-  annualRetirementExpenses: "Annual retirement expenses",
-  annualEssentialExpenses: "Annual essential expenses",
-  annualCurrentExpenses: "Annual current expenses",
-  annualIncomeAfterTax: "Annual income after tax",
-  accessibleInvestableAssets: "Accessible investable assets",
-  cpfAssets: "CPF balances",
-  propertyEquity: "Property equity",
-  otherAssets: "Other assets",
-  otherLiabilities: "Other liabilities",
-};
-
-function humanizeMissing(missing: string): string {
-  if (MISSING_LABELS[missing]) return MISSING_LABELS[missing];
-  const scenario = missing.match(/^scenarioIncomes\.(.+)$/);
-  if (scenario) {
-    const id = scenario[1] as FlexibilityScenarioId;
-    return `Expected recurring income — ${FLEXIBILITY_SCENARIO_LABELS[id] ?? id} scenario`;
-  }
-  return missing;
-}
-
 const DIMENSION_FORMULAS: Record<string, string> = {
   "financial-progress":
     "Accessible investable assets ÷ Freedom Number × 100, capped at 100.",
@@ -736,111 +699,6 @@ const DIMENSION_FORMULAS: Record<string, string> = {
   flexibility:
     "(Sustainable passive income + expected recurring income under your selected scenario) ÷ annual retirement expenses × 100, capped at 100. This is a coverage ratio, never a probability of success.",
 };
-
-/** Educational observations for the three weakest dimensions (no product advice). */
-function nextStepsFor(
-  result: FreedomScoreV2Result,
-): { title: string; detail: string }[] {
-  const ordered = [...result.dimensions].sort((a, b) => {
-    const sa = a.score ?? -1;
-    const sb = b.score ?? -1;
-    return sa - sb;
-  });
-  const picked = ordered.slice(0, 3);
-  return picked.map((d) => {
-    if (d.status !== "complete") {
-      return {
-        title: `Complete the ${d.label} picture`,
-        detail:
-          `This dimension is ${d.status === "not-applicable" ? "not applicable to your situation" : "not assessed — it cannot be calculated yet"}. ` +
-          (d.missingInputs.length > 0
-            ? `Providing ${d.missingInputs.map(humanizeMissing).join(", ")} would let the score reflect it. A provisional score is a floor: it can only rise as the missing information is completed.`
-            : (d.reason ?? "")),
-      };
-    }
-    switch (d.id) {
-      case "financial-progress": {
-        const fn = result.freedomNumber.value;
-        const acc = result.accessibleInvestableAssets ?? 0;
-        const gap = fn !== null ? fn - acc : null;
-        return {
-          title: "Close the gap to your Freedom Number",
-          detail:
-            gap !== null && gap > 0
-              ? `Your accessible capital of ${formatSGD(acc)} is ${formatSGD(gap)} short of your Freedom Number of ${formatSGD(fn)}. Growing investable assets, reviewing retirement spending, or a combination of the two all move this figure — the Freedom Number itself is simply retirement spending divided by your withdrawal-rate assumption.`
-              : `Your accessible capital already covers your Freedom Number. The figure to keep reviewing is the retirement spending behind it — change the spending assumption and the number changes with it.`,
-        };
-      }
-      case "passive-income": {
-        const cov = result.lifestyleCoverage;
-        return {
-          title: "Grow the share of spending that recurring income covers",
-          detail:
-            cov !== null
-              ? `Sustainable passive income of ${formatSGD(result.passiveIncome.sustainablePassiveIncome)} a year covers ${formatCoverage(cov)} of your retirement spending. The uncovered remainder is what your Freedom Number must fund.`
-              : "Sustainable passive income is the recurring income your assets produce — interest, dividends, REIT distributions and net rental income, excluding any return of capital.",
-        };
-      }
-      case "resilience": {
-        const months = result.emergencyFundMonths;
-        return {
-          title: "Strengthen your liquid reserves",
-          detail:
-            months !== null
-              ? `Your liquid assets cover ${formatMonths(months)} of essential spending; the reference used here is 12 months. Liquid reserves are cash, savings, fixed deposits and other liquid deposits — not investments or CPF.`
-              : "Liquid reserves are measured against essential spending only, so the first figure to pin down is what you must spend each month.",
-        };
-      }
-      case "accumulation": {
-        const rate = result.savingsRate;
-        return {
-          title: "Review the gap between income and spending",
-          detail:
-            rate !== null
-              ? `Your savings rate is ${formatPct(rate)} of after-tax income; the reference rate used here is 50%. The annual amount being invested is ${formatSGD(result.annualNetInvestment)} a year.`
-              : "The accumulation dimension compares after-tax income with current spending — both figures are needed before it can be calculated.",
-        };
-      }
-      default: {
-        const selected = result.flexibility.scenarios.find(
-          (s) => s.id === result.flexibility.selectedScenario,
-        );
-        return {
-          title: "Check your flexibility under different ways of working",
-          detail:
-            selected && selected.scenarioCashFlow !== null
-              ? `Under the ${selected.label.toLowerCase()} scenario, recurring income plus passive income leaves ${selected.scenarioCashFlow >= 0 ? `a surplus of ${formatSGD(selected.scenarioCashFlow)}` : `a shortfall of ${formatSGD(-selected.scenarioCashFlow)}`} a year against retirement spending. Try the other scenarios to see how each one changes the picture.`
-              : "Each flexibility scenario carries its own expected recurring income. Completing them shows which ways of working still cover your spending.",
-        };
-      }
-    }
-  });
-}
-
-/** The three dimensions that drive the score most, by weighted contribution. */
-function keyFactorsFor(
-  result: FreedomScoreV2Result,
-): {
-  id: DimensionResult["id"];
-  label: string;
-  score: number | null;
-  weight: number;
-  /** score × weight — the points this dimension adds to the total. */
-  points: number;
-  status: DimensionStatus;
-}[] {
-  return [...result.dimensions]
-    .map((d) => ({
-      id: d.id,
-      label: d.label,
-      score: d.score,
-      weight: d.weight,
-      points: (d.score ?? 0) * d.weight,
-      status: d.status,
-    }))
-    .sort((a, b) => b.points - a.points)
-    .slice(0, 3);
-}
 
 export default function FreedomCalculator() {
   const router = useRouter();
@@ -1884,8 +1742,8 @@ export default function FreedomCalculator() {
               own assumptions.
             </li>
             <li>
-              <strong className="text-navy">Your next 3 moves</strong> — the
-              areas most likely to move your score, based on your weakest
+              <strong className="text-navy">What could move your score</strong>{" "}
+              — the factors most likely to move it, based on your weakest
               dimensions.
             </li>
           </ul>
@@ -3172,19 +3030,26 @@ export default function FreedomCalculator() {
                 <p className="text-xs font-bold uppercase tracking-[0.15em] text-ivory/70">
                   Your Freedom Score
                 </p>
-                <p className="mt-3 font-display text-6xl font-extrabold tracking-tight sm:text-7xl">
-                  <AnimatedNumber
-                    value={results.score.total}
-                    easing="ease-out"
-                    duration={600}
-                    startOnView={false}
-                    className="animated-number"
-                  />
-                  <span className="text-3xl text-ivory/70"> / 100</span>
-                </p>
-                <p className="mt-2 font-display text-xl font-bold text-gold">
-                  {results.score.band.label}
-                </p>
+                <div className="mt-6">
+                  <ScoreRing
+                    score={results.score.total}
+                    bandLabel={results.score.band.label}
+                  >
+                    <p className="font-display text-6xl font-extrabold leading-none text-ivory">
+                      <AnimatedNumber
+                        value={results.score.total}
+                        easing="ease-out"
+                        duration={600}
+                        startOnView={false}
+                        className="animated-number"
+                      />
+                      <span className="text-2xl text-ivory/70"> / 100</span>
+                    </p>
+                    <p className="mt-2 max-w-[10rem] text-sm font-bold leading-snug text-ivory">
+                      {results.score.band.label}
+                    </p>
+                  </ScoreRing>
+                </div>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
                   {results.score.band.description}
                 </p>
@@ -3277,6 +3142,16 @@ export default function FreedomCalculator() {
                   </p>
                 )}
               </div>
+
+              {/* B0 — Financial independence profile (six classifications) */}
+              <FiProfileSection
+                fiProfile={results.fiProfile}
+                annualRetirementExpenses={form.annualRetirementExpenses}
+                sustainablePassiveIncome={
+                  results.passiveIncome.sustainablePassiveIncome
+                }
+                targetFreedomAge={form.targetFreedomAge}
+              />
 
               {/* Missing-data panel */}
               {results.score.missingInputs.length > 0 && (
@@ -3492,52 +3367,12 @@ export default function FreedomCalculator() {
                 scenarioBClamped={scenarioBApplied.clamped}
               />
 
-              {/* B2 — Three key factors */}
-              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
-                <h3 className="font-display text-lg font-bold text-navy">
-                  3 key factors behind your score
-                </h3>
-                <p className="mt-1 text-sm leading-relaxed text-slate">
-                  Picked by weighted contribution — each dimension&apos;s
-                  score × its weight, the points it adds to your total of{" "}
-                  {results.score.total}. The three largest contributions,
-                  in order. A not assessed dimension contributes 0 points
-                  until its missing inputs are provided.
-                </p>
-                <ol className="mt-4 space-y-3">
-                  {keyFactors.map((f, i) => (
-                    <li
-                      key={f.id}
-                      className="flex flex-wrap items-baseline justify-between gap-2 border-b border-sage/60 pb-3 last:border-0 last:pb-0"
-                    >
-                      <span className="text-sm text-navy">
-                        <strong className="font-display text-base">
-                          {i + 1}. {f.label}
-                        </strong>
-                        {f.status === "provisional" && (
-                          <span className="ml-2 rounded-full bg-gold/20 px-2 py-0.5 text-xs font-bold text-navy">
-                            Not Assessed
-                          </span>
-                        )}
-                        {f.status === "not-applicable" && (
-                          <span className="ml-2 rounded-full bg-sage/60 px-2 py-0.5 text-xs font-bold text-navy">
-                            Not applicable
-                          </span>
-                        )}
-                      </span>
-                      <span className="text-sm text-slate">
-                        {f.score === null
-                          ? "not assessed"
-                          : `${Math.round(f.score)} / 100`}{" "}
-                        · {Math.round(f.weight * 100)}% weight ·{" "}
-                        <strong className="text-navy">
-                          {f.points.toFixed(1)} pts
-                        </strong>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
+              {/* E — What your score is saying (strengths / gap / opportunity) */}
+              <ResultsInsights
+                result={results}
+                keyFactors={keyFactors}
+                nextSteps={nextSteps}
+              />
 
               {/* B3 — Assessment completeness: definitive or provisional? */}
               <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
@@ -4223,7 +4058,7 @@ export default function FreedomCalculator() {
               {/* G — Next steps */}
               <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
                 <h3 className="font-display text-lg font-bold text-navy">
-                  Your next 3 moves
+                  What could move your score
                 </h3>
                 <p className="mt-1 text-sm text-slate">
                   Drawn from your three weakest dimensions. These are
@@ -4231,21 +4066,41 @@ export default function FreedomCalculator() {
                   recommendations to buy any product.
                 </p>
                 <ol className="mt-4 space-y-5">
-                  {nextSteps.map((a, i) => (
-                    <li key={a.title} className="flex gap-4">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald font-display text-base font-extrabold text-ivory">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <div>
-                        <p className="font-display text-base font-bold text-navy">
-                          {a.title}
-                        </p>
-                        <p className="mt-1 text-sm leading-relaxed text-slate">
-                          {a.detail}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
+                  {nextSteps.map((a, i) => {
+                    const links = resultsMoveLinksFor(a.dimensionId);
+                    return (
+                      <li key={a.title} className="flex gap-4">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald font-display text-base font-extrabold text-ivory">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <div>
+                          <p className="font-display text-base font-bold text-navy">
+                            {a.title}
+                          </p>
+                          <p className="mt-1 text-sm leading-relaxed text-slate">
+                            {a.detail}
+                          </p>
+                          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                            <Link
+                              href={links.pillarHref}
+                              className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                            >
+                              {links.pillarLabel} →
+                            </Link>
+                            {links.resources.map((r) => (
+                              <Link
+                                key={r.href}
+                                href={r.href}
+                                className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                              >
+                                {r.label} →
+                              </Link>
+                            ))}
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ol>
               </div>
 

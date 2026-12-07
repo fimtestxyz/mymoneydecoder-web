@@ -60,3 +60,44 @@ export function formatWithdrawalRate(rate: number): string {
   // (Math.round would turn 2.5% into "3%".)
   return `${Number((rate * 100).toFixed(1)).toString()}%`;
 }
+
+/**
+ * Shared display formatters for the Freedom Score calculator results
+ * (moved from components/FreedomCalculator.tsx so the extracted
+ * results components and lib/freedom-score-results.ts format exactly
+ * the same way). Missing values are never rendered as zero.
+ */
+
+/** S$ amount, or "Not provided" when the figure is missing. */
+export function formatSGD(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value))
+    return "Not provided";
+  return `S$${Math.round(value).toLocaleString("en-SG")}`;
+}
+
+/** S$ amount, or an em dash when the figure is missing. */
+export function formatSGDOrDash(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value))
+    return "—";
+  return `S$${Math.round(value).toLocaleString("en-SG")}`;
+}
+
+/** A ratio as a whole percent ("98%"), or an em dash when missing. */
+export function formatCoverage(ratio: number | null | undefined): string {
+  if (ratio === null || ratio === undefined || !Number.isFinite(ratio))
+    return "—";
+  return `${Math.round(ratio * 100)}%`;
+}
+
+/** A ratio as a percent ("4%", "2.5%") — the rate itself, never null. */
+export function formatPct(value: number): string {
+  const pct = value * 100;
+  return `${pct.toFixed(pct % 1 === 0 ? 0 : 1)}%`;
+}
+
+/** A month count to one decimal ("100.0 months"), or an em dash. */
+export function formatMonths(months: number | null | undefined): string {
+  if (months === null || months === undefined || !Number.isFinite(months))
+    return "—";
+  return `${months.toFixed(1)} months`;
+}
