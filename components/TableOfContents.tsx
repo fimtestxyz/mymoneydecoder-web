@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 export type TocEntry = { id: string; text: string };
 
@@ -17,18 +18,30 @@ function slugify(text: string): string {
  * Collects the article body's H2s (inside .mdx-content only, so the
  * "Key takeaways" box and the "Keep reading" heading are excluded),
  * assigns each a stable id, and returns the list. MDX does not add
- * ids itself, so this runs once on mount in the browser.
+ * ids itself, so this runs in the browser on mount (and on route
+ * change, via the pathname dependency below).
+ *
+ * Only headings that are actually rendered are collected. With
+ * cacheComponents on, previously visited routes stay in the document
+ * inside hidden <Activity> containers (display: none), so a global
+ * scan would also match their headings and leak them into this
+ * article's TOC. Elements in a display:none subtree have no client
+ * rects; not-yet-revealed headings still occupy layout (the reveal
+ * uses transform/opacity), so they are kept.
  */
 function useHeadings(): TocEntry[] {
   const [entries, setEntries] = useState<TocEntry[]>([]);
+  const pathname = usePathname();
 
   useEffect(() => {
     const headings = Array.from(
       document.querySelectorAll(".mdx-content h2"),
     ) as HTMLElement[];
+    // See the comment above: ignore headings from hidden cached routes.
+    const visible = headings.filter((h) => h.getClientRects().length > 0);
     const seen = new Set<string>();
     const collected: TocEntry[] = [];
-    for (const heading of headings) {
+    for (const heading of visible) {
       const text = (heading.textContent ?? "").trim();
       if (!text) continue;
       let id = heading.id || slugify(text);
@@ -39,7 +52,7 @@ function useHeadings(): TocEntry[] {
       collected.push({ id, text });
     }
     setEntries(collected);
-  }, []);
+  }, [pathname]);
 
   return entries;
 }
