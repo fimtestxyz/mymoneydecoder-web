@@ -235,7 +235,7 @@ slugs / titles / locations — no financial inputs, no PII, ever.
 | `full_freedom_score_click` | A click on a link to the full Freedom Score calculator | `location` (`basic-freedom-check-results` \| `tools-page` \| `homepage-tools` \| `pillar-next-steps` \| `calculator-next-steps` \| `article-cta`) | Basic Freedom Check results CTA; Freedom Calculator card on `/tools` and the homepage Tools section; `components/calculator/NextSteps.tsx` (pillar hubs + FIRE / Passive Income pages); article CTAs (dual-fired alongside `freedom_calculator_click` — see §1.5) |
 | `wealth_tool_click` | A click on a tool card | `tool` (path segment from the tool href, e.g. `freedom-calculator`), `location` (`homepage-tools` \| `tools-page`) | `components/Tools.tsx`, `app/tools/page.tsx` (via `components/TrackedLink.tsx`) |
 | `pillar_click` | A click on a pillar card | `pillar` (pillar slug, e.g. `fire-and-freedom`), `location` (`homepage-pillars` \| `pillar-hub-related-pillars`) | `components/Pillars.tsx`, `components/PillarHub.tsx` (via `components/TrackedLink.tsx`) |
-| `article_click` | A click on an article card (image or title link — one event per click) | `article_slug`, `location: "article-card"`, `article_title` (optional) | `components/ArticleCard.tsx` (via `components/TrackedLink.tsx`) — so every surface that renders a card is covered: homepage Featured Insights, pillar hubs, Related Reading |
+| `article_click` | A click on an article card (image or title link — one event per click) | `article_slug`, `location: "article-card"`, `article_title` (optional) | `components/ArticleCard.tsx` (via `components/TrackedLink.tsx`) — pillar hubs and Related Reading only. The homepage featured cards fire `featured_article_click` instead (see §1.10) |
 
 Notes:
 
@@ -254,7 +254,8 @@ Notes:
   `article_view` (§1.2) measures the article page itself. Both are
   needed: the click is the funnel step from a card, the view is the
   landing. `article_view` by `article_slug` remains the cleaner
-  metric for article ranking once it reaches GA4 (see §6.6).
+  metric for article ranking (the homepage Top 3 ranking that used
+  it was retired — see §6.6).
 - `TrackedLink` (`components/TrackedLink.tsx`) is the shared client
   leaf that fires the card-click events: server components cannot
   attach `onClick` handlers, so the tracking lives there instead of
@@ -312,6 +313,31 @@ Notes:
   carries them); they identify the tool, and no figure, age, amount
   or identifier is attached. All other Part 16 lifecycle events are
   strictly zero-parameter.
+
+### 1.10 Homepage Featured Articles events (Enhancement v1.0 §9, 2026-12-07)
+
+The homepage Featured Editorial section is a fixed editorial
+selection (PR #34 replaced the dynamic Top 3; this PR adds the
+tracking and retires the ranking system). Three new events:
+
+| Event | Trigger | Parameters | Where it fires |
+|---|---|---|---|
+| `featured_section_view` | The Featured section enters the viewport, once per page load | `section: "homepage-featured-articles"` | `components/FeaturedSectionViewTracker.tsx` — a client leaf rendered as the section's first child; IntersectionObserver, threshold 0.25, fires once and disconnects, SSR-guarded (modelled on the dormant `components/FreedomScoreSection.tsx` pattern). Not `HomepageViewTracker.tsx`, which fires on mount |
+| `featured_article_click` | A click on a homepage featured article card (the whole card is one link), once per click | `article_title` (the DISPLAYED title, e.g. "Financially Independent Without A Salary"), `article_position` (1, 2 or 3 in the fixed section order), `article_url` (the article path, e.g. `/articles/financially-independent-without-a-salary`), `page_location` (the full page URL, computed by the helper) | `components/ArticleCard.tsx` — only when the card was rendered with `wholeCardClickable` and a `featuredPosition`; pillar hubs and Related Reading render without them and keep firing `article_click` unchanged |
+| `explore_all_articles_click` | A click on the "Explore All Articles →" CTA below the featured cards | — | `components/FeaturedArticles.tsx` (via `components/TrackedLink.tsx`) |
+
+Notes:
+
+- `featured_article_click` **replaces** `article_click` on the
+  homepage featured cards only (user decision 8). One event per
+  click — the cards never fire both.
+- `featured_section_view` is viewport-based, like
+  `freedom_score_section_view` (§1.7): it records that the section
+  was actually seen, not merely mounted. The section keeps rendering
+  when the observer is unavailable — the event simply does not fire.
+- These events carry only titles, positions, paths and the page URL —
+  no financial inputs, no PII, ever. They land in the dataLayer only
+  until each has a GTM Event tag (§3.3).
 
 ## 2. Old → new event-name mapping (historical data stays interpretable)
 
@@ -383,6 +409,9 @@ Do these in tagmanager.google.com, container `GTM-MFWKD462`:
    `freedom_check_funding_selected`, `freedom_check_lifestyle_selected`.
    (`calculator_view` and `freedom_blueprint_click` already need tags
    as existing event names — the new BFC call sites add no new names.)
+   The three new Featured Articles events (§1.10) need tags too:
+   `featured_section_view`, `featured_article_click`,
+   `explore_all_articles_click`.
    `homepage_view` is a distinct event name from EM's `page_view`, so
    tagging it does **not** double-count with Enhanced Measurement —
    the EM conflict in step 2 is about `page_view` itself, not about
@@ -440,7 +469,9 @@ parameter will not be available in reports:
 `transaction_id`, `item_id`, `item_name` (last three dormant — register
 when the paid product exists, not before), `tool`, `pillar` (the two
 new §6.4 click dimensions), `funding_approach` (the new Part 16
-selection dimension; `lifestyle` was already registered).
+selection dimension; `lifestyle` was already registered),
+`article_position`, `article_url` (the two new §1.10 featured-article
+dimensions).
 
 Custom **metrics** (event scope): `freedom_score`, `score_total`.
 (`value` is a standard ecommerce param — no custom metric needed.)
@@ -571,9 +602,8 @@ are empty.
   Explore report on `article_engaged` + `article_scroll_90` + `scroll`
   for depth: which articles are actually read to 90%. **§6.5
   metrics:** article engagement (the `article_engaged` / scroll-depth
-  Explore report above); top 3 articles by page views (see §6.6 — the homepage
-  ranking uses the GA4 Data API, `screenPageViews` by `pagePath`,
-  not `article_view`).
+  Explore report above); top articles by page views (`article_view`
+  by `article_slug`).
 - **Calculator** — Explore report: events `calculator_view`,
   `calculator_start`, `calculator_step_complete`, `calculator_complete`,
   `calculator_result_view`, `calculator_report_preview`; breakdown
@@ -607,49 +637,26 @@ are empty.
   (Queries: Impressions, Clicks, CTR, Average position; Landing
   pages). Until the link is made, GSC data will not appear in GA4.
 
-### 6.6 Homepage Top 3 ranking — data source (dynamic Top 3, 2026-12-06)
+### 6.6 Homepage Top 3 ranking — RETIRED (2026-12-07)
 
-The homepage "Top 3 Wealth Insights" section is ranked by actual GA4
-page views, not by the custom `article_view` event. §6's earlier
-prescription ("top 3 articles by page views (`article_view` by
-`article_slug`)") is corrected here: `article_view` only reaches GA4
-after the still-outstanding GTM tagging (§3.3) plus the `article_slug`
-custom dimension (§3.4), so the homepage ranking must not wait for it.
-The Data API metric below counts the same article loads through GA4's
-own built-in page-view data, which flows today through the live Google
-tag.
+The dynamic Top 3 ranking is gone. PR #34 replaced the homepage
+"Top 3 Wealth Insights" section with a fixed editorial selection
+(Featured Editorial, §1.10), and this PR deleted the ranking system
+entirely: `data/top-articles.json`, `scripts/fetch-top-articles.mjs`,
+`app/api/cron/refresh-top-articles/route.ts`, the `vercel.json` cron
+entry, `lib/top-articles.ts`, `lib/top-articles-server.ts`,
+`lib/top-articles.test.ts`, and the `prebuild` fetch step. The
+homepage no longer reads any ranking, and no view counts appear on
+cards.
 
-- **Data source:** GA4 Data API `runReport`, dimension `pagePath`,
-  metric `screenPageViews`, rolling 30 days ending yesterday
-  (`scripts/fetch-top-articles.mjs`, run from `prebuild`).
-- **Metric shown:** TOTAL views (e.g. "12,408 views"). The Data API has
-  no "unique page views" metric, so the earlier specs' "unique page
-  views" wording is not literally implementable; total views is the
-  settled metric. Bot filtering is automatic at collection (GA4
-  excludes known bots); the internal-traffic filter (§8) is still
-  outstanding, so the team's own reading is not excluded yet.
-- **Freshness:** the numbers are baked into the static page at build
-  time. A Vercel Cron (02:00 UTC, `vercel.json` `crons`) hits
-  `/api/cron/refresh-top-articles`, which triggers a production rebuild
-  through the Vercel Deploy Hook — the rebuild re-runs the fetch, so
-  the numbers update once a day. The build never fails on a GA4 error:
-  the fetch keeps the last committed `data/top-articles.json`.
-- **Manual update unchanged:** `data/top-articles.json` stays
-  hand-editable and is the source of truth — editing it and deploying
-  updates the Top 3 immediately. The fetch script only replaces it on
-  a successful GA4 fetch, and skips the overwrite when the file was
-  hand-edited (see the script header); the daily refresh resumes on a
-  later build whose HEAD did not touch the file.
-- **Display:** counts appear on the homepage Top 3 cards only
-  (`components/ArticleCard.tsx` optional `pageViews` prop); pillar
-  hubs and Related Reading show no counts. Articles with no GA4 row
-  (backfilled from the newest) show no count line, never "0 views".
-  The section footer reads "Page views from Google Analytics, last 30
-  days · Updated <date>" from the JSON's `fetchedAt`.
-- **Not required for this feature:** the GTM tagging (§3.3) and custom
-  dimensions (§3.4) remain outstanding only for the §6.5 dashboard and
-  the custom events. The `article_view` by `article_slug` Explore
-  report in §6 can still be built later, once tagging is done.
+What remains true from the old §6.6: `article_view` by
+`article_slug` is the cleaner metric for article-ranking analysis —
+it fires once per article load, unlike `page_view` which is
+navigation-scoped — but it only reaches GA4 after the still-outstanding
+GTM tagging (§3.3) plus the `article_slug` custom dimension (§3.4).
+Until then, article popularity is measured from GA4's own built-in
+page-view data (the Pages and screens report above), not from a
+committed ranking file.
 
 ## 7. Consent + PDPA
 

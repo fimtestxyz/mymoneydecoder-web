@@ -3,7 +3,6 @@ import TrackedLink, {
   type TrackedClickEvent,
 } from "@/components/TrackedLink";
 import type { ArticleMeta } from "@/lib/mdx";
-import { formatPageViews } from "@/lib/top-articles";
 
 function formatDate(isoDate: string): string {
   return new Date(`${isoDate}T00:00:00+08:00`).toLocaleDateString("en-SG", {
@@ -27,19 +26,11 @@ export type ArticleCardDisplay = {
 
 export default function ArticleCard({
   article,
-  pageViews,
   display,
   wholeCardClickable = false,
+  featuredPosition,
 }: {
   article: ArticleMeta;
-  /**
-   * Total GA4 page views in the last 30 days. Only the homepage Top 3
-   * passed this — pillar hubs and Related Reading render without it.
-   * Undefined means no count line (backfilled article), never "0 views".
-   * Kept until the Top 3 retirement in the follow-up PR removes
-   * lib/top-articles.ts; the homepage no longer passes it.
-   */
-  pageViews?: number;
   display?: ArticleCardDisplay;
   /**
    * Homepage featured cards only: the whole card is a single link.
@@ -47,20 +38,39 @@ export default function ArticleCard({
    * current image-link + title-link behaviour.
    */
   wholeCardClickable?: boolean;
+  /**
+   * Homepage featured position (1, 2 or 3) in the fixed section
+   * order. Only the homepage featured cards pass this; pillar hubs
+   * and Related Reading render without it.
+   */
+  featuredPosition?: number;
 }) {
   const title = display?.title ?? article.title;
   const description = display?.description ?? article.description;
-  // Both card links (image and title) fire article_click (§6.4) —
-  // one event per click, with the article slug as the identifier.
-  // The event carries the displayed title (the override when set).
-  const events: TrackedClickEvent[] = [
-    {
-      event: "article_click",
-      article_slug: article.slug,
-      article_title: title,
-      location: "article-card",
-    },
-  ];
+  // Homepage featured cards fire featured_article_click (§9) INSTEAD
+  // of article_click — one event per click, with the displayed title,
+  // the card's position and the article path. Every other card keeps
+  // article_click (image and title links, one event per click, with
+  // the article slug as the identifier). The event carries the
+  // displayed title (the override when set).
+  const events: TrackedClickEvent[] =
+    wholeCardClickable && featuredPosition !== undefined
+      ? [
+          {
+            event: "featured_article_click",
+            article_title: title,
+            article_position: featuredPosition,
+            article_url: `/articles/${article.slug}`,
+          },
+        ]
+      : [
+          {
+            event: "article_click",
+            article_slug: article.slug,
+            article_title: title,
+            location: "article-card",
+          },
+        ];
   const hero = (
     <ArticleHeroImage
       article={article}
@@ -111,12 +121,6 @@ export default function ArticleCard({
           </time>
           {" · "}
           {article.readingTimeMinutes} min read
-          {pageViews !== undefined ? (
-            <>
-              {" · "}
-              {formatPageViews(pageViews)}
-            </>
-          ) : null}
         </p>
       </div>
     </article>
