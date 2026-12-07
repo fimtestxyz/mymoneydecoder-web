@@ -78,8 +78,18 @@
  * to the nearest integer. Display rounding (nearest dollar) is a UI
  * concern, not the engine's.
  *
- * This is arithmetic on the user's own assumptions, not advice. All
- * outputs are illustrative projections.
+ * Financial Independence Profile (Freedom Score 2.0, Phase 1): six
+ * classifications built on the values above — capital-based FI (the
+ * existing freedomFiStatusV2, with spec §10 labels), Passive Income FI
+ * (binary coverage ≥ 1), Coast FI (zero further contributions, reusing
+ * the projected-age simulation), Partial FI (a 25/50/75% band over all
+ * non-employment resources), Work-optional FI (a conjunction of the
+ * capital/age leg, a full resilience buffer and a debt-ratio limit)
+ * and a standalone Resilience classification. The profile never
+ * changes the score: classifications read the same inputs and
+ * derived values the score uses, and the score stays on base
+ * assumptions.
+ * All outputs are illustrative projections.
  */
 
 import {
@@ -355,7 +365,15 @@ export interface ProjectedFreedomAgeV2 {
 /** Current FI status, assessed from ASSETS only — never from flow
  * (calc-fix). A high savings rate or a large surplus alone never
  * classifies anyone as independent, and missing assets never classify
- * anyone as unprepared. */
+ * anyone as unprepared.
+ *
+ * The four status ids are FROZEN: components/BasicFreedomCheck.tsx
+ * maps them to its own display labels (Record<FreedomFiStatus["status"],
+ * string>), so renaming an id would break the homepage check's
+ * typing. The displayed `label` strings follow the spec §10
+ * vocabulary (Decision 7): Achieved / In Progress / Not Yet Achieved
+ * / Insufficient Information. Only the labels changed — the ≥1 /
+ * ≥0.5 thresholds are untouched. */
 export type FiStatusId =
   | "achieved"
   | "approaching"
@@ -368,6 +386,30 @@ export type FiStatusId =
  * from assets. Below it the gap is still material, so it is Building.
  * Documented here and used consistently in freedomFiStatusV2. */
 export const FI_APPROACHING_THRESHOLD = 0.5;
+
+/** Coverage/ratio at or above this value (and below 1) counts as
+ * "In Progress" across the FI classifications (Decision 7): half the
+ * target covered is a meaningful milestone. Same value as
+ * FI_APPROACHING_THRESHOLD, named for the profile's shared rule. */
+export const FI_IN_PROGRESS_THRESHOLD = 0.5;
+
+/** Work-optional FI (Decision 11): the resilience leg requires the
+ * resilience dimension at a full score — 12 months of essential
+ * spending (RESILIENCE_TARGET_MONTHS). */
+export const WORK_OPTIONAL_RESILIENCE_SCORE_THRESHOLD = 100;
+
+/** Work-optional FI (Decision 11): the debt leg requires the
+ * debt-obligation ratio strictly below this value. Validated against
+ * scenarios A–H (see lib/freedom-score-v2.test.ts): B (0.295) passes,
+ * E (0.375) passes, a 0.537 case fails, and exactly 0.4 fails. */
+export const WORK_OPTIONAL_DEBT_RATIO_THRESHOLD = 0.4;
+
+/** Resilience classification: below this many months of essential
+ * spending the buffer is "Not Yet Achieved". 3 months is the
+ * conventional minimum emergency buffer; 12 months
+ * (RESILIENCE_TARGET_MONTHS) is a full buffer. Phase 1 judgment call
+ * — the UI must show the thresholds, and they can be revisited. */
+export const RESILIENCE_MIN_MONTHS = 3;
 
 export interface FreedomFiStatus {
   status: FiStatusId;
@@ -386,6 +428,190 @@ export interface FreedomFiStatus {
 
 /** How the monthly investment contribution compares with the monthly
  * surplus (income − expenses). */
+/* ------------------------------------------------------------------ */
+/* Financial Independence Profile (spec §10, Freedom Score 2.0       */
+/* Phase 1)                                                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The four FI classification labels (spec §10, Decision 7):
+ * Achieved / In Progress / Not Yet Achieved / Insufficient
+ * Information. One label set across the whole profile, so the
+ * capital-based status, the income statuses and the resilience
+ * classification all read the same way. Thresholds are per
+ * classification and documented on each function — the labels never
+ * change a threshold.
+ */
+export type FiClassificationStatus =
+  | "achieved"
+  | "in-progress"
+  | "not-yet-achieved"
+  | "insufficient-information";
+
+export const FI_CLASSIFICATION_LABELS: Record<
+  FiClassificationStatus,
+  string
+> = {
+  achieved: "Achieved",
+  "in-progress": "In Progress",
+  "not-yet-achieved": "Not Yet Achieved",
+  "insufficient-information": "Insufficient Information",
+};
+
+/** The six FI classifications (spec §10), in spec order. */
+export type FiProfileClassificationId =
+  | "capital-based"
+  | "passive-income"
+  | "coast"
+  | "partial"
+  | "work-optional"
+  | "resilience";
+
+export interface FiClassificationBase {
+  id: FiProfileClassificationId;
+  label: string;
+  status: FiClassificationStatus;
+  /** Why this status was assigned — always specific to the inputs. */
+  reason: string;
+}
+
+/** A. Capital-based FI — the existing freedomFiStatusV2, re-expressed
+ *  in the profile's four labels (Decision 7). Thresholds unchanged. */
+export interface CapitalBasedFi extends FiClassificationBase {
+  id: "capital-based";
+  /** accessibleInvestableAssets / Freedom Number, or null. */
+  freedomRatio: number | null;
+  accessibleInvestableAssets: number | null;
+  freedomNumber: number | null;
+}
+
+/** B. Passive Income FI — binary: sustainable passive income covers
+ *  the retirement expenses (coverage ≥ 1) or it does not. Return of
+ *  capital is excluded from the sustainable total before the test, so
+ *  a temporarily high gross distribution can never classify. */
+export interface PassiveIncomeFi extends FiClassificationBase {
+  id: "passive-income";
+  /** sustainablePassiveIncome / annualRetirementExpenses, or null. */
+  coverage: number | null;
+}
+
+/** C. Coast FI — existing accessible assets, growing at the real
+ *  return with ZERO further contributions, reach the Freedom Number
+ *  by the target freedom age (Decision 8). CPF LIFE payouts from
+ *  their commencement age and planned property sales are included,
+ *  exactly as the projected-age simulation includes them — they are
+ *  future income / planned asset changes, not contributions. */
+export interface CoastFi extends FiClassificationBase {
+  id: "coast";
+  /** First age at which the zero-contribution projection reaches the
+   *  Freedom Number, or null when it never does. */
+  coastAge: number | null;
+  /** The zero-contribution projection behind the coast age. */
+  projection: ProjectedFreedomAgeV2;
+}
+
+/** D. Partial FI — the extent to which ALL non-employment resources
+ *  cover lifestyle expenses, as a milestone band rather than a binary
+ *  verdict (Decision 9). Non-employment resources = sustainable
+ *  passive income (which already includes net rental) + expected
+ *  CPF LIFE payout. The band is what makes this distinct from B:
+ *  B asks "covered or not", D asks "how far". */
+export type PartialFiBand =
+  | "100% or more"
+  | "75–100%"
+  | "50–75%"
+  | "25–50%"
+  | "Under 25%"
+  | "0%";
+
+export interface PartialFi extends FiClassificationBase {
+  id: "partial";
+  /** (sustainablePassiveIncome + CPF LIFE annual payout) /
+   *  annualRetirementExpenses, or null. */
+  coverage: number | null;
+  /** Milestone band, or null when the coverage cannot be measured. */
+  band: PartialFiBand | null;
+}
+
+/** E. Work-optional FI — a conjunction (Decision 11): the user can
+ *  reduce or leave employment only when the capital/age leg, the
+ *  resilience leg AND the debt leg all pass. Any single leg failing
+ *  fails the classification; a leg that cannot be evaluated (missing
+ *  inputs) leaves the verdict open unless another leg already fails. */
+export interface WorkOptionalLeg {
+  /** True = leg passes, false = leg fails, null = cannot be evaluated. */
+  passed: boolean | null;
+  /** Plain explanation of this leg's outcome. */
+  detail: string;
+}
+
+export interface WorkOptionalFi extends FiClassificationBase {
+  id: "work-optional";
+  legs: {
+    /** Capital-based FI achieved OR projected Freedom Age ≤ target age. */
+    capitalOrAge: WorkOptionalLeg;
+    /** Resilience dimension complete at a full score (12 months). */
+    resilience: WorkOptionalLeg;
+    /** Debt-obligation ratio below 0.4. */
+    debt: WorkOptionalLeg;
+  };
+}
+
+/** F. Financial Resilience — a standalone classification of the
+ *  liquidity buffer, kept separate from financial independence
+ *  (spec §10: do not confuse resilience with independence). */
+export interface ResilienceFi extends FiClassificationBase {
+  id: "resilience";
+  /** Liquid months of essential spending, or null. */
+  emergencyFundMonths: number | null;
+}
+
+/** One of the six classifications. */
+export type FiClassification =
+  | CapitalBasedFi
+  | PassiveIncomeFi
+  | CoastFi
+  | PartialFi
+  | WorkOptionalFi
+  | ResilienceFi;
+
+/** The six classifications together, in spec order (§10 A–F). */
+export interface FiProfile {
+  classifications: FiClassification[];
+  capitalBased: CapitalBasedFi;
+  passiveIncome: PassiveIncomeFi;
+  coast: CoastFi;
+  partial: PartialFi;
+  workOptional: WorkOptionalFi;
+  resilience: ResilienceFi;
+}
+
+/** One named Freedom Age scenario (Decision 12): the three scenarios
+ *  vary the real return only (−1pp / base / +1pp) and affect the
+ *  projected Freedom Age only — the score always stays on base
+ *  assumptions. Scenarios are labelled assumption sets, never
+ *  probabilities. */
+export type FreedomAgeScenarioId = "conservative" | "base" | "optimistic";
+
+export interface FreedomAgeScenario {
+  id: FreedomAgeScenarioId;
+  label: string;
+  /** Real return used for this scenario, or null when no base return
+   *  was provided (all three scenarios are then not-projected). */
+  realReturn: number | null;
+  projectedFreedomAge: ProjectedFreedomAgeV2;
+}
+
+/** One point of the projected wealth series (Decision 14): the
+ *  portfolio value at an age, in today's S$. Same shape as the v1
+ *  YearPoint the projection chart consumes — the chart is re-wired to
+ *  this type in Phase 3. */
+export interface ProjectedWealthPoint {
+  age: number;
+  /** Projected accessible portfolio at this age, in today's S$. */
+  portfolio: number;
+}
+
 export type ContributionMismatchStatus =
   | "match"
   | "investing-more-than-surplus"
@@ -588,6 +814,21 @@ export interface FreedomScoreV2Result {
 
   /* Projected Freedom Age */
   projectedFreedomAge: ProjectedFreedomAgeV2;
+  /* Financial Independence Profile (spec §10, Freedom Score 2.0
+   * Phase 1) — six classifications; the capital-based one re-uses
+   * fiStatus, the others are computed from the same derived values.
+   * The profile never changes the score. */
+  fiProfile: FiProfile;
+
+  /* Scenario projections (Decision 12) — projected Freedom Age at
+   * real return −1pp / base / +1pp. Scenarios affect the projected
+   * age only; the score stays on base assumptions. */
+  freedomAgeScenarios: FreedomAgeScenario[];
+
+  /* Year-by-year projected wealth (Decision 14) — the series the
+   * projection chart draws. Starts at the current age when starting
+   * capital was provided; empty when it was not. */
+  projectedWealthSeries: ProjectedWealthPoint[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -1095,12 +1336,15 @@ export function contributionMismatchV2(
 /**
  * Current FI status, from ASSETS only — never from flow (calc-fix).
  *
- * - Achieved: accessible investable assets ≥ Freedom Number.
- * - Approaching: Freedom Ratio ≥ FI_APPROACHING_THRESHOLD (0.5) but
- *   below 1 — half the Freedom Number is funded, a meaningful
- *   milestone; the remaining gap is still material.
- * - Building: Freedom Ratio below 0.5 (including an explicit zero
- *   asset balance — a provided zero is a real answer, not missing).
+ * - Achieved (label "Achieved"): accessible investable assets ≥
+ *   Freedom Number.
+ * - In Progress (status id "approaching"): Freedom Ratio ≥
+ *   FI_APPROACHING_THRESHOLD (0.5) but below 1 — half the Freedom
+ *   Number is funded, a meaningful milestone; the remaining gap is
+ *   still material.
+ * - Not Yet Achieved (status id "building"): Freedom Ratio below 0.5
+ *   (including an explicit zero asset balance — a provided zero is a
+ *   real answer, not missing).
  * - Insufficient Information: accessible assets OR annual retirement
  *   expenses are missing. Missing is never treated as zero, so a
  *   missing balance can never produce Building, and a high savings
@@ -1146,7 +1390,7 @@ export function freedomFiStatusV2(
   if (freedomRatio >= 1)
     return {
       status: "achieved",
-      label: "Financial Independence Achieved",
+      label: "Achieved",
       freedomRatio,
       accessibleInvestableAssets,
       freedomNumber,
@@ -1157,7 +1401,7 @@ export function freedomFiStatusV2(
   if (freedomRatio >= FI_APPROACHING_THRESHOLD)
     return {
       status: "approaching",
-      label: "Approaching Financial Independence",
+      label: "In Progress",
       freedomRatio,
       accessibleInvestableAssets,
       freedomNumber,
@@ -1167,7 +1411,7 @@ export function freedomFiStatusV2(
     };
   return {
     status: "building",
-    label: "Building Towards Financial Independence",
+    label: "Not Yet Achieved",
     freedomRatio,
     accessibleInvestableAssets,
     freedomNumber,
@@ -1248,6 +1492,537 @@ export function definitiveScoreAssessment(
 }
 
 /* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/* Financial Independence Profile (spec §10, Freedom Score 2.0       */
+/* Phase 1)                                                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Map a capital-based FiStatusId to the profile's four labels
+ * (Decision 7). Only the label changes — the thresholds are the
+ * engine's own: approaching (Freedom Ratio ≥ 0.5) is In Progress,
+ * building (ratio < 0.5) is Not Yet Achieved. The status ids are
+ * frozen (see the FiStatusId comment); this mapping is label-only.
+ */
+export function fiClassificationStatusFromFiStatus(
+  status: FiStatusId,
+): FiClassificationStatus {
+  switch (status) {
+    case "achieved":
+      return "achieved";
+    case "approaching":
+      return "in-progress";
+    case "building":
+      return "not-yet-achieved";
+    case "insufficient-information":
+      return "insufficient-information";
+  }
+}
+
+/** A. Capital-based FI — freedomFiStatusV2 re-expressed in the
+ *  profile's four labels (Decision 7). The status id, thresholds and
+ *  reason are the engine's own; only the displayed label follows the
+ *  spec §10 vocabulary. */
+export function capitalBasedFiClassification(
+  fiStatus: FreedomFiStatus,
+): CapitalBasedFi {
+  return {
+    id: "capital-based",
+    label: "Capital-based FI",
+    status: fiClassificationStatusFromFiStatus(fiStatus.status),
+    freedomRatio: fiStatus.freedomRatio,
+    accessibleInvestableAssets: fiStatus.accessibleInvestableAssets,
+    freedomNumber: fiStatus.freedomNumber,
+    reason: fiStatus.reason,
+  };
+}
+
+/**
+ * B. Passive Income FI — binary coverage test (Decision 9): the
+ *  sustainable passive income covers the annual retirement expenses
+ *  (coverage ≥ 1) or it does not. Return of capital is excluded from
+ *  the sustainable total before the test (lifestyleCoverageV2), so a
+ *  temporarily high gross distribution can never classify. Half
+ *  coverage (≥ 0.5) is In Progress, mirroring the capital rule.
+ *  This tests the income leg only — liquidity and liabilities are
+ *  assessed under Work-optional FI.
+ */
+export function passiveIncomeFiClassification(
+  sustainablePassiveIncome: number | null,
+  annualRetirementExpenses: number | null,
+): PassiveIncomeFi {
+  const coverage = lifestyleCoverageV2(
+    sustainablePassiveIncome,
+    annualRetirementExpenses,
+  );
+  if (!isProvided(coverage)) {
+    const missing = [
+      ...(!isProvided(sustainablePassiveIncome)
+        ? ["sustainable passive income"]
+        : []),
+      ...(!isProvided(annualRetirementExpenses)
+        ? ["annual retirement expenses"]
+        : []),
+    ];
+    return {
+      id: "passive-income",
+      label: "Passive Income FI",
+      status: "insufficient-information",
+      coverage: null,
+      reason: `Passive Income FI cannot be assessed yet — ${missing.join(", ")} not provided.`,
+    };
+  }
+  const income = formatSgd(sustainablePassiveIncome as number);
+  const expenses = formatSgd(annualRetirementExpenses as number);
+  const percent = (coverage * 100).toFixed(0);
+  if (coverage >= 1) {
+    return {
+      id: "passive-income",
+      label: "Passive Income FI",
+      status: "achieved",
+      coverage,
+      reason: `Sustainable passive income of ${income} a year covers ${percent}% of your annual retirement expenses of ${expenses} — your lifestyle is covered without employment income, from sustainable income only (return of capital excluded). This covers the income test only — liquidity and liabilities are assessed under Work-optional FI.`,
+    };
+  }
+  if (coverage >= FI_IN_PROGRESS_THRESHOLD) {
+    return {
+      id: "passive-income",
+      label: "Passive Income FI",
+      status: "in-progress",
+      coverage,
+      reason: `Sustainable passive income of ${income} a year covers ${percent}% of your annual retirement expenses of ${expenses} — more than half your lifestyle is covered without employment income.`,
+    };
+  }
+  return {
+    id: "passive-income",
+    label: "Passive Income FI",
+    status: "not-yet-achieved",
+    coverage,
+    reason: `Sustainable passive income of ${income} a year covers ${percent}% of your annual retirement expenses of ${expenses} — less than half your lifestyle is covered without employment income.`,
+  };
+}
+
+/**
+ * C. Coast FI — accessible assets, growing at the real return with
+ *  ZERO further contributions, reach the Freedom Number by the
+ *  target freedom age (Decision 8). Implemented by re-running the
+ *  projected-age simulation with contributions forced to 0; CPF LIFE
+ *  payouts and planned property sales are included exactly as the
+ *  projection includes them (future income / planned asset changes,
+ *  not contributions). The coast age is the first age the
+ *  zero-contribution projection reaches the Freedom Number.
+ */
+export function coastFiClassification(
+  inputs: FreedomScoreV2Inputs,
+  derived: {
+    accessibleInvestableAssets: number | null;
+    sustainablePassiveIncome: number | null;
+    freedomNumber: number | null;
+    propertyResults: PropertyResult[];
+  },
+): CoastFi {
+  const { projected } = simulateProjectedFreedomAge(inputs, derived, {
+    zeroContributions: true,
+  });
+  if (projected.status === "already-covered") {
+    return {
+      id: "coast",
+      label: "Coast FI",
+      status: "achieved",
+      coastAge: projected.age,
+      projection: projected,
+      reason:
+        "Coast FI is achieved — accessible investable assets already meet the Freedom Number, so no further contributions are needed.",
+    };
+  }
+  if (projected.status === "projected") {
+    if (projected.age !== null && projected.age <= inputs.targetFreedomAge) {
+      return {
+        id: "coast",
+        label: "Coast FI",
+        status: "achieved",
+        coastAge: projected.age,
+        projection: projected,
+        reason: `Coast FI is achieved — existing accessible assets grow to the Freedom Number by age ${projected.age} with no further contributions, at or before your target age of ${inputs.targetFreedomAge}.`,
+      };
+    }
+    return {
+      id: "coast",
+      label: "Coast FI",
+      status: "not-yet-achieved",
+      coastAge: projected.age,
+      projection: projected,
+      reason: `Coast FI is not yet achieved — with no further contributions, existing accessible assets reach the Freedom Number at age ${projected.age}, after your target age of ${inputs.targetFreedomAge}.`,
+    };
+  }
+  // not-projected: distinguish "cannot be assessed" (a required
+  // input is missing) from "assessed and never reached".
+  const missing = [
+    ...(!isProvided(derived.freedomNumber)
+      ? ["annual retirement expenses (for the Freedom Number)"]
+      : []),
+    ...(!isProvided(derived.accessibleInvestableAssets)
+      ? ["accessible investable assets"]
+      : []),
+    ...(!isProvided(inputs.realReturnBeforeFreedom)
+      ? ["a real return assumption"]
+      : []),
+  ];
+  if (missing.length > 0) {
+    return {
+      id: "coast",
+      label: "Coast FI",
+      status: "insufficient-information",
+      coastAge: null,
+      projection: projected,
+      reason: `Coast FI cannot be assessed yet — ${missing.join(", ")} not provided.`,
+    };
+  }
+  return {
+    id: "coast",
+    label: "Coast FI",
+    status: "not-yet-achieved",
+    coastAge: null,
+    projection: projected,
+    reason:
+      "Coast FI is not yet achieved — with no further contributions, existing accessible assets do not reach the Freedom Number by the longevity age under these assumptions.",
+  };
+}
+
+/** The Partial FI milestone band for a coverage value (Decision 9).
+ *  Band edges are inclusive at the top: exactly 75% is "75–100%". */
+export function partialFiBandForCoverage(
+  coverage: number,
+): PartialFiBand {
+  if (coverage >= 1) return "100% or more";
+  if (coverage >= 0.75) return "75–100%";
+  if (coverage >= 0.5) return "50–75%";
+  if (coverage >= 0.25) return "25–50%";
+  if (coverage > 0) return "Under 25%";
+  return "0%";
+}
+
+/**
+ * D. Partial FI — the extent to which ALL non-employment resources
+ *  cover lifestyle expenses, as a milestone band rather than a
+ *  binary verdict (Decision 9). Non-employment resources =
+ *  sustainable passive income (which already includes net rental) +
+ *  expected CPF LIFE payout. The band is what makes this distinct
+ *  from B: B asks "covered or not", D asks "how far". Any positive
+ *  coverage is In Progress; 0% is Not Yet Achieved.
+ */
+export function partialFiClassification(
+  sustainablePassiveIncome: number | null,
+  cpfLifeAnnualPayout: number | null,
+  annualRetirementExpenses: number | null,
+): PartialFi {
+  const numerator = sumProvided([
+    sustainablePassiveIncome,
+    cpfLifeAnnualPayout,
+  ]);
+  const coverage =
+    !isProvided(numerator) || !isProvided(annualRetirementExpenses)
+      ? null
+      : annualRetirementExpenses <= 0
+        ? numerator > 0
+          ? 1
+          : 0
+        : numerator / annualRetirementExpenses;
+  if (!isProvided(coverage)) {
+    const missing = [
+      ...(!isProvided(numerator)
+        ? ["sustainable passive income or a CPF LIFE payout"]
+        : []),
+      ...(!isProvided(annualRetirementExpenses)
+        ? ["annual retirement expenses"]
+        : []),
+    ];
+    return {
+      id: "partial",
+      label: "Partial FI",
+      status: "insufficient-information",
+      coverage: null,
+      band: null,
+      reason: `Partial FI cannot be assessed yet — ${missing.join(", ")} not provided.`,
+    };
+  }
+  const band = partialFiBandForCoverage(coverage);
+  const total = formatSgd(numerator as number);
+  const expenses = formatSgd(annualRetirementExpenses as number);
+  const percent = (coverage * 100).toFixed(0);
+  const composition =
+    isProvided(sustainablePassiveIncome) && isProvided(cpfLifeAnnualPayout)
+      ? ` (sustainable passive income ${formatSgd(sustainablePassiveIncome)} + expected CPF LIFE ${formatSgd(cpfLifeAnnualPayout)} a year)`
+      : isProvided(cpfLifeAnnualPayout)
+        ? ` (expected CPF LIFE ${formatSgd(cpfLifeAnnualPayout)} a year)`
+        : ` (sustainable passive income ${formatSgd(sustainablePassiveIncome as number)} a year)`;
+  if (coverage >= 1) {
+    return {
+      id: "partial",
+      label: "Partial FI",
+      status: "achieved",
+      coverage,
+      band,
+      reason: `Non-employment resources of ${total} a year${composition} cover ${percent}% of your annual retirement expenses of ${expenses} — your lifestyle is fully covered without employment income.`,
+    };
+  }
+  if (coverage > 0) {
+    return {
+      id: "partial",
+      label: "Partial FI",
+      status: "in-progress",
+      coverage,
+      band,
+      reason: `Non-employment resources of ${total} a year${composition} cover ${percent}% of your annual retirement expenses of ${expenses} — band ${band}.`,
+    };
+  }
+  return {
+    id: "partial",
+    label: "Partial FI",
+    status: "not-yet-achieved",
+    coverage,
+    band,
+    reason: `No non-employment resources cover your annual retirement expenses of ${expenses} — band ${band}.`,
+  };
+}
+
+/**
+ * E. Work-optional FI — a conjunction (Decision 11): the user can
+ *  reduce or leave employment only when ALL THREE legs pass.
+ *  - Capital/age leg: capital-based FI achieved OR projected Freedom
+ *    Age ≤ target age.
+ *  - Resilience leg: the resilience dimension complete at a full
+ *    score (100 = 12 months of essential spending).
+ *  - Debt leg: the debt-obligation ratio strictly below 0.4.
+ *  Any single leg failing fails the classification. A leg that
+ *  cannot be evaluated (missing inputs) leaves the verdict open
+ *  unless another leg already fails — then the verdict is Not Yet
+ *  Achieved, because one leg is already known to fail. When no leg
+ *  fails and the capital/age leg passes, the verdict is In Progress
+ *  (another leg is still unknown); when the capital/age leg itself
+ *  is unknown and nothing fails, the verdict is Insufficient
+ *  Information.
+ */
+export function workOptionalFiClassification(args: {
+  fiStatus: FreedomFiStatus;
+  projectedFreedomAge: ProjectedFreedomAgeV2;
+  resilienceDimension: DimensionResult;
+  emergencyFundMonths: number | null;
+  debtRatio: number | null;
+  targetFreedomAge: number;
+}): WorkOptionalFi {
+  const capitalOrAge: WorkOptionalLeg =
+    args.fiStatus.status === "achieved"
+      ? {
+          passed: true,
+          detail:
+            "Capital-based FI is achieved — accessible assets already meet the Freedom Number.",
+        }
+      : isProvided(args.projectedFreedomAge.age) &&
+          args.projectedFreedomAge.age <= args.targetFreedomAge
+        ? {
+            passed: true,
+            detail: `Projected Freedom Age ${args.projectedFreedomAge.age} is at or before your target age of ${args.targetFreedomAge}.`,
+          }
+        : args.fiStatus.status === "insufficient-information" ||
+            !isProvided(args.projectedFreedomAge.age)
+          ? {
+              passed: null,
+              detail:
+                "The capital or age leg cannot be assessed yet — accessible assets or a projected Freedom Age were not provided.",
+            }
+          : {
+              passed: false,
+              detail: `Projected Freedom Age ${args.projectedFreedomAge.age} is after your target age of ${args.targetFreedomAge}, and capital-based FI is not yet achieved.`,
+            };
+
+  const resilience: WorkOptionalLeg =
+    args.resilienceDimension.status === "complete" &&
+    isProvided(args.resilienceDimension.score)
+      ? args.resilienceDimension.score >=
+        WORK_OPTIONAL_RESILIENCE_SCORE_THRESHOLD
+        ? {
+            passed: true,
+            detail:
+              "Resilience is complete at a full score (100) — liquid assets cover at least 12 months of essential spending.",
+          }
+        : {
+            passed: false,
+            detail: `Resilience scores ${args.resilienceDimension.score.toFixed(0)} of 100 — liquid assets cover ${(args.emergencyFundMonths ?? 0).toFixed(1)} months of essential spending, below the full 12-month buffer required.`,
+          }
+      : {
+          passed: null,
+          detail:
+            "The resilience leg cannot be assessed yet — liquid assets or essential expenses were not provided.",
+        };
+
+  const debt: WorkOptionalLeg = !isProvided(args.debtRatio)
+    ? {
+        passed: null,
+        detail:
+          "The debt leg cannot be assessed yet — monthly debt payments or recurring household income were not provided.",
+      }
+    : args.debtRatio < WORK_OPTIONAL_DEBT_RATIO_THRESHOLD
+      ? {
+          passed: true,
+          detail: `Monthly debt payments are ${(args.debtRatio * 100).toFixed(1)}% of recurring household income — below the 40% limit.`,
+        }
+      : {
+          passed: false,
+          detail: `Monthly debt payments are ${(args.debtRatio * 100).toFixed(1)}% of recurring household income — at or above the 40% limit.`,
+        };
+
+  const legs = { capitalOrAge, resilience, debt };
+  const legValues = [capitalOrAge.passed, resilience.passed, debt.passed];
+  const status: FiClassificationStatus = legValues.every(
+    (passed) => passed === true,
+  )
+    ? "achieved"
+    : legValues.some((passed) => passed === false)
+      ? "not-yet-achieved"
+      : capitalOrAge.passed === true
+        ? "in-progress"
+        : "insufficient-information";
+
+  return {
+    id: "work-optional",
+    label: "Work-optional FI",
+    status,
+    legs,
+    reason: [capitalOrAge.detail, resilience.detail, debt.detail].join(" "),
+  };
+}
+
+/**
+ * F. Financial Resilience — a standalone classification of the
+ *  liquidity buffer (spec §10), kept separate from financial
+ *  independence: a full buffer does not make someone independent,
+ *  and independence without a buffer is still fragile. Thresholds:
+ *  Achieved ≥ 12 months (RESILIENCE_TARGET_MONTHS), In Progress ≥ 3
+ *  months (RESILIENCE_MIN_MONTHS — the conventional minimum
+ *  emergency buffer), Not Yet Achieved < 3 months.
+ */
+export function resilienceClassification(
+  emergencyFundMonths: number | null,
+): ResilienceFi {
+  if (!isProvided(emergencyFundMonths)) {
+    return {
+      id: "resilience",
+      label: "Financial Resilience",
+      status: "insufficient-information",
+      emergencyFundMonths: null,
+      reason:
+        "Financial resilience cannot be assessed yet — liquid assets or essential expenses were not provided.",
+    };
+  }
+  const months = emergencyFundMonths.toFixed(1);
+  if (emergencyFundMonths >= RESILIENCE_TARGET_MONTHS) {
+    return {
+      id: "resilience",
+      label: "Financial Resilience",
+      status: "achieved",
+      emergencyFundMonths,
+      reason: `Liquid assets cover ${months} months of essential spending — a full 12-month buffer.`,
+    };
+  }
+  if (emergencyFundMonths >= RESILIENCE_MIN_MONTHS) {
+    return {
+      id: "resilience",
+      label: "Financial Resilience",
+      status: "in-progress",
+      emergencyFundMonths,
+      reason: `Liquid assets cover ${months} months of essential spending — above the 3-month minimum buffer, below the full 12-month buffer.`,
+    };
+  }
+  return {
+    id: "resilience",
+    label: "Financial Resilience",
+    status: "not-yet-achieved",
+    emergencyFundMonths,
+    reason: `Liquid assets cover ${months} months of essential spending — below the 3-month minimum buffer.`,
+  };
+}
+
+/**
+ * Freedom Age scenarios (Decision 12): the same projected-age
+ * simulation at real return −1pp (Conservative), base (Base case)
+ * and +1pp (Optimistic). Scenarios affect the projected Freedom Age
+ * only — the score always stays on base assumptions. Scenario labels
+ * are assumption sets, never probabilities. When no base real return
+ * was provided, all three scenarios are not-projected (realReturn
+ * null) with the base simulation's reason.
+ */
+export function freedomAgeScenariosV2(
+  inputs: FreedomScoreV2Inputs,
+  derived: {
+    accessibleInvestableAssets: number | null;
+    sustainablePassiveIncome: number | null;
+    freedomNumber: number | null;
+    propertyResults: PropertyResult[];
+  },
+): FreedomAgeScenario[] {
+  const base = inputs.realReturnBeforeFreedom;
+  if (!isProvided(base)) {
+    const notProjected = simulateProjectedFreedomAge(inputs, derived).projected;
+    const labels: Record<FreedomAgeScenarioId, string> = {
+      conservative: "Conservative",
+      base: "Base case",
+      optimistic: "Optimistic",
+    };
+    return (Object.keys(labels) as FreedomAgeScenarioId[]).map((id) => ({
+      id,
+      label: labels[id],
+      realReturn: null,
+      projectedFreedomAge: notProjected,
+    }));
+  }
+  return [
+    {
+      id: "conservative",
+      label: "Conservative",
+      realReturn: base - 0.01,
+      projectedFreedomAge: simulateProjectedFreedomAge(
+        { ...inputs, realReturnBeforeFreedom: base - 0.01 },
+        derived,
+      ).projected,
+    },
+    {
+      id: "base",
+      label: "Base case",
+      realReturn: base,
+      projectedFreedomAge: simulateProjectedFreedomAge(inputs, derived)
+        .projected,
+    },
+    {
+      id: "optimistic",
+      label: "Optimistic",
+      realReturn: base + 0.01,
+      projectedFreedomAge: simulateProjectedFreedomAge(
+        { ...inputs, realReturnBeforeFreedom: base + 0.01 },
+        derived,
+      ).projected,
+    },
+  ];
+}
+
+/**
+ * Projected wealth series (Decision 14): the year-by-year portfolio
+ * from the shared simulation, for the projection chart. Starts at
+ * the current age when starting capital was provided; empty when it
+ * was not (or no Freedom Number exists).
+ */
+export function projectedWealthSeriesV2(
+  inputs: FreedomScoreV2Inputs,
+  derived: {
+    accessibleInvestableAssets: number | null;
+    sustainablePassiveIncome: number | null;
+    freedomNumber: number | null;
+    propertyResults: PropertyResult[];
+  },
+): ProjectedWealthPoint[] {
+  return simulateProjectedFreedomAge(inputs, derived).series;
+}
+
 /* Score bands (spec §11)                                              */
 /* ------------------------------------------------------------------ */
 
@@ -1557,6 +2332,202 @@ export function flexibilityScenariosV2(
 }
 
 /* ------------------------------------------------------------------ */
+export interface ProjectedFreedomAgeSimulation {
+  projected: ProjectedFreedomAgeV2;
+  /** Year-by-year portfolio, starting at the current age (when
+   *  starting capital was provided). One point per simulated year;
+   *  stops at the projected age when reached, otherwise runs to the
+   *  last simulated age. Empty when starting capital was not
+   *  provided (or no Freedom Number exists). The series is what the
+   *  projection chart draws (Decision 14). */
+  series: ProjectedWealthPoint[];
+}
+
+/**
+ * Shared year-by-year simulation behind projectedFreedomAgeV2,
+ * Coast FI and the projected wealth series (Freedom Score 2.0,
+ * Phase 1). The default (no options) is the existing projected-age
+ * simulation, unchanged: the projected Freedom Age, its reasons
+ * and its returned assumptions are identical. The series records the
+ * portfolio at the current age and at the end of each simulated
+ * year (after that year's growth, contributions and any property
+ * sales), so the chart and the Coast FI check read the same numbers
+ * the projection reports.
+ *
+ * Options:
+ * - zeroContributions: the contribution leg is 0 — the Coast FI
+ *   check (Decision 8). CPF LIFE payouts and planned property sales
+ *   are still included, exactly as in the default simulation: they
+ *   are future income / planned asset changes, not contributions.
+ *   The "no positive flow" early return is skipped in this mode,
+ *   because a portfolio growing at the real return can still reach
+ *   the Freedom Number with no further contributions — returning
+ *   not-projected there would wrongly fail every Coast FI case whose
+ *   income does not exceed its expenses.
+ */
+function simulateProjectedFreedomAge(
+  inputs: FreedomScoreV2Inputs,
+  derived: {
+    accessibleInvestableAssets: number | null;
+    sustainablePassiveIncome: number | null;
+    freedomNumber: number | null;
+    propertyResults: PropertyResult[];
+  },
+  options?: { zeroContributions?: boolean },
+): ProjectedFreedomAgeSimulation {
+  const cpfLifeAnnual = isProvided(inputs.cpf?.lifeMonthlyPayout)
+    ? inputs.cpf.lifeMonthlyPayout * 12
+    : null;
+  const saleProceeds = derived.propertyResults
+    .filter(
+      (p) => isProvided(p.netSaleProceeds) && isProvided(p.plannedSaleAge),
+    )
+    .map((p) => ({
+      age: p.plannedSaleAge as number,
+      amount: p.netSaleProceeds as number,
+    }))
+    .sort((a, b) => a.age - b.age);
+  // Calc-fix: the separate monthly investment contribution, when
+  // provided, is the future contribution — never the surplus. When it
+  // is missing, fall back to the derived annual net investment so
+  // existing callers without the field keep their behaviour.
+  // Coast FI mode (zeroContributions) forces the contribution to 0.
+  const monthlyContribution = options?.zeroContributions
+    ? 0
+    : (inputs.monthlyInvestmentContribution ?? null);
+  const annualContribution = isProvided(monthlyContribution)
+    ? monthlyContribution * 12
+    : null;
+  const derivedAnnualNetInvestment = annualNetInvestmentV2(
+    inputs.annualIncomeAfterTax,
+    derived.sustainablePassiveIncome,
+    inputs.annualCurrentExpenses ?? inputs.annualRetirementExpenses,
+  );
+  const assumptions = {
+    startingAccessibleCapital: derived.accessibleInvestableAssets,
+    freedomNumber: derived.freedomNumber,
+    realReturn: inputs.realReturnBeforeFreedom,
+    annualNetInvestmentAtStart:
+      annualContribution ?? derivedAnnualNetInvestment,
+    monthlyInvestmentContribution: monthlyContribution,
+    cpfLifeAnnualPayout: cpfLifeAnnual,
+    cpfLifeCommencementAge: inputs.cpf?.lifeCommencementAge ?? null,
+    plannedSaleProceeds: saleProceeds,
+  };
+
+  // Year-by-year portfolio, starting at the current age. Pushed
+  // once starting capital is known; stays empty when the
+  // simulation cannot start (no Freedom Number or no capital).
+  const series: ProjectedWealthPoint[] = [];
+
+  const notProjected = (reason: string): ProjectedFreedomAgeSimulation => ({
+    projected: { age: null, status: "not-projected", reason, assumptions },
+    series,
+  });
+
+  if (!isProvided(derived.freedomNumber))
+    return notProjected(
+      "Not yet projected — annual retirement expenses were not provided, so there is no Freedom Number to reach.",
+    );
+  if (!isProvided(derived.accessibleInvestableAssets))
+    return notProjected(
+      "Unable to calculate projected Freedom Age — please provide current accessible investable assets",
+    );
+
+  series.push({
+    age: inputs.currentAge,
+    portfolio: derived.accessibleInvestableAssets,
+  });
+
+  if (!isProvided(inputs.realReturnBeforeFreedom))
+    return notProjected(
+      "Not yet projected — no real return assumption was provided for the projection.",
+    );
+  if (derived.accessibleInvestableAssets >= derived.freedomNumber)
+    return {
+      projected: {
+        age: inputs.currentAge,
+        status: "already-covered",
+        reason:
+          "Your accessible capital already covers your Freedom Number today.",
+        assumptions,
+      },
+      series,
+    };
+
+  const expenses =
+    inputs.annualCurrentExpenses ?? inputs.annualRetirementExpenses ?? 0;
+  const baseIncome =
+    (inputs.annualIncomeAfterTax ?? 0) +
+    (derived.sustainablePassiveIncome ?? 0);
+  // Annual flow before CPF LIFE: the stated contribution when provided,
+  // otherwise the derived income + passive − expenses.
+  const annualFlowBeforeCpf =
+    annualContribution ?? (baseIncome - expenses);
+  const hasPositiveFlow =
+    annualFlowBeforeCpf > 0 ||
+    (isProvided(cpfLifeAnnual) &&
+      annualFlowBeforeCpf + cpfLifeAnnual > 0) ||
+    saleProceeds.length > 0;
+  // Coast FI mode skips this guard: with zero contributions the
+  // portfolio can still grow to the Freedom Number on the real
+  // return alone (see the doc comment above).
+  if (!options?.zeroContributions && !hasPositiveFlow)
+    return notProjected(
+      "Not yet projected — nothing is being invested each year and no property sale is planned, so the capital gap does not close under these assumptions.",
+    );
+
+  const r = inputs.realReturnBeforeFreedom;
+  const lastAge = Math.min(inputs.longevityAge - 1, 100);
+  let portfolio = derived.accessibleInvestableAssets;
+  for (let age = inputs.currentAge + 1; age <= lastAge; age += 1) {
+    const cpfLifeThisYear =
+      isProvided(cpfLifeAnnual) &&
+      isProvided(inputs.cpf?.lifeCommencementAge) &&
+      age >= inputs.cpf.lifeCommencementAge
+        ? cpfLifeAnnual
+        : 0;
+    let addition: number;
+    if (isProvided(annualContribution)) {
+      // Contribution path: invest exactly the stated contribution each
+      // year, plus CPF LIFE from its commencement age. The surplus is
+      // never substituted here.
+      addition = annualContribution + cpfLifeThisYear;
+    } else {
+      let income = baseIncome + cpfLifeThisYear;
+      // A sold property stops earning rent from the sale age.
+      for (const p of derived.propertyResults) {
+        if (
+          isProvided(p.plannedSaleAge) &&
+          age >= p.plannedSaleAge &&
+          p.annualNetRental !== 0
+        )
+          income -= p.annualNetRental;
+      }
+      addition = income - expenses;
+    }
+    portfolio = portfolio * (1 + r) + addition;
+    if (portfolio < 0) portfolio = 0;
+    for (const sale of saleProceeds) {
+      if (sale.age === age) portfolio += sale.amount;
+    }
+    series.push({ age, portfolio });
+    if (portfolio >= derived.freedomNumber)
+      return {
+        projected: {
+          age,
+          status: "projected",
+          reason: `Projected under your assumptions: ${((r ?? 0) * 100).toFixed(1)}% real return a year, with your current annual saving and any planned property sale included.`,
+          assumptions,
+        },
+        series,
+      };
+  }
+  return notProjected(
+    "Not yet projected — the Freedom Number is not reached by the longevity age under these assumptions.",
+  );
+}
+
 /* Projected Freedom Age                                               */
 /* ------------------------------------------------------------------ */
 
@@ -1610,135 +2581,9 @@ export function projectedFreedomAgeV2(
     propertyResults: PropertyResult[];
   },
 ): ProjectedFreedomAgeV2 {
-  const cpfLifeAnnual = isProvided(inputs.cpf?.lifeMonthlyPayout)
-    ? inputs.cpf.lifeMonthlyPayout * 12
-    : null;
-  const saleProceeds = derived.propertyResults
-    .filter(
-      (p) => isProvided(p.netSaleProceeds) && isProvided(p.plannedSaleAge),
-    )
-    .map((p) => ({
-      age: p.plannedSaleAge as number,
-      amount: p.netSaleProceeds as number,
-    }))
-    .sort((a, b) => a.age - b.age);
-  // Calc-fix: the separate monthly investment contribution, when
-  // provided, is the future contribution — never the surplus. When it
-  // is missing, fall back to the derived annual net investment so
-  // existing callers without the field keep their behaviour.
-  const monthlyContribution = inputs.monthlyInvestmentContribution ?? null;
-  const annualContribution = isProvided(monthlyContribution)
-    ? monthlyContribution * 12
-    : null;
-  const derivedAnnualNetInvestment = annualNetInvestmentV2(
-    inputs.annualIncomeAfterTax,
-    derived.sustainablePassiveIncome,
-    inputs.annualCurrentExpenses ?? inputs.annualRetirementExpenses,
-  );
-  const assumptions = {
-    startingAccessibleCapital: derived.accessibleInvestableAssets,
-    freedomNumber: derived.freedomNumber,
-    realReturn: inputs.realReturnBeforeFreedom,
-    annualNetInvestmentAtStart:
-      annualContribution ?? derivedAnnualNetInvestment,
-    monthlyInvestmentContribution: monthlyContribution,
-    cpfLifeAnnualPayout: cpfLifeAnnual,
-    cpfLifeCommencementAge: inputs.cpf?.lifeCommencementAge ?? null,
-    plannedSaleProceeds: saleProceeds,
-  };
-
-  const notProjected = (reason: string): ProjectedFreedomAgeV2 => ({
-    age: null,
-    status: "not-projected",
-    reason,
-    assumptions,
-  });
-
-  if (!isProvided(derived.freedomNumber))
-    return notProjected(
-      "Not yet projected — annual retirement expenses were not provided, so there is no Freedom Number to reach.",
-    );
-  if (!isProvided(derived.accessibleInvestableAssets))
-    return notProjected(
-      "Unable to calculate projected Freedom Age — please provide current accessible investable assets",
-    );
-  if (!isProvided(inputs.realReturnBeforeFreedom))
-    return notProjected(
-      "Not yet projected — no real return assumption was provided for the projection.",
-    );
-  if (derived.accessibleInvestableAssets >= derived.freedomNumber)
-    return {
-      age: inputs.currentAge,
-      status: "already-covered",
-      reason:
-        "Your accessible capital already covers your Freedom Number today.",
-      assumptions,
-    };
-
-  const expenses =
-    inputs.annualCurrentExpenses ?? inputs.annualRetirementExpenses ?? 0;
-  const baseIncome =
-    (inputs.annualIncomeAfterTax ?? 0) +
-    (derived.sustainablePassiveIncome ?? 0);
-  // Annual flow before CPF LIFE: the stated contribution when provided,
-  // otherwise the derived income + passive − expenses.
-  const annualFlowBeforeCpf =
-    annualContribution ?? (baseIncome - expenses);
-  const hasPositiveFlow =
-    annualFlowBeforeCpf > 0 ||
-    (isProvided(cpfLifeAnnual) &&
-      annualFlowBeforeCpf + cpfLifeAnnual > 0) ||
-    saleProceeds.length > 0;
-  if (!hasPositiveFlow)
-    return notProjected(
-      "Not yet projected — nothing is being invested each year and no property sale is planned, so the capital gap does not close under these assumptions.",
-    );
-
-  const r = inputs.realReturnBeforeFreedom;
-  const lastAge = Math.min(inputs.longevityAge - 1, 100);
-  let portfolio = derived.accessibleInvestableAssets;
-  for (let age = inputs.currentAge + 1; age <= lastAge; age += 1) {
-    const cpfLifeThisYear =
-      isProvided(cpfLifeAnnual) &&
-      isProvided(inputs.cpf?.lifeCommencementAge) &&
-      age >= inputs.cpf.lifeCommencementAge
-        ? cpfLifeAnnual
-        : 0;
-    let addition: number;
-    if (isProvided(annualContribution)) {
-      // Contribution path: invest exactly the stated contribution each
-      // year, plus CPF LIFE from its commencement age. The surplus is
-      // never substituted here.
-      addition = annualContribution + cpfLifeThisYear;
-    } else {
-      let income = baseIncome + cpfLifeThisYear;
-      // A sold property stops earning rent from the sale age.
-      for (const p of derived.propertyResults) {
-        if (
-          isProvided(p.plannedSaleAge) &&
-          age >= p.plannedSaleAge &&
-          p.annualNetRental !== 0
-        )
-          income -= p.annualNetRental;
-      }
-      addition = income - expenses;
-    }
-    portfolio = portfolio * (1 + r) + addition;
-    if (portfolio < 0) portfolio = 0;
-    for (const sale of saleProceeds) {
-      if (sale.age === age) portfolio += sale.amount;
-    }
-    if (portfolio >= derived.freedomNumber)
-      return {
-        age,
-        status: "projected",
-        reason: `Projected under your assumptions: ${((r ?? 0) * 100).toFixed(1)}% real return a year, with your current annual saving and any planned property sale included.`,
-        assumptions,
-      };
-  }
-  return notProjected(
-    "Not yet projected — the Freedom Number is not reached by the longevity age under these assumptions.",
-  );
+  // The default simulation, unchanged since Phase 1 extracted it:
+  // same inputs, same outputs, same reasons.
+  return simulateProjectedFreedomAge(inputs, derived).projected;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1965,6 +2810,72 @@ export function calculateFreedomScoreV2(
     freedomNumber: freedomNum,
     propertyResults,
   });
+  // Financial Independence Profile (spec §10, Freedom Score 2.0,
+  // Phase 1) — six classifications computed from the same derived
+  // values as the score. The profile never changes the score.
+  const cpfLifeAnnual = isProvided(inputs.cpf?.lifeMonthlyPayout)
+    ? inputs.cpf.lifeMonthlyPayout * 12
+    : null;
+  const capitalBased = capitalBasedFiClassification(fiStatus);
+  const passiveIncomeFi = passiveIncomeFiClassification(
+    sustainable,
+    inputs.annualRetirementExpenses,
+  );
+  const coastFi = coastFiClassification(inputs, {
+    accessibleInvestableAssets: accessible,
+    sustainablePassiveIncome: sustainable,
+    freedomNumber: freedomNum,
+    propertyResults,
+  });
+  const partialFi = partialFiClassification(
+    sustainable,
+    cpfLifeAnnual,
+    inputs.annualRetirementExpenses,
+  );
+  const resilienceDimension = dimensions.find(
+    (d) => d.id === "resilience",
+  );
+  if (!resilienceDimension) {
+    throw new Error("resilience dimension missing from dimensionScoresV2");
+  }
+  const workOptionalFi = workOptionalFiClassification({
+    fiStatus,
+    projectedFreedomAge: projected,
+    resilienceDimension,
+    emergencyFundMonths: emergencyMonths,
+    debtRatio,
+    targetFreedomAge: inputs.targetFreedomAge,
+  });
+  const resilienceFi = resilienceClassification(emergencyMonths);
+  const fiProfile: FiProfile = {
+    classifications: [
+      capitalBased,
+      passiveIncomeFi,
+      coastFi,
+      partialFi,
+      workOptionalFi,
+      resilienceFi,
+    ],
+    capitalBased,
+    passiveIncome: passiveIncomeFi,
+    coast: coastFi,
+    partial: partialFi,
+    workOptional: workOptionalFi,
+    resilience: resilienceFi,
+  };
+  const freedomAgeScenarios = freedomAgeScenariosV2(inputs, {
+    accessibleInvestableAssets: accessible,
+    sustainablePassiveIncome: sustainable,
+    freedomNumber: freedomNum,
+    propertyResults,
+  });
+  const projectedWealthSeries = projectedWealthSeriesV2(inputs, {
+    accessibleInvestableAssets: accessible,
+    sustainablePassiveIncome: sustainable,
+    freedomNumber: freedomNum,
+    propertyResults,
+  });
+
 
   return {
     inputs,
@@ -1977,9 +2888,7 @@ export function calculateFreedomScoreV2(
       ra: inputs.cpf?.ra ?? null,
       ma: inputs.cpf?.ma ?? null,
       total: cpfTotal,
-      lifeAnnualPayout: isProvided(inputs.cpf?.lifeMonthlyPayout)
-        ? inputs.cpf.lifeMonthlyPayout * 12
-        : null,
+      lifeAnnualPayout: cpfLifeAnnual,
       lifeCommencementAge: inputs.cpf?.lifeCommencementAge ?? null,
     },
     properties: propertyResults,
@@ -2045,6 +2954,9 @@ export function calculateFreedomScoreV2(
       scenarios: flexibilityScenariosV2(inputs, sustainable),
     },
     projectedFreedomAge: projected,
+    fiProfile,
+    freedomAgeScenarios,
+    projectedWealthSeries,
   };
 }
 
