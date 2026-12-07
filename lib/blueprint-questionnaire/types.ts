@@ -29,6 +29,27 @@ export type MoneyValue = number | null;
 /** Owner of a line in the questionnaire. */
 export type OwnerChoice = "person-1" | "person-2" | "shared";
 
+/**
+ * How the visitor wants to fund their lifestyle in retirement — the
+ * funding-approach preference from the Free Basic Freedom Score
+ * redesign (spec Part 10), carried forward from the Basic Freedom
+ * Check (Phase 4). Display-only in the questionnaire: it is a stated
+ * preference, never an engine input, and it never changes a figure.
+ */
+export type FundingApproach =
+  | "portfolio"
+  | "passive-income"
+  | "hybrid"
+  | "flexible-work";
+
+/** Display labels for the funding-approach preference. */
+export const FUNDING_APPROACH_LABELS: Record<FundingApproach, string> = {
+  portfolio: "Portfolio withdrawals",
+  "passive-income": "Passive income",
+  hybrid: "Hybrid",
+  "flexible-work": "Flexible work",
+};
+
 export interface PersonDraft {
   age: number | null;
   targetFreedomAge: number | null;
@@ -162,6 +183,31 @@ export interface QuestionnaireState {
   carriedCpfLump: number | null;
   /** Field keys carried forward from the Freedom Score (for the per-field markers). */
   carriedFields: string[];
+  /**
+   * Which free tool the draft was carried forward from, if any —
+   * drives the "Carried forward" banner wording (the Basic Freedom
+   * Check only asked for four figures, so its banner says so).
+   * Null when the draft was started fresh in the questionnaire.
+   */
+  carrySource: "freedom-calculator" | "basic-freedom-check" | null;
+  /**
+   * Funding-approach preference carried from the Basic Freedom Check
+   * (spec Part 10). Display-only: shown in Step 1 and on the review
+   * screen, never an engine input.
+   */
+  fundingApproach: FundingApproach | null;
+  /**
+   * Display-only continuity from the Basic Freedom Check (never engine
+   * inputs): the estimated Freedom Number, the projected freedom age
+   * and the FI-progress ratio shown on the questionnaire intro. The
+   * Basic Freedom Check produces no 0–100 score (redesign decision 2),
+   * so — unlike `freeResults` above — there is no score here.
+   */
+  basicFreeResults: {
+    freedomNumber: number | null;
+    projectedFreedomAge: number | null;
+    fiProgressRatio: number | null;
+  } | null;
 }
 
 export function defaultPersonDraft(): PersonDraft {
@@ -182,3 +228,4 @@ export function defaultPersonDraft(): PersonDraft {
     businessAfterRetirementMonthly: null,
   };
 }
+

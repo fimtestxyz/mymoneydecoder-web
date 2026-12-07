@@ -1,56 +1,89 @@
 /**
- * Carry-forward: free Freedom Score → Blueprint questionnaire.
+ * Carry-forward: free calculators → Blueprint questionnaire.
  *
- * The free calculator writes one JSON payload to localStorage key
+ * A free calculator writes one JSON payload to localStorage key
  * `mmd-blueprint-carryforward-v1` (see storage.ts). This module owns
- * both ends of that contract: `buildCarryForwardPayload` (called by
- * components/FreedomCalculator.tsx) and `applyCarryForward` (called
- * once by the questionnaire on entry). The payload carries RAW
- * monthly state only — never the free calculator's computed `results`
- * object, which is a different methodology — plus the free results
- * for display continuity only.
+ * both ends of that contract: the builders (called by
+ * components/FreedomCalculator.tsx and
+ * components/BasicFreedomCheck.tsx) and `applyCarryForward` (called
+ * once by the questionnaire on entry). Payloads carry RAW monthly
+ * state only — never a computed `results` object, which is a
+ * different methodology — plus the free results for display
+ * continuity only.
  *
- * Mapping rules (grounded in PHASE2-MAPPING.md §2; every lossy step
- * is named here, not hidden):
+ * Two sources share the key, as a discriminated union on `source`
+ * (Free Basic Freedom Score redesign Phase 4, decision 8):
  *
- * - `investments` (one lump) → `stocks-etfs` as a whole. The lump is
- *   not split by invented proportions; the questionnaire shows a
- *   note inviting the user to split it across kinds.
- * - `cpf` (one lump) → NOT carried as amounts. The engine needs OA
- *   and SA/RA separately and the free calculator never splits them.
- *   The lump is kept as `carriedCpfLump` (display reference) and the
- *   OA/SA fields start empty and required.
- * - `otherLoans` → the `personal` liability row. The free calculator
- *   does not distinguish car vs personal loans; the row's kind can
- *   be switched to `car` in the questionnaire.
- * - `otherProperty` + `businessValue` + `otherAssets` → the single
- *   `other` asset row, summed. There is one `other` kind in the
- *   engine; the components are listed in the carried note.
- * - Free expense categories (11) → PRD categories (12) by name (see
- *   EXPENSE_CATEGORY_MAP). `helper-household` has no free-calculator
- *   counterpart and starts empty. Each carried category sets both
- *   essential and desired to the category amount (the free
- *   calculator's own convention: both default to current spending).
- *   When the free `desiredMonthly` / `essentialMonthly` totals differ
- *   from the category sum (the user edited the totals separately),
- *   the totals are kept as `carriedExpenseTotals` (display-only) —
- *   the category rows are what reach the engine.
- * - Liability terms (rate, repayment, tenure) were never collected:
- *   balances carry, terms start empty and are required when the
- *   liability exists.
- * - Income reliability was never collected: carried lines take the
- *   documented defaults — "actual" except other/uncertain income
- *   ("other-passive") which defaults to "estimated".
- * - `monthlyOtherActive` is carried as its own field and folded into
- *   employment income by the mapping (see mapping.ts).
- * - `annualInvestment` (a derived cash-flow surplus) is deliberately
- *   NOT carried into stated savings — stated savings must come from
- *   the user (see mapping spec §2.5).
+ * - `"freedom-calculator"` — the full five-dimension Freedom Score.
+ *   The original contract, unchanged: every field below is required
+ *   and the mapping rules (grounded in PHASE2-MAPPING.md §2; every
+ *   lossy step is named here, not hidden) still apply:
+ *   - `investments` (one lump) → `stocks-etfs` as a whole. The lump
+ *     is not split by invented proportions; the questionnaire shows a
+ *     note inviting the user to split it across kinds.
+ *   - `cpf` (one lump) → NOT carried as amounts. The engine needs OA
+ *     and SA/RA separately and the free calculator never splits them.
+ *     The lump is kept as `carriedCpfLump` (display reference) and
+ *     the OA/SA fields start empty and required.
+ *   - `otherLoans` → the `personal` liability row. The free
+ *     calculator does not distinguish car vs personal loans; the
+ *     row's kind can be switched to `car` in the questionnaire.
+ *   - `otherProperty` + `businessValue` + `otherAssets` → the single
+ *     `other` asset row, summed. There is one `other` kind in the
+ *     engine; the components are listed in the carried note.
+ *   - Free expense categories (11) → PRD categories (12) by name
+ *     (see EXPENSE_CATEGORY_MAP). `helper-household` has no
+ *     free-calculator counterpart and starts empty. Each carried
+ *     category sets both essential and desired to the category
+ *     amount (the free calculator's own convention: both default to
+ *     current spending). When the free `desiredMonthly` /
+ *     `essentialMonthly` totals differ from the category sum (the
+ *     user edited the totals separately), the totals are kept as
+ *     `carriedExpenseTotals` (display-only) — the category rows are
+ *     what reach the engine.
+ *   - Liability terms (rate, repayment, tenure) were never
+ *     collected: balances carry, terms start empty and are required
+ *     when the liability exists.
+ *   - Income reliability was never collected: carried lines take the
+ *     documented defaults — "actual" except other/uncertain income
+ *     ("other-passive") which defaults to "estimated".
+ *   - `monthlyOtherActive` is carried as its own field and folded
+ *     into employment income by the mapping (see mapping.ts).
+ *   - `annualInvestment` (a derived cash-flow surplus) is
+ *     deliberately NOT carried into stated savings — stated savings
+ *     must come from the user (see mapping spec §2.5).
+ *
+ * - `"basic-freedom-check"` — the Free Basic Freedom Score (the
+ *   homepage check: four inputs, three assumptions). It knows far
+ *   less than the full calculator, so its payload is sparse and its
+ *   apply path only touches what the check actually collected:
+ *   - `currentAge` → `persons[0].age`.
+ *   - `investableAssets` (one lump) → `stocks-etfs` as a whole, same
+ *     no-invented-split rule and the same split note as above.
+ *   - `withdrawalRate` → `withdrawalRate`; `annualReturn` →
+ *     `returnBefore` only — the check has one return assumption and
+ *     the questionnaire's `returnDuring` keeps its default for the
+ *     user to confirm in Step 8; `inflation` → `inflation`.
+ *   - `monthlySavingsSurplus` is deliberately NOT carried — stated
+ *     savings must come from the user (same §2.5 rule as above).
+ *   - `monthlyRetirementExpenses` (one total) is NOT carried as
+ *     expense category rows — no category split exists, so none is
+ *     invented — and NOT as `carriedExpenseTotals` either: that
+ *     note's wording describes the free calculator's separately
+ *     edited totals. The figure is preserved only inside
+ *     `basicFreeResults.freedomNumber`, which is derived from it.
+ *   - `fundingApproach` / `lifestyle` (optional pathway selections)
+ *     → the display-only state fields of the same names.
+ *   - `basicFreeResults` → display-only continuity (Freedom Number,
+ *     projected freedom age, FI-progress ratio). The check produces
+ *     no 0–100 score (redesign decision 2), so there is no score
+ *     here — unlike the full calculator's `freeResults`.
  */
 
 import { BLUEPRINT_EXPENSE_CATEGORIES } from "../../config/blueprint-assumptions";
 import { parseStoredJson } from "./storage";
 import type {
+  FundingApproach,
   IncomeRow,
   OwnerChoice,
   QuestionnaireState,
@@ -59,8 +92,13 @@ import { defaultPersonDraft } from "./types";
 
 export const CARRYFORWARD_VERSION = 1;
 
+/** Which free tool wrote the payload. */
+export type CarryForwardSource =
+  | "freedom-calculator"
+  | "basic-freedom-check";
+
 /** Raw free-calculator state + display-only results, as written by the free calculator. */
-export interface CarryForwardPayload {
+export interface FreedomCalculatorCarryForwardPayload {
   version: 1;
   savedAt: string;
   source: "freedom-calculator";
@@ -103,17 +141,59 @@ export interface CarryForwardPayload {
     freedomNumber: number;
     projectedFreedomAge: number | null;
   };
+  /** Pathway selections — the full calculator does not collect them. */
+  fundingApproach?: FundingApproach;
+  lifestyle?: string;
 }
+
+/**
+ * Raw Basic Freedom Check state + display-only results, as written by
+ * the homepage check. Sparse by design: the check only ever asks for
+ * four inputs and three assumptions, so everything it never collected
+ * is absent rather than zero-filled — a zero would read as "entered
+ * as zero" in the questionnaire, which uses null for "not entered".
+ */
+export interface BasicFreedomCheckCarryForwardPayload {
+  version: 1;
+  savedAt: string;
+  source: "basic-freedom-check";
+  currentAge: number;
+  investableAssets: number;
+  monthlyRetirementExpenses: number;
+  withdrawalRate: number;
+  annualReturn: number;
+  inflation: number;
+  /** Optional pathway selections (spec Parts 10–11). */
+  fundingApproach?: FundingApproach;
+  lifestyle?: string;
+  /** Display-only continuity — no 0–100 score exists for this tool. */
+  basicFreeResults: {
+    freedomNumber: number | null;
+    projectedFreedomAge: number | null;
+    fiProgressRatio: number | null;
+  };
+}
+
+/** Either free tool's payload, discriminated by `source`. */
+export type CarryForwardPayload =
+  | FreedomCalculatorCarryForwardPayload
+  | BasicFreedomCheckCarryForwardPayload;
 
 /** Input to buildCarryForwardPayload: the free calculator's raw state plus its display results. */
 export type FreeCalculatorCarryState = Omit<
-  CarryForwardPayload,
+  FreedomCalculatorCarryForwardPayload,
+  "version" | "savedAt" | "source"
+>;
+
+/** Input to buildBasicFreedomCheckCarryForwardPayload: the check's snapshot plus its pathway selections. */
+export type BasicFreedomCheckCarryState = Omit<
+  BasicFreedomCheckCarryForwardPayload,
   "version" | "savedAt" | "source"
 >;
 
 export function buildCarryForwardPayload(
   state: FreeCalculatorCarryState,
-): CarryForwardPayload {
+): FreedomCalculatorCarryForwardPayload {
   return {
     version: CARRYFORWARD_VERSION,
     savedAt: new Date().toISOString(),
@@ -122,20 +202,76 @@ export function buildCarryForwardPayload(
   };
 }
 
+export function buildBasicFreedomCheckCarryForwardPayload(
+  state: BasicFreedomCheckCarryState,
+): BasicFreedomCheckCarryForwardPayload {
+  return {
+    version: CARRYFORWARD_VERSION,
+    savedAt: new Date().toISOString(),
+    source: "basic-freedom-check",
+    ...state,
+  };
+}
+
+const FUNDING_APPROACHES: FundingApproach[] = [
+  "portfolio",
+  "passive-income",
+  "hybrid",
+  "flexible-work",
+];
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
 /** Validate an unknown parsed value as a carry-forward payload, or return null. */
 export function parseCarryForward(raw: string | null): CarryForwardPayload | null {
   const parsed = parseStoredJson(raw);
   if (!parsed || typeof parsed !== "object") return null;
   const p = parsed as Partial<CarryForwardPayload>;
   if (p.version !== CARRYFORWARD_VERSION) return null;
-  if (p.source !== "freedom-calculator") return null;
-  if (typeof p.currentAge !== "number" || !Number.isFinite(p.currentAge)) {
-    return null;
+  if (p.source === "freedom-calculator") {
+    // Partial<union> keeps only the keys common to both variants, so
+    // the freedom-calculator-only fields need this cast to be visible.
+    const fc = p as Partial<FreedomCalculatorCarryForwardPayload>;
+    if (!isFiniteNumber(fc.currentAge)) return null;
+    if (!isFiniteNumber(fc.targetFreedomAge)) return null;
+    return parsed as FreedomCalculatorCarryForwardPayload;
   }
-  if (typeof p.targetFreedomAge !== "number" || !Number.isFinite(p.targetFreedomAge)) {
-    return null;
+  if (p.source === "basic-freedom-check") {
+    const bfc = p as Partial<BasicFreedomCheckCarryForwardPayload>;
+    if (!isFiniteNumber(bfc.currentAge)) return null;
+    if (!isFiniteNumber(bfc.investableAssets)) return null;
+    if (!isFiniteNumber(bfc.monthlyRetirementExpenses)) return null;
+    if (!isFiniteNumber(bfc.withdrawalRate)) return null;
+    if (!isFiniteNumber(bfc.annualReturn)) return null;
+    if (!isFiniteNumber(bfc.inflation)) return null;
+    if (
+      bfc.fundingApproach !== undefined &&
+      !FUNDING_APPROACHES.includes(bfc.fundingApproach)
+    ) {
+      return null;
+    }
+    if (bfc.lifestyle !== undefined && typeof bfc.lifestyle !== "string") {
+      return null;
+    }
+    const results = bfc.basicFreeResults;
+    if (!results || typeof results !== "object") return null;
+    const r = results as Partial<
+      BasicFreedomCheckCarryForwardPayload["basicFreeResults"]
+    >;
+    const nullableNumber = (v: unknown): boolean =>
+      v === null || isFiniteNumber(v);
+    if (
+      !nullableNumber(r.freedomNumber) ||
+      !nullableNumber(r.projectedFreedomAge) ||
+      !nullableNumber(r.fiProgressRatio)
+    ) {
+      return null;
+    }
+    return parsed as BasicFreedomCheckCarryForwardPayload;
   }
-  return parsed as CarryForwardPayload;
+  return null;
 }
 
 /** Free-calculator expense category id → PRD Step 5 category id. */
@@ -167,6 +303,16 @@ function num(value: unknown, fallback = 0): number {
  */
 export function applyCarryForward(
   payload: CarryForwardPayload,
+  base: QuestionnaireState,
+): { state: QuestionnaireState; carried: Set<string> } {
+  if (payload.source === "basic-freedom-check") {
+    return applyBasicFreedomCheckCarryForward(payload, base);
+  }
+  return applyFreedomCalculatorCarryForward(payload, base);
+}
+
+function applyFreedomCalculatorCarryForward(
+  payload: FreedomCalculatorCarryForwardPayload,
   base: QuestionnaireState,
 ): { state: QuestionnaireState; carried: Set<string> } {
   const carried = new Set<string>();
@@ -308,6 +454,7 @@ export function applyCarryForward(
     // The CPF lump cannot be split without the user: kept as a
     // reference only; OA/SA fields stay empty and required.
     carriedCpfLump: num(payload.cpf) > 0 ? num(payload.cpf) : null,
+    carrySource: "freedom-calculator",
     carriedFields: [],
   };
   mark("country");
@@ -317,6 +464,66 @@ export function applyCarryForward(
   mark("assumptions.returnDuring");
   if (state.carriedCpfLump !== null) mark("persons[0].cpf");
   if (state.mode === "household") mark("mode");
+
+  return { state: { ...state, carriedFields: [...carried] }, carried };
+}
+
+/**
+ * Apply a Basic Freedom Check payload to a fresh questionnaire state.
+ * Only what the check collected is touched: age, the investable-assets
+ * lump, the three assumptions, the optional pathway selections, and
+ * the display-only results. Everything else stays exactly as it was
+ * in the base state (empty) — in particular the income rows, the
+ * expense categories, the CPF fields and the savings fields, which
+ * the check never asked for.
+ */
+function applyBasicFreedomCheckCarryForward(
+  payload: BasicFreedomCheckCarryForwardPayload,
+  base: QuestionnaireState,
+): { state: QuestionnaireState; carried: Set<string> } {
+  const carried = new Set<string>();
+  const mark = (key: string): void => {
+    carried.add(key);
+  };
+
+  const person1 = {
+    ...defaultPersonDraft(),
+    age: payload.currentAge,
+    cpfLifeStartAge: 65 as const,
+  };
+  mark("persons[0].age");
+
+  const assets = base.assets.map((row) => {
+    if (row.kind === "stocks-etfs") {
+      // Whole lump carried as stocks-etfs; the user can split it in Step 2.
+      mark("assets.stocks-etfs");
+      return {
+        ...row,
+        owner: "person-1" as OwnerChoice,
+        value: num(payload.investableAssets),
+      };
+    }
+    return row;
+  });
+
+  const state: QuestionnaireState = {
+    ...base,
+    persons: [person1, base.persons[1]],
+    assets,
+    inflation: num(payload.inflation, base.inflation),
+    returnBefore: num(payload.annualReturn, base.returnBefore),
+    withdrawalRate: num(payload.withdrawalRate, base.withdrawalRate),
+    lifestyle: payload.lifestyle ?? base.lifestyle,
+    fundingApproach: payload.fundingApproach ?? null,
+    basicFreeResults: payload.basicFreeResults,
+    carrySource: "basic-freedom-check",
+    carriedFields: [],
+  };
+  mark("assumptions.inflation");
+  mark("assumptions.returnBefore");
+  mark("assumptions.withdrawalRate");
+  if (payload.lifestyle !== undefined) mark("lifestyle");
+  if (payload.fundingApproach !== undefined) mark("fundingApproach");
 
   return { state: { ...state, carriedFields: [...carried] }, carried };
 }
