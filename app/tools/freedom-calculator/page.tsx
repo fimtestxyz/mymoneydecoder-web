@@ -18,12 +18,14 @@ export const metadata = pageMetadata({
 /**
  * Freedom Calculator page — 2.0 Phase 2 (part 1) shared interface.
  *
- * The six-step wizard below is unchanged; this page now frames it the
- * way every calculator page will be framed (2.0 spec §6E): the input
- * groups are named up front in plain language, with tooltips for the
- * terms that need explaining; the methodology and its limits are on
- * the page, not only on the methodology page; and the privacy control
- * says what is (and is not) stored. The wizard keeps the only H1.
+ * The seven-step wizard below starts with the freedom aspiration
+ * (Freedom Score 2.0 Phase 2), then the five groups of figures; this
+ * page frames it the way every calculator page will be framed (2.0
+ * spec §6E): the input groups are named up front in plain language,
+ * with tooltips for the terms that need explaining; the methodology
+ * and its limits are on the page, not only on the methodology page;
+ * and the privacy control says what is (and is not) stored. The
+ * wizard keeps the only H1.
  */
 export default function FreedomCalculatorPage() {
   return (
@@ -51,13 +53,23 @@ export default function FreedomCalculatorPage() {
 
       <CalculatorSection
         eyebrow="Inputs"
-        title="What you'll enter"
-        description="Five groups of figures, in the order the calculator asks for them. Anything you leave empty stays empty — it is never counted as zero, and the calculator tells you what is still missing."
+        title="What you&apos;ll enter"
+        description="Your freedom aspiration first, then five groups of figures, in the order the calculator asks for them. Anything you leave empty stays empty — it is never counted as zero, and the calculator tells you what is still missing."
       >
         <ol className="space-y-5">
           <li>
             <p className="font-display text-base font-bold text-navy">
-              Step 2 — About you
+              Step 1 — Your freedom
+            </p>
+            <p className="mt-1 text-sm leading-relaxed text-slate">
+              What financial freedom means to you. Your aspiration frames
+              the journey and is shown with your results — it never changes
+              your score.
+            </p>
+          </li>
+          <li>
+            <p className="font-display text-base font-bold text-navy">
+              Step 3 — About you
             </p>
             <p className="mt-1 text-sm leading-relaxed text-slate">
               Your ages and household context. The score is calculated for
@@ -67,7 +79,7 @@ export default function FreedomCalculatorPage() {
           </li>
           <li>
             <p className="font-display text-base font-bold text-navy">
-              Step 3 — Income
+              Step 4 — Income
               <Tooltip term="Monthly savings surplus">
                 Your monthly income less your monthly spending — what you
                 could invest. It is separate from your monthly investment
@@ -82,7 +94,7 @@ export default function FreedomCalculatorPage() {
           </li>
           <li>
             <p className="font-display text-base font-bold text-navy">
-              Step 4 — Spending
+              Step 5 — Spending
               <Tooltip term="Freedom Number">
                 Your annual retirement spending divided by your withdrawal
                 rate — the wealth the calculator uses as your target.
@@ -96,7 +108,7 @@ export default function FreedomCalculatorPage() {
           </li>
           <li>
             <p className="font-display text-base font-bold text-navy">
-              Step 5 — Assets &amp; liabilities
+              Step 6 — Assets &amp; liabilities
               <Tooltip term="Accessible investable assets">
                 Cash plus listed investments — the capital that can fund
                 freedom. CPF and your home&apos;s equity are shown
@@ -111,7 +123,7 @@ export default function FreedomCalculatorPage() {
           </li>
           <li>
             <p className="font-display text-base font-bold text-navy">
-              Step 6 — Assumptions
+              Step 7 — Assumptions
               <Tooltip term="Withdrawal rate">
                 The share of your Freedom Number you would draw each year.
                 An assumption you choose — not a guaranteed sustainable
