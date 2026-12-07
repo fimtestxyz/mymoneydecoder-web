@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { YearPoint } from "@/lib/freedom-calculator";
+import type { ProjectedWealthPoint } from "@/lib/freedom-score-v2";
 
 // Isomorphic layout effect: arming the draw-in before paint, so the
 // line is never flashed fully drawn and then hidden.
@@ -19,6 +19,11 @@ function formatCompact(value: number): string {
  * Line: projected portfolio by age. Dashed line: Freedom Number.
  * Markers: current age and projected Freedom Age.
  * Colours come from the brand tokens via CSS variables, never hard-coded hex.
+ *
+ * Tooltip: pointer-driven local state — moving (or tapping) over the
+ * chart highlights the nearest series point and shows its values.
+ * The same values are written out in the summary line below, so no
+ * information is tooltip-only.
  */
 export default function FreedomChart({
   series,
@@ -27,7 +32,7 @@ export default function FreedomChart({
   targetFreedomAge,
   freedomAge,
 }: {
-  series: YearPoint[];
+  series: ProjectedWealthPoint[];
   freedomNumber: number;
   currentAge: number;
   targetFreedomAge: number;
@@ -101,13 +106,69 @@ export default function FreedomChart({
     return () => observer.disconnect();
   }, []);
 
+  // Tooltip: pointer-driven local state. The nearest series point to
+  // the pointer is highlighted; a tap pins it on touch. The bounding
+  // rect is 0 in jsdom, so fall back to the viewBox width there.
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  const pointFromPointer = (clientX: number): number | null => {
+    if (series.length === 0) return null;
+    const rect = svgRef.current?.getBoundingClientRect();
+    const width = rect && rect.width > 0 ? rect.width : W;
+    const left = rect ? rect.left : 0;
+    const svgX = Math.max(PL, Math.min(W - PR, ((clientX - left) / width) * W));
+    let nearest = 0;
+    let nearestDist = Infinity;
+    series.forEach((p, i) => {
+      const dist = Math.abs(x(p.age) - svgX);
+      if (dist < nearestDist) {
+        nearestDist = dist;
+        nearest = i;
+      }
+    });
+    return nearest;
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    setHoveredIndex(pointFromPointer(e.clientX));
+  };
+
+  const hovered = hoveredIndex !== null ? series[hoveredIndex] : null;
+  const hoveredDiff =
+    hovered !== null ? hovered.portfolio - freedomNumber : null;
+  // Clamp the tooltip's horizontal position so it never runs past the
+  // figure edge on a narrow phone.
+  const tooltipLeftPct =
+    hovered !== null
+      ? Math.max(8, Math.min(92, (x(hovered.age) / W) * 100))
+      : 50;
+
+  const firstPoint = series[0] ?? null;
+  const lastPoint = series[series.length - 1] ?? null;
+
+  if (series.length === 0) {
+    return (
+      <figure className="mt-4">
+        <p className="font-bold text-navy">Not calculable yet</p>
+        <p className="mt-1 text-sm text-slate">
+          Add your assets in Step 6 to draw this chart.
+        </p>
+      </figure>
+    );
+  }
+
   return (
-    <figure ref={figureRef} className="mt-4">
+    <figure ref={figureRef} className="relative mt-4">
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label="Line chart of projected portfolio by age, with the Freedom Number as a dashed line"
         className="h-auto w-full"
+        onPointerMove={handlePointerMove}
+        onPointerDown={(e) => setHoveredIndex(pointFromPointer(e.clientX))}
+        onPointerLeave={() => setHoveredIndex(null)}
       >
         {/* Horizontal gridlines + y labels */}
         {yTicks.map((v) => (
@@ -211,6 +272,17 @@ export default function FreedomChart({
             strokeWidth="2"
           />
         )}
+        {/* Hovered point marker */}
+        {hovered !== null && (
+          <circle
+            cx={x(hovered.age)}
+            cy={y(hovered.portfolio)}
+            r="6"
+            fill="var(--color-navy)"
+            stroke="var(--color-ivory)"
+            strokeWidth="2"
+          />
+        )}
         {/* X labels */}
         {xTickAges.map((age) => (
           <text
@@ -243,6 +315,35 @@ export default function FreedomChart({
         )}
         <span>Target freedom age: {targetFreedomAge}</span>
       </figcaption>
+      {/* Text summary — the same values the tooltip shows, always visible */}
+      {firstPoint !== null && lastPoint !== null && (
+        <p className="mt-2 text-sm text-slate">
+          Starting {formatCompact(firstPoint.portfolio)} at age{" "}
+          {firstPoint.age} ·{" "}
+          {freedomAge !== null
+            ? `projected to reach your Freedom Number at age ${freedomAge}`
+            : `not projected to reach your Freedom Number by age ${lastPoint.age}`}{" "}
+          · {formatCompact(lastPoint.portfolio)} at age {lastPoint.age}.
+        </p>
+      )}
+      {/* Tooltip — absolutely positioned, pointer-events-none so it never
+          blocks the next pointer move */}
+      {hovered !== null && hoveredDiff !== null && (
+        <div
+          role="tooltip"
+          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-sage bg-white px-3 py-2 text-xs shadow-sm"
+          style={{ left: `${tooltipLeftPct}%` }}
+        >
+          <span className="font-bold text-navy">Age {hovered.age}</span>
+          <span className="text-slate">
+            {" "}
+            · Portfolio {formatCompact(hovered.portfolio)} ·{" "}
+            {hoveredDiff === 0
+              ? "at your Freedom Number"
+              : `${formatCompact(Math.abs(hoveredDiff))} ${hoveredDiff > 0 ? "above" : "below"} your Freedom Number`}
+          </span>
+        </div>
+      )}
     </figure>
   );
 }
