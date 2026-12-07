@@ -308,6 +308,21 @@ export default function BasicFreedomCheck() {
   // failed validation still counts as a start, and a later
   // successful calculation must not re-fire it.
   const startFired = useRef(false);
+  // Advanced assumptions are collapsed by default (Free Basic
+  // Freedom Score redesign Phase 2, spec Part 4 — this deliberately
+  // reverses the PR #20 visible single row). The three assumption
+  // values live in state above, so collapsing only hides the fields;
+  // nothing is reset. The panel auto-opens on submit when an
+  // assumption field fails validation, so an error never points at
+  // a hidden field.
+  const [assumptionsOpen, setAssumptionsOpen] = useState(false);
+  // Busy state + duplicate-submission guard (redesign Phase 2, spec
+  // Part 5). The calculation is synchronous, so this is a re-entry
+  // guard — the button is disabled and aria-busy while a submit is
+  // in flight (e.g. a double-Enter) — not a visible spinner: no
+  // artificial delay is introduced and no output changes.
+  const [calculating, setCalculating] = useState(false);
+  const submittingRef = useRef(false);
 
   // Restore saved inputs on mount (Final Requirements §2). The
   // hydrated flag keeps the save effect below from overwriting the
@@ -372,6 +387,13 @@ export default function BasicFreedomCheck() {
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Duplicate-submission guard: ignore a submit while one is
+    // already in flight. The calculation below is synchronous, so
+    // this only bites on re-entrant submits (e.g. double-Enter);
+    // the flag is cleared on every exit path below.
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setCalculating(true);
     if (!startFired.current) {
       startFired.current = true;
       trackFreedomCheckStart();
@@ -391,6 +413,15 @@ export default function BasicFreedomCheck() {
       validationErrors,
     ) as BasicFreedomCheckField[];
     if (errorFields.length > 0) {
+      // Open the assumptions panel when one of its fields failed
+      // validation, so the error never points at a hidden field.
+      if (
+        errorFields.includes("withdrawalRate") ||
+        errorFields.includes("annualReturn") ||
+        errorFields.includes("inflation")
+      ) {
+        setAssumptionsOpen(true);
+      }
       // Name each field and why it blocks the calculation, so the
       // visitor knows exactly what is incomplete — a bare
       // per-field message under the input is easy to miss.
@@ -400,6 +431,8 @@ export default function BasicFreedomCheck() {
         ),
       );
       setCalculation(null);
+      submittingRef.current = false;
+      setCalculating(false);
       return;
     }
     const calculated = calculateBasicFreedomCheck(input);
@@ -412,6 +445,8 @@ export default function BasicFreedomCheck() {
         : null,
     );
     trackFreedomCheckComplete();
+    submittingRef.current = false;
+    setCalculating(false);
   }
 
   return (
@@ -548,54 +583,96 @@ export default function BasicFreedomCheck() {
             </CalculatorSection>
             </div>
 
-            <CalculatorSection
-              eyebrow="Assumptions"
-              title="Change the assumptions if you like"
-              description="These are illustrative assumptions, not guaranteed returns. Change any of them and the results change with it."
-            >
-              {/* Three across even on mobile (one row): the
-                  assumption fields are short percent inputs. Desktop
-                  unchanged. No description lines — the tooltips
-                  explain each assumption. */}
-              <div className="grid grid-cols-3 gap-3 sm:gap-6">
-                <PercentField
-                  id="bfc-withdrawal-rate"
-                  label="Withdrawal rate"
-                  tooltipTerm="Withdrawal rate"
-                  tooltip="The share of your Freedom Number you would draw each year in retirement. An assumption you choose — not a guaranteed sustainable rate. A lower rate gives a larger Freedom Number."
-                  value={withdrawalRate}
-                  onChange={(value) => {
-                    setWithdrawalRate(value);
-                    markStale();
-                  }}
-                  error={errors.withdrawalRate}
-                />
-                <PercentField
-                  id="bfc-annual-return"
-                  label="Investment return"
-                  tooltipTerm="Investment return"
-                  tooltip="The annual return used to project your wealth. An assumption, not a forecast — markets do not grow in a straight line."
-                  value={annualReturn}
-                  onChange={(value) => {
-                    setAnnualReturn(value);
-                    markStale();
-                  }}
-                  error={errors.annualReturn}
-                />
-                <PercentField
-                  id="bfc-inflation"
-                  label="Inflation"
-                  tooltipTerm="Inflation"
-                  tooltip="The annual rise in prices. Inflation reduces what future dollars can buy, so the projection is shown both in nominal dollars and in today's dollars."
-                  value={inflation}
-                  onChange={(value) => {
-                    setInflation(value);
-                    markStale();
-                  }}
-                  error={errors.inflation}
-                />
-              </div>
-            </CalculatorSection>
+            {/* Advanced assumptions, collapsed by default (Free Basic
+                Freedom Score redesign Phase 2, spec Part 4 — this
+                deliberately reverses the PR #20 visible single row).
+                A button with aria-expanded toggles the panel; when
+                expanded the fields stack in a single column on
+                mobile and sit three-across from sm up. The panel is
+                visually secondary to the four inputs: a subdued
+                bordered box, no eyebrow, smaller heading. Defaults,
+                editability, tooltips and the float-display behaviour
+                are unchanged; collapsing only hides the fields. */}
+            <div className="mt-10 rounded-xl border border-sage bg-ivory/70">
+              <button
+                type="button"
+                aria-expanded={assumptionsOpen}
+                aria-controls="bfc-assumptions-panel"
+                onClick={() => setAssumptionsOpen((open) => !open)}
+                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+              >
+                <span className="font-display text-lg font-bold text-navy">
+                  Advanced assumptions{" "}
+                  <span className="font-normal text-slate">(optional)</span>
+                </span>
+                <svg
+                  aria-hidden="true"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  className={`shrink-0 transition-transform ${assumptionsOpen ? "rotate-180" : ""}`}
+                >
+                  <path
+                    d="M5 7.5 10 12.5 15 7.5"
+                    stroke="#334155"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+              {assumptionsOpen && (
+                <div id="bfc-assumptions-panel" className="px-5 pb-5">
+                  <p className="leading-relaxed text-slate">
+                    These are illustrative assumptions, not guaranteed
+                    returns. Change any of them and the results change
+                    with it.
+                  </p>
+                  {/* Single column on mobile when expanded; three
+                      across from sm up. No description lines — the
+                      tooltips explain each assumption. */}
+                  <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
+                    <PercentField
+                      id="bfc-withdrawal-rate"
+                      label="Withdrawal rate"
+                      tooltipTerm="Withdrawal rate"
+                      tooltip="The share of your Freedom Number you would draw each year in retirement. An assumption you choose — not a guaranteed sustainable rate. A lower rate gives a larger Freedom Number."
+                      value={withdrawalRate}
+                      onChange={(value) => {
+                        setWithdrawalRate(value);
+                        markStale();
+                      }}
+                      error={errors.withdrawalRate}
+                    />
+                    <PercentField
+                      id="bfc-annual-return"
+                      label="Investment return"
+                      tooltipTerm="Investment return"
+                      tooltip="The annual return used to project your wealth. An assumption, not a forecast — markets do not grow in a straight line."
+                      value={annualReturn}
+                      onChange={(value) => {
+                        setAnnualReturn(value);
+                        markStale();
+                      }}
+                      error={errors.annualReturn}
+                    />
+                    <PercentField
+                      id="bfc-inflation"
+                      label="Inflation"
+                      tooltipTerm="Inflation"
+                      tooltip="The annual rise in prices. Inflation reduces what future dollars can buy, so the projection is shown both in nominal dollars and in today's dollars."
+                      value={inflation}
+                      onChange={(value) => {
+                        setInflation(value);
+                        markStale();
+                      }}
+                      error={errors.inflation}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
 
             <div className="mt-8">
               {submitError !== null && (
@@ -613,12 +690,34 @@ export default function BasicFreedomCheck() {
                   </ul>
                 </div>
               )}
+              {/* Full-width primary CTA (Free Basic Freedom Score
+                  redesign Phase 2, spec Part 5): the label adopts
+                  the "Basic Freedom Score" naming (decision 1);
+                  "Recalculate" stays for the recalculate state. The
+                  button is disabled and aria-busy while a submit is
+                  in flight. Below it, the free line and the privacy
+                  reassurance — the same verified claim already stated
+                  in the inputs section, in short form: figures are
+                  saved on this device only and never sent anywhere. */}
               <button
                 type="submit"
-                className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+                disabled={calculating}
+                aria-busy={calculating}
+                className="flex w-full items-center justify-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {calculated ? "Recalculate" : "Calculate my Freedom Number"}
+                {calculating
+                  ? "Calculating…"
+                  : calculated
+                    ? "Recalculate"
+                    : "Calculate My Freedom Score"}
               </button>
+              <p className="mt-3 text-center text-sm font-semibold text-slate">
+                Free · No registration required
+              </p>
+              <p className="mt-1 text-center text-sm leading-relaxed text-slate">
+                Your figures are saved only on this device while this tab
+                is open — never sent anywhere or used for analytics.
+              </p>
               {stale && result !== null && (
                 <p className="mt-3 text-sm font-medium text-navy" role="status">
                   Your inputs have changed — recalculate to update your
@@ -935,3 +1034,4 @@ export default function BasicFreedomCheck() {
     </section>
   );
 }
+

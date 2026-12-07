@@ -13,7 +13,12 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
  * - The × sits inside the right end of the field and shows only while
  *   the field has a value. One tap empties the display, resets the value
  *   to 0 (the engine-neutral value), and focuses the field so the user
- *   can type their own number straight away.
+ *   can type their own number straight away. The × is 44×44px (Free
+ *   Basic Freedom Score redesign Phase 2, spec Part 15 minimum touch
+ *   target); the input reserves pr-14 so the button never covers the
+ *   entered value — at right-2 the 44px button spans 52px from the
+ *   field's right edge, so the old pr-11 (44px) would have let a long
+ *   value run under its edge.
  * - The input is uncontrolled from React's point of view (defaultValue
  *   + imperative DOM updates, exactly like the plain-JS version): that
  *   keeps the caret where the user is typing, with no commit lag. The
@@ -182,7 +187,7 @@ export default function MoneyInput({
         aria-label={ariaLabel}
         aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid}
-        className={`${inputClassName} pr-11`}
+        className={`${inputClassName} pr-14`}
       />
       {text !== "" && (
         <button
@@ -190,7 +195,7 @@ export default function MoneyInput({
           onClick={handleClear}
           aria-label={`Clear ${ariaLabel}`}
           title="Clear this value"
-          className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-sage/70 text-lg leading-none text-slate hover:bg-sage hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-sage/70 text-xl leading-none text-slate hover:bg-sage hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
         >
           ×
         </button>
