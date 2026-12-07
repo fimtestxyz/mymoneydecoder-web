@@ -45,6 +45,7 @@ import {
 import { buildBasicFreedomCheckCarryForwardPayload } from "@/lib/blueprint-questionnaire/carryforward";
 import {
   buildFreedomScoreCarryForwardPayload,
+  peekFreedomScoreCarryForward,
   writeFreedomScoreCarryForward,
 } from "@/lib/freedom-score-carryforward";
 import {
@@ -571,6 +572,11 @@ export default function BasicFreedomCheck() {
   // fails (e.g. private mode): stay here and say so — never navigate
   // with nothing carried forward.
   const [blueprintNoteShown, setBlueprintNoteShown] = useState(false);
+  // Shown when the on-device write for the full Freedom Score
+  // carry-forward fails or cannot be verified (carry-forward fix,
+  // PR #38 follow-up): stay here and say so — never navigate with
+  // nothing carried forward.
+  const [fullScoreNoteShown, setFullScoreNoteShown] = useState(false);
 
   // Restore saved inputs on mount (Final Requirements §2). The
   // hydrated flag keeps the save effect below from overwriting the
@@ -773,11 +779,16 @@ export default function BasicFreedomCheck() {
   }
 
   // Freedom Score 2.0 Phase 2 carry-forward: write the BFC figures to
-  // sessionStorage so the full calculator can prepopulate them. Unlike
-  // the Blueprint click above, this CTA is a plain link and must still
-  // navigate when storage is unavailable (private mode) — the write is
-  // best-effort and the navigation always follows. No financial values
-  // are put in the URL or sent to analytics.
+  // sessionStorage so the full calculator can prepopulate them. The
+  // navigation is gated on a verified write — the payload is written
+  // and read back before navigating — so the calculator can never
+  // open on its defaults with nothing carried and no error (the
+  // flaky 1-of-3 failure the PR #38 live check found: the plain link
+  // navigated whether or not the write had happened, and the
+  // one-shot reader cannot tell "no payload" from "lost payload").
+  // This follows the Blueprint click above: write, verify, then
+  // navigate with router.push; on failure, stay here and say so. No
+  // financial values are put in the URL or sent to analytics.
   function handleFullFreedomScoreClick() {
     if (snapshot !== null && result !== null) {
       const payload = buildFreedomScoreCarryForwardPayload({
@@ -802,11 +813,26 @@ export default function BasicFreedomCheck() {
             }
           : {}),
       });
-      writeFreedomScoreCarryForward(payload);
+      const written = writeFreedomScoreCarryForward(payload);
+      // Read-back verification: the stored payload must parse and
+      // match what was written — a key that is present but corrupt
+      // (or a write that silently failed) must not navigate.
+      const stored = written ? peekFreedomScoreCarryForward() : null;
+      const verified =
+        stored !== null &&
+        stored.age === payload.age &&
+        stored.investableAssets?.total === payload.investableAssets.total;
+      if (verified) {
+        // The event measures the completed click-through, not a click
+        // that led nowhere — same rule as the Blueprint click above.
+        trackFullFreedomScoreClick({
+          location: "basic-freedom-check-results",
+        });
+        router.push("/tools/freedom-calculator");
+        return;
+      }
     }
-    trackFullFreedomScoreClick({
-      location: "basic-freedom-check-results",
-    });
+    setFullScoreNoteShown(true);
   }
 
   return (
@@ -1637,13 +1663,13 @@ export default function BasicFreedomCheck() {
                   position across five dimensions.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-                  <Link
-                    href="/tools/freedom-calculator"
+                  <button
+                    type="button"
                     onClick={handleFullFreedomScoreClick}
                     className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
                   >
                     Discover My Full Freedom Score
-                  </Link>
+                  </button>
                   <Link
                     href="/articles"
                     className="text-base font-semibold text-emerald hover:text-navy"
@@ -1651,6 +1677,19 @@ export default function BasicFreedomCheck() {
                     Read Wealth Insights →
                   </Link>
                 </div>
+                {fullScoreNoteShown && (
+                  <p className="mt-4 rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
+                    We couldn&apos;t save your figures on this device,
+                    so they won&apos;t carry forward —{" "}
+                    <Link
+                      href="/tools/freedom-calculator"
+                      className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                    >
+                      open the full calculator
+                    </Link>{" "}
+                    and enter them there, or try again.
+                  </p>
+                )}
               </div>
             </div>
           )}
