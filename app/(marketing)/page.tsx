@@ -4,7 +4,7 @@ import BasicFreedomCheck from "@/components/BasicFreedomCheck";
 import Pillars from "@/components/Pillars";
 import Tools from "@/components/Tools";
 import FeaturedArticles from "@/components/FeaturedArticles";
-import Founder from "@/components/Founder";
+import BrandIntro from "@/components/BrandIntro";
 import Newsletter from "@/components/Newsletter";
 import { SHOW_NEWSLETTER_ON_HOMEPAGE } from "@/config/site";
 import { organisationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
@@ -20,7 +20,7 @@ export const metadata = pageMetadata({
 /**
  * Homepage — Website Enhancement spec §3.1 order (Phase 1 of the
  * coordinated release): Hero / Basic Freedom Check / Six Pillars /
- * Featured Wealth Tools (four) / Featured Wealth Insights / Founder /
+ * Featured Wealth Tools (four) / Featured Wealth Insights / BrandIntro /
  * Newsletter / Footer (the footer is rendered by the root layout).
  *
  * What left the homepage in this PR, and why:
@@ -43,7 +43,7 @@ export const metadata = pageMetadata({
  * 2.0 spec. No rebuild, no CMS, no database, no auth.
  *
  * The Newsletter section shows only when SHOW_NEWSLETTER_ON_HOMEPAGE
- * is true (config/site.ts). It follows the Founder section as the
+ * is true (config/site.ts). It follows the BrandIntro section as the
  * closing engagement on the homepage.
  */
 export default function HomePage() {
@@ -67,7 +67,7 @@ export default function HomePage() {
       <Pillars />
       <Tools />
       <FeaturedArticles />
-      <Founder />
+      <BrandIntro />
       {SHOW_NEWSLETTER_ON_HOMEPAGE && <Newsletter source="homepage" />}
     </>
   );
