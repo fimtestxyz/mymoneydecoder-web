@@ -135,33 +135,41 @@ function MoneyField({
   // MoneyField): the input itself gets the description id directly,
   // because CalculatorField's cloneElement only reaches the wrapper
   // div for a component child.
+  // The text-center wrapper centres this field's label (Basic
+  // Freedom Score redesign Phase 1: centre-aligned input labels).
+  // It is BFC-scoped — the shared CalculatorField is untouched, so
+  // every other calculator keeps its left-aligned labels. The input
+  // row itself is flex and full-width, so only the label (and any
+  // error line) is centred, not the entered value.
   return (
-    <CalculatorField
-      id={id}
-      label={label}
-      description={description}
-      tooltipTerm={tooltipTerm}
-      tooltip={tooltip}
-      error={error}
-    >
-      <div className="flex items-center gap-2">
-        <span aria-hidden="true" className="text-lg font-bold text-navy">
-          S$
-        </span>
-        <MoneyInput
-          id={id}
-          value={value}
-          onChange={onChange}
-          ariaLabel={label}
-          ariaDescribedBy={describedByFor(
-            id,
-            description !== undefined,
-            error !== undefined,
-          )}
-          ariaInvalid={error !== undefined}
-        />
-      </div>
-    </CalculatorField>
+    <div className="text-center">
+      <CalculatorField
+        id={id}
+        label={label}
+        description={description}
+        tooltipTerm={tooltipTerm}
+        tooltip={tooltip}
+        error={error}
+      >
+        <div className="flex items-center gap-2">
+          <span aria-hidden="true" className="text-lg font-bold text-navy">
+            S$
+          </span>
+          <MoneyInput
+            id={id}
+            value={value}
+            onChange={onChange}
+            ariaLabel={label}
+            ariaDescribedBy={describedByFor(
+              id,
+              description !== undefined,
+              error !== undefined,
+            )}
+            ariaInvalid={error !== undefined}
+          />
+        </div>
+      </CalculatorField>
+    </div>
   );
 }
 
@@ -237,19 +245,24 @@ function interpretationFor(fiProgressRatio: number): string {
 
 /**
  * Basic Freedom Check — the homepage's interactive first step
- * (Website Enhancement spec §3.3, Homepage Final Requirements §2–§3).
+ * (Website Enhancement spec §3.3, Homepage Final Requirements §2–§3,
+ * "Complete Free Basic Freedom Score" redesign, Phase 1).
  *
  * A simplified introductory calculator: four inputs and three editable
- * assumptions estimate one indicative Freedom Number. It is NOT the
- * Freedom Score — the five-dimension engine is untouched, and the
- * copy here says so. Figures are saved on this device only, in
- * session storage (cleared when the tab closes), so they survive
- * going back a page; they are never sent anywhere or passed to
- * analytics. Three parameter-less lifecycle events fire from this
- * component (freedom_check_start / freedom_check_complete /
- * freedom_check_result_view, Website Enhancement spec §6.4) — they
- * carry no parameters at all, so no figure or identifier ever
- * leaves the page with them.
+ * assumptions estimate one indicative Freedom Number. It is presented
+ * as the Free Basic Freedom Score — "Basic" is the whole distinction:
+ * it estimates one indicative number from four inputs, while the full
+ * Freedom Score (the five-dimension engine, untouched) assesses a
+ * position across five dimensions. The two must never be confused:
+ * this check produces no 0–100 score, and the full calculator is
+ * linked from the results as the more complete picture. Figures are
+ * saved on this device only, in session storage (cleared when the tab
+ * closes), so they survive going back a page; they are never sent
+ * anywhere or passed to analytics. Three parameter-less lifecycle
+ * events fire from this component (freedom_check_start /
+ * freedom_check_complete / freedom_check_result_view, Website
+ * Enhancement spec §6.4) — they carry no parameters at all, so no
+ * figure or identifier ever leaves the page with them.
  */
 export default function BasicFreedomCheck() {
   const [age, setAge] = useState(0);
@@ -407,32 +420,50 @@ export default function BasicFreedomCheck() {
       aria-labelledby="basic-freedom-check-heading"
       className="scroll-mt-24 bg-ivory"
     >
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
+        {/* Two-layer calculator container (Free Basic Freedom Score
+            redesign Phase 1): a sage outer container around a white
+            inner card, so the check reads as a standalone product
+            rather than a plain form. Token sage (#DCE9E1) approximates
+            the spec's #EEF3EF; token classes only, no new colours.
+            The extra nesting level is deliberate — the content below
+            keeps its existing indentation to keep this diff small. */}
+        <div className="mx-auto max-w-3xl rounded-[20px] bg-sage px-3 py-3 sm:px-4 sm:py-4">
+          <div className="rounded-[18px] bg-white px-5 py-8 shadow-sm sm:px-8 sm:py-10">
+          <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
-            Basic Freedom Check
+            Free Basic Tool
           </p>
           <h2
             id="basic-freedom-check-heading"
             className="mt-3 font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
           >
-            Estimate Your Freedom Number
+            Discover Your Freedom Score
           </h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate">
+          <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-slate">
             Start with four simple inputs to estimate your financial freedom
             number and understand where you stand today.
           </p>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate">
-            This is a simplified first look — not your Freedom Score. It
+          <p className="mt-3 text-sm font-semibold text-slate">
+            4 figures · About 30 seconds
+          </p>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate">
+            This is a simplified first look — your Basic Freedom Score. It
             estimates one indicative number from four inputs and three
             assumptions; the full Freedom Score assesses your position
             across five dimensions.
           </p>
+          </div>
 
           <form onSubmit={handleSubmit} noValidate>
+            {/* Centred section heading (redesign Phase 1, spec Part 3:
+                "Your starting point"). The wrapper only centres the
+                eyebrow, heading and description text — the grid below
+                is block-level and unaffected. */}
+            <div className="text-center">
             <CalculatorSection
               eyebrow="Your inputs"
-              title="Four figures"
+              title="Your starting point"
               description="All four are required. Your figures are saved only on this device while this tab is open, so they are still here if you go back a page — they are never sent anywhere or used for analytics."
             >
               {/* Two columns even on mobile (2×2 inputs): the
@@ -441,6 +472,10 @@ export default function BasicFreedomCheck() {
                   unchanged. No description lines under the labels —
                   each field's tooltip already explains it. */}
               <div className="grid grid-cols-2 gap-4 sm:gap-6">
+                {/* Centre-aligned label (redesign Phase 1): the
+                    wrapper centres this field's label only — same
+                    BFC-scoped idiom as MoneyField below. */}
+                <div className="text-center">
                 <CalculatorField
                   id="bfc-age"
                   label="Current age"
@@ -472,9 +507,10 @@ export default function BasicFreedomCheck() {
                     className={INPUT_CLASS}
                   />
                 </CalculatorField>
+                </div>
                 <MoneyField
                   id="bfc-assets"
-                  label="Existing investable assets"
+                  label="Investable assets"
                   tooltipTerm="Investable assets"
                   tooltip="Include existing investments and other assets intended to fund financial independence. Do not include your primary residence, and do not include mortgage cash reserves unless you choose to count them."
                   value={investableAssets}
@@ -486,7 +522,7 @@ export default function BasicFreedomCheck() {
                 />
                 <MoneyField
                   id="bfc-surplus"
-                  label="Monthly savings surplus"
+                  label="Monthly surplus"
                   tooltipTerm="Monthly savings surplus"
                   tooltip="Your monthly income less your monthly spending — what you could invest. This is not your salary or your total monthly income."
                   value={monthlySavingsSurplus}
@@ -498,7 +534,7 @@ export default function BasicFreedomCheck() {
                 />
                 <MoneyField
                   id="bfc-expenses"
-                  label="Desired monthly lifestyle expenses"
+                  label="Monthly expenses"
                   tooltipTerm="Monthly lifestyle expenses"
                   tooltip="Your estimated monthly expenses once you are financially independent. This sets your indicative Freedom Number."
                   value={monthlyRetirementExpenses}
@@ -510,6 +546,7 @@ export default function BasicFreedomCheck() {
                 />
               </div>
             </CalculatorSection>
+            </div>
 
             <CalculatorSection
               eyebrow="Assumptions"
@@ -564,7 +601,7 @@ export default function BasicFreedomCheck() {
               {submitError !== null && (
                 <div
                   role="alert"
-                  className="mb-6 rounded-xl border border-gold/60 bg-white p-5"
+                  className="mb-6 rounded-xl border border-gold/60 bg-ivory p-5"
                 >
                   <p className="font-display text-base font-bold text-navy">
                     We can&apos;t calculate your Freedom Number yet
@@ -601,7 +638,7 @@ export default function BasicFreedomCheck() {
                 {result.freedomNumber === null ? (
                   <p
                     role="status"
-                    className="rounded-xl border border-sage bg-white p-6 text-base leading-relaxed text-navy"
+                    className="rounded-xl border border-sage bg-ivory p-6 text-base leading-relaxed text-navy"
                   >
                     {result.cannotCalculateReason}
                   </p>
@@ -862,7 +899,7 @@ export default function BasicFreedomCheck() {
                 methodologyHref={null}
               />
 
-              <div className="mt-10 rounded-2xl border border-sage bg-white p-6 sm:p-8">
+              <div className="mt-10 rounded-2xl border border-sage bg-ivory p-6 sm:p-8">
                 <h3 className="font-display text-2xl font-extrabold text-navy">
                   Want a more complete picture of your financial freedom?
                 </h3>
@@ -892,6 +929,7 @@ export default function BasicFreedomCheck() {
               </div>
             </div>
           )}
+          </div>
         </div>
       </div>
     </section>
