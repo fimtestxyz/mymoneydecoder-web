@@ -39,6 +39,21 @@ function readPillars() {
   }));
 }
 
+function readTools() {
+  const site = fs.readFileSync(path.join(root, "content", "site.ts"), "utf8");
+  const section = site.match(/export const TOOLS[^=]*=\s*\[([\s\S]*?)\n\];/);
+  if (!section) throw new Error("Could not find the TOOLS array in content/site.ts");
+  const entries = [
+    ...section[1].matchAll(
+      /title:\s*"([^"]+)"[\s\S]*?href:\s*"([^"]+)"/g,
+    ),
+  ];
+  if (entries.length === 0) {
+    throw new Error("No tools parsed from content/site.ts — the TOOLS format changed; update this script.");
+  }
+  return entries.map((m) => ({ title: m[1], href: m[2] }));
+}
+
 function readArticles() {
   const dir = path.join(root, "content", "articles");
   return fs
@@ -61,11 +76,12 @@ function stripCharts(body) {
 }
 
 const pillars = readPillars();
+const tools = readTools();
 const articles = readArticles();
 
 const header = `# MyMoneyDecoder
 
-> A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Tagline: Decode Money. Design Freedom. Founder: Yumi, former UOB banker.
+> A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Tagline: Decode Money. Design Freedom. Founder: Yumi, a former banking professional with 20 years of experience across banking, digital banking and wealth management.
 `;
 
 const keyPages = `## Key pages
@@ -74,8 +90,16 @@ const keyPages = `## Key pages
 ${pillars
   .map((p) => `- [${p.title}](${SITE_URL}${p.href}) — ${p.description}`)
   .join("\n")}
+- [About MyMoneyDecoder](${SITE_URL}/about)
+- [How We Calculate Your Freedom Score](${SITE_URL}/freedom-score-methodology) — the five dimensions and their weights, the Freedom Number, CPF and property treatment, withdrawal-rate assumptions and the limitations of the score.
+
+## Tools
+
+${tools
+  .map((t) => `- [${t.title}](${SITE_URL}${t.href})`)
+  .join("\n")}
+- [Tools & Calculators](${SITE_URL}/tools)
 - [Resources — All Articles](${SITE_URL}/articles)
-- [My Story](${SITE_URL}/my-story)
 - [Editorial Policy](${SITE_URL}/legal/editorial-policy)
 - [Financial Disclaimer](${SITE_URL}/legal/disclaimer)
 - [Privacy Policy](${SITE_URL}/legal/privacy)
@@ -98,6 +122,7 @@ const notes = `## Notes
 - Content is general educational information, not financial advice.
 - No user accounts, no paywall, no advice tailored to an individual reader.
 - Articles open with a direct answer, use tables and lists for facts, and cite named sources (MAS, CPF, SRS, indices).
+- The Freedom Score methodology — formulas, assumptions and limitations — is at ${SITE_URL}/freedom-score-methodology.
 - Full article text: ${SITE_URL}/llms-full.txt
 `;
 
@@ -133,5 +158,5 @@ const llmsFullTxt = fullParts.join("\n");
 fs.writeFileSync(path.join(root, "public", "llms.txt"), llmsTxt);
 fs.writeFileSync(path.join(root, "public", "llms-full.txt"), llmsFullTxt);
 console.log(
-  `llms.txt: ${pillars.length} pillars, ${articles.length} articles; llms-full.txt: ${llmsFullTxt.length} chars`,
+  `llms.txt: ${pillars.length} pillars, ${tools.length} tools, ${articles.length} articles; llms-full.txt: ${llmsFullTxt.length} chars`,
 );

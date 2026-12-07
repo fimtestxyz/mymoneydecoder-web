@@ -1,18 +1,28 @@
 # MyMoneyDecoder
 
-> A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Tagline: Decode Money. Design Freedom. Founder: Yumi, former UOB banker.
+> A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Tagline: Decode Money. Design Freedom. Founder: Yumi, a former banking professional with 20 years of experience across banking, digital banking and wealth management.
 
 ## Key pages
 
 - [Home](https://mymoneydecoder.com/)
-- [Wealth Foundations](https://mymoneydecoder.com/wealth-foundations) — Build a strong financial foundation.
-- [Wealth Building](https://mymoneydecoder.com/wealth-building) — Grow and compound your wealth.
-- [FIRE & Freedom](https://mymoneydecoder.com/fire-and-freedom) — Know your number. Design your financial independence.
-- [Wealth Optimisation](https://mymoneydecoder.com/wealth-optimisation) — Make your wealth work smarter.
+- [Wealth Foundations](https://mymoneydecoder.com/wealth-foundations) — Build a strong foundation.
+- [Wealth Building](https://mymoneydecoder.com/wealth-building) — Grow and compound.
+- [FIRE & Freedom](https://mymoneydecoder.com/fire-and-freedom) — Know your number. Design financial independence.
+- [Wealth Optimisation](https://mymoneydecoder.com/wealth-optimisation) — Make wealth work smarter.
 - [Wealth Preservation](https://mymoneydecoder.com/wealth-preservation) — Protect what you’ve built.
-- [Life & Money](https://mymoneydecoder.com/life-and-money) — Align your money with the life you want.
+- [Life & Money](https://mymoneydecoder.com/life-and-money) — Align money with life.
+- [About MyMoneyDecoder](https://mymoneydecoder.com/about)
+- [How We Calculate Your Freedom Score](https://mymoneydecoder.com/freedom-score-methodology) — the five dimensions and their weights, the Freedom Number, CPF and property treatment, withdrawal-rate assumptions and the limitations of the score.
+
+## Tools
+
+- [Net Worth Decoder](https://mymoneydecoder.com/tools/net-worth)
+- [Freedom Calculator](https://mymoneydecoder.com/tools/freedom-calculator)
+- [FIRE & Freedom Planner](https://mymoneydecoder.com/tools/fire)
+- [Passive Income Calculator](https://mymoneydecoder.com/tools/passive-income)
+- [Freedom Blueprint](https://mymoneydecoder.com/tools/freedom-blueprint)
+- [Tools & Calculators](https://mymoneydecoder.com/tools)
 - [Resources — All Articles](https://mymoneydecoder.com/articles)
-- [My Story](https://mymoneydecoder.com/my-story)
 - [Editorial Policy](https://mymoneydecoder.com/legal/editorial-policy)
 - [Financial Disclaimer](https://mymoneydecoder.com/legal/disclaimer)
 - [Privacy Policy](https://mymoneydecoder.com/legal/privacy)
@@ -152,7 +162,7 @@ The tables below are the verified rates behind everything above, transcribed fro
 
 ### High-interest savings accounts
 
-Last verified: 4 Dec 2026, 15:48 SGT. Base rate is 0.05% a year unless stated; bonuses apply to the first S$100,000 unless stated.
+Base rate is 0.05% a year unless stated; bonuses apply to the first S$100,000 unless stated.
 
 | Account | Max rate (% p.a.) | What it takes to earn the max |
 | --- | --- | --- |
@@ -173,7 +183,7 @@ Sources: [DBS Multiplier](https://www.dbs.com.sg/personal/accounts/multiplier), 
 
 ### Fixed deposits
 
-Last verified: 4 Dec 2026, 15:48 SGT. All rates % p.a., simple interest. A promotion deposit that renews without new instructions renews at the bank's board rate — confirm the maturity instruction before placing.
+All rates % p.a., simple interest. A promotion deposit that renews without new instructions renews at the bank's board rate — confirm the maturity instruction before placing.
 
 | Bank | Best promo rate | Min | Fresh funds? | Promo expiry | Early withdrawal |
 | --- | --- | --- | --- | --- | --- |
@@ -190,8 +200,6 @@ Board rates for reference (what a deposit renews at, 12m): CIMB 0.30%–0.35%; R
 Sources: [CIMB](https://www.cimb.com.sg/en/personal/help-support/rates-charges/rates/sgd-fixed-deposit-rates.html), [RHB](https://www.rhbgroup.com.sg/rhb/personal/promotions/fixed-deposit-campaign), [Maybank](https://sslsecure.maybank.com.sg/cgi-bin/mbs/JSPscripts/mbb_rates/deposit_rate.jsp), [OCBC](https://www.ocbc.com/personal-banking/deposits/fixed-deposit-account), [ICBC](https://singapore.icbc.com.cn/en/page/721854535525236736.html), [UOB](https://www.uob.com.sg/personal/online-rates/singapore-dollar-time-fixed-deposit-rates.page), [Standard Chartered](https://www.sc.com/sg/save/time-deposits/singapore-dollar-time-deposit/).
 
 ### T-bills and Singapore Savings Bonds
-
-Last verified: 4 Dec 2026, 15:48 SGT.
 
 | Instrument | Cut-off yield / coupon | Auction / announcement | Issue code | Matures | Min |
 | --- | --- | --- | --- | --- | --- |
@@ -608,7 +616,7 @@ A monthly salary is one way of demonstrating financial capacity. It is not the o
 
 The real objective is to have a financial structure that supports the life you want, rather than allowing conventional financial structures to dictate how you live.
 
-At MyMoneyDecoder, our philosophy is built around six pillars: Wealth Foundations, Wealth Building, FIRE & Freedom, Wealth Optimisation, Wealth Preservation, and Life & Money.
+At MyMoneyDecoder, our philosophy is built around six pillars: Wealth Foundations, [Wealth Building](/wealth-building), [FIRE & Freedom](/fire-and-freedom), Wealth Optimisation, [Wealth Preservation](/wealth-preservation), and Life & Money.
 
 <SixPillarsVisual />
 
@@ -620,9 +628,9 @@ Because financial freedom is not just about having enough money to stop working.
 
 It is about having the financial intelligence and flexibility to live life on your own terms.
 
-Decode Money. Design Freedom.
+To check where you stand, try the [MyMoneyDecoder Freedom Score](/tools/freedom-calculator) — or start with the [Free Basic Freedom Score](/#basic-freedom-check) on the homepage.
 
-<ArticleCtas slug="financially-independent-without-a-salary" title="Financially Independent, But Financially Invisible? The Hidden Challenges of Living Without a Monthly Salary" category="life-and-money" />
+Decode Money. Design Freedom.
 
 ## Frequently asked questions
 
@@ -935,6 +943,8 @@ My view: once enough is covered, time is the thing I would rather optimise for.
 ## Related reading
 
 - [Wealth Optimisation](/wealth-optimisation) — the pillar hub
+- [Life & Money](/life-and-money)
+- [Wealth Preservation](/wealth-preservation)
 - [Building a Diversified Portfolio for Long-Term Wealth](/articles/diversified-portfolio-long-term-wealth)
 - [Multi-Asset Portfolio Construction: How Different Pieces Fit Together](/articles/multi-asset-portfolio-construction)
 - [Fat FIRE vs Lean FIRE: Which Lifestyle Are You Building Towards?](/articles/fat-fire-vs-lean-fire)
@@ -1258,6 +1268,8 @@ If you reached your number tomorrow — what would your work be for?
 ## Related reading
 
 - [Life & Money](/life-and-money)
+- [FIRE & Freedom](/fire-and-freedom)
+- [Wealth Optimisation](/wealth-optimisation)
 - [Lifestyle and Legacy Planning: Deciding What Wealth Is For](/articles/lifestyle-and-legacy-planning)
 - [Fat FIRE vs Lean FIRE: Which Lifestyle Are You Building Towards?](/articles/fat-fire-vs-lean-fire)
 

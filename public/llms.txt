@@ -1,18 +1,28 @@
 # MyMoneyDecoder
 
-> A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Tagline: Decode Money. Design Freedom. Founder: Yumi, former UOB banker.
+> A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Tagline: Decode Money. Design Freedom. Founder: Yumi, a former banking professional with 20 years of experience across banking, digital banking and wealth management.
 
 ## Key pages
 
 - [Home](https://mymoneydecoder.com/)
-- [Wealth Foundations](https://mymoneydecoder.com/wealth-foundations) — Build a strong financial foundation.
-- [Wealth Building](https://mymoneydecoder.com/wealth-building) — Grow and compound your wealth.
-- [FIRE & Freedom](https://mymoneydecoder.com/fire-and-freedom) — Know your number. Design your financial independence.
-- [Wealth Optimisation](https://mymoneydecoder.com/wealth-optimisation) — Make your wealth work smarter.
+- [Wealth Foundations](https://mymoneydecoder.com/wealth-foundations) — Build a strong foundation.
+- [Wealth Building](https://mymoneydecoder.com/wealth-building) — Grow and compound.
+- [FIRE & Freedom](https://mymoneydecoder.com/fire-and-freedom) — Know your number. Design financial independence.
+- [Wealth Optimisation](https://mymoneydecoder.com/wealth-optimisation) — Make wealth work smarter.
 - [Wealth Preservation](https://mymoneydecoder.com/wealth-preservation) — Protect what you’ve built.
-- [Life & Money](https://mymoneydecoder.com/life-and-money) — Align your money with the life you want.
+- [Life & Money](https://mymoneydecoder.com/life-and-money) — Align money with life.
+- [About MyMoneyDecoder](https://mymoneydecoder.com/about)
+- [How We Calculate Your Freedom Score](https://mymoneydecoder.com/freedom-score-methodology) — the five dimensions and their weights, the Freedom Number, CPF and property treatment, withdrawal-rate assumptions and the limitations of the score.
+
+## Tools
+
+- [Net Worth Decoder](https://mymoneydecoder.com/tools/net-worth)
+- [Freedom Calculator](https://mymoneydecoder.com/tools/freedom-calculator)
+- [FIRE & Freedom Planner](https://mymoneydecoder.com/tools/fire)
+- [Passive Income Calculator](https://mymoneydecoder.com/tools/passive-income)
+- [Freedom Blueprint](https://mymoneydecoder.com/tools/freedom-blueprint)
+- [Tools & Calculators](https://mymoneydecoder.com/tools)
 - [Resources — All Articles](https://mymoneydecoder.com/articles)
-- [My Story](https://mymoneydecoder.com/my-story)
 - [Editorial Policy](https://mymoneydecoder.com/legal/editorial-policy)
 - [Financial Disclaimer](https://mymoneydecoder.com/legal/disclaimer)
 - [Privacy Policy](https://mymoneydecoder.com/legal/privacy)
@@ -44,4 +54,5 @@
 - Content is general educational information, not financial advice.
 - No user accounts, no paywall, no advice tailored to an individual reader.
 - Articles open with a direct answer, use tables and lists for facts, and cite named sources (MAS, CPF, SRS, indices).
+- The Freedom Score methodology — formulas, assumptions and limitations — is at https://mymoneydecoder.com/freedom-score-methodology.
 - Full article text: https://mymoneydecoder.com/llms-full.txt

@@ -34,6 +34,11 @@ export function articleOgImage(article: ArticleMeta): string {
 /**
  * Full metadata for a static page: title, description, canonical,
  * Open Graph and Twitter tags. Every route uses this helper.
+ *
+ * `absoluteTitle` bypasses the root layout's `— MyMoneyDecoder`
+ * title template: use it only when the title already carries the
+ * brand (the homepage), so the brand is never repeated in the
+ * title tag. OG / Twitter titles use the same string, unsuffixed.
  */
 export function pageMetadata({
   title,
@@ -41,18 +46,21 @@ export function pageMetadata({
   path,
   ogImage,
   keywords,
+  absoluteTitle,
 }: {
   title: string;
   description: string;
   path: string;
   ogImage?: string;
   keywords?: string[];
+  absoluteTitle?: string;
 }): Metadata {
   const url = `${SITE_URL}${path}`;
   const image =
     ogImage ?? `/api/og?title=${encodeURIComponent(title)}`;
+  const displayTitle = absoluteTitle ?? `${title} — ${SITE_NAME}`;
   return {
-    title,
+    title: absoluteTitle ? { absolute: absoluteTitle } : title,
     description,
     ...(keywords ? { keywords } : {}),
     alternates: { canonical: url },
@@ -60,13 +68,13 @@ export function pageMetadata({
       type: "website",
       url,
       siteName: SITE_NAME,
-      title: `${title} — ${SITE_NAME}`,
+      title: displayTitle,
       description,
       images: [{ url: image, width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} — ${SITE_NAME}`,
+      title: displayTitle,
       description,
       images: [image],
     },
@@ -250,5 +258,37 @@ export function faqPageJsonLd(faqs: { question: string; answer: string }[]) {
         text: faq.answer,
       },
     })),
+  };
+}
+
+/**
+ * JSON-LD WebApplication for a free calculator tool page. The tool is
+ * free to use with no account — the Offer states that explicitly so
+ * search engines never present it as paid or gated.
+ */
+export function webApplicationJsonLd({
+  name,
+  url,
+  description,
+}: {
+  name: string;
+  url: string;
+  description: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name,
+    url,
+    description,
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "Web",
+    inLanguage: "en-SG",
+    isAccessibleForFree: true,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "SGD",
+    },
   };
 }

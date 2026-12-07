@@ -2,7 +2,10 @@ import Link from "next/link";
 import FreedomScoreDisclaimer, {
   FreedomScoreEducationalNote,
 } from "@/components/FreedomScoreDisclaimer";
-import { pageMetadata } from "@/lib/seo";
+import FaqSection from "@/components/FaqSection";
+import { SITE_URL } from "@/content/site";
+import { METHODOLOGY_FAQS } from "@/lib/freedom-faqs";
+import { breadcrumbJsonLd, faqPageJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "How We Calculate Your Freedom Score",
@@ -21,6 +24,26 @@ const formula =
 export default function FreedomScoreMethodologyPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqPageJsonLd(METHODOLOGY_FAQS)),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: "Home", url: SITE_URL },
+              {
+                name: "How We Calculate Your Freedom Score",
+                url: `${SITE_URL}/freedom-score-methodology`,
+              },
+            ]),
+          ),
+        }}
+      />
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
         Tools · Freedom Score
       </p>
@@ -606,6 +629,11 @@ export default function FreedomScoreMethodologyPage() {
           </Link>
         </p>
       </section>
+
+      <FaqSection
+        faqs={METHODOLOGY_FAQS}
+        heading="15. Frequently asked questions"
+      />
     </div>
   );
 }
