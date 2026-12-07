@@ -91,6 +91,13 @@ import {
   type WithdrawalRate,
 } from "@/lib/freedom-score-v2";
 import {
+  DEFAULT_SCENARIO_A,
+  DEFAULT_SCENARIO_B,
+  applyScenarioAdjustment,
+  recomputeFromInputs,
+  type ScenarioAdjustment,
+} from "@/lib/freedom-score-scenarios";
+import {
   isValidFreedomResult,
   trackFreedomCalculatorCompleted,
   trackFreedomCalculatorOpened,
@@ -111,6 +118,7 @@ import MoneyInput, {
 } from "@/components/MoneyInput";
 import CalculatorField from "@/components/calculator/CalculatorField";
 import ResultsBar from "@/components/calculator/ResultsBar";
+import ScenarioComparison from "@/components/calculator/ScenarioComparison";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -849,6 +857,15 @@ export default function FreedomCalculator() {
   const [currentYear, setCurrentYear] = useState<number | null>(null);
   const [calcDate, setCalcDate] = useState<string | null>(null);
 
+  // WP3 — scenario comparison: what-if adjustments for Scenario A/B.
+  // The state lives here (never in `form`): the base inputs are never
+  // written by scenario code — each scenario recomputes the engine
+  // from a copy of engineInputs with its adjustment applied.
+  const [scenarioA, setScenarioA] =
+    useState<ScenarioAdjustment>(DEFAULT_SCENARIO_A);
+  const [scenarioB, setScenarioB] =
+    useState<ScenarioAdjustment>(DEFAULT_SCENARIO_B);
+
   // Freedom Score 2.0 Phase 2 carry-forward: values carried from the
   // homepage check (BasicFreedomCheck) via sessionStorage, read once
   // on mount. `carried` is the set of field keys whose current value
@@ -1210,6 +1227,35 @@ export default function FreedomCalculator() {
       return null;
     }
   }, [engineInputs, validationErrors]);
+
+  // WP3 — scenario comparison: the same engine run twice more, from
+  // copies of engineInputs with each scenario's adjustment applied
+  // (the base result is passed through so the contribution kind adds
+  // to what the simulation currently assumes). The base result — and
+  // the base inputs — are never touched by scenario code. A null
+  // scenario result renders "Not calculable yet" in its column.
+  const scenarioAApplied = useMemo(
+    () => applyScenarioAdjustment(engineInputs, scenarioA, results),
+    [engineInputs, scenarioA, results],
+  );
+  const scenarioBApplied = useMemo(
+    () => applyScenarioAdjustment(engineInputs, scenarioB, results),
+    [engineInputs, scenarioB, results],
+  );
+  const scenarioAResult: FreedomScoreV2Result | null = useMemo(
+    () =>
+      scenarioAApplied.applicable
+        ? recomputeFromInputs(scenarioAApplied.inputs)
+        : null,
+    [scenarioAApplied],
+  );
+  const scenarioBResult: FreedomScoreV2Result | null = useMemo(
+    () =>
+      scenarioBApplied.applicable
+        ? recomputeFromInputs(scenarioBApplied.inputs)
+        : null,
+    [scenarioBApplied],
+  );
 
   // Date of calculation: read client-side only (same deferred
   // requestAnimationFrame pattern as currentYear above, so the
@@ -3431,6 +3477,20 @@ export default function FreedomCalculator() {
                   ))}
                 </ul>
               </div>
+
+              {/* WP3 — Scenario comparison: Base Case vs Scenario A vs Scenario B */}
+              <ScenarioComparison
+                baseResult={results}
+                scenarioAResult={scenarioAResult}
+                scenarioBResult={scenarioBResult}
+                baseInputs={engineInputs}
+                scenarioA={scenarioA}
+                scenarioB={scenarioB}
+                onScenarioAChange={setScenarioA}
+                onScenarioBChange={setScenarioB}
+                scenarioAClamped={scenarioAApplied.clamped}
+                scenarioBClamped={scenarioBApplied.clamped}
+              />
 
               {/* B2 — Three key factors */}
               <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
