@@ -7,10 +7,17 @@ import Image from "next/image";
  * light surface. No redraw and no recolour, except logo-mark-light.png,
  * whose navy is ivory so the mark reads on navy backgrounds.
  */
-export function Emblem({ className = "h-9 w-auto" }: { className?: string }) {
+export function Emblem({
+  className = "h-9 w-auto",
+  light = false,
+}: {
+  className?: string;
+  /** Light (ivory) mark for navy backgrounds — public/logo-mark-light.png. */
+  light?: boolean;
+}) {
   return (
     <Image
-      src="/logo-mark.png"
+      src={light ? "/logo-mark-light.png" : "/logo-mark.png"}
       alt="MyMoneyDecoder emblem"
       width={649}
       height={402}
