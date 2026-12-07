@@ -1310,7 +1310,17 @@ export default function FreedomCalculator() {
   }
 
   function loadDemoFigures() {
-    setForm(demoScenarioC(nextPropertyId.current));
+    const demo = demoScenarioC(nextPropertyId.current);
+    // The example figures replace the financial inputs, but keep the
+    // visitor's Step 1 aspiration: the results header shows it
+    // ("Your freedom aspiration: …") and it is display-only, so it
+    // must survive the example-figures load. With no aspiration
+    // chosen the fields stay null and no label renders.
+    setForm((f) => ({
+      ...demo,
+      primaryAspiration: f.primaryAspiration,
+      secondaryAspiration: f.secondaryAspiration,
+    }));
     nextPropertyId.current += 1;
     setDemoNoteShown(true);
     // The demo figures replace everything, carried values included.
