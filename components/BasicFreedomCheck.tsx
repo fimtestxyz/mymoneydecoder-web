@@ -11,7 +11,17 @@ import MethodologyBox from "@/components/calculator/MethodologyBox";
 import ResultsBar from "@/components/calculator/ResultsBar";
 import { formatSgd, formatWithdrawalRate } from "@/lib/freedom-number";
 import {
+  BASIC_FREEDOM_CHECK_TYPE,
+  BASIC_FREEDOM_CHECK_VERSION,
+  trackBasicFreedomCheckBlueprintClick,
+  trackCalculatorView,
+  trackFreedomCheckAssumptionsExpanded,
   trackFreedomCheckComplete,
+  trackFreedomCheckFirstInput,
+  trackFreedomCheckFundingSelected,
+  trackFreedomCheckInputsComplete,
+  trackFreedomCheckLifestyleSelected,
+  trackFreedomCheckPathwayView,
   trackFreedomCheckResultView,
   trackFreedomCheckStart,
   trackFullFreedomScoreClick,
@@ -52,6 +62,14 @@ const FIELD_LABELS: Record<BasicFreedomCheckField, string> = {
   annualReturn: "Investment return",
   inflation: "Inflation",
 };
+
+/** The four main inputs (not the three assumptions): the fields the
+    Part 16 "all four inputs completed" event counts (decision 9). */
+type BasicInputField =
+  | "age"
+  | "monthlySavingsSurplus"
+  | "investableAssets"
+  | "monthlyRetirementExpenses";
 
 /**
  * On-device storage for the check's inputs (Final Requirements §2:
@@ -407,11 +425,21 @@ const LIFESTYLE_OPTIONS: {
  * linked from the results as the more complete picture. Figures are
  * saved on this device only, in session storage (cleared when the tab
  * closes), so they survive going back a page; they are never sent
- * anywhere or passed to analytics. Three parameter-less lifecycle
- * events fire from this component (freedom_check_start /
- * freedom_check_complete / freedom_check_result_view, Website
- * Enhancement spec §6.4) — they carry no parameters at all, so no
- * figure or identifier ever leaves the page with them.
+ * anywhere or passed to analytics. Ten Part 16 analytics events
+ * fire from this component (Free Basic Freedom Score redesign
+ * Phase 5): calculator_view (the existing generic helper, with the
+ * "basic-freedom-check" type — decision 9's default; type and
+ * version identify the tool only), freedom_check_first_input,
+ * freedom_check_inputs_complete, freedom_check_assumptions_expanded
+ * and freedom_check_pathway_view (all zero parameters),
+ * freedom_check_start and freedom_check_complete (Website
+ * Enhancement spec §6.4, also zero parameters),
+ * freedom_check_funding_selected and
+ * freedom_check_lifestyle_selected (which carry the selected
+ * educational preference only), and freedom_blueprint_click from the
+ * Blueprint CTA. freedom_check_result_view (§6.4) also fires, once
+ * per calculation, as before. No figure, age, amount or identifier
+ * ever leaves the page with any of them.
  */
 export default function BasicFreedomCheck() {
   const [age, setAge] = useState(0);
@@ -481,6 +509,34 @@ export default function BasicFreedomCheck() {
   // failed validation still counts as a start, and a later
   // successful calculation must not re-fire it.
   const startFired = useRef(false);
+  // First-input + inputs-complete (redesign Phase 5, spec Part 16,
+  // decision 9): "all four inputs completed" means all four inputted
+  // during this visit. A field counts once it has been typed into —
+  // including a typed 0, because zero surplus / zero assets are
+  // legitimate inputs. Values restored from sessionStorage do not
+  // count, and each event fires at most once per page load.
+  const firstInputFired = useRef(false);
+  const inputsCompleteFired = useRef(false);
+  const touchedInputs = useRef(new Set<BasicInputField>());
+  function noteInput(field: BasicInputField) {
+    if (!firstInputFired.current) {
+      firstInputFired.current = true;
+      trackFreedomCheckFirstInput();
+    }
+    touchedInputs.current.add(field);
+    if (
+      !inputsCompleteFired.current &&
+      touchedInputs.current.size === 4
+    ) {
+      inputsCompleteFired.current = true;
+      trackFreedomCheckInputsComplete();
+    }
+  }
+  // Assumptions-expanded (redesign Phase 5, spec Part 16): fires
+  // once per page load, on the first MANUAL opening of the panel.
+  // The auto-open on submit (an assumption field failing validation)
+  // is not a visitor expansion, so it does not fire the event.
+  const assumptionsExpandedFired = useRef(false);
   // Advanced assumptions are collapsed by default (Free Basic
   // Freedom Score redesign Phase 2, spec Part 4 — this deliberately
   // reverses the PR #20 visible single row). The three assumption
@@ -561,11 +617,40 @@ export default function BasicFreedomCheck() {
     inflation,
   ]);
 
+  // calculator_view (redesign Phase 5, spec Part 16, decision 9's
+  // default — the existing generic helper, not a new event): fired
+  // once per mount with the "basic-freedom-check" type. The ref
+  // guards against a second fire on a remount; type and version
+  // identify the tool only, never the visitor or any figure.
+  const viewFired = useRef(false);
+  useEffect(() => {
+    if (viewFired.current) return;
+    viewFired.current = true;
+    trackCalculatorView({
+      calculator_type: BASIC_FREEDOM_CHECK_TYPE,
+      calculator_version: BASIC_FREEDOM_CHECK_VERSION,
+    });
+  }, []);
+
   // freedom_check_result_view fires once per successful
   // calculation, when its results render. Each Recalculate creates
   // a new calculation object, so the effect runs once per run.
   useEffect(() => {
     if (calculation !== null) trackFreedomCheckResultView();
+  }, [calculation]);
+
+  // freedom_check_pathway_view fires once per calculation whose
+  // Freedom Number exists, when the pathway section renders —
+  // mirroring freedom_check_result_view above. Render-based, not
+  // viewport-based: it records that the section was shown with the
+  // results, the same way result_view records the results rendering.
+  useEffect(() => {
+    if (
+      calculation !== null &&
+      calculation.result.freedomNumber !== null
+    ) {
+      trackFreedomCheckPathwayView();
+    }
   }, [calculation]);
 
   function markStale() {
@@ -671,6 +756,12 @@ export default function BasicFreedomCheck() {
       },
     });
     if (writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload))) {
+      // freedom_blueprint_click fires only when the carry-forward
+      // write succeeded and the navigation follows — it measures the
+      // completed click-through, not a click that led nowhere.
+      trackBasicFreedomCheckBlueprintClick({
+        location: "basic-freedom-check-pathway",
+      });
       router.push("/tools/freedom-blueprint");
     } else {
       setBlueprintNoteShown(true);
@@ -761,6 +852,7 @@ export default function BasicFreedomCheck() {
                       setAge(
                         Number.parseInt(event.target.value, 10) || 0,
                       );
+                      noteInput("age");
                       markStale();
                     }}
                     aria-label="Current age"
@@ -783,6 +875,7 @@ export default function BasicFreedomCheck() {
                   value={investableAssets}
                   onChange={(value) => {
                     setInvestableAssets(value);
+                    noteInput("investableAssets");
                     markStale();
                   }}
                   error={errors.investableAssets}
@@ -795,6 +888,7 @@ export default function BasicFreedomCheck() {
                   value={monthlySavingsSurplus}
                   onChange={(value) => {
                     setMonthlySavingsSurplus(value);
+                    noteInput("monthlySavingsSurplus");
                     markStale();
                   }}
                   error={errors.monthlySavingsSurplus}
@@ -807,6 +901,7 @@ export default function BasicFreedomCheck() {
                   value={monthlyRetirementExpenses}
                   onChange={(value) => {
                     setMonthlyRetirementExpenses(value);
+                    noteInput("monthlyRetirementExpenses");
                     markStale();
                   }}
                   error={errors.monthlyRetirementExpenses}
@@ -830,7 +925,20 @@ export default function BasicFreedomCheck() {
                 type="button"
                 aria-expanded={assumptionsOpen}
                 aria-controls="bfc-assumptions-panel"
-                onClick={() => setAssumptionsOpen((open) => !open)}
+                onClick={() => {
+                  // freedom_check_assumptions_expanded fires once per
+                  // page load, on the first MANUAL opening. The
+                  // auto-open on submit (validation failure) is not a
+                  // visitor expansion and does not fire it.
+                  if (
+                    !assumptionsOpen &&
+                    !assumptionsExpandedFired.current
+                  ) {
+                    assumptionsExpandedFired.current = true;
+                    trackFreedomCheckAssumptionsExpanded();
+                  }
+                  setAssumptionsOpen((open) => !open);
+                }}
                 className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
               >
                 <span className="font-display text-lg font-bold text-navy">
@@ -1362,11 +1470,19 @@ export default function BasicFreedomCheck() {
                             key={option.value}
                             type="button"
                             aria-pressed={selected}
-                            onClick={() =>
+                            onClick={() => {
+                              // freedom_check_funding_selected fires on
+                              // every selection (carrying the chosen
+                              // approach); clearing fires nothing.
+                              if (!selected) {
+                                trackFreedomCheckFundingSelected({
+                                  funding_approach: option.value,
+                                });
+                              }
                               setFundingApproach(
                                 selected ? null : option.value,
-                              )
-                            }
+                              );
+                            }}
                             className={`rounded-2xl border px-5 py-4 text-left transition-colors ${
                               selected
                                 ? "border-emerald bg-emerald/10 text-navy"
@@ -1407,9 +1523,17 @@ export default function BasicFreedomCheck() {
                             key={option.value}
                             type="button"
                             aria-pressed={selected}
-                            onClick={() =>
-                              setLifestyle(selected ? null : option.value)
-                            }
+                            onClick={() => {
+                              // freedom_check_lifestyle_selected fires
+                              // on every selection (carrying the chosen
+                              // lifestyle); clearing fires nothing.
+                              if (!selected) {
+                                trackFreedomCheckLifestyleSelected({
+                                  lifestyle: option.value,
+                                });
+                              }
+                              setLifestyle(selected ? null : option.value);
+                            }}
                             className={`rounded-2xl border px-5 py-4 text-left transition-colors ${
                               selected
                                 ? "border-emerald bg-emerald/10 text-navy"
