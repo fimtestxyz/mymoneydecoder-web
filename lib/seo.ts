@@ -201,6 +201,41 @@ export function websiteJsonLd() {
   };
 }
 
+/**
+ * JSON-LD AboutPage + Organization for /about (About v3.0 §6).
+ * sameAs lists only the official MyMoneyDecoder profiles configured
+ * in content/socials.json — never the founder's personal accounts.
+ * (About v3.0 PR 1; personJsonLd changes belong to PR 3.)
+ */
+export function aboutPageJsonLd() {
+  const sameAs = configuredSocials().map((profile) => profile.url);
+  const description =
+    "Discover MyMoneyDecoder, a Singapore-focused wealth intelligence platform covering wealth building, FIRE, financial optimisation and wealth preservation through practical insights, transparent frameworks and financial tools.";
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": `${SITE_URL}/about`,
+        url: `${SITE_URL}/about`,
+        name: "About MyMoneyDecoder | Wealth Intelligence & Financial Freedom",
+        description,
+        inLanguage: "en-SG",
+        about: { "@id": `${SITE_URL}/#organization` },
+      },
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: SITE_NAME,
+        url: SITE_URL,
+        logo: `${SITE_URL}/logo-horizontal.png`,
+        description,
+        ...(sameAs.length > 0 ? { sameAs } : {}),
+      },
+    ],
+  };
+}
+
 /** JSON-LD Person for the founder (used on /my-story). sameAs lists
     the founder's personal Instagram first, then the publication's
     configured profiles. The UOB line below is pre-existing published
