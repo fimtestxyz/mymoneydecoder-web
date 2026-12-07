@@ -44,6 +44,10 @@ import {
 } from "@/lib/freedom-score-v2";
 import { buildBasicFreedomCheckCarryForwardPayload } from "@/lib/blueprint-questionnaire/carryforward";
 import {
+  buildFreedomScoreCarryForwardPayload,
+  writeFreedomScoreCarryForward,
+} from "@/lib/freedom-score-carryforward";
+import {
   CARRYFORWARD_KEY,
   writeStorage,
 } from "@/lib/blueprint-questionnaire/storage";
@@ -766,6 +770,43 @@ export default function BasicFreedomCheck() {
     } else {
       setBlueprintNoteShown(true);
     }
+  }
+
+  // Freedom Score 2.0 Phase 2 carry-forward: write the BFC figures to
+  // sessionStorage so the full calculator can prepopulate them. Unlike
+  // the Blueprint click above, this CTA is a plain link and must still
+  // navigate when storage is unavailable (private mode) — the write is
+  // best-effort and the navigation always follows. No financial values
+  // are put in the URL or sent to analytics.
+  function handleFullFreedomScoreClick() {
+    if (snapshot !== null && result !== null) {
+      const payload = buildFreedomScoreCarryForwardPayload({
+        age: snapshot.age,
+        investableAssets: snapshot.investableAssets,
+        monthlyRetirementExpenses: snapshot.monthlyRetirementExpenses,
+        withdrawalRate: snapshot.withdrawalRate,
+        annualReturn: snapshot.annualReturn,
+        inflation: snapshot.inflation,
+        ...(result.freedomNumber !== null &&
+        result.fiProgressRatio !== null
+          ? {
+              basicFreeResults: {
+                freedomNumber: result.freedomNumber,
+                fiProgress: result.fiProgressRatio,
+                projectedWealthAt65: result.projectedWealthNominal,
+                projectedFreedomAge:
+                  result.projectedFreedom !== null
+                    ? `Around age ${Math.round(result.projectedFreedom.ageAtFreedom)}`
+                    : "Not yet projected",
+              },
+            }
+          : {}),
+      });
+      writeFreedomScoreCarryForward(payload);
+    }
+    trackFullFreedomScoreClick({
+      location: "basic-freedom-check-results",
+    });
   }
 
   return (
@@ -1598,11 +1639,7 @@ export default function BasicFreedomCheck() {
                 <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
                   <Link
                     href="/tools/freedom-calculator"
-                    onClick={() =>
-                      trackFullFreedomScoreClick({
-                        location: "basic-freedom-check-results",
-                      })
-                    }
+                    onClick={handleFullFreedomScoreClick}
                     className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
                   >
                     Discover My Full Freedom Score
