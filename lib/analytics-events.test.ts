@@ -2,8 +2,18 @@
 
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  BASIC_FREEDOM_CHECK_TYPE,
+  BASIC_FREEDOM_CHECK_VERSION,
   trackArticleClick,
+  trackBasicFreedomCheckBlueprintClick,
+  trackCalculatorView,
+  trackFreedomCheckAssumptionsExpanded,
   trackFreedomCheckComplete,
+  trackFreedomCheckFirstInput,
+  trackFreedomCheckFundingSelected,
+  trackFreedomCheckInputsComplete,
+  trackFreedomCheckLifestyleSelected,
+  trackFreedomCheckPathwayView,
   trackFreedomCheckResultView,
   trackFreedomCheckStart,
   trackFullFreedomScoreClick,
@@ -107,6 +117,78 @@ describe("Website Enhancement §6.4 events", () => {
         event: "article_click",
         article_slug: "srs-singapore-2026",
         location: "article-card",
+      },
+    ]);
+  });
+});
+
+describe("Free Basic Freedom Score redesign Phase 5 events", () => {
+  it("trackCalculatorView for the Basic Freedom Check carries the new type and version", () => {
+    trackCalculatorView({
+      calculator_type: BASIC_FREEDOM_CHECK_TYPE,
+      calculator_version: BASIC_FREEDOM_CHECK_VERSION,
+    });
+    expect(dataLayer()).toEqual([
+      {
+        event: "calculator_view",
+        calculator_type: "basic-freedom-check",
+        calculator_version: "1.0",
+      },
+    ]);
+  });
+
+  it("the new Part 16 lifecycle events carry zero parameters", () => {
+    trackFreedomCheckFirstInput();
+    trackFreedomCheckInputsComplete();
+    trackFreedomCheckAssumptionsExpanded();
+    trackFreedomCheckPathwayView();
+    expect(dataLayer()).toEqual([
+      { event: "freedom_check_first_input" },
+      { event: "freedom_check_inputs_complete" },
+      { event: "freedom_check_assumptions_expanded" },
+      { event: "freedom_check_pathway_view" },
+    ]);
+    // No financial input, identifier or PII rides on any of them.
+    for (const push of dataLayer()) {
+      expect(Object.keys(push)).toEqual(["event"]);
+    }
+  });
+
+  it("trackFreedomCheckFundingSelected carries the chosen approach", () => {
+    trackFreedomCheckFundingSelected({ funding_approach: "hybrid" });
+    expect(dataLayer()).toEqual([
+      {
+        event: "freedom_check_funding_selected",
+        funding_approach: "hybrid",
+      },
+    ]);
+  });
+
+  it("trackFreedomCheckLifestyleSelected carries the chosen lifestyle", () => {
+    trackFreedomCheckLifestyleSelected({ lifestyle: "Comfortable" });
+    expect(dataLayer()).toEqual([
+      {
+        event: "freedom_check_lifestyle_selected",
+        lifestyle: "Comfortable",
+      },
+    ]);
+  });
+
+  it("the Basic Freedom Check Blueprint CTA dual-fires freedom_blueprint_click and cta_click", () => {
+    trackBasicFreedomCheckBlueprintClick({
+      location: "basic-freedom-check-pathway",
+    });
+    expect(dataLayer()).toEqual([
+      {
+        event: "freedom_blueprint_click",
+        location: "basic-freedom-check-pathway",
+      },
+      {
+        event: "cta_click",
+        cta_id: "freedom-blueprint-basic-freedom-check",
+        cta_label: "Explore My Freedom Blueprint",
+        destination: "/tools/freedom-blueprint",
+        location: "basic-freedom-check-pathway",
       },
     ]);
   });
