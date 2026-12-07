@@ -1,10 +1,13 @@
 # GA4 + GTM Analytics — event catalogue, GTM setup, and verification
 
-> **Status (2026-12-06, Website Enhancement §6.4–6.5).** The code side
+> **Status (2026-12-07, Website Enhancement §6.4–6.5 + Free Basic Freedom Score redesign Phase 5).** The code side
 > is done and headlessly verified on the production build (branch
 > `analytics-ga4-implementation`, commit `54f2c2a`; see §11 for the
 > evidence), plus the eight §6.4 events added in §1.8 (branch
 > `enhancement-phase2-analytics-events` — Vercel preview is the
+> verification; the new helpers' tests were written but never
+> executed), plus the six Part 16 events added in §1.9 (branch
+> `basic-freedom-score-phase5-analytics` — Vercel preview is the
 > verification; the new helpers' tests were written but never
 > executed). **The GTM side is not done:** the served container has a
 > Google tag for `G-ST8N6D4NQ6` but **zero GA4 Event tags** for the
@@ -257,6 +260,59 @@ Notes:
   attach `onClick` handlers, so the tracking lives there instead of
   turning whole pages client-side.
 
+### 1.9 Free Basic Freedom Score redesign Phase 5 events (2026-12-07)
+
+The ten Part 16 events for the Basic Freedom Check (spec "Complete
+Free Basic Freedom Score", Part 16). Four already existed in
+substance from §1.8 / §1.3 (`calculator_view`, `freedom_check_start`,
+`freedom_check_complete`, `freedom_blueprint_click`); six are new.
+Like every other custom event they still need a GTM event tag each
+(§3.3) before they reach GA4 — the container still has zero GA4
+Event tags (verified 2026-12-04), so today these land in the
+dataLayer only.
+
+| Event | Trigger | Parameters | Where it fires |
+|---|---|---|---|
+| `calculator_view` | The Basic Freedom Check mounted, once per mount (decision 9's default: the existing generic helper, not a new event) | `calculator_type: "basic-freedom-check"`, `calculator_version: "1.0"` — tool identity only, never a figure | `components/BasicFreedomCheck.tsx` (mount effect, ref-guarded) |
+| `freedom_check_first_input` | First interaction with any of the four inputs (typing into one), once per page load | — | `components/BasicFreedomCheck.tsx` (`noteInput`, called from each input's `onChange`) |
+| `freedom_check_inputs_complete` | All four inputs have been entered during this visit, once per page load | — | `components/BasicFreedomCheck.tsx` (`noteInput`) |
+| `freedom_check_start` | First Calculate / Recalculate click — already existed (§1.8); verified unchanged | — | `components/BasicFreedomCheck.tsx` (`handleSubmit`, ref-guarded) |
+| `freedom_check_complete` | A calculation that passed validation — already existed (§1.8); verified unchanged. Fires even when the Freedom Number is uncalculable (S$0 expenses): the calculation ran successfully, it just has no number. | — | `components/BasicFreedomCheck.tsx` (`handleSubmit`, after validation passes) |
+| `freedom_check_result_view` | Results render — already existed (§1.8); verified unchanged | — | `components/BasicFreedomCheck.tsx` (effect on the calculation snapshot) |
+| `freedom_check_assumptions_expanded` | First MANUAL opening of the collapsed assumptions panel, once per page load | — | `components/BasicFreedomCheck.tsx` (assumptions toggle `onClick`) |
+| `freedom_check_pathway_view` | The pathway section renders with a result whose Freedom Number exists, once per calculation | — | `components/BasicFreedomCheck.tsx` (effect on the calculation snapshot, mirroring `freedom_check_result_view`) |
+| `freedom_check_funding_selected` | A funding approach was selected | `funding_approach` (`portfolio` \| `passive-income` \| `hybrid` \| `flexible-work`) — an educational preference, not a financial input | `components/BasicFreedomCheck.tsx` (funding toggle `onClick`) |
+| `freedom_check_lifestyle_selected` | A desired lifestyle was selected | `lifestyle` (`Lean` \| `Comfortable` \| `Affluent`) — an educational preference, not a financial input | `components/BasicFreedomCheck.tsx` (lifestyle toggle `onClick`) |
+| `freedom_blueprint_click` | The "Explore My Freedom Blueprint" CTA was clicked AND the carry-forward write succeeded (the navigation follows) | `location: "basic-freedom-check-pathway"` (plus the dual-fired `cta_click` — see §1.5) | `components/BasicFreedomCheck.tsx` (`handleBlueprintClick`) |
+
+Notes:
+
+- "All four inputs completed" (decision 9) means all four inputted
+  during this visit: a field counts once it has been typed into —
+  including a typed 0, because zero surplus / zero assets are
+  legitimate inputs. Values restored from sessionStorage do not count,
+  and the event fires at most once per page load.
+- The assumptions auto-open on submit (an assumption field failing
+  validation) is not a visitor expansion and does not fire
+  `freedom_check_assumptions_expanded`; only the manual toggle does.
+- Selection events fire on every selection, not on clear: clearing a
+  funding approach or lifestyle fires nothing, so the counts measure
+  choices made.
+- `freedom_check_pathway_view` is render-based, like
+  `freedom_check_result_view` — it records that the section was shown
+  with the results, not that it scrolled into the viewport.
+- The article helper `trackFreedomBlueprintClick` could not be reused
+  for the BFC call site: its parameters are `article_slug` /
+  `article_title` / `cta_placement`, and there is no article here. The
+  BFC uses a sibling helper (`trackBasicFreedomCheckBlueprintClick`)
+  that fires the same event name with `location` only and dual-fires
+  the same `cta_click` shape with a BFC-specific `cta_id`.
+- `calculator_view`'s `calculator_type` / `calculator_version` are
+  the generic helper's standard contract (every `calculator_view`
+  carries them); they identify the tool, and no figure, age, amount
+  or identifier is attached. All other Part 16 lifecycle events are
+  strictly zero-parameter.
+
 ## 2. Old → new event-name mapping (historical data stays interpretable)
 
 | Old / legacy name (still fires) | New canonical name (fires alongside) | Notes |
@@ -321,6 +377,12 @@ Do these in tagmanager.google.com, container `GTM-MFWKD462`:
    `homepage_view`, `freedom_check_start`, `freedom_check_complete`,
    `freedom_check_result_view`, `full_freedom_score_click`,
    `wealth_tool_click`, `pillar_click`, `article_click`.
+   The six new Part 16 events (§1.9) need tags too:
+   `freedom_check_first_input`, `freedom_check_inputs_complete`,
+   `freedom_check_assumptions_expanded`, `freedom_check_pathway_view`,
+   `freedom_check_funding_selected`, `freedom_check_lifestyle_selected`.
+   (`calculator_view` and `freedom_blueprint_click` already need tags
+   as existing event names — the new BFC call sites add no new names.)
    `homepage_view` is a distinct event name from EM's `page_view`, so
    tagging it does **not** double-count with Enhanced Measurement —
    the EM conflict in step 2 is about `page_view` itself, not about
@@ -377,7 +439,8 @@ parameter will not be available in reports:
 `method`, `freedom_date_label`, `internal_traffic`,
 `transaction_id`, `item_id`, `item_name` (last three dormant — register
 when the paid product exists, not before), `tool`, `pillar` (the two
-new §6.4 click dimensions).
+new §6.4 click dimensions), `funding_approach` (the new Part 16
+selection dimension; `lifestyle` was already registered).
 
 Custom **metrics** (event scope): `freedom_score`, `score_total`.
 (`value` is a standard ecommerce param — no custom metric needed.)
@@ -452,20 +515,38 @@ funnel above. Explore → Funnel exploration, closed funnel, session
 scope:
 
 1. `homepage_view` — Homepage viewed (the denominator).
-2. `freedom_check_start` — Basic Freedom Check started (first
+2. `calculator_view` (`calculator_type: "basic-freedom-check"`) — The
+   check mounted. Homepage view → calculator view is the homepage →
+   check render rate.
+3. `freedom_check_first_input` — First interaction with an input.
+4. `freedom_check_inputs_complete` — All four inputs entered.
+   First input → inputs complete is the form-completion rate.
+5. `freedom_check_start` — Basic Freedom Check started (first
    Calculate / Recalculate click).
-3. `freedom_check_complete` — Check completed with a valid result.
+6. `freedom_check_complete` — Check completed with a valid result.
    Start → Complete is the check's completion rate.
-4. `freedom_check_result_view` — Results rendered.
-5. `full_freedom_score_click` — Clicked through to the full Freedom
-   Score. Result view → click is the result → full-score click rate
-   (§6.5).
+7. `freedom_check_result_view` — Results rendered.
+8. `freedom_check_pathway_view` — Pathway section shown with the
+   results.
+9. `freedom_check_funding_selected` / `freedom_check_lifestyle_selected`
+   — A funding approach / lifestyle was picked (optional branches;
+   break down by `funding_approach` / `lifestyle` for the
+   pathway-selection rates).
+10. `freedom_blueprint_click` (`location: "basic-freedom-check-pathway"`)
+    — Clicked through to the Freedom Blueprint. The Blueprint
+    conversion rate (§6.5).
+11. `full_freedom_score_click` — Clicked through to the full Freedom
+    Score (parallel branch after step 7). Result view → click is the
+    result → full-score click rate (§6.5).
 
-Break down step 5 by `location` to see which surface drives the
+Break down step 11 by `location` to see which surface drives the
 click-through (Basic Freedom Check results, Tools page, homepage
 Tools, pillar / calculator next-steps, article CTAs). The funnel is
-deliberately parameter-less at steps 2–4 — no figure ever leaves the
-page (§1.8) — so there is no amount/age breakdown for it, by design.
+deliberately parameter-less at steps 3–8 — no figure ever leaves the
+page (§1.8, §1.9) — so there is no amount/age breakdown for it, by
+design; step 9 carries the selected preference only, and its
+breakdowns by `funding_approach` / `lifestyle` are the
+pathway-selection rates.
 
 ## 6. Dashboard spec (GA4 Reports Library / Explore — configuration checklist)
 
