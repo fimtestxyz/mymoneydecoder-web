@@ -116,7 +116,10 @@ import MoneyInput, {
   parseDisplay,
 } from "@/components/MoneyInput";
 import CalculatorField from "@/components/calculator/CalculatorField";
+import CapitalProgressChart from "@/components/calculator/CapitalProgressChart";
+import PassiveIncomeChart from "@/components/calculator/PassiveIncomeChart";
 import ResultsBar from "@/components/calculator/ResultsBar";
+import FreedomChart from "@/components/FreedomChart";
 import ScenarioComparison from "@/components/calculator/ScenarioComparison";
 import ScoreRing from "@/components/calculator/ScoreRing";
 import FiProfileSection from "@/components/calculator/FiProfileSection";
@@ -1360,6 +1363,18 @@ export default function FreedomCalculator() {
       : null;
   const nextSteps = results !== null ? nextStepsFor(results) : [];
   const keyFactors = results !== null ? keyFactorsFor(results) : [];
+
+  // Monthly figures for the charts section (WP2) — annual engine
+  // values ÷ 12, null when the annual figure is missing.
+  const monthlyPassiveIncome =
+    results !== null &&
+    results.passiveIncome.sustainablePassiveIncome !== null
+      ? results.passiveIncome.sustainablePassiveIncome / 12
+      : null;
+  const monthlyRetirementExpenses =
+    results !== null && results.fiStatus.annualRetirementExpenses !== null
+      ? results.fiStatus.annualRetirementExpenses / 12
+      : null;
 
   // Sensitivity — recomputed live from the user's own inputs via the
   // same engine, one assumption changed at a time. Never hardcoded.
@@ -3351,6 +3366,95 @@ export default function FreedomCalculator() {
                     </li>
                   ))}
                 </ul>
+              </div>
+
+              {/* Charts — Your projections in charts */}
+              <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
+                <h3 className="font-display text-lg font-bold text-navy">
+                  Your projections in charts
+                </h3>
+                <p className="mt-1 text-sm text-slate">
+                  These charts draw your own figures and assumptions — they
+                  show one path under those assumptions, not a forecast.
+                </p>
+                {/* Chart A — Projected wealth accumulation (open) */}
+                {results.projectedWealthSeries.length > 0 &&
+                results.freedomNumber.value !== null ? (
+                  <FreedomChart
+                    series={results.projectedWealthSeries}
+                    freedomNumber={results.freedomNumber.value}
+                    currentAge={form.currentAge}
+                    targetFreedomAge={form.targetFreedomAge}
+                    freedomAge={results.projectedFreedomAge.age}
+                  />
+                ) : (
+                  <div className="mt-4">
+                    <p className="font-bold text-navy">
+                      Not calculable yet
+                    </p>
+                    <p className="mt-1 text-sm text-slate">
+                      {results.freedomNumber.value === null
+                        ? "Add your retirement spending in Step 5 to draw this chart."
+                        : "Add your assets in Step 6 to draw this chart."}
+                    </p>
+                  </div>
+                )}
+                {/* Chart B — Passive income vs monthly expenses */}
+                <details className="mt-4 text-sm leading-relaxed text-slate">
+                  <summary className="cursor-pointer font-bold text-emerald hover:text-navy">
+                    Passive income vs monthly expenses
+                  </summary>
+                  <div className="mt-3">
+                    {monthlyPassiveIncome !== null &&
+                    monthlyRetirementExpenses !== null &&
+                    results.lifestyleCoverage !== null ? (
+                      <PassiveIncomeChart
+                        monthlyPassiveIncome={monthlyPassiveIncome}
+                        monthlyExpenses={monthlyRetirementExpenses}
+                        coverage={results.lifestyleCoverage}
+                        essentialCoverage={results.essentialCoverage}
+                      />
+                    ) : (
+                      <div>
+                        <p className="font-bold text-navy">
+                          Not calculable yet
+                        </p>
+                        <p className="mt-1 text-sm text-slate">
+                          {monthlyPassiveIncome === null
+                            ? "Add your passive income in Step 4 to draw this chart."
+                            : "Add your retirement spending in Step 5 to draw this chart."}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </details>
+                {/* Chart C — Capital progress */}
+                <details className="mt-4 text-sm leading-relaxed text-slate">
+                  <summary className="cursor-pointer font-bold text-emerald hover:text-navy">
+                    Capital progress — assets vs your Freedom Number
+                  </summary>
+                  <div className="mt-3">
+                    {results.accessibleInvestableAssets !== null &&
+                    results.freedomNumber.value !== null ? (
+                      <CapitalProgressChart
+                        accessibleAssets={results.accessibleInvestableAssets}
+                        freedomNumber={results.freedomNumber.value}
+                        freedomRatio={results.fiStatus.freedomRatio}
+                      />
+                    ) : (
+                      <div>
+                        <p className="font-bold text-navy">
+                          Not calculable yet
+                        </p>
+                        <p className="mt-1 text-sm text-slate">
+                          {results.accessibleInvestableAssets === null
+                            ? "Add your assets in Step 6 to draw this chart."
+                            : "Add your retirement spending in Step 5 to draw this chart."}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </details>
               </div>
 
               {/* WP3 — Scenario comparison: Base Case vs Scenario A vs Scenario B */}
