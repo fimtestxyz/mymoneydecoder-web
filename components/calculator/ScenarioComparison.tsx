@@ -18,11 +18,11 @@ import {
 } from "@/lib/freedom-score-scenarios";
 import {
   FI_CLASSIFICATION_LABELS,
-  type FiClassificationStatus,
   type FreedomScoreV2Inputs,
   type FreedomScoreV2Result,
 } from "@/lib/freedom-score-v2";
 import { formatSgd } from "@/lib/freedom-number";
+import { STATUS_BADGE } from "./FiProfileSection";
 import ScenarioComparisonChart, {
   type ScenarioChartColumn,
 } from "./ScenarioComparisonChart";
@@ -37,18 +37,10 @@ import ScenarioComparisonChart, {
  * figures; the Base column is the same result shown elsewhere on
  * this page.
  *
- * Status badge colours are a local copy of the WP1 palette
- * (FiProfileSection.tsx): emerald for Achieved, gold for In
- * Progress, sage for the rest. WP3 branches from main, where
- * FiProfileSection does not exist yet — on the rebase onto WP1,
- * reuse FiProfileSection's STATUS_BADGE instead of this duplicate.
+ * Status badges reuse FiProfileSection's STATUS_BADGE (WP1) —
+ * emerald for Achieved, gold for In Progress, sage for the rest —
+ * so the palette is defined once.
  */
-const STATUS_BADGE: Record<FiClassificationStatus, string> = {
-  achieved: "bg-emerald/10 text-emerald",
-  "in-progress": "bg-gold/20 text-navy",
-  "not-yet-achieved": "bg-sage/60 text-navy",
-  "insufficient-information": "bg-sage/60 text-slate",
-};
 
 function formatCoverage(ratio: number | null | undefined): string {
   if (ratio === null || ratio === undefined || !Number.isFinite(ratio))
