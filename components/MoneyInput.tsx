@@ -83,6 +83,14 @@ type MoneyInputProps = {
   ariaInvalid?: boolean;
   placeholder?: string;
   /**
+   * Optional in-box adornment, e.g. "S$" for money fields (WP4). The
+   * adornment is aria-hidden and pointer-events-none so taps land in
+   * the input; the input reserves pl-12 so the entered value never
+   * runs under it. Non-money usages (dependants count, percent
+   * fields) pass no prefix and render exactly as before.
+   */
+  prefix?: string;
+  /**
    * Called after the blur formatting, for callers that need to enforce
    * bounds once typing is finished (e.g. a minimum or range that must
    * not be applied per keystroke, which would corrupt fresh entry).
@@ -104,6 +112,7 @@ export default function MoneyInput({
   onBlur,
   ariaDescribedBy,
   ariaInvalid,
+  prefix,
 }: MoneyInputProps) {
   // Display text, kept in step with the DOM value (see the note above).
   // It only drives the × visibility; the input itself is uncontrolled.
@@ -175,6 +184,14 @@ export default function MoneyInput({
 
   return (
     <div className={className}>
+      {prefix !== undefined && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-bold text-navy"
+        >
+          {prefix}
+        </span>
+      )}
       <input
         ref={inputRef}
         id={id}
@@ -187,7 +204,7 @@ export default function MoneyInput({
         aria-label={ariaLabel}
         aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid}
-        className={`${inputClassName} pr-14`}
+        className={`${inputClassName} pr-14${prefix !== undefined ? " pl-12" : ""}`}
       />
       {text !== "" && (
         <button
