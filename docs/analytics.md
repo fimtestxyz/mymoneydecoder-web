@@ -339,6 +339,29 @@ Notes:
   no financial inputs, no PII, ever. They land in the dataLayer only
   until each has a GTM Event tag (§3.3).
 
+### 1.11 Interactive retirement article events (2026-12-09)
+
+The S$3 million retirement article adds four interaction events and two
+Freedom Score lifecycle aliases. They carry only article identity, section,
+the selected illustrative household, or the selected hypothetical inflation
+assumption — no personal financial inputs or PII. Like every other custom
+event, each new name needs its own GTM GA4 Event tag (§3.3) before it reaches
+GA4; until then it lands in the dataLayer only. GTM setup itself was not
+resumed for this article.
+
+| Event | Trigger | Parameters | Where it fires |
+|---|---|---|---|
+| `household_scenario_select` | Reader selects Household A/B/C/D | `article_slug`, `article_title`, `section`, `household_scenario` | `components/retirement-freedom-article/interactive.tsx` |
+| `inflation_assumption_change` | Reader selects 2%, 3% or 4% hypothetical inflation | `article_slug`, `article_title`, `section`, `inflation_assumption_percent` | `components/retirement-freedom-article/interactive.tsx` |
+| `freedom_score_cta_click` | Primary “Calculate My Freedom Score” CTA after the Freedom Gap section; also fires existing `freedom_calculator_click` + `cta_click` once each | `article_slug`, `article_title`, `section` | `components/retirement-freedom-article/interactive.tsx` via `lib/analytics.ts` |
+| `related_article_click` | Keep-reading card, five-checks link, or article-actions explore link | `article_slug`, `article_title`, `related_article_slug`, `related_article_title`, `section` | `components/ArticleCard.tsx` / `components/TrackedLink.tsx`; interactive article links |
+| `freedom_score_start` | Same genuine Freedom Calculator start as `calculator_start` / `freedom_calculator_start` / `calculator_started` | `calculator_type`, `calculator_version`, `completion_status` | `lib/analytics.ts` (`trackFreedomCalculatorStarted`) |
+| `freedom_score_complete` | Same valid Freedom Calculator completion as `calculator_complete` / `freedom_calculator_complete`; bucketed parameters only | `calculator_type`, `calculator_version`, `completion_status`, `freedom_score`, `calculator_amount_range`, `freedom_age_decade` | `lib/analytics.ts` (`trackFreedomCalculatorCompleted`) |
+
+Do not sum `freedom_score_start` with its start-event twins, or
+`freedom_score_complete` with its completion-event twins: each set describes
+one genuine action under multiple names.
+
 ## 2. Old → new event-name mapping (historical data stays interpretable)
 
 | Old / legacy name (still fires) | New canonical name (fires alongside) | Notes |
@@ -412,6 +435,10 @@ Do these in tagmanager.google.com, container `GTM-MFWKD462`:
    The three new Featured Articles events (§1.10) need tags too:
    `featured_section_view`, `featured_article_click`,
    `explore_all_articles_click`.
+   The six interactive retirement article names (§1.11) need tags too:
+   `household_scenario_select`, `inflation_assumption_change`,
+   `freedom_score_cta_click`, `related_article_click`,
+   `freedom_score_start`, `freedom_score_complete`.
    `homepage_view` is a distinct event name from EM's `page_view`, so
    tagging it does **not** double-count with Enhanced Measurement —
    the EM conflict in step 2 is about `page_view` itself, not about
@@ -471,7 +498,11 @@ when the paid product exists, not before), `tool`, `pillar` (the two
 new §6.4 click dimensions), `funding_approach` (the new Part 16
 selection dimension; `lifestyle` was already registered),
 `article_position`, `article_url` (the two new §1.10 featured-article
-dimensions).
+dimensions), `section`, `household_scenario`,
+`inflation_assumption_percent`, `related_article_slug`,
+`related_article_title` (the §1.11 interactive-article dimensions;
+`inflation_assumption_percent` may instead be registered as an event-scoped
+custom metric if numeric reporting is preferred).
 
 Custom **metrics** (event scope): `freedom_score`, `score_total`.
 (`value` is a standard ecommerce param — no custom metric needed.)

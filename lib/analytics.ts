@@ -490,8 +490,15 @@ export function trackFreedomCalculatorStarted(): void {
     calculator_version: FREEDOM_CALCULATOR_VERSION,
   });
   // Canonical + legacy names alongside — each exactly once.
+  // freedom_score_start is the article brief's name for the same
+  // genuine start; it is not a second start.
   trackEvent("freedom_calculator_start");
   trackEvent("calculator_started");
+  trackEvent("freedom_score_start", {
+    calculator_type: FREEDOM_CALCULATOR_TYPE,
+    calculator_version: FREEDOM_CALCULATOR_VERSION,
+    completion_status: "started" satisfies CalculatorCompletionStatus,
+  });
 }
 
 export function trackFreedomStepCompleted(
@@ -556,6 +563,9 @@ export function trackFreedomCalculatorCompleted(params: {
   trackEvent("freedom_calculator_complete", bucketed);
   trackEvent("calculator_completed", bucketed);
   trackEvent("freedom_score_generated", bucketed);
+  // Article-brief alias for the same valid completion, with the
+  // same bucketed parameters and success-only gate.
+  trackEvent("freedom_score_complete", bucketed);
 }
 
 export function trackFreedomCalculatorResultViewed(): void {
@@ -747,6 +757,56 @@ export function trackFreedomBlueprintClick(params: {
     destination: "/tools/freedom-blueprint",
     location: params.cta_placement,
   });
+}
+
+/**
+ * Interactive retirement article events. These carry only the
+ * article identity, section and the reader's selected illustrative
+ * scenario/assumption — never personal financial inputs or PII.
+ * Each new name needs its own GTM GA4 Event tag before it reaches
+ * GA4 (see docs/analytics.md §1.11/§3.3).
+ */
+export function trackHouseholdScenarioSelect(params: {
+  article_slug: string;
+  article_title: string;
+  section: string;
+  household_scenario: string;
+}): void {
+  trackEvent("household_scenario_select", params);
+}
+
+export function trackInflationAssumptionChange(params: {
+  article_slug: string;
+  article_title: string;
+  section: string;
+  inflation_assumption_percent: number;
+}): void {
+  trackEvent("inflation_assumption_change", params);
+}
+
+/** Primary in-article Freedom Score CTA. Also preserves the existing
+ * article-calculator and generic CTA funnels, once each. */
+export function trackFreedomScoreCtaClick(params: {
+  article_slug: string;
+  article_title: string;
+  section: string;
+}): void {
+  trackEvent("freedom_score_cta_click", params);
+  trackFreedomCalculatorClick({
+    article_slug: params.article_slug,
+    article_title: params.article_title,
+    cta_placement: params.section,
+  });
+}
+
+export function trackRelatedArticleClick(params: {
+  article_slug: string;
+  article_title: string;
+  related_article_slug: string;
+  related_article_title: string;
+  section: string;
+}): void {
+  trackEvent("related_article_click", params);
 }
 
 /* ------------------------------------------------------------------ */

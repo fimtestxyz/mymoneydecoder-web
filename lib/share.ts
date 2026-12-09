@@ -9,13 +9,20 @@
  * (content/socials.json: linkedin is null) and none is invented here.
  */
 
-export type SharePlatform = "linkedin" | "whatsapp" | "facebook" | "x" | "copy_link";
+export type SharePlatform =
+  | "linkedin"
+  | "whatsapp"
+  | "facebook"
+  | "x"
+  | "copy_link"
+  | "native_share";
 
 export type ShareLocation =
   | "article-top"
   | "article-bottom"
   | "floating"
-  | "card";
+  | "card"
+  | "article-actions";
 
 export function linkedinShareUrl(url: string): string {
   return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;

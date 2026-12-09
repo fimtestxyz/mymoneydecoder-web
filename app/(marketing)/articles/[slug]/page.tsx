@@ -31,6 +31,19 @@ import SrsJourneyInfographic from "@/components/SrsJourneyInfographic";
 import SrsPersonas from "@/components/SrsPersonas";
 import SrsTradeoff from "@/components/SrsTradeoff";
 import TableOfContents from "@/components/TableOfContents";
+import {
+  CpfLifeTimeline,
+  FreedomGapVisual,
+  HousingBalanceSheet,
+  RetirementOpeningComparison,
+  WealthFreedomConcepts,
+} from "@/components/retirement-freedom-article/visuals";
+import {
+  FreedomScoreArticleCta,
+  HouseholdComparison,
+  InflationExplorer,
+  RetirementChecksAndActions,
+} from "@/components/retirement-freedom-article/interactive";
 import { PILLARS, SITE_URL } from "@/content/site";
 import {
   getAllArticles,
@@ -71,6 +84,15 @@ function formatDate(isoDate: string): string {
 
 const mdxComponents = {
   ArticleCtas,
+  CpfLifeTimeline,
+  FreedomGapVisual,
+  FreedomScoreArticleCta,
+  HouseholdComparison,
+  HousingBalanceSheet,
+  InflationExplorer,
+  RetirementChecksAndActions,
+  RetirementOpeningComparison,
+  WealthFreedomConcepts,
   BarChart,
   CashAllocationPlanner,
   BuffettClosing,
@@ -372,7 +394,11 @@ export default async function ArticlePage({
             }`}
           >
             {relatedArticles.map((relatedArticle) => (
-              <ArticleCard key={relatedArticle.slug} article={relatedArticle} />
+              <ArticleCard
+                key={relatedArticle.slug}
+                article={relatedArticle}
+                relatedFrom={{ slug: article.slug, title: article.title }}
+              />
             ))}
           </div>
         </section>

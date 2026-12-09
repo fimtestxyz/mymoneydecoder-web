@@ -29,6 +29,7 @@ export default function ArticleCard({
   display,
   wholeCardClickable = false,
   featuredPosition,
+  relatedFrom,
 }: {
   article: ArticleMeta;
   display?: ArticleCardDisplay;
@@ -44,6 +45,12 @@ export default function ArticleCard({
    * and Related Reading render without it.
    */
   featuredPosition?: number;
+  /**
+   * Set only for the article template's Keep reading cards. Those
+   * clicks keep the existing article_click event and additionally
+   * fire related_article_click with the source article identity.
+   */
+  relatedFrom?: { slug: string; title: string };
 }) {
   const title = display?.title ?? article.title;
   const description = display?.description ?? article.description;
@@ -70,6 +77,18 @@ export default function ArticleCard({
             article_title: title,
             location: "article-card",
           },
+          ...(relatedFrom
+            ? [
+                {
+                  event: "related_article_click" as const,
+                  article_slug: relatedFrom.slug,
+                  article_title: relatedFrom.title,
+                  related_article_slug: article.slug,
+                  related_article_title: title,
+                  section: "keep-reading",
+                },
+              ]
+            : []),
         ];
   const hero = (
     <ArticleHeroImage

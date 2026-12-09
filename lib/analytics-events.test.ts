@@ -16,7 +16,13 @@ import {
   trackFreedomCheckPathwayView,
   trackFreedomCheckResultView,
   trackFreedomCheckStart,
+  trackFreedomCalculatorCompleted,
+  trackFreedomCalculatorStarted,
+  trackFreedomScoreCtaClick,
   trackFullFreedomScoreClick,
+  trackHouseholdScenarioSelect,
+  trackInflationAssumptionChange,
+  trackRelatedArticleClick,
   trackHomepageView,
   trackPillarClick,
   trackWealthToolClick,
@@ -191,5 +197,104 @@ describe("Free Basic Freedom Score redesign Phase 5 events", () => {
         location: "basic-freedom-check-pathway",
       },
     ]);
+  });
+});
+
+describe("interactive retirement article events", () => {
+  const article = {
+    article_slug: "do-you-really-need-3-million-to-retire-singapore",
+    article_title: "Do You Really Need S$3 Million to Retire in Singapore?",
+  };
+
+  it("tracks household, inflation, CTA and related-article interactions without financial inputs", () => {
+    trackHouseholdScenarioSelect({
+      ...article,
+      section: "household-comparison",
+      household_scenario: "C",
+    });
+    trackInflationAssumptionChange({
+      ...article,
+      section: "inflation-explorer",
+      inflation_assumption_percent: 4,
+    });
+    trackFreedomScoreCtaClick({ ...article, section: "freedom-gap-cta" });
+    trackRelatedArticleClick({
+      ...article,
+      related_article_slug: "how-much-wealth-retire-singapore",
+      related_article_title:
+        "How Much Wealth Do You Need to Retire Comfortably in Singapore?",
+      section: "keep-reading",
+    });
+
+    expect(dataLayer()).toEqual([
+      {
+        event: "household_scenario_select",
+        ...article,
+        section: "household-comparison",
+        household_scenario: "C",
+      },
+      {
+        event: "inflation_assumption_change",
+        ...article,
+        section: "inflation-explorer",
+        inflation_assumption_percent: 4,
+      },
+      {
+        event: "freedom_score_cta_click",
+        ...article,
+        section: "freedom-gap-cta",
+      },
+      {
+        event: "freedom_calculator_click",
+        ...article,
+        cta_placement: "freedom-gap-cta",
+      },
+      {
+        event: "cta_click",
+        cta_id: "freedom-calculator-article",
+        cta_label: "Calculate Your Freedom Score",
+        destination: "/tools/freedom-calculator",
+        location: "freedom-gap-cta",
+      },
+      {
+        event: "related_article_click",
+        ...article,
+        related_article_slug: "how-much-wealth-retire-singapore",
+        related_article_title:
+          "How Much Wealth Do You Need to Retire Comfortably in Singapore?",
+        section: "keep-reading",
+      },
+    ]);
+  });
+
+  it("adds freedom_score_start once alongside the existing genuine start events", () => {
+    trackFreedomCalculatorStarted();
+    expect(dataLayer().map((push) => push.event)).toEqual([
+      "calculator_start",
+      "freedom_calculator_start",
+      "calculator_started",
+      "freedom_score_start",
+    ]);
+  });
+
+  it("adds freedom_score_complete once with bucketed params on a valid completion", () => {
+    trackFreedomCalculatorCompleted({
+      freedom_score: 72,
+      freedom_number: 1_500_000,
+      freedom_age: 58,
+    });
+    expect(dataLayer().map((push) => push.event)).toEqual([
+      "calculator_complete",
+      "freedom_calculator_complete",
+      "calculator_completed",
+      "freedom_score_generated",
+      "freedom_score_complete",
+    ]);
+    expect(dataLayer().at(-1)).toMatchObject({
+      calculator_amount_range: "over-1m",
+      freedom_age_decade: "50s",
+    });
+    expect(dataLayer().at(-1)).not.toHaveProperty("freedom_number");
+    expect(dataLayer().at(-1)).not.toHaveProperty("freedom_age");
   });
 });

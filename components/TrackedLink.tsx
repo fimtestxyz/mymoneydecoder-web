@@ -8,6 +8,7 @@ import {
   trackFeaturedArticleClick,
   trackFullFreedomScoreClick,
   trackPillarClick,
+  trackRelatedArticleClick,
   trackWealthToolClick,
 } from "@/lib/analytics";
 
@@ -37,7 +38,15 @@ export type TrackedClickEvent =
       article_position: number;
       article_url: string;
     }
-  | { event: "explore_all_articles_click" };
+  | { event: "explore_all_articles_click" }
+  | {
+      event: "related_article_click";
+      article_slug: string;
+      article_title: string;
+      related_article_slug: string;
+      related_article_title: string;
+      section: string;
+    };
 
 export default function TrackedLink({
   href,
@@ -80,6 +89,14 @@ export default function TrackedLink({
               article_title: tracked.article_title,
               article_position: tracked.article_position,
               article_url: tracked.article_url,
+            });
+          } else if (tracked.event === "related_article_click") {
+            trackRelatedArticleClick({
+              article_slug: tracked.article_slug,
+              article_title: tracked.article_title,
+              related_article_slug: tracked.related_article_slug,
+              related_article_title: tracked.related_article_title,
+              section: tracked.section,
             });
           } else if (tracked.event === "explore_all_articles_click") {
             trackExploreAllArticlesClick();
