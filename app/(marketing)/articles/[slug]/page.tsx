@@ -35,6 +35,7 @@ import {
   CpfLifeTimeline,
   FreedomGapVisual,
   HousingBalanceSheet,
+  RetirementKeyTakeawaysVisual,
   RetirementOpeningComparison,
   WealthFreedomConcepts,
 } from "@/components/retirement-freedom-article/visuals";
@@ -91,6 +92,7 @@ const mdxComponents = {
   HousingBalanceSheet,
   InflationExplorer,
   RetirementChecksAndActions,
+  RetirementKeyTakeawaysVisual,
   RetirementOpeningComparison,
   WealthFreedomConcepts,
   BarChart,

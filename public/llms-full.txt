@@ -63,6 +63,8 @@
 - Published: 2026-12-09 | Updated: 2026-12-09
 - Tags: Retirement, CPF & CPF LIFE, FIRE
 
+<RetirementKeyTakeawaysVisual />
+
 Two people can have millions in assets but very different levels of financial freedom. One may have a valuable property, a large mortgage and high monthly expenses. Another may have a fully paid home, lower expenses and a smaller investment portfolio that already covers most of the household’s spending.
 
 That is why the question “Do I need S$3 million to retire in Singapore?” is incomplete. The more useful question is: **how much of the life you want can be supported without employment income, and for how long?**
