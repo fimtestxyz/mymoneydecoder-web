@@ -207,6 +207,7 @@ export default function ScenarioComparison({
   onScenarioBChange,
   scenarioAClamped,
   scenarioBClamped,
+  plain = false,
 }: {
   baseResult: FreedomScoreV2Result;
   scenarioAResult: FreedomScoreV2Result | null;
@@ -218,6 +219,7 @@ export default function ScenarioComparison({
   onScenarioBChange: (a: ScenarioAdjustment) => void;
   scenarioAClamped: boolean;
   scenarioBClamped: boolean;
+  plain?: boolean;
 }) {
   const baseGap = capitalFundingGap(baseResult);
 
@@ -286,7 +288,11 @@ export default function ScenarioComparison({
   return (
     <section
       aria-labelledby="scenario-comparison-heading"
-      className="mt-4 rounded-xl border border-sage bg-white px-5 py-4"
+      className={
+        plain
+          ? "mt-10 border-t border-sage/70 pt-8"
+          : "mt-4 rounded-xl border border-sage bg-white px-5 py-4"
+      }
     >
       <h3
         id="scenario-comparison-heading"

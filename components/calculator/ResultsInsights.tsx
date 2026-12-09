@@ -20,10 +20,12 @@ export default function ResultsInsights({
   result,
   keyFactors,
   nextSteps,
+  plain = false,
 }: {
   result: FreedomScoreV2Result;
   keyFactors: ResultsKeyFactor[];
   nextSteps: ResultsNextStep[];
+  plain?: boolean;
 }) {
   const strongest = result.score.strongest;
   const weakest = result.score.weakest;
@@ -31,8 +33,16 @@ export default function ResultsInsights({
   const topMove = nextSteps[0] ?? null;
 
   return (
-    <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
-      <h3 className="font-display text-lg font-bold text-navy">
+    <div
+      className={
+        plain ? "" : "mt-4 rounded-xl border border-sage bg-white px-5 py-4"
+      }
+    >
+      <h3
+        className={
+          plain ? "sr-only" : "font-display text-lg font-bold text-navy"
+        }
+      >
         What your score is saying
       </h3>
       <p className="mt-1 text-sm leading-relaxed text-slate">

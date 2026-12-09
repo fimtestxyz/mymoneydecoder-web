@@ -108,14 +108,13 @@ import {
 import AnimatedNumber from "@/components/AnimatedNumber";
 import FreedomScoreDisclaimer, {
   FREEDOM_SCORE_DISCLAIMER_TEXT,
-  FREEDOM_SCORE_EDUCATIONAL_NOTE,
-  FreedomScoreEducationalNote,
 } from "@/components/FreedomScoreDisclaimer";
 import MoneyInput, {
   fmtInput,
   parseDisplay,
 } from "@/components/MoneyInput";
 import CalculatorField from "@/components/calculator/CalculatorField";
+import Disclosure from "@/components/calculator/Disclosure";
 import CapitalProgressChart from "@/components/calculator/CapitalProgressChart";
 import PassiveIncomeChart from "@/components/calculator/PassiveIncomeChart";
 import LiveFeedback from "@/components/calculator/LiveFeedback";
@@ -202,11 +201,11 @@ const STEP_LABELS: Record<number, string> = {
 };
 
 const inputClass =
-  "min-h-14 w-full rounded-xl border border-sage bg-white px-4 py-3.5 text-lg text-navy shadow-sm transition focus:border-emerald focus:outline-none focus:ring-4 focus:ring-emerald/15 aria-[invalid=true]:border-gold aria-[invalid=true]:ring-4 aria-[invalid=true]:ring-gold/20";
+  "min-h-14 w-full rounded-2xl border border-sage/80 bg-white/80 px-4 py-3.5 text-lg text-navy transition focus:border-emerald focus:outline-none focus:ring-4 focus:ring-emerald/15 aria-[invalid=true]:border-gold aria-[invalid=true]:ring-4 aria-[invalid=true]:ring-gold/20";
 const labelClass = "font-display text-base font-bold text-navy";
 const hintClass = "mt-1 text-sm text-slate";
 const sectionClass =
-  "mt-6 space-y-5 [&>*]:rounded-2xl [&>*]:border [&>*]:border-sage/80 [&>*]:bg-ivory/70 [&>*]:p-4 sm:[&>*]:p-5";
+  "mt-2 divide-y divide-sage/70 [&>*]:py-6 [&>*:first-child]:pt-4 [&>*:last-child]:pb-0";
 
 /**
  * Nullable money field — an empty display means "not provided"
@@ -1574,18 +1573,22 @@ export default function FreedomCalculator() {
   return (
     <div
       ref={calculatorRef}
-      className="scroll-mt-24 rounded-[2rem] border border-sage bg-white p-4 shadow-sm sm:p-7 lg:p-9 [&_button]:focus-visible:outline-none [&_button]:focus-visible:ring-4 [&_button]:focus-visible:ring-gold/40 [&_summary]:focus-visible:outline-none [&_summary]:focus-visible:ring-4 [&_summary]:focus-visible:ring-gold/40"
+      className="scroll-mt-24 [&_button]:focus-visible:outline-none [&_button]:focus-visible:ring-4 [&_button]:focus-visible:ring-gold/40 [&_summary]:focus-visible:outline-none [&_summary]:focus-visible:ring-4 [&_summary]:focus-visible:ring-gold/40"
     >
       {/* Progress */}
-      <div className="rounded-2xl bg-ivory px-4 py-4 sm:px-5">
+      <div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p className="font-display text-base font-extrabold text-navy" aria-live="polite">
             {step === "results"
               ? "Your results"
               : `Step ${step} of 7 — ${STEP_LABELS[step]}`}
           </p>
-          <p className="text-sm font-bold text-slate">
-            {step === "results" ? "Complete" : "About 3–5 minutes"}
+          <p className="text-sm text-slate">
+            {step === "results"
+              ? "Complete"
+              : step < 7
+                ? `Next: ${STEP_LABELS[step + 1]}`
+                : "Final step"}
           </p>
         </div>
         <div
@@ -1609,25 +1612,6 @@ export default function FreedomCalculator() {
             />
           ))}
         </div>
-        <ol
-          aria-label="Calculator steps"
-          className="mt-3 hidden grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase tracking-wide text-slate md:grid"
-        >
-          {([1, 2, 3, 4, 5, 6, 7] as const).map((n) => (
-            <li
-              key={n}
-              aria-current={step === n ? "step" : undefined}
-              className={stepNumber >= n ? "text-navy" : ""}
-            >
-              {n}. {STEP_LABELS[n]}
-            </li>
-          ))}
-        </ol>
-        {step !== "results" && step < 7 && (
-          <p className="mt-2 text-xs font-bold uppercase tracking-wide text-slate md:hidden">
-            Next: {STEP_LABELS[step + 1]}
-          </p>
-        )}
       </div>
 
       {/* Step 1 — Define Your Freedom */}
@@ -1641,7 +1625,7 @@ export default function FreedomCalculator() {
           >
             What does financial freedom mean to you?
           </h2>
-          <p className="mt-3 text-lg leading-relaxed text-slate">
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate">
             Pick the version of freedom you are working towards. It frames
             your journey and is shown with your results — it never changes
             your score or any figure.
@@ -1668,10 +1652,10 @@ export default function FreedomCalculator() {
                             : f.secondaryAspiration,
                       }));
                     }}
-                    className={`min-h-24 rounded-2xl border px-5 py-4 text-left pressable ${
+                    className={`min-h-20 rounded-3xl border px-5 py-4 text-left pressable ${
                       selected
                         ? "border-emerald bg-emerald/10 ring-4 ring-emerald/15"
-                        : "border-sage bg-white hover:border-emerald"
+                        : "border-transparent bg-white/60 hover:border-sage"
                     }`}
                   >
                     <span className="font-display text-base font-bold text-navy">
@@ -1700,10 +1684,10 @@ export default function FreedomCalculator() {
                 type="button"
                 aria-pressed={form.secondaryAspiration === null}
                 onClick={() => set("secondaryAspiration", null)}
-                className={`min-h-24 rounded-2xl border px-5 py-4 text-left pressable ${
+                className={`min-h-20 rounded-3xl border px-5 py-4 text-left pressable ${
                   form.secondaryAspiration === null
                     ? "border-emerald bg-emerald/10 ring-4 ring-emerald/15"
-                    : "border-sage bg-white hover:border-emerald"
+                    : "border-transparent bg-white/60 hover:border-sage"
                 }`}
               >
                 <span className="font-display text-base font-bold text-navy">
@@ -1725,10 +1709,10 @@ export default function FreedomCalculator() {
                     onClick={() =>
                       set("secondaryAspiration", selected ? null : a.id)
                     }
-                    className={`min-h-24 rounded-2xl border px-5 py-4 text-left pressable ${
+                    className={`min-h-20 rounded-3xl border px-5 py-4 text-left pressable ${
                       selected
                         ? "border-emerald bg-emerald/10 ring-4 ring-emerald/15"
-                        : "border-sage bg-white hover:border-emerald"
+                        : "border-transparent bg-white/60 hover:border-sage"
                     }`}
                   >
                     <span className="font-display text-base font-bold text-navy">
@@ -1761,7 +1745,7 @@ export default function FreedomCalculator() {
           >
             How financially free are you?
           </h2>
-          <p className="mt-3 text-lg leading-relaxed text-slate">
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate">
             Get your personalised Freedom Score and discover how close you
             are to having the freedom to choose whether you work.
           </p>
@@ -1807,35 +1791,9 @@ export default function FreedomCalculator() {
               </button>
             </div>
           )}
-          <ul className="mt-6 space-y-3 text-base leading-relaxed text-slate">
-            <li>
-              <strong className="text-navy">Your Freedom Score</strong> — one
-              number, 0–100, built from five dimensions: financial progress,
-              passive income, resilience, accumulation and flexibility.
-            </li>
-            <li>
-              <strong className="text-navy">Your Freedom Number</strong> — the
-              investable assets needed to support the lifestyle you want, at
-              the withdrawal rate you choose.
-            </li>
-            <li>
-              <strong className="text-navy">Your Projected Freedom Age</strong>{" "}
-              — when you could potentially become work-optional, under your
-              own assumptions.
-            </li>
-            <li>
-              <strong className="text-navy">What could move your score</strong>{" "}
-              — the factors most likely to move it, based on your weakest
-              dimensions.
-            </li>
-          </ul>
-          <p className="mt-6 text-sm leading-relaxed text-slate">
-            Leave any figure blank if you do not have it — the score will
-            show as provisional for the parts it affects, and you can
-            complete them later. Blank never means zero. What you enter
-            stays in your browser — the calculation happens here, and your
-            inputs are never sent to us. These are illustrative estimates
-            for education, not a plan and not advice.{" "}
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate">
+            Leave anything blank if you do not have it. Blank never means
+            zero, and your figures stay in this browser.{" "}
             <Link
               href="/freedom-score-methodology"
               className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
@@ -1843,7 +1801,7 @@ export default function FreedomCalculator() {
               How we calculate your Freedom Score
             </Link>
           </p>
-          <div className="mt-6 rounded-xl border border-sage bg-white px-5 py-4">
+          <div className="mt-8 border-t border-sage/80 pt-6">
             <p className="font-display text-base font-bold text-navy">
               Short on figures? Try the example first.
             </p>
@@ -1866,7 +1824,7 @@ export default function FreedomCalculator() {
               </p>
             )}
           </div>
-          <FreedomScoreDisclaimer />
+          <FreedomScoreDisclaimer collapsible />
         </section>
       )}
 
@@ -3233,7 +3191,7 @@ export default function FreedomCalculator() {
                 aria-label="Key results"
                 className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4"
               >
-                <div className="rounded-2xl border border-sage bg-white p-4 shadow-sm">
+                <div className="rounded-3xl bg-white/70 p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     Freedom Number
                   </p>
@@ -3245,7 +3203,7 @@ export default function FreedomCalculator() {
                     withdrawal rate
                   </p>
                 </div>
-                <div className="rounded-2xl border border-sage bg-white p-4 shadow-sm">
+                <div className="rounded-3xl bg-white/70 p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     Projected Freedom Age
                   </p>
@@ -3263,7 +3221,7 @@ export default function FreedomCalculator() {
                       : "Under your assumptions"}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-sage bg-white p-4 shadow-sm">
+                <div className="rounded-3xl bg-white/70 p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     FI progress
                   </p>
@@ -3274,7 +3232,7 @@ export default function FreedomCalculator() {
                     Accessible assets vs Freedom Number
                   </p>
                 </div>
-                <div className="rounded-2xl border border-gold/70 bg-sage/40 p-4 shadow-sm">
+                <div className="rounded-3xl bg-sage/50 p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     Freedom Gap
                   </p>
@@ -3294,11 +3252,18 @@ export default function FreedomCalculator() {
                 </div>
               </div>
 
-              <FreedomScoreDisclaimer />
-              <FreedomScoreEducationalNote />
+              <p className="mt-5 text-center text-sm text-slate">
+                Educational estimate — not financial advice.
+              </p>
+              <FreedomScoreDisclaimer collapsible includeEducationalNote />
 
+              <Disclosure
+                title="Current Freedom Status"
+                detail={results.fiStatus.label}
+                className="mt-8"
+              >
               {/* A0 — Current Freedom Status (from assets, never from flow) */}
-              <div className="mt-5 rounded-2xl border border-sage/80 bg-ivory/70 px-5 py-5 shadow-sm sm:px-6">
+              <div className="mt-10 border-t border-sage/70 pt-8 first:mt-2 first:border-0 first:pt-0">
                 <h3 className="font-display text-xl font-extrabold text-navy">
                   Current Freedom Status
                 </h3>
@@ -3359,6 +3324,7 @@ export default function FreedomCalculator() {
 
               {/* B0 — Financial independence profile (six classifications) */}
               <FiProfileSection
+                plain
                 fiProfile={results.fiProfile}
                 annualRetirementExpenses={form.annualRetirementExpenses}
                 sustainablePassiveIncome={
@@ -3366,6 +3332,8 @@ export default function FreedomCalculator() {
                 }
                 targetFreedomAge={form.targetFreedomAge}
               />
+
+              </Disclosure>
 
               {/* Missing-data panel */}
               {results.score.missingInputs.length > 0 && (
@@ -3401,8 +3369,13 @@ export default function FreedomCalculator() {
                 </div>
               )}
 
+              <Disclosure
+                title="Score breakdown"
+                detail={`${results.score.total} / 100 across five dimensions`}
+                className="mt-2"
+              >
               {/* B — Five dimensions */}
-              <div className="mt-5 rounded-2xl border border-sage/80 bg-ivory/70 px-5 py-5 shadow-sm sm:px-6">
+              <div className="mt-10 border-t border-sage/70 pt-8 first:mt-2 first:border-0 first:pt-0">
                 <h3 className="font-display text-xl font-extrabold text-navy">
                   Your score breakdown
                 </h3>
@@ -3567,8 +3540,18 @@ export default function FreedomCalculator() {
                 </ul>
               </div>
 
+              </Disclosure>
+
+              <Disclosure
+                title="Projections & scenarios"
+                detail={
+                  projectedAge !== null
+                    ? `Projected Freedom Age ${projectedAge}`
+                    : "Charts and what-if scenarios"
+                }
+              >
               {/* Charts — Your projections in charts */}
-              <div className="mt-5 rounded-2xl border border-sage/80 bg-ivory/70 px-5 py-5 shadow-sm sm:px-6">
+              <div className="mt-10 border-t border-sage/70 pt-8 first:mt-2 first:border-0 first:pt-0">
                 <h3 className="font-display text-xl font-extrabold text-navy">
                   Your projections in charts
                 </h3>
@@ -3658,6 +3641,7 @@ export default function FreedomCalculator() {
 
               {/* WP3 — Scenario comparison: Base Case vs Scenario A vs Scenario B */}
               <ScenarioComparison
+                plain
                 baseResult={results}
                 scenarioAResult={scenarioAResult}
                 scenarioBResult={scenarioBResult}
@@ -3670,15 +3654,26 @@ export default function FreedomCalculator() {
                 scenarioBClamped={scenarioBApplied.clamped}
               />
 
+              </Disclosure>
+
+              <Disclosure
+                title="What your score is saying"
+                detail={
+                  results.score.weakest !== null
+                    ? `Biggest opportunity: ${results.score.weakest.label}`
+                    : "Strengths, gaps and completeness"
+                }
+              >
               {/* E — What your score is saying (strengths / gap / opportunity) */}
               <ResultsInsights
+                plain
                 result={results}
                 keyFactors={keyFactors}
                 nextSteps={nextSteps}
               />
 
               {/* B3 — Assessment completeness: definitive or provisional? */}
-              <div className="mt-5 rounded-2xl border border-sage/80 bg-ivory/70 px-5 py-5 shadow-sm sm:px-6">
+              <div className="mt-10 border-t border-sage/70 pt-8 first:mt-2 first:border-0 first:pt-0">
                 <h3 className="font-display text-xl font-extrabold text-navy">
                   Assessment completeness — is your score definitive?
                 </h3>
@@ -3808,8 +3803,14 @@ export default function FreedomCalculator() {
                 </p>
               </div>
 
+              </Disclosure>
+
+              <Disclosure
+                title="Your financial position"
+                detail="Assets, income, cash flow and resilience"
+              >
               {/* C — Financial position */}
-              <div className="mt-5 rounded-2xl border border-sage/80 bg-ivory/70 px-5 py-5 shadow-sm sm:px-6">
+              <div className="mt-10 border-t border-sage/70 pt-8 first:mt-2 first:border-0 first:pt-0">
                 <h3 className="font-display text-xl font-extrabold text-navy">
                   Your financial position
                 </h3>
@@ -3916,7 +3917,7 @@ export default function FreedomCalculator() {
               </div>
 
               {/* D — Income coverage */}
-              <div className="mt-5 rounded-2xl border border-sage/80 bg-ivory/70 px-5 py-5 shadow-sm sm:px-6">
+              <div className="mt-10 border-t border-sage/70 pt-8 first:mt-2 first:border-0 first:pt-0">
                 <h3 className="font-display text-xl font-extrabold text-navy">
                   Income coverage
                 </h3>
@@ -4014,7 +4015,7 @@ export default function FreedomCalculator() {
               </div>
 
               {/* D2 — Cash flow: surplus, savings rate, what you invest */}
-              <div className="mt-5 rounded-2xl border border-sage/80 bg-ivory/70 px-5 py-5 shadow-sm sm:px-6">
+              <div className="mt-10 border-t border-sage/70 pt-8 first:mt-2 first:border-0 first:pt-0">
                 <h3 className="font-display text-xl font-extrabold text-navy">
                   Monthly cash flow — surplus, savings rate and what you
                   invest
@@ -4111,7 +4112,7 @@ export default function FreedomCalculator() {
               </div>
 
               {/* E — Resilience */}
-              <div className="mt-5 rounded-2xl border border-sage/80 bg-ivory/70 px-5 py-5 shadow-sm sm:px-6">
+              <div className="mt-10 border-t border-sage/70 pt-8 first:mt-2 first:border-0 first:pt-0">
                 <h3 className="font-display text-xl font-extrabold text-navy">
                   Resilience
                 </h3>
@@ -4180,8 +4181,18 @@ export default function FreedomCalculator() {
                 </dl>
               </div>
 
+              </Disclosure>
+
+              <Disclosure
+                title="Freedom Age & flexibility"
+                detail={
+                  projectedAge !== null
+                    ? `Age ${projectedAge}${freedomYear !== null ? ` · around ${freedomYear}` : ""}`
+                    : "Timing and lifestyle flexibility"
+                }
+              >
               {/* F — Projected Freedom Age */}
-              <div className="mt-5 rounded-2xl border border-sage/80 bg-ivory/70 px-5 py-5 shadow-sm sm:px-6">
+              <div className="mt-10 border-t border-sage/70 pt-8 first:mt-2 first:border-0 first:pt-0">
                 <h3 className="font-display text-xl font-extrabold text-navy">
                   Projected Freedom Age
                 </h3>
@@ -4273,7 +4284,7 @@ export default function FreedomCalculator() {
               </div>
 
               {/* Flexibility scenarios */}
-              <div className="mt-5 rounded-2xl border border-sage/80 bg-ivory/70 px-5 py-5 shadow-sm sm:px-6">
+              <div className="mt-10 border-t border-sage/70 pt-8 first:mt-2 first:border-0 first:pt-0">
                 <h3 className="font-display text-xl font-extrabold text-navy">
                   Lifestyle flexibility — five scenarios
                 </h3>
@@ -4358,8 +4369,14 @@ export default function FreedomCalculator() {
                 </p>
               </div>
 
+              </Disclosure>
+
+              <Disclosure
+                title="What could move your score"
+                detail="Three educational next steps"
+              >
               {/* G — Next steps */}
-              <div className="mt-5 rounded-2xl border border-sage/80 bg-ivory/70 px-5 py-5 shadow-sm sm:px-6">
+              <div className="mt-10 border-t border-sage/70 pt-8 first:mt-2 first:border-0 first:pt-0">
                 <h3 className="font-display text-xl font-extrabold text-navy">
                   What could move your score
                 </h3>
@@ -4407,8 +4424,14 @@ export default function FreedomCalculator() {
                 </ol>
               </div>
 
+              </Disclosure>
+
+              <Disclosure
+                title="Assumptions & sensitivity"
+                detail={`${formatPct(form.withdrawalRate)} withdrawal · ${formatPct(realReturn)} real return`}
+              >
               {/* Assumptions on the result page */}
-              <div className="mt-5 rounded-2xl border border-sage/80 bg-ivory/70 px-5 py-5 shadow-sm sm:px-6">
+              <div className="mt-10 border-t border-sage/70 pt-8 first:mt-2 first:border-0 first:pt-0">
                 <h3 className="font-display text-xl font-extrabold text-navy">
                   What these figures assume
                 </h3>
@@ -4529,7 +4552,7 @@ export default function FreedomCalculator() {
               </div>
 
               {/* Sensitivity — how the figures move when assumptions change */}
-              <div className="mt-5 rounded-2xl border border-sage/80 bg-ivory/70 px-5 py-5 shadow-sm sm:px-6">
+              <div className="mt-10 border-t border-sage/70 pt-8 first:mt-2 first:border-0 first:pt-0">
                 <h3 className="font-display text-xl font-extrabold text-navy">
                   Sensitivity — how the figures move
                 </h3>
@@ -4653,6 +4676,8 @@ export default function FreedomCalculator() {
                 </p>
               </div>
 
+              </Disclosure>
+
               {/* Lead-gen CTA */}
               <div className="mt-4 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
                 <h3 className="font-display text-xl font-extrabold text-ivory">
@@ -4695,19 +4720,26 @@ export default function FreedomCalculator() {
                 )}
               </div>
 
+              <Disclosure
+                title="Save or share your results"
+                detail="Download, copy or clear your figures"
+                className="mt-6"
+              >
               {/* Take your plan with you — export card */}
               <ExportCard
+                plain
                 buildExport={buildFreedomExport}
                 onClearAll={resetAll}
                 calculatorType="simple"
               />
+              </Disclosure>
             </>
           )}
         </section>
       )}
 
       {/* Navigation */}
-      <div className="mt-8 flex gap-3 rounded-full border border-sage bg-ivory/80 p-2 sm:border-0 sm:bg-transparent sm:p-0">
+      <div className="mt-10 flex gap-3">
         {step !== 1 && (
           <button
             type="button"
@@ -4745,20 +4777,12 @@ export default function FreedomCalculator() {
           </button>
         )}
       </div>
-      {step !== "results" && (
+      {step !== "results" && step !== 2 && (
         <>
-          <p className="mt-4 text-center text-sm text-slate">
-            {FREEDOM_SCORE_DISCLAIMER_TEXT}{" "}
-            <Link
-              href="/freedom-score-methodology"
-              className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
-            >
-              How we calculate your Freedom Score
-            </Link>
+          <p className="mt-6 text-center text-sm text-slate">
+            Educational estimate — not financial advice.
           </p>
-          <p className="mt-2 text-center text-sm text-slate">
-            {FREEDOM_SCORE_EDUCATIONAL_NOTE}
-          </p>
+          <FreedomScoreDisclaimer collapsible includeEducationalNote />
         </>
       )}
     </div>

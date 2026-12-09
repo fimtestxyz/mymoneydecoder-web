@@ -43,6 +43,7 @@ import {
 export default function PrivacyControls({
   blueprintCarryforward = true,
   draftKeys = [],
+  plain = false,
 }: {
   /**
    * Whether this calculator can write the Blueprint carry-forward
@@ -57,6 +58,8 @@ export default function PrivacyControls({
    * removes it. Pages that never save a draft leave this out.
    */
   draftKeys?: string[];
+  /** Render without card/visible heading, for use inside a disclosure. */
+  plain?: boolean;
 }) {
   const [stored, setStored] = useState<boolean | null>(null);
   const [draftStored, setDraftStored] = useState<boolean | null>(null);
@@ -89,18 +92,30 @@ export default function PrivacyControls({
   return (
     <section
       aria-labelledby="privacy-controls-heading"
-      className="mt-10 rounded-2xl border border-sage bg-white p-6 shadow-sm sm:p-8"
+      className={
+        plain
+          ? ""
+          : "mt-10 rounded-2xl border border-sage bg-white p-6 shadow-sm sm:p-8"
+      }
     >
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
-        Privacy
-      </p>
+      {!plain && (
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+          Privacy
+        </p>
+      )}
       <h2
         id="privacy-controls-heading"
-        className="mt-2 font-display text-2xl font-extrabold text-navy"
+        className={
+          plain
+            ? "sr-only"
+            : "mt-2 font-display text-2xl font-extrabold text-navy"
+        }
       >
         Your figures stay yours
       </h2>
-      <p className="mt-3 text-sm leading-relaxed text-slate sm:text-base">
+      <p
+        className={`${plain ? "" : "mt-3"} text-sm leading-relaxed text-slate sm:text-base`}
+      >
         The figures you enter stay in this browser tab while you use the
         calculator. They are not sent to MyMoneyDecoder and not sent to
         analytics.

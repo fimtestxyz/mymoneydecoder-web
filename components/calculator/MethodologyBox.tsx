@@ -35,6 +35,7 @@ export default function MethodologyBox({
   limits = FREEDOM_SCORE_LIMITS,
   methodologyHref = "/freedom-score-methodology",
   methodologyLabel = "Read the full methodology →",
+  plain = false,
 }: {
   /** Heading for the box; names the figure being explained. */
   title?: string;
@@ -46,19 +47,35 @@ export default function MethodologyBox({
   methodologyHref?: string | null;
   /** Label for the methodology link. */
   methodologyLabel?: string;
+  /** Render without card/visible heading, for use inside a disclosure. */
+  plain?: boolean;
 }) {
   return (
     <aside
       aria-label="How this calculator works"
-      className="mt-10 rounded-2xl border border-sage bg-white p-6 shadow-sm sm:p-8"
+      className={
+        plain
+          ? ""
+          : "mt-10 rounded-2xl border border-sage bg-white p-6 shadow-sm sm:p-8"
+      }
     >
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
-        Methodology
-      </p>
-      <h2 className="mt-2 font-display text-2xl font-extrabold text-navy">
+      {!plain && (
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+          Methodology
+        </p>
+      )}
+      <h2
+        className={
+          plain
+            ? "sr-only"
+            : "mt-2 font-display text-2xl font-extrabold text-navy"
+        }
+      >
         {title}
       </h2>
-      <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate sm:text-base">
+      <ul
+        className={`${plain ? "" : "mt-4"} list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate sm:text-base`}
+      >
         {method.map((item) => (
           <li key={item}>{item}</li>
         ))}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Disclosure from "@/components/calculator/Disclosure";
 
 /**
  * Freedom Score disclaimer — shown on the calculator input page and
@@ -34,12 +35,17 @@ export function FreedomScoreEducationalNote() {
   );
 }
 
-export default function FreedomScoreDisclaimer() {
-  return (
-    <aside
-      aria-label="Important disclaimer"
-      className="mt-4 rounded-lg border border-sage border-l-4 border-l-gold bg-sage/50 px-5 py-4"
-    >
+export default function FreedomScoreDisclaimer({
+  collapsible = false,
+  includeEducationalNote = false,
+}: {
+  /** Collapse the full verbatim disclaimer behind a clear summary. */
+  collapsible?: boolean;
+  /** Include the separate educational-indicator note after the verbatim text. */
+  includeEducationalNote?: boolean;
+} = {}) {
+  const body = (
+    <>
       <div className="text-sm leading-relaxed text-slate">
         {FREEDOM_SCORE_DISCLAIMER_TEXT.split("\n\n").map(
           (paragraph, index) => (
@@ -72,6 +78,28 @@ export default function FreedomScoreDisclaimer() {
           Financial Disclaimer
         </Link>
       </p>
+      {includeEducationalNote && <FreedomScoreEducationalNote />}
+    </>
+  );
+
+  if (collapsible) {
+    return (
+      <Disclosure
+        title="Important disclaimer"
+        detail="Educational only — not financial advice"
+        className="mt-4"
+      >
+        <div aria-label="Important disclaimer">{body}</div>
+      </Disclosure>
+    );
+  }
+
+  return (
+    <aside
+      aria-label="Important disclaimer"
+      className="mt-4 rounded-lg border border-sage border-l-4 border-l-gold bg-sage/50 px-5 py-4"
+    >
+      {body}
     </aside>
   );
 }

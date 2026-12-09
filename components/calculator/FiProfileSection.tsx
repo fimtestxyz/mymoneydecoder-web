@@ -209,16 +209,22 @@ export default function FiProfileSection({
   annualRetirementExpenses,
   sustainablePassiveIncome,
   targetFreedomAge,
+  plain = false,
 }: {
   fiProfile: FiProfile;
   annualRetirementExpenses: number | null;
   sustainablePassiveIncome: number | null;
   targetFreedomAge: number | null;
+  plain?: boolean;
 }) {
   return (
     <section
       aria-labelledby="fi-profile-heading"
-      className="mt-4 rounded-xl border border-sage bg-white px-5 py-4"
+      className={
+        plain
+          ? "mt-10 border-t border-sage/70 pt-8"
+          : "mt-4 rounded-xl border border-sage bg-white px-5 py-4"
+      }
     >
       <h3
         id="fi-profile-heading"

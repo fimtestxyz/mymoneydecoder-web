@@ -814,6 +814,7 @@ export function ExportCard({
   buildExport,
   onClearAll,
   calculatorType,
+  plain = false,
 }: {
   buildExport: () => ExportSpec | null;
   onClearAll: () => void;
@@ -823,6 +824,8 @@ export function ExportCard({
    * so exports are attributable. The cash planner has no ExportCard.
    */
   calculatorType?: CalculatorType;
+  /** Render without card/visible heading, inside a disclosure. */
+  plain?: boolean;
 }) {
   const [note, setNote] = useState("");
   const [noteError, setNoteError] = useState(false);
@@ -897,8 +900,16 @@ export function ExportCard({
   }
 
   return (
-    <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
-      <h3 className="font-display text-lg font-bold text-navy">
+    <div
+      className={
+        plain ? "" : "mt-4 rounded-xl border border-sage bg-white px-5 py-4"
+      }
+    >
+      <h3
+        className={
+          plain ? "sr-only" : "font-display text-lg font-bold text-navy"
+        }
+      >
         Take your plan with you
       </h3>
       <p className="mt-1 text-sm leading-relaxed text-slate">
