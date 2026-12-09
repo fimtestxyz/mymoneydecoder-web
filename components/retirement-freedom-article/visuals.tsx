@@ -1,6 +1,8 @@
 import Link from "next/link";
+import Disclosure from "@/components/calculator/Disclosure";
 import {
   HOUSEHOLD_SCENARIOS,
+  SINGAPORE_BENCHMARKS,
   formatInvestableAssets,
   formatSingaporeDollars,
   freedomGap,
@@ -260,9 +262,42 @@ export function CpfLifeTimeline() {
             </li>
           ))}
         </ol>
-        <p className="mt-6 text-sm leading-relaxed text-slate">
-          No CPF LIFE payout figure is assumed in this article. For the
-          retirement-sum and payout context, read{" "}
+        <div className="mt-7 rounded-3xl bg-ivory px-4 py-5 sm:px-6">
+          <p className="font-display text-lg font-extrabold text-navy">
+            CPF payout ladder — turning 55 in 2026
+          </p>
+          <div className="mt-4 space-y-4">
+            {SINGAPORE_BENCHMARKS.cpfTurning55In2026.map((item) => (
+              <div key={item.label}>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="font-semibold text-navy">{item.label}</p>
+                  <p className="font-display font-extrabold text-navy">
+                    {formatBenchmarkDollars(item.sum)} → about {formatBenchmarkDollars(item.monthlyPayoutFrom65)}/mo
+                  </p>
+                </div>
+                <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-sage/70" role="img" aria-label={`${item.label} ${formatBenchmarkDollars(item.sum)}, estimated payout about ${formatBenchmarkDollars(item.monthlyPayoutFrom65)} a month from age 65`}>
+                  <div className="h-full rounded-full bg-emerald" style={{ width: `${(item.monthlyPayoutFrom65 / 3440) * 100}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-sm leading-relaxed text-slate">
+            Male Standard Plan estimates from age 65; payouts may adjust. Source:{" "}
+            <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/what-is-the-cpf-retirement-sum" target="_blank" rel="noopener noreferrer">CPF Retirement Sum guide</a>.
+          </p>
+        </div>
+        <div className="mt-5 rounded-3xl bg-navy px-4 py-5 text-ivory sm:px-6" role="img" aria-label="Longevity horizon: a resident aged 65 is expected to live to 86.6, another 21.6 years, based on preliminary 2025 SingStat data.">
+          <div className="flex items-center justify-between gap-3 font-display font-extrabold">
+            <span>Age 65</span><span className="text-gold">+21.6 years</span><span>86.6</span>
+          </div>
+          <div className="mt-3 h-3 rounded-full bg-gradient-to-r from-emerald via-gold to-ivory" />
+          <p className="mt-3 text-sm leading-relaxed text-ivory/85">
+            Expected life horizon after 65, preliminary 2025 data. Plan for a long life, not just a retirement date.{" "}
+            <a href="https://www.singstat.gov.sg/find-data/explore-data-themes/population/death-and-life-expectancy/latest-news-data" target="_blank" rel="noopener noreferrer" className="font-semibold text-gold">SingStat source</a>
+          </p>
+        </div>
+        <p className="mt-5 text-sm leading-relaxed text-slate">
+          For broader context, read{" "}
           <Link href="/articles/how-much-wealth-retire-singapore">
             How Much Wealth Do You Need to Retire Comfortably in Singapore?
           </Link>
@@ -324,6 +359,128 @@ export function FreedomGapVisual() {
           retirement readiness. Income sustainability, inflation, portfolio
           risk and future obligations must also be considered.
         </p>
+      </div>
+    </figure>
+  );
+}
+
+function formatBenchmarkDollars(value: number): string {
+  return `S$${value.toLocaleString("en-SG", {
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function SingaporeSkylineIllustration() {
+  return (
+    <svg
+      viewBox="0 0 640 190"
+      className="h-auto w-full"
+      role="img"
+      aria-label="Illustration of Singapore HDB blocks, a condominium, trees and an MRT train."
+    >
+      <rect width="640" height="190" rx="24" fill="var(--color-sage)" opacity="0.45" />
+      <circle cx="552" cy="42" r="24" fill="var(--color-gold)" />
+      {[28, 92, 156].map((x, building) => (
+        <g key={x}>
+          <rect x={x} y={52 + building * 8} width="52" height={104 - building * 8} rx="5" fill={building === 1 ? "#ffffff" : "var(--color-ivory)"} stroke="var(--color-navy)" strokeWidth="2" />
+          {[0, 1, 2, 3].map((row) =>
+            [0, 1].map((col) => (
+              <rect key={`${row}-${col}`} x={x + 10 + col * 22} y={66 + building * 8 + row * 20} width="12" height="10" rx="2" fill={row === building ? "var(--color-gold)" : "var(--color-sage)"} />
+            )),
+          )}
+        </g>
+      ))}
+      <rect x="250" y="34" width="78" height="122" rx="8" fill="var(--color-navy)" />
+      {[0, 1, 2, 3, 4].map((row) =>
+        [0, 1, 2].map((col) => (
+          <rect key={`${row}-${col}`} x={264 + col * 20} y={50 + row * 20} width="12" height="11" rx="2" fill={row === 2 && col === 1 ? "var(--color-gold)" : "var(--color-ivory)"} opacity="0.92" />
+        )),
+      )}
+      <path d="M356 156v-58m0 0c-24 0-34-14-34-30m34 30c24 0 34-14 34-30" stroke="var(--color-emerald)" strokeWidth="7" strokeLinecap="round" fill="none" />
+      <circle cx="322" cy="58" r="24" fill="var(--color-emerald)" opacity="0.82" />
+      <circle cx="390" cy="58" r="24" fill="var(--color-emerald)" opacity="0.65" />
+      <rect x="430" y="104" width="168" height="38" rx="18" fill="#ffffff" stroke="var(--color-navy)" strokeWidth="2" />
+      <path d="M430 124h168" stroke="var(--color-emerald)" strokeWidth="7" />
+      {[452, 492, 532].map((x) => (
+        <rect key={x} x={x} y="112" width="28" height="14" rx="4" fill="var(--color-sage)" />
+      ))}
+      <path d="M18 164h604" stroke="var(--color-navy)" strokeWidth="3" strokeLinecap="round" opacity="0.35" />
+      <text x="54" y="182" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--color-navy)">HDB</text>
+      <text x="289" y="182" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--color-navy)">Condo</text>
+      <text x="514" y="182" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--color-navy)">MRT</text>
+    </svg>
+  );
+}
+
+export function SingaporeBenchmarks() {
+  const maxDwelling = Math.max(
+    ...SINGAPORE_BENCHMARKS.retireePerMemberByDwelling.map((item) => item.amount),
+  );
+  const basket = ["Home", "Kopi & food", "MRT", "Family", "Healthcare", "Travel"];
+  return (
+    <figure className={panelClass} aria-labelledby="singapore-benchmarks-title">
+      <div className="px-5 py-6 sm:px-8">
+        <p className={eyebrowClass}>Singapore benchmarks · 2023</p>
+        <p id="singapore-benchmarks-title" className="mt-2 font-display text-2xl font-extrabold text-navy">
+          The average retiree household spent S$2,349 a month
+        </p>
+        <div className="mt-5">
+          <SingaporeSkylineIllustration />
+        </div>
+        <dl className="mt-6 grid grid-cols-2 gap-4">
+          <Metric label="All resident households" value="S$5,931/mo" />
+          <Metric label="Retiree households 65+" value="S$2,349/mo" />
+          <Metric label="Per household member" value="S$1,986/mo" />
+          <Metric label="Per retiree member" value="S$1,383.60/mo" />
+        </dl>
+
+        <div className="mt-7" aria-label="Housing, food and transport made up 63.2 percent of resident household expenditure">
+          <div className="flex h-11 overflow-hidden rounded-full text-xs font-extrabold text-ivory" role="img" aria-label="Housing 29.8 percent, food 20.0 percent and transport 13.4 percent, totalling 63.2 percent.">
+            <span className="flex items-center justify-center bg-navy" style={{ width: "29.8%" }}>Housing 29.8%</span>
+            <span className="flex items-center justify-center bg-emerald" style={{ width: "20%" }}>Food 20%</span>
+            <span className="flex items-center justify-center bg-gold text-navy" style={{ width: "13.4%" }}>13.4%</span>
+            <span className="flex flex-1 items-center justify-center bg-sage text-navy">Other</span>
+          </div>
+          <p className="mt-2 text-sm text-slate">Housing, food and transport = <strong className="text-navy">63.2%</strong> of resident household spending.</p>
+        </div>
+
+        <div className="mt-7">
+          <p className="font-display text-lg font-extrabold text-navy">Retiree spending per member, by home type</p>
+          <div className="mt-4 space-y-3">
+            {SINGAPORE_BENCHMARKS.retireePerMemberByDwelling.map((item) => (
+              <div key={item.label} className="grid grid-cols-[7.5rem_1fr_auto] items-center gap-2 text-sm sm:grid-cols-[11rem_1fr_auto] sm:gap-3">
+                <span className="font-semibold text-slate">{item.label}</span>
+                <span className="h-3 overflow-hidden rounded-full bg-sage/60" role="img" aria-label={`${item.label}: ${formatBenchmarkDollars(item.amount)} per household member per month`}>
+                  <span className="block h-full rounded-full bg-emerald" style={{ width: `${(item.amount / maxDwelling) * 100}%` }} />
+                </span>
+                <span className="font-display font-extrabold text-navy">{formatBenchmarkDollars(item.amount)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-7 rounded-2xl bg-ivory px-4 py-4">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald">Your monthly life basket</p>
+          <ul className="mt-3 flex flex-wrap gap-2" style={{ listStyle: "none", paddingLeft: 0 }}>
+            {basket.map((item) => (
+              <li key={item} className="rounded-full border border-sage bg-white px-3 py-1.5 text-sm font-semibold text-navy" style={{ marginBottom: 0 }}>{item}</li>
+            ))}
+          </ul>
+        </div>
+
+        <Disclosure title="How to read these benchmarks" detail="Averages, not a retirement target" className="mt-5">
+          <div className="space-y-3 leading-relaxed text-slate">
+            <p>Retiree households are households made up solely of non-employed people aged 65 and above in the 2023 Household Expenditure Survey. The figures describe those retirees in 2023; they are not a recommendation for your retirement.</p>
+            <p>Owner-occupied housing can also involve imputed rent that is excluded where applicable, so a paid-up home may look cheaper in cash spending than its full economic housing cost.</p>
+            <p>
+              Sources:{" "}
+              <a href="https://www.singstat.gov.sg/files/ef8b6bed-8176-433d-a436-c5b47d1273f6.pdf" target="_blank" rel="noopener noreferrer">SingStat HES 2023</a>{" "}
+              and the{" "}
+              <a href="https://www.singstat.gov.sg/publication-resources/report-on-the-household-expenditure-survey-2023" target="_blank" rel="noopener noreferrer">HES 2023 report</a>.
+            </p>
+          </div>
+        </Disclosure>
       </div>
     </figure>
   );

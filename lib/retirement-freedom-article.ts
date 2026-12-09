@@ -80,3 +80,31 @@ export function formatInvestableAssets(value: number): string {
     maximumFractionDigits: 1,
   })}m`;
 }
+
+/** Verified Singapore benchmarks used in the article visuals. */
+export const SINGAPORE_BENCHMARKS = {
+  residentHouseholdMonthlySpend: 5_931,
+  residentPerMemberMonthlySpend: 1_986,
+  retireeHouseholdMonthlySpend: 2_349,
+  retireePerMemberMonthlySpend: 1_383.6,
+  spendShares: [
+    { label: "Housing", percent: 29.8 },
+    { label: "Food", percent: 20.0 },
+    { label: "Transport", percent: 13.4 },
+  ],
+  retireePerMemberByDwelling: [
+    { label: "HDB 1–2 room", amount: 892.7 },
+    { label: "HDB 3-room", amount: 1_058.3 },
+    { label: "HDB 4-room", amount: 1_159.1 },
+    { label: "HDB 5-room / executive", amount: 1_464 },
+    { label: "Landed", amount: 2_444.2 },
+    { label: "Condo / other", amount: 2_840.3 },
+  ],
+  cpfTurning55In2026: [
+    { label: "Basic Retirement Sum", sum: 110_200, monthlyPayoutFrom65: 950 },
+    { label: "Full Retirement Sum", sum: 220_400, monthlyPayoutFrom65: 1_780 },
+    { label: "Enhanced Retirement Sum", sum: 440_800, monthlyPayoutFrom65: 3_440 },
+  ],
+  lifeExpectancyAt65: 86.6,
+  expectedYearsAfter65: 21.6,
+} as const;

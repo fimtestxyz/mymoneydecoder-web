@@ -37,9 +37,12 @@ import {
   FreedomGapVisual,
   HousingBalanceSheet,
   RetirementOpeningComparison,
+  SingaporeBenchmarks,
   WealthFreedomConcepts,
 } from "@/components/retirement-freedom-article/visuals";
 import {
+  BenchmarkScoreCta,
+  FreedomBlueprintArticleCta,
   FreedomScoreArticleCta,
   HouseholdComparison,
   InflationExplorer,
@@ -85,7 +88,9 @@ function formatDate(isoDate: string): string {
 
 const mdxComponents = {
   ArticleCtas,
+  BenchmarkScoreCta,
   CpfLifeTimeline,
+  FreedomBlueprintArticleCta,
   FreedomGapVisual,
   FreedomScoreArticleCta,
   HouseholdComparison,
@@ -93,6 +98,7 @@ const mdxComponents = {
   InflationExplorer,
   RetirementChecksAndActions,
   RetirementOpeningComparison,
+  SingaporeBenchmarks,
   WealthFreedomConcepts,
   BarChart,
   CashAllocationPlanner,
@@ -299,14 +305,17 @@ export default async function ArticlePage({
       {/* Sources — only when the article carries frontmatter `sources`;
           the links are the article's own, collected from its body. */}
       {article.sources && article.sources.length > 0 && (
-        <section aria-labelledby="sources" className="mt-14">
-          <h2
-            id="sources"
-            className="font-display text-2xl font-extrabold text-navy"
-          >
-            Sources
-          </h2>
-          <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-slate">
+        <details className="mt-14 border-t border-sage pt-2">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+            <h2
+              id="sources"
+              className="font-display text-2xl font-extrabold text-navy"
+            >
+              Sources &amp; methodology
+            </h2>
+            <span aria-hidden="true" className="text-xl font-bold text-emerald">+</span>
+          </summary>
+          <ul className="mt-2 list-disc space-y-2 pl-5 leading-relaxed text-slate">
             {article.sources.map((source) => (
               <li key={source.href}>
                 <a
@@ -320,16 +329,18 @@ export default async function ArticlePage({
               </li>
             ))}
           </ul>
-        </section>
+        </details>
       )}
 
       {/* Tool CTA — rendered automatically by the template on every
           article, so authors no longer embed <ArticleCtas /> in MDX. */}
-      <ArticleCtas
-        slug={article.slug}
-        title={article.title}
-        category={article.pillar}
-      />
+      {article.slug !== "do-you-really-need-3-million-to-retire-singapore" && (
+        <ArticleCtas
+          slug={article.slug}
+          title={article.title}
+          category={article.pillar}
+        />
+      )}
 
       <Disclaimer />
 

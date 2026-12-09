@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   HOUSEHOLD_SCENARIOS,
   INFLATION_AGES,
+  SINGAPORE_BENCHMARKS,
   freedomGap,
   incomeCoveragePercent,
   inflatedMonthlySpending,
@@ -46,5 +47,26 @@ describe("retirement freedom article scenarios", () => {
     expect(inflatedMonthlySpending(65, 0.04)).toBe(21_911);
     expect(inflatedMonthlySpending(95, 0.02)).toBe(26_916);
     expect(inflatedMonthlySpending(95, 0.04)).toBe(71_067);
+  });
+  it("keeps the verified Singapore benchmarks exact", () => {
+    expect(SINGAPORE_BENCHMARKS.residentHouseholdMonthlySpend).toBe(5_931);
+    expect(SINGAPORE_BENCHMARKS.retireeHouseholdMonthlySpend).toBe(2_349);
+    expect(
+      SINGAPORE_BENCHMARKS.spendShares.reduce((sum, item) => sum + item.percent, 0),
+    ).toBeCloseTo(63.2);
+    expect(
+      SINGAPORE_BENCHMARKS.retireePerMemberByDwelling.map((item) => item.amount),
+    ).toEqual([892.7, 1_058.3, 1_159.1, 1_464, 2_444.2, 2_840.3]);
+    expect(
+      SINGAPORE_BENCHMARKS.cpfTurning55In2026.map((item) => [
+        item.sum,
+        item.monthlyPayoutFrom65,
+      ]),
+    ).toEqual([
+      [110_200, 950],
+      [220_400, 1_780],
+      [440_800, 3_440],
+    ]);
+    expect(SINGAPORE_BENCHMARKS.lifeExpectancyAt65).toBe(86.6);
   });
 });
