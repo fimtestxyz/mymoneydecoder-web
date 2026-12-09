@@ -178,18 +178,18 @@ Don’t just accumulate wealth. Build a life you have time to enjoy.
 
 # How to Optimise S$500,000 Cash in Singapore: Latest Rates Compared (Dec 2026)
 
-> S$500,000 in cash? Compare the latest Singapore savings, fixed deposit, T-bill, SSB and cash-management rates — checked 10 Dec 2026 — and structure it by purpose.
+> S$500,000 in cash? Compare big-bank and digital-bank savings, fixed deposits, T-bills, SSB and cash management — checked 10 Dec 2026 — and estimate what an optimised split could earn.
 
 - URL: https://mymoneydecoder.com/articles/how-to-optimise-500k-cash-singapore
 - Pillar: Wealth Optimisation
 - Published: 2026-12-04 | Updated: 2026-12-10
-- Tags: Cash Optimisation, High-Interest Savings Accounts, Fixed Deposits, T-bills, Singapore Savings Bonds, SDIC
+- Tags: Cash Optimisation, High-Interest Savings Accounts, Digital Banks, GXS, MariBank, Trust Bank, Fixed Deposits, T-bills, Singapore Savings Bonds, SDIC
 
 Key takeaways: Compare fairly, then give every dollar a date.
-- 2.75% EIR: OCBC 360 first S$100k, with monthly conditions
+- 1.20–2.75%: Instant-access range: GXS promo to OCBC 360 conditions
 - 2.30% p.a.: 12-month fixed deposits at CIMB and RHB
+- ≈S$10,720/yr: Illustrative optimised split outcome in calculator
 - S$100k per bank: SDIC limit per depositor, aggregated
-- Purpose first: Emergency, known dates, longer term
 Dated snapshot, not a recommendation — check current rates, caps and conditions before moving money.
 
 S$500,000 sitting in one account can feel safe — and quietly unfinished.
@@ -208,6 +208,26 @@ UOB One’s 3.40% is only the top S$25,000 slice; on S$150,000 the effective rat
 
 Fixed deposits are simpler: CIMB and RHB pay 2.30% for 12 months, about S$2,300 a year per S$100,000, locked until maturity. T-bills and SSBs swap bank risk for government backing. Cash management yields are projections, not promises, and carry no SDIC cover.
 
+## Digital banks: simpler, not magic
+
+GXS, MariBank and Trust belong in any honest comparison because they change the effort equation. Their best numbers still need reading, but the homework is different from the big banks.
+
+**GXS Saving Pockets pay 1.20% as a limited-time promotion** (reported to 31 Jan 2027), with no lock-in and no monthly tasks; the Main Account pays 0.88%. That makes GXS useful for emergency money you want reachable without remembering card-spend targets. The catch is scale and certainty: the account cap shown in the app limits how much of S$500,000 can sit there, and a promotional rate can end. GXS Boost Pockets are the locked cousin — 1.50% for three months, 1.75% for 12 months and 2.00% for 18 months if held to maturity — so compare those with fixed deposits, not instant-access savings.
+
+**MariBank starts at 0.88%**, then adds 0.40% for an active, linked ShopeeVIP subscription and 0.20% for salary crediting, taking the ongoing promotional total to **1.48%** to 30 Jun 2027. New customers can see **3.08%**, but the extra 1.60% lasts only the first 30 days. Annualising a one-month welcome rate across a whole year would flatter the outcome, so the calculator below uses the ongoing 1.48% example, not the welcome headline.
+
+**Trust is the most conditional of the three.** Zen pays a flat 0.40% with no strings. Signature pays up to 1.00%. Flex advertises up to **2.40%** on the first S$1.2 million, starting from a 0.05% base and requiring three chosen monthly “scoops”; reaching the top needs the +1.20% scoop for referring a new credit-card customer who is approved that month. Without that referral, the practical ceiling is lower. Trust therefore suits someone who will actually do the monthly tasks, not someone who wants to park S$500,000 and forget it.
+
+The differentiation is effort versus certainty. GXS asks the least, MariBank asks for a subscription and salary route, Trust asks for monthly behaviour. A slightly lower rate you reliably earn can beat a higher rate you miss.
+
+## Differentiate by job, not by logo
+
+Optimising S$500,000 is not finding one winner. It is assigning each slice a job and accepting a different trade-off for each job.
+
+Reachable money buys sleep: emergencies, family support and opportunities that cannot wait for maturity. Its rate matters, but access matters more. Dated money buys certainty: a home deposit, tax bill, school fees or renovation with a known month can accept a lock-in. Government money buys backing: T-bills and SSBs remove bank-deposit questions, although T-bills lock to maturity and SSBs step up over time. Cash-management money buys near-access with investment risk: the yield is projected, not promised, and there is no SDIC cover. Longer-term money buys growth potential, but only if a market fall would not break a near-term plan.
+
+That is why the same household can rationally hold GXS at 1.20%, a fixed deposit at 2.30% and a T-bill at 2.09% at the same time. They are not three attempts at the same job. They are three different promises.
+
 ## First, give each part a date
 
 Money for emergencies must be reachable in days. Money for a known date — a down payment, tax bill or renovation — can be locked until then. Money with no job for years may not be “cash” at all; it belongs in a longer-term investing conversation, risks understood.
@@ -218,11 +238,15 @@ Then mind the protection line. SDIC insures eligible Singapore-dollar deposits u
 
 <ToolCta slug="how-to-optimise-500k-cash-singapore" articleTitle="How to Optimise S$500,000 Cash in Singapore: Latest Rates Compared (Dec 2026)" heading="What monthly income are you building?" body="Look beyond cash yield to the wider picture." href="/tools/passive-income" label="Try Passive Income" />
 
-## Try an illustrative split
+## What could an optimised split earn?
 
-One example — not a recommendation — is 20% savings accounts, 30% fixed deposits, 20% T-bills/SSBs, 20% cash management and 10% longer-term investments. Your dates may demand something entirely different.
+Take one illustrative split — not a recommendation: 20% instant-access savings at an assumed 1.48%, 30% fixed deposits at 2.30%, 20% T-bills/SSBs at 2.09%, 20% cash management at a projected 1.70%, and 10% longer-term investments at an assumed 4.00% return.
 
-Use the planner to test your own proportions, then check each bank balance against the SDIC limit.
+On S$500,000 that estimates **S$10,720 a year**, about **S$893 a month**, for a **2.14% blended yield**. Leaving the whole sum at a 0.05% board rate would earn about S$250 a year, so the illustrated uplift is **S$10,470 a year**. The split also keeps S$200,000 accessible or near-access, S$250,000 locked or dated, and S$50,000 invested longer term.
+
+Those are assumptions, not promises. Caps mean the first S$100,000 may earn a bonus rate while the next dollars earn far less. Promotions expire. Cash-management and investment returns move. The value of the calculator is that it forces the outcome into dollars and shows which bucket is dragging: in the default split, instant-access savings earn about S$820 a year less than they would at the highest assumed cash rate. That may be a fair price for reachability — or a sign that too much money is sitting in the emergency bucket.
+
+Use the optimiser to test your own proportions and rates, then check each bank balance against the SDIC limit. If a bucket has no job and no date, ask why it is still cash.
 
 <CashAllocationPlanner articleSlug="how-to-optimise-500k-cash-singapore" />
 
@@ -234,7 +258,7 @@ Finally, ask whether all S$500,000 should remain cash. Cash protects near-term p
 
 <ArticleDetail title="Sources and method" detail="How these rates were checked">
 
-Rates were checked 10 Dec 2026 on official provider, MAS and SDIC pages (linked in Sources below), except HL Bank’s 6-month rate, which its official pages did not expose; that figure comes from secondary rate trackers checked 9 Dec 2026 and is marked †. Savings figures are effective rates on the stated balances, not headline maxima. Cash-management figures are projected yields as dated by each provider. Verify rates, caps, eligibility, fees and expiry dates before acting.
+Rates were checked 10 Dec 2026 on official provider, MAS and SDIC pages (linked in Sources below), except HL Bank’s 6-month rate and the GXS promotion end date/account cap, which official pages did not clearly expose; those figures come from secondary rate trackers checked 9 Dec 2026 and are marked † where shown. Savings figures are effective rates on the stated balances, not headline maxima. Cash-management figures are projected yields as dated by each provider. Verify rates, caps, eligibility, fees and expiry dates before acting.
 
 </ArticleDetail>
 

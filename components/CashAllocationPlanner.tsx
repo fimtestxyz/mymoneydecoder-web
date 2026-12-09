@@ -13,7 +13,9 @@ import {
   barSegmentWidth,
   isValidAllocation,
   overallocatedDollars,
+  cashOutcome,
   parsePercentageText,
+  parseRateText,
   unallocatedDollars,
   type PercentageMap,
 } from "@/lib/cash-allocation-calculator";
@@ -35,6 +37,9 @@ const DEFAULT_PERCENTAGES: Record<CashCategoryId, number> =
   Object.fromEntries(
     CASH_ALLOCATION_CATEGORIES.map((c) => [c.id, c.defaultPercentage]),
   ) as Record<CashCategoryId, number>;
+const DEFAULT_RATES: Record<CashCategoryId, number> = Object.fromEntries(
+  CASH_ALLOCATION_CATEGORIES.map((c) => [c.id, c.defaultRate]),
+) as Record<CashCategoryId, number>;
 
 /** Segment colours, in category order — brand tokens only. */
 const SEGMENT_CLASSES: Record<CashCategoryId, string> = {
@@ -74,6 +79,9 @@ export default function CashAllocationPlanner({
     ) as Record<CashCategoryId, string>,
   );
 
+  const [rates, setRates] = useState(DEFAULT_RATES);
+  const [rateText, setRateText] = useState<Record<CashCategoryId,string>>(
+    Object.fromEntries(CASH_ALLOCATION_CATEGORIES.map(c=>[c.id,String(c.defaultRate)])) as Record<CashCategoryId,string>);
   const startedTracked = useRef(false);
   const completedTracked = useRef(false);
 
@@ -152,9 +160,16 @@ export default function CashAllocationPlanner({
     setPctText((prev) => ({ ...prev, [id]: String(percentages[id]) }));
   }
 
+  function changeRateText(id: CashCategoryId, text: string) {
+    setRateText(prev=>({...prev,[id]:text}));
+    const parsed=parseRateText(text);
+    if(parsed!==null){ markInteracted(); setRates(prev=>({...prev,[id]:parsed})); }
+  }
   function resetAll() {
     setTotalAmount(CASH_ALLOCATION_DEFAULTS.totalAmount);
     setPercentages(DEFAULT_PERCENTAGES);
+    setRates(DEFAULT_RATES);
+    setRateText(Object.fromEntries(CASH_ALLOCATION_CATEGORIES.map(c=>[c.id,String(c.defaultRate)])) as Record<CashCategoryId,string>);
     setPctText(
       Object.fromEntries(
         CASH_ALLOCATION_CATEGORIES.map((c) => [
@@ -168,6 +183,8 @@ export default function CashAllocationPlanner({
     trackCashAllocationReset({ article_slug: articleSlug });
   }
 
+  const outcome = cashOutcome(result, rates);
+  const dragCategory = outcome.largestDrag ? CASH_ALLOCATION_CATEGORIES.find(c=>c.id===outcome.largestDrag?.id) : undefined;
   const unallocated = unallocatedDollars(result);
   const overallocated = overallocatedDollars(result);
   const largest = CASH_ALLOCATION_CATEGORIES.reduce((best, c) =>
@@ -195,15 +212,16 @@ export default function CashAllocationPlanner({
 
   return (
     <section
-      aria-label="Cash Allocation Planner"
+      aria-label="Cash Optimiser"
       className="my-10 border-y border-sage/80 py-8"
     >
       <h3 className="font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
-        Cash Allocation Planner
+        Cash Optimiser: what could your split earn?
       </h3>
       <p className="mt-2 text-sm text-slate">
-        Try your own split across five places cash can sit. Educational
-        only, not personalised advice.
+        Split by job and date, edit the assumed rate for each bucket,
+        and see the estimated outcome. Rates are dated examples —
+        caps and conditions apply. Educational only.
       </p>
 
       <div className="mt-5">
@@ -277,6 +295,15 @@ export default function CashAllocationPlanner({
                 </span>
               </span>
             </div>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="text-slate">{category.job} · {category.rateNote}</span>
+              <label className="flex items-center gap-1 font-bold text-navy">
+                Assumed
+                <input aria-label={`${category.label} assumed annual rate`} type="number" inputMode="decimal" min={0} max={20} step={0.01} value={rateText[category.id]} onChange={e=>changeRateText(category.id,e.target.value)} onBlur={()=>setRateText(prev=>({...prev,[category.id]:String(rates[category.id])}))} className="h-11 w-20 rounded-lg border border-sage bg-white px-2 text-center text-base text-navy focus:border-emerald focus:outline-none" />
+                % p.a.
+              </label>
+              <strong className="text-emerald">≈ {fmtSGD(outcome.perCategory[category.id])}/yr</strong>
+            </div>
           </div>
         ))}
       </div>
@@ -293,9 +320,7 @@ export default function CashAllocationPlanner({
           ))}
         </dl>
         <p className="mt-4 text-sm leading-relaxed text-slate">
-          Try your own split of a cash sum across five places it can sit.
-          Move the sliders or type a percentage — the dollar amounts
-          update as you go.
+          Each bucket has a different job: reachable, locked/dated, government-backed, near-access invested, or longer-term invested. The outcome uses your assumed rates and ignores caps, fees, tax and compounding.
         </p>
       </Disclosure>
 
@@ -329,6 +354,22 @@ export default function CashAllocationPlanner({
       </p>
 
       <p className="mt-2 text-sm leading-relaxed text-slate">{summary}</p>
+
+      {outcome.ok && (
+        <div className="mt-6 rounded-3xl bg-navy p-5 text-ivory" aria-label="Estimated outcome">
+          <p className="text-sm font-bold uppercase tracking-wide text-gold">Estimated outcome</p>
+          <p className="mt-2 font-display text-4xl font-extrabold">{fmtSGD(outcome.annualInterest)}<span className="text-lg">/yr</span></p>
+          <p className="mt-1 text-ivory/85">≈ {fmtSGD(outcome.monthlyInterest)}/month · {outcome.blendedYield.toFixed(2)}% blended yield</p>
+          <p className="mt-3">Versus leaving it all at 0.05% ({fmtSGD(outcome.baselineAnnualInterest)}/yr): <strong className="text-gold">+{fmtSGD(outcome.upliftAnnual)}/yr</strong></p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <p><strong>{fmtSGD(outcome.accessibleNow)}</strong><br/><span className="text-ivory/75">accessible / near-access</span></p>
+            <p><strong>{fmtSGD(outcome.lockedOrDated)}</strong><br/><span className="text-ivory/75">locked or dated</span></p>
+            <p><strong>{fmtSGD(outcome.invested)}</strong><br/><span className="text-ivory/75">invested longer term</span></p>
+          </div>
+          {outcome.bankDeposits > 100000 && <p className="mt-4 text-sm text-ivory/85">SDIC check: {fmtSGD(outcome.bankDeposits)} sits in bank-deposit buckets. Cover is S$100,000 per depositor per bank, so check how this is split across banks.</p>}
+          {dragCategory && outcome.largestDrag && <p className="mt-3 text-sm text-ivory/85">Optimisation check: {dragCategory.label} is the largest rate drag — about {fmtSGD(outcome.largestDrag.annualDrag)}/yr below your highest assumed cash rate ({outcome.largestDrag.benchmarkRate.toFixed(2)}%). Liquidity and caps may justify it; check the job before chasing yield.</p>}
+        </div>
+      )}
 
       <div className="mt-5">
         <button

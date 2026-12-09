@@ -40,7 +40,7 @@ export interface CashRateGroup {
 export const CASH_RATE_GROUPS: CashRateGroup[] = [
   {
     id: "instant-access",
-    title: "Instant access — conditional savings",
+    title: "Big-bank savings — conditional bonus rates",
     note: "Reachable any day. SDIC-insured to S$100,000 per bank. Bonus rates need monthly homework.",
     rows: [
       {
@@ -57,6 +57,33 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
         name: "UOB One",
         rate: "1.90% EIR",
         detail: "On S$150k · salary + S$500 card spend. 3.40% is only the top S$25k slice.",
+      },
+    ],
+  },
+  {
+    id: "digital-banks",
+    title: "Digital banks — simpler, still conditional",
+    note: "Instant access. SDIC-insured to S$100,000 per bank. Separate ongoing rates from temporary bonuses.",
+    rows: [
+      {
+        name: "GXS Saving Pockets",
+        rate: "1.20% promo",
+        detail: "No lock-in or monthly tasks · limited-time to 31 Jan 2027† · account cap in app (S$95k reported). Main Account 0.88%.",
+      },
+      {
+        name: "MariBank Savings",
+        rate: "1.48%",
+        detail: "0.88% base + 0.40% ShopeeVIP + 0.20% salary · promo to 30 Jun 2027. New users: 3.08% only first 30 days.",
+      },
+      {
+        name: "Trust Flex",
+        rate: "Up to 2.40%",
+        detail: "First S$1.2m · 0.05% base + choose 3 monthly scoops. Top rate needs an approved card referral that month; Zen is flat 0.40%.",
+      },
+      {
+        name: "GXS Boost Pocket",
+        rate: "1.50–2.00%",
+        detail: "Locked 3–18 months · 3m 1.50%, 12m 1.75%, 18m 2.00% if held to maturity.",
       },
     ],
   },
@@ -137,10 +164,10 @@ export const CASH_RATES_CAVEAT =
   "Educational snapshot, not a recommendation. Rates change — check current terms, caps and conditions before moving money.";
 
 export const CASH_RATES_SOURCE_LINE =
-  "Sources: official provider, MAS and SDIC pages checked 10 Dec 2026 (†HL Bank via secondary rate trackers checked 9 Dec 2026).";
+  "Sources: official provider, MAS and SDIC pages checked 10 Dec 2026 (†HL Bank and GXS promo end/cap via secondary trackers checked 9 Dec 2026).";
 
 /**
- * Instagram carousel model: the same snapshot as six 4:5 portrait
+ * Instagram carousel model: the same snapshot as seven 4:5 portrait
  * slides (1080×1350 export). Slide content derives from
  * CASH_RATE_GROUPS so the in-article carousel, the exported PNGs
  * and the accessible table can never drift apart.
@@ -166,19 +193,23 @@ const GROUP_SLIDE_HEADINGS: Record<
   { eyebrow: string; headline: string }
 > = {
   "instant-access": {
-    eyebrow: "01 · Instant access",
-    headline: "Savings you can reach any day",
+    eyebrow: "01 · Big-bank savings",
+    headline: "Bonus rates, monthly homework",
+  },
+  "digital-banks": {
+    eyebrow: "02 · Digital banks",
+    headline: "GXS, MariBank & Trust",
   },
   "fixed-deposits": {
-    eyebrow: "02 · Fixed deposits",
+    eyebrow: "03 · Fixed deposits",
     headline: "Locked in, rate fixed",
   },
   government: {
-    eyebrow: "03 · Government",
+    eyebrow: "04 · Government",
     headline: "T-bills & Savings Bonds",
   },
   "cash-management": {
-    eyebrow: "04 · Cash management",
+    eyebrow: "05 · Cash management",
     headline: "Investments, not deposits",
   },
 };

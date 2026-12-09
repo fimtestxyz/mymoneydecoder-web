@@ -15,6 +15,7 @@ describe("cash rate comparison snapshot", () => {
     expect(CASH_RATES_CHECKED_LABEL).toContain("10 Dec 2026");
     expect(CASH_RATE_GROUPS.map((g) => g.id)).toEqual([
       "instant-access",
+      "digital-banks",
       "fixed-deposits",
       "government",
       "cash-management",
@@ -55,12 +56,13 @@ describe("cash rate comparison snapshot", () => {
 });
 
 describe("IG carousel slides", () => {
-  it("is six 4:5 slides: cover, four groups, takeaway", () => {
+  it("is seven 4:5 slides: cover, five groups, takeaway", () => {
     expect(IG_SLIDE_WIDTH).toBe(1080);
     expect(IG_SLIDE_HEIGHT).toBe(1350);
     expect(IG_SLIDE_WIDTH / IG_SLIDE_HEIGHT).toBeCloseTo(4 / 5);
     expect(CASH_RATE_SLIDES.map((s) => s.kind)).toEqual([
       "cover",
+      "group",
       "group",
       "group",
       "group",
@@ -74,8 +76,8 @@ describe("IG carousel slides", () => {
   });
 
   it("names exported slide files in order", () => {
-    expect(cashRateSlideFileName(0)).toContain("slide-1-of-6.png");
-    expect(cashRateSlideFileName(5)).toContain("slide-6-of-6.png");
+    expect(cashRateSlideFileName(0)).toContain("slide-1-of-7.png");
+    expect(cashRateSlideFileName(6)).toContain("slide-7-of-7.png");
   });
 });
 

@@ -16,7 +16,7 @@ import CashAllocationPlanner from "./CashAllocationPlanner";
 function savingsField(): HTMLInputElement {
   // Slider and number field share the aria-label; the number field
   // is the one with type=number.
-  const fields = screen.getAllByLabelText("Savings accounts percentage");
+  const fields = screen.getAllByLabelText("Instant-access savings (incl. digital banks) percentage");
   const number = fields.find(
     (f) => (f as HTMLInputElement).type === "number",
   ) as HTMLInputElement;
@@ -26,6 +26,12 @@ function savingsField(): HTMLInputElement {
 afterEach(() => cleanup());
 
 describe("CashAllocationPlanner percentage editing", () => {
+  it("shows default outcome", () => {
+    render(<CashAllocationPlanner />);
+    expect(screen.getByText(/S\$10,720/)).toBeTruthy();
+    expect(screen.getByText(/2.14% blended yield/)).toBeTruthy();
+    expect(screen.getByText(/Optimisation check/)).toBeTruthy();
+  });
   it("clearing a field does not zero the category mid-edit", () => {
     render(<CashAllocationPlanner />);
     const field = savingsField();

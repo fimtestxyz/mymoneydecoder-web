@@ -23,40 +23,57 @@ export interface CashAllocationCategory {
   label: string;
   /** Illustrative starting percentage; defaults sum to 100. */
   defaultPercentage: number;
-  /** Neutral description of what the category is for — not advice. */
   blurb: string;
+  defaultRate: number;
+  rateNote: string;
+  job: string;
 }
 
 export const CASH_ALLOCATION_CATEGORIES: CashAllocationCategory[] = [
   {
     id: "savings",
-    label: "Savings accounts",
+    label: "Instant-access savings (incl. digital banks)",
     defaultPercentage: 20,
-    blurb: "Money you can reach straight away, for emergencies and everyday spending.",
+    blurb: "Emergency and everyday money you can reach straight away.",
+    defaultRate: 1.48,
+    rateNote: "MariBank ongoing example; caps/conditions apply",
+    job: "Reachable now · SDIC to S$100k/bank",
   },
   {
     id: "fixed-deposits",
     label: "Fixed deposits",
     defaultPercentage: 30,
-    blurb: "Cash set aside for a fixed term, usually for a known future expense.",
+    blurb: "Known-date money locked until maturity.",
+    defaultRate: 2.3,
+    rateNote: "CIMB/RHB 12-month example",
+    job: "Locked/dated · SDIC to S$100k/bank",
   },
   {
     id: "tbills-ssbs",
     label: "T-bills / SSBs",
     defaultPercentage: 20,
-    blurb: "Short-term Singapore government securities, often used for cash needed within a year or two.",
+    blurb: "Government-backed dated money; SSB can redeem monthly.",
+    defaultRate: 2.09,
+    rateNote: "Latest 6-month T-bill cut-off example",
+    job: "Dated · government-backed",
   },
   {
     id: "cash-management",
     label: "Cash management funds",
     defaultPercentage: 20,
-    blurb: "Low-risk funds that hold cash-like instruments, for money between uses.",
+    blurb: "Near-access invested cash; yield projected, not guaranteed.",
+    defaultRate: 1.7,
+    rateNote: "StashAway Simple projected example",
+    job: "Near-access · not SDIC-covered",
   },
   {
     id: "long-term-investments",
     label: "Longer-term investments",
     defaultPercentage: 10,
-    blurb: "Cash you can afford to leave invested for years, for growth over time.",
+    blurb: "Money with no near-term job, invested for years; value can fall.",
+    defaultRate: 4,
+    rateNote: "Illustrative assumed return, not a cash rate",
+    job: "Invested · risk, not SDIC-covered",
   },
 ];
 

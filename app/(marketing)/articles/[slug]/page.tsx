@@ -29,7 +29,6 @@ import SalaryVsIncomeVisual from "@/components/SalaryVsIncomeVisual";
 import ShareButtons from "@/components/ShareButtons";
 import SixPillarsVisual from "@/components/SixPillarsVisual";
 import ArticleCard from "@/components/ArticleCard";
-import Newsletter from "@/components/Newsletter";
 import ReadingProgress from "@/components/ReadingProgress";
 import Reveal, { RevealGroup } from "@/components/Reveal";
 import SrsCalculator from "@/components/SrsCalculator";
@@ -433,12 +432,7 @@ export default async function ArticlePage({
         </section>
       )}
 
-      {/* Newsletter — compact article variant of the shared Newsletter
-          form (same form and behaviour as the footer, light styling,
-          distinct element ids). Last element on the page. */}
-      <section aria-labelledby="article-newsletter-heading" className="mt-14">
-        <Newsletter source="article" variant="article" />
-      </section>
+      {/* Newsletter lives once, in the footer (FooterNewsletter). */}
     </article>
       </div>
     </div>

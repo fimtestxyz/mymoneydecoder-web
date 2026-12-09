@@ -220,3 +220,48 @@ export function barSegmentWidth(
   if (percentageTotal <= 100) return percentage;
   return (percentage / percentageTotal) * 100;
 }
+
+export type RateMap = Partial<Record<CashCategoryId, number>>;
+export interface CashOutcome {
+  ok: boolean;
+  annualInterest: number;
+  monthlyInterest: number;
+  blendedYield: number;
+  baselineAnnualInterest: number;
+  upliftAnnual: number;
+  accessibleNow: number;
+  lockedOrDated: number;
+  invested: number;
+  bankDeposits: number;
+  perCategory: Record<CashCategoryId, number>;
+  largestDrag: { id: CashCategoryId; annualDrag: number; benchmarkRate: number } | null;
+}
+export const BOARD_BASELINE_RATE = 0.05;
+export function parseRateText(text: string): number | null {
+  const t=text.trim(); if(t===""||t==="-"||t===".") return null;
+  const n=Number(t); if(!Number.isFinite(n)) return null;
+  return Math.min(20, Math.max(0, Math.round(n*100)/100));
+}
+export function cashOutcome(result: AllocationResult, rates: RateMap): CashOutcome {
+  const zero={...ZERO_AMOUNTS};
+  if(!result.ok || result.totalAmount<=0) return {ok:false,annualInterest:0,monthlyInterest:0,blendedYield:0,baselineAnnualInterest:0,upliftAnnual:0,accessibleNow:0,lockedOrDated:0,invested:0,bankDeposits:0,perCategory:zero,largestDrag:null};
+  const perCategory={...ZERO_AMOUNTS}; let annual=0;
+  for(const c of CASH_ALLOCATION_CATEGORIES){
+    const raw=rates[c.id]; const rate=Number.isFinite(raw)?Math.min(20,Math.max(0,raw as number)):0;
+    perCategory[c.id]=Math.round(result.amounts[c.id]*rate/100); annual+=perCategory[c.id];
+  }
+  const baseline=Math.round(result.totalAmount*BOARD_BASELINE_RATE/100);
+  const cashIds:CashCategoryId[]=["savings","fixed-deposits","tbills-ssbs","cash-management"];
+  const benchmark=Math.max(...cashIds.map(id=>Number.isFinite(rates[id])?Math.min(20,Math.max(0,rates[id] as number)):0));
+  let largestDrag:CashOutcome["largestDrag"]=null;
+  for(const id of cashIds){
+    const rate=Number.isFinite(rates[id])?Math.min(20,Math.max(0,rates[id] as number)):0;
+    const drag=Math.round(result.amounts[id]*Math.max(0,benchmark-rate)/100);
+    if(drag>0 && (!largestDrag||drag>largestDrag.annualDrag)) largestDrag={id,annualDrag:drag,benchmarkRate:benchmark};
+  }
+  return {ok:true,annualInterest:annual,monthlyInterest:Math.round(annual/12),blendedYield:round2(annual/result.totalAmount*100),baselineAnnualInterest:baseline,upliftAnnual:annual-baseline,
+    accessibleNow:result.amounts.savings+result.amounts["cash-management"],
+    lockedOrDated:result.amounts["fixed-deposits"]+result.amounts["tbills-ssbs"],
+    invested:result.amounts["long-term-investments"],
+    bankDeposits:result.amounts.savings+result.amounts["fixed-deposits"],perCategory,largestDrag};
+}

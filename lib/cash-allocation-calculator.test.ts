@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   allocationDollars,
   barSegmentWidth,
+  cashOutcome,
+  parseRateText,
   overallocatedDollars,
   parsePercentageText,
   unallocatedDollars,
@@ -87,4 +89,21 @@ describe("barSegmentWidth", () => {
     );
     expect(total).toBe(100);
   });
+});
+
+describe("cashOutcome",()=>{
+ const rates={savings:1.48,"fixed-deposits":2.3,"tbills-ssbs":2.09,"cash-management":1.7,"long-term-investments":4};
+ it("default S$500k outcome, blended, monthly, baseline uplift and liquidity",()=>{
+  const o=cashOutcome(allocationDollars(500000,{...DEFAULTS}),rates);
+  expect(o.annualInterest).toBe(10720); expect(o.monthlyInterest).toBe(893);
+  expect(o.blendedYield).toBe(2.14); expect(o.baselineAnnualInterest).toBe(250); expect(o.upliftAnnual).toBe(10470);
+  expect(o.accessibleNow).toBe(200000); expect(o.lockedOrDated).toBe(250000); expect(o.invested).toBe(50000);
+  expect(o.bankDeposits).toBe(250000); expect(o.largestDrag).toEqual({id:"savings",annualDrag:820,benchmarkRate:2.3});
+ });
+ it("invalid/zero and over100 remain finite",()=>{
+  expect(cashOutcome(allocationDollars(0,{...DEFAULTS}),rates).ok).toBe(false);
+  const o=cashOutcome(allocationDollars(500000,{...DEFAULTS,savings:40}),rates);
+  expect(Number.isFinite(o.annualInterest)).toBe(true);
+ });
+ it("rate text clear does not commit zero",()=>{expect(parseRateText("")).toBeNull();expect(parseRateText("1.48")).toBe(1.48);});
 });

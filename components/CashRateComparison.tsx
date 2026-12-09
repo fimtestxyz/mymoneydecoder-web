@@ -18,14 +18,14 @@ import { chooseImageShareAction, copyTextToClipboard } from "@/lib/share";
 
 /**
  * CashRateComparison — the dated Singapore cash-rate snapshot as an
- * Instagram-native carousel: six 4:5 portrait slides (1080×1350
+ * Instagram-native carousel: seven 4:5 portrait slides (1080×1350
  * export), swipeable in the article, grouped like-for-like by
  * access and term, never ranked across groups.
  *
- * "Share IG carousel" redraws each slide as a 1080×1350 PNG in the
+ * "Share" redraws each slide as a 1080×1350 PNG in the
  * browser (Canvas 2D, no dependencies, nothing uploaded) and shares
- * all six files via the Web Share API where supported; otherwise
- * the six PNGs download individually. Download slides and Copy
+ * all seven files via the Web Share API where supported; otherwise
+ * the seven PNGs download individually. Download slides and Copy
  * link are the explicit fallbacks. A cancelled share sheet is not
  * an error and fires no analytics.
  *
@@ -154,7 +154,7 @@ function drawCoverSlide(ctx: CanvasRenderingContext2D) {
   y += 36;
   for (const line of wrapText(
     ctx,
-    "Savings, fixed deposits, T-bills, SSB and cash management — grouped by access, not ranked. Headline rates come with caps and conditions.",
+    "Big-bank and digital-bank savings, fixed deposits, T-bills, SSB and cash management — grouped by access, not ranked.",
     880,
   )) {
     ctx.fillText(line, margin, y);
@@ -190,7 +190,7 @@ function drawGroupSlide(
     y += 42;
   }
   const rows = slide.group.rows;
-  const dense = rows.length > 4;
+  const dense = rows.length >= 4;
   const top = y + 44;
   const bottom = IG_SLIDE_HEIGHT - 190;
   const rowHeight = (bottom - top) / rows.length;
@@ -360,9 +360,8 @@ function CoverSlide({ index }: { index: number }) {
         cash: where does it earn most?
       </p>
       <p className="mt-[5cqw] text-[3.9cqw] leading-relaxed text-ivory/85">
-        Savings, fixed deposits, T-bills, SSB and cash management —
-        grouped by access, not ranked. Headline rates come with caps
-        and conditions.
+        Big-bank and digital-bank savings, fixed deposits, T-bills,
+        SSB and cash management — grouped by access, not ranked.
       </p>
       <p className="mt-[5cqw] text-[3.7cqw] font-bold text-gold">
         {CASH_RATES_CHECKED_LABEL} · swipe →
@@ -379,7 +378,7 @@ function GroupSlide({
   slide: Extract<CashRateSlide, { kind: "group" }>;
   index: number;
 }) {
-  const dense = slide.group.rows.length > 4;
+  const dense = slide.group.rows.length >= 4;
   return (
     <div className="flex h-full flex-col bg-ivory p-[6cqw]">
       <p className="text-[3.3cqw] font-extrabold uppercase tracking-[0.18em] text-emerald">
@@ -553,14 +552,14 @@ export default function CashRateComparison({
         await downloadFiles(files);
         fireAnalytics("download_image");
         setStatus(
-          "Sharing isn't available here — the 6 slides were downloaded instead.",
+          `Sharing isn't available here — the ${SLIDE_COUNT} slides were downloaded instead.`,
         );
       }
     } else {
       await downloadFiles(files);
       fireAnalytics("download_image");
       setStatus(
-        "Sharing isn't available on this device — the 6 slides were downloaded instead.",
+        `Sharing isn't available on this device — the ${SLIDE_COUNT} slides were downloaded instead.`,
       );
     }
     setBusy(false);
@@ -576,7 +575,7 @@ export default function CashRateComparison({
     } else {
       await downloadFiles(files);
       fireAnalytics("download_image");
-      setStatus("6 slides downloaded (1080×1350 PNG each).");
+      setStatus(`${SLIDE_COUNT} slides downloaded (1080×1350 PNG each).`);
     }
     setBusy(false);
   }
@@ -601,7 +600,7 @@ export default function CashRateComparison({
           ref={trackRef}
           role="region"
           aria-roledescription="carousel"
-          aria-label="Singapore cash rates, six slides. Swipe or use the arrow keys."
+          aria-label={`Singapore cash rates, ${SLIDE_COUNT} slides. Swipe or use the arrow keys.`}
           tabIndex={0}
           onScroll={handleScroll}
           onKeyDown={(e) => {
@@ -679,7 +678,7 @@ export default function CashRateComparison({
             disabled={busy}
             className="inline-flex min-h-11 items-center rounded-full bg-emerald px-6 py-3 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 disabled:opacity-60"
           >
-            Share IG carousel
+            Share
           </button>
           <button
             type="button"

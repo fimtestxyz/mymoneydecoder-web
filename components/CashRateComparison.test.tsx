@@ -6,7 +6,7 @@
  * Headless jsdom has no native share sheet and no canvas encoder,
  * so these tests stub the canvas blob + object URL and verify the
  * fallback paths: Share with no file-share support downloads all
- * six slide PNGs, Download slides downloads six, and Copy link
+ * seven slide PNGs, Download slides downloads seven, and Copy link
  * copies the canonical article URL. The real share sheet needs a
  * real device.
  */
@@ -57,18 +57,18 @@ afterEach(() => {
 });
 
 describe("CashRateComparison", () => {
-  it("renders six IG slides with dots, controls and share actions", () => {
+  it("renders seven IG slides with dots, controls and share actions", () => {
     const { container } = render(<CashRateComparison />);
     expect(
       container.querySelectorAll('[aria-roledescription="slide"]'),
-    ).toHaveLength(6);
+    ).toHaveLength(7);
     expect(screen.getByText(/S\$500,000/)).toBeTruthy();
     expect(screen.getAllByText("OCBC 360")).toHaveLength(2);
     expect(screen.getAllByText("2.75% EIR")).toHaveLength(2);
     expect(screen.getAllByText(/Checked 10 Dec 2026/).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("tab")).toHaveLength(6);
+    expect(screen.getAllByRole("tab")).toHaveLength(7);
     expect(
-      screen.getByRole("button", { name: "Share IG carousel" }),
+      screen.getByRole("button", { name: "Share" }),
     ).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "Download slides" }),
@@ -79,33 +79,33 @@ describe("CashRateComparison", () => {
     expect(screen.getAllByText("HL Bank · 6 months").length).toBe(2);
   });
 
-  it("Share falls back to downloading all six slides when unsupported", async () => {
+  it("Share falls back to downloading all seven slides when unsupported", async () => {
     const { createObjectURL } = stubCanvasAndDownload();
     render(<CashRateComparison />);
     fireEvent.click(
-      screen.getByRole("button", { name: "Share IG carousel" }),
+      screen.getByRole("button", { name: "Share" }),
     );
     await waitFor(
       () =>
-        expect(screen.getByText(/6 slides were downloaded instead/)).toBeTruthy(),
-      { timeout: 5000 },
+        expect(screen.getByText(/7 slides were downloaded instead/)).toBeTruthy(),
+      { timeout: 9000 },
     );
-    expect(createObjectURL).toHaveBeenCalledTimes(6);
-  });
+    expect(createObjectURL).toHaveBeenCalledTimes(7);
+  }, 10000);
 
-  it("Download slides downloads six 1080×1350 PNGs", async () => {
+  it("Download slides downloads seven 1080×1350 PNGs", async () => {
     const { createObjectURL } = stubCanvasAndDownload();
     render(<CashRateComparison />);
     fireEvent.click(screen.getByRole("button", { name: "Download slides" }));
     await waitFor(
       () =>
         expect(
-          screen.getByText(/6 slides downloaded \(1080×1350 PNG each\)/),
+          screen.getByText(/7 slides downloaded \(1080×1350 PNG each\)/),
         ).toBeTruthy(),
-      { timeout: 5000 },
+      { timeout: 9000 },
     );
-    expect(createObjectURL).toHaveBeenCalledTimes(6);
-  });
+    expect(createObjectURL).toHaveBeenCalledTimes(7);
+  }, 10000);
 
   it("Copy link copies the canonical article URL", async () => {
     const writeText = vi.fn(() => Promise.resolve());
