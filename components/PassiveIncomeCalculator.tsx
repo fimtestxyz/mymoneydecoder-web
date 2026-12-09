@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import MoneyInput from "@/components/MoneyInput";
 import CalculatorField from "@/components/calculator/CalculatorField";
 import ResultsBar from "@/components/calculator/ResultsBar";
+import Disclosure from "@/components/calculator/Disclosure";
 import {
   FIELD_DEFINITIONS,
   PASSIVE_INCOME_DEFAULTS,
@@ -267,7 +268,7 @@ export default function PassiveIncomeCalculator() {
       </h2>
 
       {/* Inputs */}
-      <div className="space-y-8">
+      <div className="space-y-10">
         <CalculatorField
           id="investable-portfolio"
           label="Investable portfolio (S$)"
@@ -380,7 +381,7 @@ export default function PassiveIncomeCalculator() {
             />
           </div>
           {!needEntered && (
-            <p className="mt-2 rounded-lg border border-gold bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
+            <p className="mt-3 border-l-2 border-gold pl-3 text-sm leading-relaxed text-navy">
               Enter your monthly income need above to see how much of it
               your passive income covers.
             </p>
@@ -389,14 +390,14 @@ export default function PassiveIncomeCalculator() {
       </div>
 
       {/* Results */}
-      <div className="mt-10">
+      <div className="mt-14 border-t border-sage/80 pt-10">
         <h2
           id="results-heading"
           className="font-display text-2xl font-extrabold text-navy"
         >
           Your illustrative results
         </h2>
-        <div className="mt-4 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
+        <div className="mt-6 rounded-3xl bg-navy px-6 py-10 text-center text-ivory">
           <p className="text-xs font-bold uppercase tracking-[0.15em] text-ivory/70">
             Your total monthly passive income
           </p>
@@ -424,8 +425,8 @@ export default function PassiveIncomeCalculator() {
           )}
         </div>
 
-        <dl className="mt-4 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-sage bg-white px-5 py-4">
+        <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-3xl bg-white/70 p-5">
             <ResultsBar
               label="Coverage of your needs"
               ratio={coverage}
@@ -438,7 +439,7 @@ export default function PassiveIncomeCalculator() {
               }
             />
           </div>
-          <div className="rounded-xl border border-sage bg-white px-5 py-4">
+          <div className="rounded-3xl bg-white/70 p-5">
             <dt className="text-xs font-bold uppercase tracking-wide text-slate">
               Monthly {gapOrSurplus >= 0 ? "surplus" : "gap"}
             </dt>
@@ -455,7 +456,7 @@ export default function PassiveIncomeCalculator() {
                 : "Your total monthly passive income — enter a monthly need to see the gap or surplus."}
             </dd>
           </div>
-          <div className="rounded-xl border border-sage bg-white px-5 py-4">
+          <div className="rounded-3xl bg-white/70 p-5">
             <dt className="text-xs font-bold uppercase tracking-wide text-slate">
               Years your portfolio could cover your needs
             </dt>
@@ -476,44 +477,63 @@ export default function PassiveIncomeCalculator() {
           </div>
         </dl>
 
+        <p className="mt-5 text-center text-sm text-slate">
+          Educational estimate — not financial advice.
+        </p>
+
         {needEntered && !result.fullyCovered && (
-          <p className="mt-4 rounded-xl border border-sage bg-white px-5 py-4 text-sm leading-relaxed text-slate">
-            {result.portfolioNeededForFullCoverage !== null ? (
-              <>
-                At a {formatPct(annualYield)} annual yield, a portfolio of
-                about{" "}
-                <strong className="text-navy">
-                  {formatSGD(result.portfolioNeededForFullCoverage)}
-                </strong>{" "}
-                would cover your {formatSGD(monthlyIncomeNeed)} monthly need
-                from yield alone
-                {otherMonthlyPassiveIncome > 0
-                  ? " after your other passive income"
-                  : ""}
-                . This is arithmetic on your assumptions, not a target or a
-                recommendation.
-              </>
-            ) : (
-              <>
-                At a 0% yield no portfolio, however large, produces income —
-                change the yield above to see how the picture changes.
-              </>
-            )}
-          </p>
+          <Disclosure
+            title="What full coverage would take"
+            detail={
+              result.portfolioNeededForFullCoverage !== null
+                ? `About ${formatSGD(result.portfolioNeededForFullCoverage)} at a ${formatPct(annualYield)} yield`
+                : "At a 0% yield"
+            }
+            className="mt-8"
+          >
+            <p className="max-w-2xl text-sm leading-relaxed text-slate">
+              {result.portfolioNeededForFullCoverage !== null ? (
+                <>
+                  At a {formatPct(annualYield)} annual yield, a portfolio of
+                  about{" "}
+                  <strong className="text-navy">
+                    {formatSGD(result.portfolioNeededForFullCoverage)}
+                  </strong>{" "}
+                  would cover your {formatSGD(monthlyIncomeNeed)} monthly need
+                  from yield alone
+                  {otherMonthlyPassiveIncome > 0
+                    ? " after your other passive income"
+                    : ""}
+                  . This is arithmetic on your assumptions, not a target or a
+                  recommendation.
+                </>
+              ) : (
+                <>
+                  At a 0% yield no portfolio, however large, produces income —
+                  change the yield above to see how the picture changes.
+                </>
+              )}
+            </p>
+          </Disclosure>
         )}
 
-        <div className="mt-6 rounded-lg border border-sage border-l-4 border-l-gold bg-sage/50 px-5 py-4">
-          <p className="text-sm leading-relaxed text-slate">{DISCLAIMER}</p>
-          <p className="mt-2 text-sm leading-relaxed text-slate">
-            The yield is an assumption you supply, not a forecast: actual
-            returns vary, and your portfolio can fall as well as rise. Try a
-            lower yield — for example 2% — to see how much the answer
-            depends on it.
-          </p>
-        </div>
+        <Disclosure
+          title="Important information"
+          className={needEntered && !result.fullyCovered ? "" : "mt-8"}
+        >
+          <div>
+            <p className="text-sm leading-relaxed text-slate">{DISCLAIMER}</p>
+            <p className="mt-2 text-sm leading-relaxed text-slate">
+              The yield is an assumption you supply, not a forecast: actual
+              returns vary, and your portfolio can fall as well as rise. Try a
+              lower yield — for example 2% — to see how much the answer
+              depends on it.
+            </p>
+          </div>
+        </Disclosure>
 
         {/* Draft saving (opt-in) + reset */}
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-sage pt-5">
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-sage/80 pt-6">
           <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-navy">
             <input
               type="checkbox"

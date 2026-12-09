@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import MoneyInput from "@/components/MoneyInput";
+import Disclosure from "@/components/calculator/Disclosure";
 import {
   SRS_CALCULATOR_TYPE,
   SRS_CALCULATOR_VERSION,
@@ -40,19 +41,19 @@ const VERDICTS = {
   maximise: {
     emoji: "🟢",
     label: "Maximise",
-    card: "border-emerald bg-emerald/5",
+    card: "border-emerald",
     title: "text-emerald",
   },
   partial: {
     emoji: "🟡",
     label: "Consider a partial contribution",
-    card: "border-gold bg-gold/10",
+    card: "border-gold",
     title: "text-navy",
   },
   liquidity: {
     emoji: "🔵",
     label: "Prioritise liquidity",
-    card: "border-navy bg-navy/5",
+    card: "border-navy",
     title: "text-navy",
   },
 } as const;
@@ -197,23 +198,19 @@ export default function SrsCalculator() {
   return (
     <section
       aria-labelledby="srs-calculator-heading"
-      className="overflow-hidden rounded-2xl border border-sage bg-white shadow-sm"
+      className="my-10 border-y border-sage/80 py-8"
     >
-      <div className="bg-navy px-6 py-5 text-ivory sm:px-8">
-        <h3
-          id="srs-calculator-heading"
-          className="font-display text-2xl font-extrabold text-ivory"
-        >
-          Should I Max Out My SRS?
-        </h3>
-        <p className="mt-1 text-sm leading-relaxed text-ivory/80">
-          Your numbers, run through the YA 2027 resident tax rates — with
-          the S$80,000 relief cap and the lock-in to age 64 accounted for.
-          Illustrative, not a tax filing.
-        </p>
-      </div>
+      <h3
+        id="srs-calculator-heading"
+        className="font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl"
+      >
+        Should I Max Out My SRS?
+      </h3>
+      <p className="mt-2 text-sm text-slate">
+        Illustrative, not a tax filing — and not tax advice.
+      </p>
 
-      <div className="px-6 py-6 sm:px-8">
+      <div className="mt-8">
         <div className="grid gap-5 sm:grid-cols-2">
           <SliderField
             id="srs-age"
@@ -384,7 +381,13 @@ export default function SrsCalculator() {
               estimated tax saving
             </span>
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-slate">
+          <Disclosure title="More detail" detail="Rates, liquidity, value at 64 and FIRE impact" className="mt-6">
+          <p className="text-sm leading-relaxed text-slate">
+            Your numbers, run through the YA 2027 resident tax rates — with
+            the S$80,000 relief cap and the lock-in to age 64 accounted for.
+            Illustrative, not a tax filing.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-slate">
             On a {fmtSgd(result.contributedAmount)} contribution,{" "}
             {fmtSgd(result.effectiveContribution)} earns relief —{" "}
             {fmtSgd(result.capRoom)} of room left under the S$80,000 cap.
@@ -394,8 +397,8 @@ export default function SrsCalculator() {
             contributions.
           </p>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-sage bg-ivory px-4 py-4">
+          <div className="mt-6 divide-y divide-sage/70">
+            <div className="py-4 first:pt-0 last:pb-0">
               <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate">
                 Liquidity impact
               </p>
@@ -409,7 +412,7 @@ export default function SrsCalculator() {
                 invested and accessible.
               </p>
             </div>
-            <div className="rounded-xl border border-sage bg-ivory px-4 py-4">
+            <div className="py-4 first:pt-0 last:pb-0">
               <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate">
                 Potential value at 64
               </p>
@@ -422,7 +425,7 @@ export default function SrsCalculator() {
                 forecast.
               </p>
             </div>
-            <div className="rounded-xl border border-sage bg-ivory px-4 py-4">
+            <div className="py-4 first:pt-0 last:pb-0">
               <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate">
                 FIRE impact
               </p>
@@ -436,8 +439,9 @@ export default function SrsCalculator() {
               </p>
             </div>
           </div>
+          </Disclosure>
 
-          <div className={`mt-6 rounded-xl border px-5 py-5 ${verdict.card}`}>
+          <div className={`mt-8 border-l-4 pl-5 ${verdict.card}`}>
             <p className={`font-display text-xl font-extrabold ${verdict.title}`}>
               {verdict.emoji} {verdict.label}
               {result.verdict === "partial" &&
@@ -452,7 +456,8 @@ export default function SrsCalculator() {
             </ul>
           </div>
 
-          <p className="mt-5 text-xs leading-relaxed text-slate/80">
+          <Disclosure title="Important information" className="mt-8">
+          <p className="text-xs leading-relaxed text-slate/80">
             Illustrative only, based on the YA 2027 resident tax rates, no
             rebate assumed, and a prescribed retirement age of 64 for a new
             SRS joiner. Your actual tax outcome depends on your full
@@ -460,6 +465,7 @@ export default function SrsCalculator() {
             current IRAS rules. This is not financial, tax or investment
             advice.
           </p>
+          </Disclosure>
         </div>
       </div>
     </section>

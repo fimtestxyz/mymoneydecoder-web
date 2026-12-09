@@ -1,5 +1,6 @@
 import PassiveIncomeCalculator from "@/components/PassiveIncomeCalculator";
 import Disclaimer from "@/components/Disclaimer";
+import Disclosure from "@/components/calculator/Disclosure";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
 import NextSteps from "@/components/calculator/NextSteps";
 import PrivacyControls from "@/components/calculator/PrivacyControls";
@@ -14,30 +15,52 @@ export const metadata = pageMetadata({
   path: "/tools/passive-income",
 });
 
+const OUTPUTS = [
+  { value: "S$ / month", label: "Total passive income" },
+  { value: "%", label: "Coverage of your needs" },
+  { value: "Years", label: "Portfolio could cover needs" },
+] as const;
+
 export default function PassiveIncomeCalculatorPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
-        Tools · Passive Income
-      </p>
-      <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
-        Can your investments cover your income needs?
-      </h1>
-      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate">
-        Work out how much monthly income your portfolio could produce at a
-        yield you choose, add any other recurring income, and see how much
-        of your monthly needs that covers.
-      </p>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate">
-        These are illustrative estimates for education, not a plan and not
-        advice. The yield is an assumption you supply — not a forecast, and
-        no yield is guaranteed. Change any figure and the results change
-        with it.
-      </p>
-      <div className="mt-10">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
+      <header className="mx-auto max-w-3xl text-center">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
+          Tools · Passive Income
+        </p>
+        <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-6xl">
+          Can your investments cover your income needs?
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-slate">
+          See how much monthly income your portfolio could produce — and how
+          much of your needs it covers.
+        </p>
+        <div
+          aria-label="What you will get"
+          className="mx-auto mt-8 grid max-w-2xl grid-cols-3 divide-x divide-sage/80"
+        >
+          {OUTPUTS.map((output) => (
+            <div key={output.label} className="px-2 sm:px-6">
+              <p className="font-display text-xl font-extrabold leading-tight text-navy sm:text-3xl">
+                {output.value}
+              </p>
+              <p className="mt-1 text-xs font-bold leading-snug text-slate sm:text-sm">
+                {output.label}
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 text-sm text-slate">
+          Private · Educational, not advice
+        </p>
+      </header>
+
+      <div className="mx-auto mt-10 max-w-3xl sm:mt-14">
         <PassiveIncomeCalculator />
       </div>
+
       <NextSteps
+        plain
         location="calculator-next-steps"
         links={[
           {
@@ -54,26 +77,60 @@ export default function PassiveIncomeCalculatorPage() {
           },
         ]}
       />
-      <MethodologyBox
-        title="How your passive income is worked out"
-        method={[
-          "Monthly income from your portfolio is portfolio × annual yield ÷ 12.",
-          "Total monthly passive income is that figure plus your other monthly passive income.",
-          "Coverage is total monthly passive income ÷ your monthly income need.",
-          "Years covered is how long the portfolio would last if you drew your monthly need from it at the stated yield. If the yield alone covers your need, it lasts indefinitely.",
-        ]}
-        limits={[
-          "The yield is an assumption you supply, not a forecast: actual returns vary, and your portfolio can fall as well as rise.",
-          "It is general education, not financial advice, and not a recommendation to buy or sell any product. Figures are estimates based on the assumptions you enter.",
-        ]}
-        methodologyHref={null}
-      />
-      <RelatedReading pillar="wealth-optimisation" />
-      <PrivacyControls
-        blueprintCarryforward={false}
-        draftKeys={[PASSIVE_INCOME_DRAFT_KEY]}
-      />
-      <Disclaimer />
+
+      <Disclosure
+        title="More information"
+        detail="About, method, reading, privacy and disclaimer"
+        className="mt-16"
+      >
+        <Disclosure title="About this calculator" className="border-t-0">
+          <p className="max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
+            Work out how much monthly income your portfolio could produce at a
+            yield you choose, add any other recurring income, and see how much
+            of your monthly needs that covers.
+          </p>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
+            These are illustrative estimates for education, not a plan and not
+            advice. The yield is an assumption you supply — not a forecast, and
+            no yield is guaranteed. Change any figure and the results change
+            with it.
+          </p>
+        </Disclosure>
+
+        <Disclosure title="How this is calculated">
+          <MethodologyBox
+            plain
+            title="How your passive income is worked out"
+            method={[
+              "Monthly income from your portfolio is portfolio × annual yield ÷ 12.",
+              "Total monthly passive income is that figure plus your other monthly passive income.",
+              "Coverage is total monthly passive income ÷ your monthly income need.",
+              "Years covered is how long the portfolio would last if you drew your monthly need from it at the stated yield. If the yield alone covers your need, it lasts indefinitely.",
+            ]}
+            limits={[
+              "The yield is an assumption you supply, not a forecast: actual returns vary, and your portfolio can fall as well as rise.",
+              "It is general education, not financial advice, and not a recommendation to buy or sell any product. Figures are estimates based on the assumptions you enter.",
+            ]}
+            methodologyHref={null}
+          />
+        </Disclosure>
+
+        <Disclosure title="Related reading">
+          <RelatedReading pillar="wealth-optimisation" plain />
+        </Disclosure>
+
+        <Disclosure title="Privacy">
+          <PrivacyControls
+            blueprintCarryforward={false}
+            draftKeys={[PASSIVE_INCOME_DRAFT_KEY]}
+            plain
+          />
+        </Disclosure>
+
+        <Disclosure title="Disclaimer">
+          <Disclaimer plain />
+        </Disclosure>
+      </Disclosure>
     </div>
   );
 }

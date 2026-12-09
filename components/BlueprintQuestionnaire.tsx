@@ -67,6 +67,7 @@ import Wizard from "@/components/Wizard";
 import BlueprintMoneyField from "@/components/BlueprintMoneyField";
 import BlueprintReportOutline from "@/components/BlueprintReportOutline";
 import Reveal from "@/components/Reveal";
+import Disclosure from "@/components/calculator/Disclosure";
 
 export const STEP_LABELS = [
   "Profile",
@@ -551,13 +552,14 @@ export default function BlueprintQuestionnaire() {
   return (
     <div>
       {carried.size > 0 && (
-        <div className="rounded-2xl border border-gold/60 bg-gold/10 px-5 py-4">
+        <div className="border-l-2 border-gold pl-4">
           <p className="text-sm font-bold text-navy">
             {draft.carrySource === "basic-freedom-check"
               ? "Carried forward from your Basic Freedom Score"
               : "Carried forward from your Freedom Score"}
           </p>
-          <p className="mt-1 text-sm leading-relaxed text-slate">
+          <Disclosure title="What was carried forward" className="mt-2 border-t-0">
+          <p className="text-sm leading-relaxed text-slate">
             {draft.carrySource === "basic-freedom-check" ? (
               <>
                 Your age, investable assets and assumptions from the
@@ -576,6 +578,7 @@ export default function BlueprintQuestionnaire() {
               </>
             )}
           </p>
+          </Disclosure>
           <button
             type="button"
             onClick={startFresh}
@@ -644,7 +647,7 @@ export default function BlueprintQuestionnaire() {
                     onClick={() =>
                       updateDraft((prev) => ({ ...prev, mode: "individual" }), "mode")
                     }
-                    className={`flex-1 rounded-2xl border px-5 py-4 text-left font-display text-base font-bold pressable ${
+                    className={`flex-1 rounded-xl border px-5 py-4 text-left font-display text-base font-bold pressable ${
                       draft.mode === "individual"
                         ? "border-emerald bg-emerald/10 text-navy"
                         : "border-sage bg-white text-navy hover:border-navy"
@@ -661,7 +664,7 @@ export default function BlueprintQuestionnaire() {
                     onClick={() =>
                       updateDraft((prev) => ({ ...prev, mode: "household" }), "mode")
                     }
-                    className={`flex-1 rounded-2xl border px-5 py-4 text-left font-display text-base font-bold pressable ${
+                    className={`flex-1 rounded-xl border px-5 py-4 text-left font-display text-base font-bold pressable ${
                       draft.mode === "household"
                         ? "border-emerald bg-emerald/10 text-navy"
                         : "border-sage bg-white text-navy hover:border-navy"
@@ -677,7 +680,7 @@ export default function BlueprintQuestionnaire() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-sage bg-white px-5 py-4">
+              <div className="border-t border-sage/80 pt-6">
                 <label className="flex items-start gap-3">
                   <input
                     type="checkbox"
@@ -869,7 +872,7 @@ export default function BlueprintQuestionnaire() {
               intro="What the household owns today. Enter 0 where an item does not apply — an empty field means “not entered yet”, not zero."
             >
               {draft.carriedCpfLump !== null && (
-                <div className="rounded-2xl border border-gold/60 bg-gold/10 px-5 py-4">
+                <div className="border-l-2 border-gold pl-4">
                   <p className="text-sm font-bold text-navy">
                     Your Freedom Score recorded {formatSGD(draft.carriedCpfLump)} total CPF
                   </p>
@@ -883,7 +886,7 @@ export default function BlueprintQuestionnaire() {
               )}
               {Array.from({ length: personCount }, (_, i) => i as 0 | 1).map(
                 (i) => (
-                  <div key={i} className="rounded-2xl border border-sage bg-white px-5 py-5">
+                  <div key={i} className="border-t border-sage/80 pt-6">
                     <h3 className="font-display text-lg font-extrabold text-navy">
                       {i === 0 ? "Your CPF" : "Your partner's CPF"}
                     </h3>
@@ -1004,7 +1007,7 @@ export default function BlueprintQuestionnaire() {
               {draft.liabilities.map((row) => (
                 <div
                   key={row.kind}
-                  className="rounded-2xl border border-sage bg-white px-5 py-5"
+                  className="border-t border-sage/80 pt-6"
                 >
                   <BlueprintMoneyField
                     id={`liability-${row.kind}`}
@@ -1121,7 +1124,7 @@ export default function BlueprintQuestionnaire() {
             >
               {Array.from({ length: personCount }, (_, i) => i as 0 | 1).map(
                 (i) => (
-                  <div key={i} className="rounded-2xl border border-sage bg-white px-5 py-5">
+                  <div key={i} className="border-t border-sage/80 pt-6">
                     <h3 className="font-display text-lg font-extrabold text-navy">
                       {i === 0 ? "Your working income" : "Your partner's working income"}
                     </h3>
@@ -1276,7 +1279,7 @@ export default function BlueprintQuestionnaire() {
               intro="Monthly spending in today's dollars, by category. For each category, enter the essential figure and the desired (total) figure — desired includes essential, so desired must cover essential. A category with a desired figure but no essential figure counts fully as essential."
             >
               {draft.carriedExpenseTotals && (
-                <div className="rounded-2xl border border-gold/60 bg-gold/10 px-5 py-4">
+                <div className="border-l-2 border-gold pl-4">
                   <p className="text-sm leading-relaxed text-slate">
                     Your Freedom Score totals were essential{" "}
                     <strong className="text-navy">
@@ -1306,7 +1309,7 @@ export default function BlueprintQuestionnaire() {
                 return (
                   <div
                     key={row.id}
-                    className="rounded-2xl border border-sage bg-white px-5 py-5"
+                    className="border-t border-sage/80 pt-6"
                   >
                     <h3 className="font-display text-lg font-extrabold text-navy">
                       {category?.label ?? row.id}
@@ -1346,8 +1349,8 @@ export default function BlueprintQuestionnaire() {
                   </div>
                 );
               })}
-              <div className="rounded-2xl bg-navy px-5 py-4 text-ivory">
-                <p className="text-sm">
+              <div className="border-y border-sage/80 py-4">
+                <p className="text-base text-navy">
                   Totals: essential{" "}
                   <strong>{formatSGD(expenseTotals.essential)}</strong> a
                   month · desired{" "}
@@ -1403,7 +1406,7 @@ export default function BlueprintQuestionnaire() {
                   {draft.lumpSums.map((lump) => (
                     <div
                       key={lump.id}
-                      className="grid gap-4 rounded-2xl border border-sage bg-white px-5 py-4 sm:grid-cols-[1fr_140px_auto] sm:items-end"
+                      className="grid gap-4 border-t border-sage/80 pt-6 sm:grid-cols-[1fr_140px_auto] sm:items-end"
                     >
                       <BlueprintMoneyField
                         id={`lump-amount-${lump.id}`}
@@ -1482,7 +1485,7 @@ export default function BlueprintQuestionnaire() {
                   {draft.futureIncomeChanges.map((line) => (
                     <div
                       key={line.id}
-                      className="grid gap-4 rounded-2xl border border-sage bg-white px-5 py-4 sm:grid-cols-2"
+                      className="grid gap-4 border-t border-sage/80 pt-6 sm:grid-cols-2"
                     >
                       <SelectField
                         id={`future-kind-${line.id}`}
@@ -1612,7 +1615,7 @@ export default function BlueprintQuestionnaire() {
                 </button>
               </div>
 
-              <div className="rounded-2xl border border-sage bg-white px-5 py-5">
+              <div className="border-t border-sage/80 pt-6">
                 <h3 className="font-display text-lg font-extrabold text-navy">
                   Optional future asset proceeds
                 </h3>
@@ -1677,7 +1680,7 @@ export default function BlueprintQuestionnaire() {
             >
               {Array.from({ length: personCount }, (_, i) => i as 0 | 1).map(
                 (i) => (
-                  <div key={i} className="rounded-2xl border border-sage bg-white px-5 py-5">
+                  <div key={i} className="border-t border-sage/80 pt-6">
                     <h3 className="font-display text-lg font-extrabold text-navy">
                       {i === 0 ? "Your retirement" : "Your partner's retirement"}
                     </h3>
@@ -1965,11 +1968,11 @@ export default function BlueprintQuestionnaire() {
               ) : (
                 <>
                   <Reveal>
-                    <div className="rounded-2xl bg-navy px-6 py-6 text-ivory">
-                      <h3 className="font-display text-xl font-extrabold">
+                    <div>
+                      <h3 className="font-display text-2xl font-extrabold text-navy">
                         Your plan at a glance
                       </h3>
-                      <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                      <dl className="mt-4 grid gap-x-10 sm:grid-cols-2">
                         <ReviewRow label="Net worth" value={formatSGD(review.result.netWorth)} />
                         <ReviewRow label="Total assets" value={formatSGD(review.result.totalAssets)} />
                         <ReviewRow label="Total liabilities" value={formatSGD(review.result.totalLiabilities)} />
@@ -1995,7 +1998,7 @@ export default function BlueprintQuestionnaire() {
                         />
                         <ReviewRow label="Freedom Date" value={review.result.freedomDateLabel} />
                       </dl>
-                      <p className="mt-4 text-sm leading-relaxed text-ivory/80">
+                      <p className="mt-4 text-sm leading-relaxed text-slate">
                         {review.result.decumulation.survivesToLongevity
                           ? "On these assumptions, the plan lasts to the plan-until age."
                           : "On these assumptions, the plan does not last to the plan-until age — see the Freedom Date above."}{" "}
@@ -2004,11 +2007,10 @@ export default function BlueprintQuestionnaire() {
                     </div>
                   </Reveal>
 
-                  <Reveal>
-                    <div className="rounded-2xl border border-sage bg-white px-6 py-6">
-                      <h3 className="font-display text-xl font-extrabold text-navy">
-                        Freedom Score — {review.result.score.total} / 100
-                      </h3>
+                  <Disclosure
+                    title={`Freedom Score — ${review.result.score.total} / 100`}
+                    detail={`Lowest-scoring area: ${review.result.score.weakest.label}`}
+                  >
                       <p className="mt-1 text-sm leading-relaxed text-slate">
                         {BLUEPRINT_SCORE_LABEL}
                       </p>
@@ -2033,18 +2035,16 @@ export default function BlueprintQuestionnaire() {
                       <p className="mt-3 text-sm text-slate">
                         Lowest-scoring area: {review.result.score.weakest.label}.
                       </p>
-                    </div>
-                  </Reveal>
+                  </Disclosure>
 
-                  <ReviewInputs draft={draft} goToStep={goToStep} />
+                  <Disclosure title="Your answers" detail="Check or edit each section">
+                    <ReviewInputs draft={draft} goToStep={goToStep} />
+                  </Disclosure>
 
-                  <div className="rounded-2xl border border-sage bg-white px-6 py-6">
-                    <h3 className="font-display text-lg font-extrabold text-navy">
-                      Assumptions — edit here
-                    </h3>
-                    <p className="mt-1 text-sm text-slate">
-                      Change any assumption and the figures above update.
-                    </p>
+                  <Disclosure
+                    title="Assumptions — edit here"
+                    detail="Change any assumption and the figures above update."
+                  >
                     <div className="mt-4 grid gap-6 sm:grid-cols-2">
                       <BlueprintMoneyField
                         id="review-inflation"
@@ -2143,12 +2143,9 @@ export default function BlueprintQuestionnaire() {
                         ),
                       )}
                     </div>
-                  </div>
+                  </Disclosure>
 
-                  <div className="rounded-2xl border border-gold/60 bg-gold/10 px-6 py-6">
-                    <h3 className="font-display text-lg font-extrabold text-navy">
-                      Your Blueprint is free
-                    </h3>
+                  <Disclosure title="Your Blueprint is free" detail="What's free today — and what's coming later">
                     <p className="mt-2 text-sm leading-relaxed text-slate">
                       There is nothing to pay and no checkout. Your answers
                       are saved on this device, so you can come back and
@@ -2160,9 +2157,10 @@ export default function BlueprintQuestionnaire() {
                       educational information, not personalised advice, and
                       not a recommendation to buy, sell, or hold any product.
                     </p>
-                  </div>
-
-                  <BlueprintReportOutline />
+                    <div className="mt-8">
+                      <BlueprintReportOutline />
+                    </div>
+                  </Disclosure>
                 </>
               )}
             </Section>
@@ -2188,9 +2186,9 @@ export default function BlueprintQuestionnaire() {
 
 function ReviewRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-4">
-      <dt className="text-sm text-ivory/80">{label}</dt>
-      <dd className="text-right font-display text-base font-bold">{value}</dd>
+    <div className="flex items-baseline justify-between gap-4 border-b border-sage/60 py-2.5">
+      <dt className="text-sm text-slate">{label}</dt>
+      <dd className="text-right font-display text-base font-bold text-navy">{value}</dd>
     </div>
   );
 }
@@ -2342,12 +2340,9 @@ function ReviewInputs({
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="divide-y divide-sage/70">
       {sections.map((section) => (
-        <div
-          key={section.step}
-          className="rounded-2xl border border-sage bg-white px-6 py-5"
-        >
+        <div key={section.step} className="py-5 first:pt-0 last:pb-0">
           <div className="flex items-center justify-between gap-4">
             <h3 className="font-display text-lg font-extrabold text-navy">
               {section.title}

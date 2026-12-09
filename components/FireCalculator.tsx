@@ -34,6 +34,7 @@ import FireChart from "@/components/FireChart";
 import MoneyInput from "@/components/MoneyInput";
 import ResultsBar from "@/components/calculator/ResultsBar";
 import Tooltip from "@/components/calculator/Tooltip";
+import Disclosure from "@/components/calculator/Disclosure";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -359,7 +360,7 @@ export default function FireCalculator() {
       {/* Stepper */}
       <ol
         aria-label="Calculator steps"
-        className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate"
+        className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold uppercase tracking-wide text-slate"
       >
         {([1, 2, 3, 4] as const).map((n) => (
           <li key={n} className="flex items-center gap-2">
@@ -393,7 +394,7 @@ export default function FireCalculator() {
 
       {/* Step 1 — ages */}
       {step === 1 && (
-        <section aria-labelledby="step-1-heading" className="mt-8">
+        <section aria-labelledby="step-1-heading" className="mt-12">
           <h2 id="step-1-heading" className="font-display text-2xl font-extrabold text-navy">
             How old are you, and when would you like to reach financial
             independence?
@@ -442,7 +443,7 @@ export default function FireCalculator() {
 
       {/* Step 2 — assets */}
       {step === 2 && (
-        <section aria-labelledby="step-2-heading" className="mt-8">
+        <section aria-labelledby="step-2-heading" className="mt-12">
           <h2 id="step-2-heading" className="font-display text-2xl font-extrabold text-navy">
             What do you have invested today?
           </h2>
@@ -482,7 +483,7 @@ export default function FireCalculator() {
 
       {/* Step 3 — lifestyle */}
       {step === 3 && (
-        <section aria-labelledby="step-3-heading" className="mt-8">
+        <section aria-labelledby="step-3-heading" className="mt-12">
           <h2 id="step-3-heading" className="font-display text-2xl font-extrabold text-navy">
             What kind of retirement lifestyle are you planning for?
           </h2>
@@ -497,10 +498,10 @@ export default function FireCalculator() {
                 type="button"
                 onClick={() => setLifestyleId(l.id)}
                 aria-pressed={lifestyleId === l.id}
-                className={`rounded-xl border-2 px-5 py-4 text-left transition-colors ${
+                className={`rounded-3xl border px-5 py-5 text-left transition-colors ${
                   lifestyleId === l.id
                     ? "border-emerald bg-emerald/5"
-                    : "border-sage bg-white hover:border-emerald/60"
+                    : "border-sage/80 bg-white/70 hover:border-emerald/60"
                 }`}
               >
                 <span className="block font-display text-lg font-bold text-navy">
@@ -536,7 +537,7 @@ export default function FireCalculator() {
 
       {/* Step 4 — assumptions */}
       {step === 4 && (
-        <section aria-labelledby="step-4-heading" className="mt-8">
+        <section aria-labelledby="step-4-heading" className="mt-12">
           <h2 id="step-4-heading" className="font-display text-2xl font-extrabold text-navy">
             What are you assuming?
           </h2>
@@ -585,7 +586,7 @@ export default function FireCalculator() {
                     className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
                       !customReturn && expectedReturn === r
                         ? "border-emerald bg-emerald text-ivory"
-                        : "border-sage bg-white text-navy hover:border-emerald/60"
+                        : "border-sage/80 bg-white/70 text-navy hover:border-emerald/60"
                     }`}
                   >
                     {formatPct(r)}
@@ -598,7 +599,7 @@ export default function FireCalculator() {
                   className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
                     customReturn
                       ? "border-emerald bg-emerald text-ivory"
-                      : "border-sage bg-white text-navy hover:border-emerald/60"
+                      : "border-sage/80 bg-white/70 text-navy hover:border-emerald/60"
                   }`}
                 >
                   Custom
@@ -671,7 +672,7 @@ export default function FireCalculator() {
                     className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
                       !customWithdrawal && withdrawalRate === w
                         ? "border-emerald bg-emerald text-ivory"
-                        : "border-sage bg-white text-navy hover:border-emerald/60"
+                        : "border-sage/80 bg-white/70 text-navy hover:border-emerald/60"
                     }`}
                   >
                     {formatPct(w)}
@@ -684,7 +685,7 @@ export default function FireCalculator() {
                   className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
                     customWithdrawal
                       ? "border-emerald bg-emerald text-ivory"
-                      : "border-sage bg-white text-navy hover:border-emerald/60"
+                      : "border-sage/80 bg-white/70 text-navy hover:border-emerald/60"
                   }`}
                 >
                   Custom
@@ -715,7 +716,7 @@ export default function FireCalculator() {
       {step === "results" && (
         <section
           aria-labelledby="results-heading"
-          className="relative mt-8 overflow-hidden"
+          className="relative mt-12 overflow-hidden"
         >
           {!resultsShimmerDone && (
             <div aria-hidden="true" className="results-shimmer" />
@@ -724,26 +725,9 @@ export default function FireCalculator() {
             Your illustrative results
           </h2>
 
-          {/* Disclaimer — inside the results area, as required. */}
-          <aside
-            aria-label="Calculator disclaimer"
-            className="mt-4 rounded-lg border border-sage border-l-4 border-l-gold bg-sage/50 px-5 py-4"
-          >
-            <p className="text-sm leading-relaxed text-slate">{DISCLAIMER}</p>
-            <p className="mt-2 text-sm leading-relaxed text-slate">
-              Read our{" "}
-              <Link
-                href="/legal/disclaimer"
-                className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
-              >
-                Financial Disclaimer
-              </Link>
-              .
-            </p>
-          </aside>
 
           {/* Freedom Number */}
-          <div className="mt-6 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
+          <div className="mt-6 rounded-3xl bg-navy px-6 py-10 text-center text-ivory">
             <p className="text-xs font-bold uppercase tracking-[0.15em] text-ivory/70">
               Your Freedom Number
             </p>
@@ -765,8 +749,8 @@ export default function FireCalculator() {
           </div>
 
           {/* Key figures */}
-          <dl className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-sage bg-white px-5 py-4">
+          <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-3xl bg-white/70 p-5">
               <dt className="text-xs font-bold uppercase tracking-wide text-slate">
                 Projected FIRE age
               </dt>
@@ -793,7 +777,7 @@ export default function FireCalculator() {
                   : "Under your current assumptions, the number is not reached by age 100."}
               </dd>
             </div>
-            <div className="rounded-xl border border-sage bg-white px-5 py-4">
+            <div className="rounded-3xl bg-white/70 p-5">
               <dt className="text-xs font-bold uppercase tracking-wide text-slate">
                 Freedom Gap at age {targetFireAge}
               </dt>
@@ -820,7 +804,7 @@ export default function FireCalculator() {
                   : `Your projected portfolio at age ${targetFireAge} is ${formatSGD(portfolioAtTarget)} — ${formatSGD(-results.gap)} above the number.`}
               </dd>
             </div>
-            <div className="rounded-xl border border-sage bg-white px-5 py-4">
+            <div className="rounded-3xl bg-white/70 p-5">
               <ResultsBar
                 label="Funded so far"
                 ratio={results.funded / 100}
@@ -829,11 +813,35 @@ export default function FireCalculator() {
             </div>
           </dl>
 
+          <p className="mt-5 text-center text-sm text-slate">
+            Educational estimate — not financial advice.
+          </p>
+
+          {/* Disclaimer — inside the results area, as required. */}
+          <Disclosure title="Important information" className="mt-8">
+            <aside
+              aria-label="Calculator disclaimer"
+            >
+              <p className="text-sm leading-relaxed text-slate">{DISCLAIMER}</p>
+              <p className="mt-2 text-sm leading-relaxed text-slate">
+                Read our{" "}
+                <Link
+                  href="/legal/disclaimer"
+                  className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                >
+                  Financial Disclaimer
+                </Link>
+                .
+              </p>
+            </aside>
+          </Disclosure>
+
           {/* Chart */}
-          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
-            <h3 className="font-display text-lg font-bold text-navy">
-              Portfolio by age
-            </h3>
+          <Disclosure
+            title="Portfolio by age"
+            detail="Projected in today's dollars"
+          >
+            <h3 className="sr-only">Portfolio by age</h3>
             <p className="mt-1 text-sm text-slate">
               Projected in today&apos;s dollars, at your assumed return and
               inflation.
@@ -845,11 +853,14 @@ export default function FireCalculator() {
               targetFireAge={targetFireAge}
               fireAge={results.fireAge}
             />
-          </div>
+          </Disclosure>
 
           {/* Scenario comparison */}
-          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
-            <h3 className="font-display text-lg font-bold text-navy">
+          <Disclosure
+            title="How the number changes with lifestyle"
+            detail="Same assumptions, different spending"
+          >
+            <h3 className="sr-only">
               How the number changes with lifestyle
             </h3>
             <p className="mt-1 text-sm text-slate">
@@ -892,13 +903,14 @@ export default function FireCalculator() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </Disclosure>
 
           {/* What-ifs */}
-          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
-            <h3 className="font-display text-lg font-bold text-navy">
-              What if you change one thing?
-            </h3>
+          <Disclosure
+            title="What if you change one thing?"
+            detail="Extra investing, lower spending or retiring later"
+          >
+            <h3 className="sr-only">What if you change one thing?</h3>
             <p className="mt-1 text-sm text-slate">
               Move a slider — the effect on your projected FIRE age updates
               right away.
@@ -976,13 +988,14 @@ export default function FireCalculator() {
                 </p>
               </div>
             </div>
-          </div>
+          </Disclosure>
 
           {/* Assumptions */}
-          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
-            <h3 className="font-display text-lg font-bold text-navy">
-              What these figures assume
-            </h3>
+          <Disclosure
+            title="What these figures assume"
+            detail={`${formatPct(expectedReturn)} return · ${formatPct(inflation)} inflation · ${formatPct(withdrawalRate)} withdrawal`}
+          >
+            <h3 className="sr-only">What these figures assume</h3>
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate">
               <li>
                 Expected return {formatPct(expectedReturn)} a year before
@@ -1025,19 +1038,25 @@ export default function FireCalculator() {
               </Link>
               .
             </p>
-          </div>
+          </Disclosure>
 
           {/* Take your plan with you — export card, before the page Disclaimer */}
-          <ExportCard
-            buildExport={buildFireExport}
-            onClearAll={resetAll}
-            calculatorType="comprehensive"
-          />
+          <Disclosure
+            title="Save or share your results"
+            detail="Download, copy or clear your figures"
+          >
+            <ExportCard
+              plain
+              buildExport={buildFireExport}
+              onClearAll={resetAll}
+              calculatorType="comprehensive"
+            />
+          </Disclosure>
         </section>
       )}
 
       {/* Navigation */}
-      <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+      <div className="mt-12 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
         {step !== 1 && (
           <button
             type="button"

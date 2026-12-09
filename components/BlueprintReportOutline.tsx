@@ -42,7 +42,7 @@ const REPORT_CONTENTS = [
 
 export default function BlueprintReportOutline() {
   return (
-    <div className="rounded-2xl border border-gold/60 bg-gold/10 px-6 py-6">
+    <div>
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
         Coming later
       </p>

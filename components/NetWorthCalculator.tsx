@@ -19,6 +19,7 @@ import {
 } from "@/lib/analytics";
 import MoneyInput from "@/components/MoneyInput";
 import CalculatorField from "@/components/calculator/CalculatorField";
+import Disclosure from "@/components/calculator/Disclosure";
 
 const DISCLAIMER =
   "This calculator provides illustrative estimates for educational purposes only, based on the figures and assumptions you entered. It does not constitute financial, investment, tax or legal advice.";
@@ -27,7 +28,7 @@ function formatSGD(value: number): string {
   return `S$${Math.round(value).toLocaleString("en-SG")}`;
 }
 
-const sectionClass = "mt-6 space-y-8";
+const sectionClass = "mt-8";
 
 function MoneyField({
   id,
@@ -294,7 +295,7 @@ export default function NetWorthCalculator() {
   return (
     <div>
       {/* Assets */}
-      <section aria-labelledby="assets-heading" className="mt-8">
+      <section aria-labelledby="assets-heading">
         <h2
           id="assets-heading"
           className="font-display text-2xl font-extrabold text-navy"
@@ -357,7 +358,7 @@ export default function NetWorthCalculator() {
       </section>
 
       {/* Liabilities */}
-      <section aria-labelledby="liabilities-heading" className="mt-10">
+      <section aria-labelledby="liabilities-heading" className="mt-14 border-t border-sage/80 pt-10">
         <h2
           id="liabilities-heading"
           className="font-display text-2xl font-extrabold text-navy"
@@ -401,7 +402,7 @@ export default function NetWorthCalculator() {
       </section>
 
       {/* Running totals */}
-      <dl className="mt-8 grid gap-3 rounded-xl border border-sage bg-white px-5 py-4 sm:grid-cols-2">
+      <dl className="mt-10 grid gap-6 border-y border-sage/80 py-6 sm:grid-cols-2">
         <div>
           <dt className="text-xs font-bold uppercase tracking-wide text-slate">
             Total assets
@@ -434,7 +435,7 @@ export default function NetWorthCalculator() {
         <button
           type="button"
           onClick={clearAll}
-          className="rounded-full border border-sage bg-white px-5 py-2.5 font-display text-base font-bold text-navy hover:border-emerald/60"
+          className="rounded-full border border-sage px-5 py-2.5 font-display text-base font-bold text-navy hover:border-emerald/60"
         >
           Clear all
         </button>
@@ -442,21 +443,27 @@ export default function NetWorthCalculator() {
           <button
             type="button"
             onClick={deleteSavedEntries}
-            className="rounded-full border border-sage bg-white px-5 py-2.5 font-display text-base font-bold text-navy hover:border-emerald/60"
+            className="rounded-full border border-sage px-5 py-2.5 font-display text-base font-bold text-navy hover:border-emerald/60"
           >
             Delete saved entries
           </button>
         )}
       </div>
-      <p className="mt-2 text-sm leading-relaxed text-slate">
-        What you enter stays in your browser — the calculation happens
-        here, and your figures are never sent to us. Saving is optional:
-        tick the box to keep your entries on this device, and delete them
-        at any time with the button above.
-      </p>
+      <Disclosure
+        title="Your privacy"
+        detail="Private by default — saving is optional"
+        className="mt-6"
+      >
+        <p className="max-w-2xl text-sm leading-relaxed text-slate">
+          What you enter stays in your browser — the calculation happens
+          here, and your figures are never sent to us. Saving is optional:
+          tick the box to keep your entries on this device, and delete them
+          at any time with the button above.
+        </p>
+      </Disclosure>
 
       {/* See results */}
-      <div className="mt-8">
+      <div className="mt-10">
         <button
           type="button"
           onClick={seeResults}
@@ -475,7 +482,7 @@ export default function NetWorthCalculator() {
       {showResults && !results.isEmpty && (
         <section
           aria-labelledby="results-heading"
-          className="mt-10"
+          className="mt-14 border-t border-sage/80 pt-10"
         >
           <h2
             id="results-heading"
@@ -484,28 +491,8 @@ export default function NetWorthCalculator() {
             Your illustrative results
           </h2>
 
-          <aside
-            aria-label="Calculator disclaimer"
-            className="mt-4 rounded-lg border border-sage border-l-4 border-l-gold bg-sage/50 px-5 py-4"
-          >
-            <p className="text-sm leading-relaxed text-slate">
-              {DISCLAIMER}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-slate">
-              Based on the figures you entered, your illustrative net
-              worth is {formatSGD(results.netWorth)}. Read our{" "}
-              <Link
-                href="/legal/disclaimer"
-                className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
-              >
-                Financial Disclaimer
-              </Link>
-              .
-            </p>
-          </aside>
-
           {/* Net worth hero */}
-          <div className="mt-6 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
+          <div className="mt-6 rounded-3xl bg-navy px-6 py-10 text-center text-ivory">
             <p className="text-xs font-bold uppercase tracking-[0.15em] text-ivory/70">
               Your net worth
             </p>
@@ -525,36 +512,79 @@ export default function NetWorthCalculator() {
           </div>
 
           {/* Investable + liquid wealth */}
-          <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-sage bg-white px-5 py-4">
+          <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-3xl bg-white/70 p-5">
               <dt className="text-xs font-bold uppercase tracking-wide text-slate">
                 Investable wealth
               </dt>
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
                 {formatSGD(results.investableWealth)}
               </dd>
-              <dd className="mt-1 text-sm text-slate">
-                {NET_WORTH_DEFINITIONS.investableWealth}
-              </dd>
             </div>
-            <div className="rounded-xl border border-sage bg-white px-5 py-4">
+            <div className="rounded-3xl bg-white/70 p-5">
               <dt className="text-xs font-bold uppercase tracking-wide text-slate">
                 Liquid wealth
               </dt>
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
                 {formatSGD(results.liquidWealth)}
               </dd>
-              <dd className="mt-1 text-sm text-slate">
-                {NET_WORTH_DEFINITIONS.liquidWealth}
-              </dd>
             </div>
           </dl>
 
+          <p className="mt-5 text-center text-sm text-slate">
+            Educational estimate — not financial advice.
+          </p>
+
+          <Disclosure
+            title="What these figures mean"
+            detail="Investable and liquid wealth, explained"
+            className="mt-8"
+          >
+            <dl className="max-w-2xl space-y-5">
+              <div>
+                <dt className="font-display text-base font-bold text-navy">
+                  Investable wealth
+                </dt>
+                <dd className="mt-1 text-sm leading-relaxed text-slate">
+                  {NET_WORTH_DEFINITIONS.investableWealth}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-display text-base font-bold text-navy">
+                  Liquid wealth
+                </dt>
+                <dd className="mt-1 text-sm leading-relaxed text-slate">
+                  {NET_WORTH_DEFINITIONS.liquidWealth}
+                </dd>
+              </div>
+            </dl>
+          </Disclosure>
+
+          <Disclosure title="Important information">
+            <aside aria-label="Calculator disclaimer">
+              <p className="text-sm leading-relaxed text-slate">
+                {DISCLAIMER}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-slate">
+                Based on the figures you entered, your illustrative net
+                worth is {formatSGD(results.netWorth)}. Read our{" "}
+                <Link
+                  href="/legal/disclaimer"
+                  className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                >
+                  Financial Disclaimer
+                </Link>
+                .
+              </p>
+            </aside>
+          </Disclosure>
+
           {/* Asset breakdown */}
-          <div className="mt-4 rounded-xl border border-sage bg-white px-5 py-4">
-            <h3 className="font-display text-base font-bold text-navy">
-              Where your assets sit
-            </h3>
+          <Disclosure
+            title="Where your assets sit"
+            detail={`${formatSGD(results.totalAssets)} in total assets`}
+          >
+            <h3 className="sr-only">Where your assets sit</h3>
             {results.totalAssets > 0 ? (
               <ul className="mt-3 space-y-3">
                 {assetRows.map((row) => {
@@ -596,7 +626,7 @@ export default function NetWorthCalculator() {
                 : `${(results.debtRatio * 100).toFixed(1)}%`}{" "}
               of total assets of {formatSGD(results.totalAssets)}.
             </p>
-          </div>
+          </Disclosure>
         </section>
       )}
     </div>

@@ -28,14 +28,21 @@ export type NextStepLink = {
 export default function NextSteps({
   links,
   location,
+  plain = false,
 }: {
   links: NextStepLink[];
   location?: string;
+  /** Render without card styling, as a quiet section below a calculator. */
+  plain?: boolean;
 }) {
   return (
     <section
       aria-labelledby="next-steps-heading"
-      className="mt-10 rounded-2xl border border-sage bg-white p-6 shadow-sm sm:p-8"
+      className={
+        plain
+          ? "mt-16 border-t border-sage/80 pt-10"
+          : "mt-10 rounded-2xl border border-sage bg-white p-6 shadow-sm sm:p-8"
+      }
     >
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
         Next steps
@@ -46,7 +53,7 @@ export default function NextSteps({
       >
         Where to go next
       </h2>
-      <ul className="mt-4 space-y-4">
+      <ul className={plain ? "mt-6 grid gap-8 sm:grid-cols-2" : "mt-4 space-y-4"}>
         {links.map((link) =>
           link.href === "/tools/freedom-calculator" ? (
             <li key={link.href}>

@@ -22,6 +22,7 @@ import {
   trackCashAllocationStarted,
 } from "@/lib/analytics";
 import MoneyInput from "@/components/MoneyInput";
+import Disclosure from "@/components/calculator/Disclosure";
 import { ResetIcon } from "@/components/icons";
 
 const DISCLAIMER =
@@ -181,15 +182,14 @@ export default function CashAllocationPlanner({
   return (
     <section
       aria-label="Cash Allocation Planner"
-      className="my-8 rounded-xl border border-sage bg-white p-4 sm:p-6"
+      className="my-10 border-y border-sage/80 py-8"
     >
-      <h3 className="font-display text-lg font-bold text-navy">
+      <h3 className="font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
         Cash Allocation Planner
       </h3>
-      <p className="mt-2 text-sm leading-relaxed text-slate">
-        Try your own split of a cash sum across five places it can sit.
-        Move the sliders or type a percentage — the dollar amounts
-        update as you go.
+      <p className="mt-2 text-sm text-slate">
+        Try your own split across five places cash can sit. Educational
+        only, not personalised advice.
       </p>
 
       <div className="mt-5">
@@ -228,9 +228,6 @@ export default function CashAllocationPlanner({
                 {fmtSGD(result.amounts[category.id])}
               </span>
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-slate">
-              {category.blurb}
-            </p>
             <div className="mt-2 flex items-center gap-3">
               <input
                 id={`cash-pct-slider-${category.id}`}
@@ -269,6 +266,24 @@ export default function CashAllocationPlanner({
         ))}
       </div>
 
+      <Disclosure title="What each category means" className="mt-6">
+        <dl className="space-y-4">
+          {CASH_ALLOCATION_CATEGORIES.map((category) => (
+            <div key={category.id}>
+              <dt className="text-sm font-bold text-navy">{category.label}</dt>
+              <dd className="mt-1 text-xs leading-relaxed text-slate">
+                {category.blurb}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-sm leading-relaxed text-slate">
+          Try your own split of a cash sum across five places it can sit.
+          Move the sliders or type a percentage — the dollar amounts
+          update as you go.
+        </p>
+      </Disclosure>
+
       <div
         role="img"
         aria-label={`Allocation: ${CASH_ALLOCATION_CATEGORIES.map((c) => `${c.label} ${percentages[c.id]}%`).join(", ")}`}
@@ -302,16 +317,16 @@ export default function CashAllocationPlanner({
         <button
           type="button"
           onClick={resetAll}
-          className="inline-flex items-center gap-2 rounded-lg border border-sage bg-white px-4 py-2.5 text-sm font-bold text-navy hover:border-emerald hover:text-emerald focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2.5 text-sm font-bold text-navy hover:border-emerald hover:text-emerald focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
         >
           <ResetIcon />
           Reset to defaults
         </button>
       </div>
 
-      <p className="mt-5 border-t border-sage pt-4 text-xs leading-relaxed text-slate">
-        {DISCLAIMER}
-      </p>
+      <Disclosure title="Important information" className="mt-6">
+        <p className="text-xs leading-relaxed text-slate">{DISCLAIMER}</p>
+      </Disclosure>
     </section>
   );
 }

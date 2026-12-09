@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Disclosure from "@/components/calculator/Disclosure";
 import { formatSgd, formatWithdrawalRate } from "@/lib/freedom-number";
 import {
   BASIC_FREEDOM_CHECK_RETIREMENT_AGE,
@@ -299,11 +300,12 @@ export default function BasicFreedomCheckShare({
   }
 
   return (
-    <div className="mt-10 rounded-2xl border border-sage bg-white p-6 sm:p-8">
-      <h3 className="font-display text-2xl font-extrabold text-navy">
-        Share your results
-      </h3>
-      <p className="mt-3 leading-relaxed text-slate">
+    <Disclosure
+      title="Share or save"
+      detail="Save your Freedom Number as a photo"
+    >
+      <h3 className="sr-only">Share your results</h3>
+      <p className="leading-relaxed text-slate">
         Save your Freedom Number as a photo to keep or share. The image
         is made on this device — your figures are never sent anywhere.
       </p>
@@ -330,6 +332,6 @@ export default function BasicFreedomCheckShare({
           {status}
         </p>
       )}
-    </div>
+    </Disclosure>
   );
 }

@@ -1,5 +1,6 @@
 import NetWorthCalculator from "@/components/NetWorthCalculator";
 import Disclaimer from "@/components/Disclaimer";
+import Disclosure from "@/components/calculator/Disclosure";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
 import NextSteps from "@/components/calculator/NextSteps";
 import PrivacyControls from "@/components/calculator/PrivacyControls";
@@ -14,28 +15,51 @@ export const metadata = pageMetadata({
   path: "/tools/net-worth",
 });
 
+const OUTPUTS = [
+  { value: "S$ amount", label: "Total net worth" },
+  { value: "S$ amount", label: "Investable wealth" },
+  { value: "S$ amount", label: "Liquid wealth" },
+] as const;
+
 export default function NetWorthPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
-        Tools · Net Worth
-      </p>
-      <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
-        How financially healthy are you?
-      </h1>
-      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate">
-        Add up what you own, subtract what you owe, and see where you
-        stand today — your total net worth, your investable wealth and
-        your liquid wealth, in one place.
-      </p>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate">
-        These are illustrative estimates for education, not a plan and not
-        advice. Change any figure and the results change with it.
-      </p>
-      <div className="mt-10">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
+      <header className="mx-auto max-w-3xl text-center">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
+          Tools · Net Worth
+        </p>
+        <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-6xl">
+          How financially healthy are you?
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-slate">
+          See what you own, what you owe, and where you stand today.
+        </p>
+        <div
+          aria-label="What you will get"
+          className="mx-auto mt-8 grid max-w-2xl grid-cols-3 divide-x divide-sage/80"
+        >
+          {OUTPUTS.map((output) => (
+            <div key={output.label} className="px-2 sm:px-6">
+              <p className="font-display text-xl font-extrabold leading-tight text-navy sm:text-3xl">
+                {output.value}
+              </p>
+              <p className="mt-1 text-xs font-bold leading-snug text-slate sm:text-sm">
+                {output.label}
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 text-sm text-slate">
+          Private · Educational, not advice
+        </p>
+      </header>
+
+      <div className="mx-auto mt-10 max-w-3xl sm:mt-14">
         <NetWorthCalculator />
       </div>
+
       <NextSteps
+        plain
         location="calculator-next-steps"
         links={[
           {
@@ -52,26 +76,58 @@ export default function NetWorthPage() {
           },
         ]}
       />
-      <MethodologyBox
-        title="How your net worth is worked out"
-        method={[
-          "Total net worth is all of your assets minus all of your liabilities.",
-          "Investable wealth is cash & savings + investments + other assets. Property and CPF are excluded: you cannot spend your home, and CPF is set aside for retirement and cannot be freely used.",
-          "Liquid wealth is cash & savings + other assets. This treats your other assets as reachable within days — if some of them would take longer to sell, the liquid figure here is an upper estimate.",
-          "The debt ratio is total liabilities divided by total assets.",
-        ]}
-        limits={[
-          "Property is valued at your estimate and CPF at your latest statement balance. Figures are a snapshot, not a valuation.",
-          "It is general education, not financial advice, and not a recommendation to buy or sell any product. Figures are estimates based on the figures you enter.",
-        ]}
-        methodologyHref={null}
-      />
-      <RelatedReading pillar="wealth-foundations" />
-      <PrivacyControls
-        blueprintCarryforward={false}
-        draftKeys={[NET_WORTH_DRAFT_KEY]}
-      />
-      <Disclaimer />
+
+      <Disclosure
+        title="More information"
+        detail="About, method, reading, privacy and disclaimer"
+        className="mt-16"
+      >
+        <Disclosure title="About this calculator" className="border-t-0">
+          <p className="max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
+            Add up what you own, subtract what you owe, and see where you
+            stand today — your total net worth, your investable wealth and
+            your liquid wealth, in one place.
+          </p>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
+            These are illustrative estimates for education, not a plan and not
+            advice. Change any figure and the results change with it.
+          </p>
+        </Disclosure>
+
+        <Disclosure title="How this is calculated">
+          <MethodologyBox
+            plain
+            title="How your net worth is worked out"
+            method={[
+              "Total net worth is all of your assets minus all of your liabilities.",
+              "Investable wealth is cash & savings + investments + other assets. Property and CPF are excluded: you cannot spend your home, and CPF is set aside for retirement and cannot be freely used.",
+              "Liquid wealth is cash & savings + other assets. This treats your other assets as reachable within days — if some of them would take longer to sell, the liquid figure here is an upper estimate.",
+              "The debt ratio is total liabilities divided by total assets.",
+            ]}
+            limits={[
+              "Property is valued at your estimate and CPF at your latest statement balance. Figures are a snapshot, not a valuation.",
+              "It is general education, not financial advice, and not a recommendation to buy or sell any product. Figures are estimates based on the figures you enter.",
+            ]}
+            methodologyHref={null}
+          />
+        </Disclosure>
+
+        <Disclosure title="Related reading">
+          <RelatedReading pillar="wealth-foundations" plain />
+        </Disclosure>
+
+        <Disclosure title="Privacy">
+          <PrivacyControls
+            blueprintCarryforward={false}
+            draftKeys={[NET_WORTH_DRAFT_KEY]}
+            plain
+          />
+        </Disclosure>
+
+        <Disclosure title="Disclaimer">
+          <Disclaimer plain />
+        </Disclosure>
+      </Disclosure>
     </div>
   );
 }

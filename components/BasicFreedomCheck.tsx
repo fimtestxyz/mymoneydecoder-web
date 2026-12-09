@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import MoneyInput from "@/components/MoneyInput";
 import BasicFreedomCheckShare from "@/components/BasicFreedomCheckShare";
 import CalculatorField from "@/components/calculator/CalculatorField";
-import CalculatorSection from "@/components/calculator/CalculatorSection";
+import Disclosure from "@/components/calculator/Disclosure";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
 import ResultsBar from "@/components/calculator/ResultsBar";
 import { formatSgd, formatWithdrawalRate } from "@/lib/freedom-number";
@@ -170,22 +170,15 @@ function MoneyField({
   // MoneyField): the input itself gets the description id directly,
   // because CalculatorField's cloneElement only reaches the wrapper
   // div for a component child.
-  // The text-center wrapper centres this field's label (Basic
-  // Freedom Score redesign Phase 1: centre-aligned input labels).
-  // It is BFC-scoped — the shared CalculatorField is untouched, so
-  // every other calculator keeps its left-aligned labels. The input
-  // row itself is flex and full-width, so only the label (and any
-  // error line) is centred, not the entered value.
   return (
-    <div className="text-center">
-      <CalculatorField
-        id={id}
-        label={label}
-        description={description}
-        tooltipTerm={tooltipTerm}
-        tooltip={tooltip}
-        error={error}
-      >
+    <CalculatorField
+      id={id}
+      label={label}
+      description={description}
+      tooltipTerm={tooltipTerm}
+      tooltip={tooltip}
+      error={error}
+    >
         <div className="flex min-w-0 items-center gap-2">
           <span
             aria-hidden="true"
@@ -207,8 +200,7 @@ function MoneyField({
             ariaInvalid={error !== undefined}
           />
         </div>
-      </CalculatorField>
-    </div>
+    </CalculatorField>
   );
 }
 
@@ -841,52 +833,41 @@ export default function BasicFreedomCheck() {
       aria-labelledby="basic-freedom-check-heading"
       className="scroll-mt-24 bg-ivory"
     >
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
-        {/* Two-layer calculator container (Free Basic Freedom Score
-            redesign Phase 1): a sage outer container around a white
-            inner card, so the check reads as a standalone product
-            rather than a plain form. Token sage (#DCE9E1) approximates
-            the spec's #EEF3EF; token classes only, no new colours.
-            The extra nesting level is deliberate — the content below
-            keeps its existing indentation to keep this diff small. */}
-        <div className="mx-auto max-w-3xl rounded-[20px] bg-sage px-3 py-3 sm:px-4 sm:py-4">
-          <div className="rounded-[18px] bg-white px-5 py-8 shadow-sm sm:px-8 sm:py-10">
+      <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
+        {/* One quiet card, generous whitespace (Apple-like
+            simplification, as in the Freedom Calculator): the
+            nested sage layer is gone and secondary explanation
+            sits in collapsed disclosures below. The content keeps
+            its existing indentation to keep this diff small. */}
+        <div className="rounded-[28px] bg-white px-5 py-10 shadow-sm sm:px-10 sm:py-14">
           <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
-            Free Basic Tool
+            Free · 4 figures · About 30 seconds
           </p>
           <h2
             id="basic-freedom-check-heading"
-            className="mt-3 font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
+            className="mt-4 font-display text-4xl font-extrabold leading-tight tracking-tight text-navy sm:text-5xl"
           >
             Discover Your Freedom Score
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-slate">
+          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate">
             Start with four simple inputs to estimate your financial freedom
             number and understand where you stand today.
           </p>
-          <p className="mt-3 text-sm font-semibold text-slate">
-            4 figures · About 30 seconds
-          </p>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate">
-            This is a simplified first look — your Basic Freedom Score. It
-            estimates one indicative number from four inputs and three
-            assumptions; the full Freedom Score assesses your position
-            across five dimensions.
+          <p className="mt-4 text-sm text-slate">
+            A simplified first look — educational only, not financial
+            advice.
           </p>
           </div>
 
           <form onSubmit={handleSubmit} noValidate>
-            {/* Centred section heading (redesign Phase 1, spec Part 3:
-                "Your starting point"). The wrapper only centres the
-                eyebrow, heading and description text — the grid below
-                is block-level and unaffected. */}
-            <div className="text-center">
-            <CalculatorSection
-              eyebrow="Your inputs"
-              title="Your starting point"
-              description="All four are required. Your figures are saved only on this device while this tab is open, so they are still here if you go back a page — they are never sent anywhere or used for analytics."
-            >
+            <div className="mt-12">
+              <h3 className="font-display text-xl font-extrabold text-navy">
+                Your starting point
+              </h3>
+              <p className="mt-1 text-sm text-slate">
+                All four are required.
+              </p>
               {/* Single column on phones, 2×2 from sm up. The 2×2-on-mobile
                   layout (PR #20) left a 7-digit value invisible on
                   iPhone: in a ~131px column the S$ prefix, the gap and
@@ -896,11 +877,7 @@ export default function BasicFreedomCheck() {
                   spare. Desktop/tablet 2×2 unchanged. No description
                   lines under the labels — each field's tooltip already
                   explains it. */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
-                {/* Centre-aligned label (redesign Phase 1): the
-                    wrapper centres this field's label only — same
-                    BFC-scoped idiom as MoneyField below. */}
-                <div className="text-center">
+              <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
                 <CalculatorField
                   id="bfc-age"
                   label="Current age"
@@ -933,7 +910,6 @@ export default function BasicFreedomCheck() {
                     className={INPUT_CLASS}
                   />
                 </CalculatorField>
-                </div>
                 <MoneyField
                   id="bfc-assets"
                   label="Investable assets"
@@ -974,7 +950,6 @@ export default function BasicFreedomCheck() {
                   error={errors.monthlyRetirementExpenses}
                 />
               </div>
-            </CalculatorSection>
             </div>
 
             {/* Advanced assumptions, collapsed by default (Free Basic
@@ -987,7 +962,7 @@ export default function BasicFreedomCheck() {
                 bordered box, no eyebrow, smaller heading. Defaults,
                 editability, tooltips and the float-display behaviour
                 are unchanged; collapsing only hides the fields. */}
-            <div className="mt-10 rounded-xl border border-sage bg-ivory/70">
+            <div className="mt-10 border-t border-sage/80">
               <button
                 type="button"
                 aria-expanded={assumptionsOpen}
@@ -1006,32 +981,43 @@ export default function BasicFreedomCheck() {
                   }
                   setAssumptionsOpen((open) => !open);
                 }}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                className="flex min-h-14 w-full items-center justify-between gap-4 rounded-lg py-3 text-left outline-none focus-visible:ring-4 focus-visible:ring-gold/40"
               >
-                <span className="font-display text-lg font-bold text-navy">
-                  Advanced assumptions{" "}
-                  <span className="font-normal text-slate">(optional)</span>
+                <span className="min-w-0">
+                  <span className="block font-display text-lg font-extrabold leading-snug text-navy">
+                    Advanced assumptions{" "}
+                    <span className="font-normal text-slate">(optional)</span>
+                  </span>
+                  <span className="mt-0.5 block text-sm leading-snug text-slate">
+                    {formatWithdrawalRate(withdrawalRate)} withdrawal ·{" "}
+                    {formatWithdrawalRate(annualReturn)} return ·{" "}
+                    {formatWithdrawalRate(inflation)} inflation
+                  </span>
                 </span>
-                <svg
+                <span
                   aria-hidden="true"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  className={`shrink-0 transition-transform ${assumptionsOpen ? "rotate-180" : ""}`}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage/50 text-navy transition-transform duration-200 ${assumptionsOpen ? "rotate-180" : ""}`}
                 >
-                  <path
-                    d="M5 7.5 10 12.5 15 7.5"
-                    stroke="#334155"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    className="h-5 w-5"
+                  >
+                    <path
+                      d="M5 7.5 10 12.5 15 7.5"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
               </button>
               {assumptionsOpen && (
-                <div id="bfc-assumptions-panel" className="px-5 pb-5">
-                  <p className="leading-relaxed text-slate">
+                <div id="bfc-assumptions-panel" className="pb-7 pt-1">
+                  <p className="text-sm leading-relaxed text-slate">
                     These are illustrative assumptions, not guaranteed
                     returns. Change any of them and the results change
                     with it.
@@ -1110,7 +1096,7 @@ export default function BasicFreedomCheck() {
                 type="submit"
                 disabled={calculating}
                 aria-busy={calculating}
-                className="flex w-full items-center justify-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 disabled:cursor-not-allowed disabled:opacity-70"
+                className="flex w-full items-center justify-center rounded-full bg-emerald px-7 py-4 font-display text-lg font-bold text-ivory transition-colors hover:bg-emerald/85 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {calculating
                   ? "Calculating…"
@@ -1122,31 +1108,61 @@ export default function BasicFreedomCheck() {
                 Free · No registration required
               </p>
               <p className="mt-1 text-center text-sm leading-relaxed text-slate">
-                Your figures are saved only on this device while this tab
-                is open — never sent anywhere or used for analytics.
+                Saved only on this device — never sent anywhere.
               </p>
               {stale && result !== null && (
-                <p className="mt-3 text-sm font-medium text-navy" role="status">
+                <p className="mt-3 text-center text-sm font-medium text-navy" role="status">
                   Your inputs have changed — recalculate to update your
                   results.
                 </p>
               )}
             </div>
+
+            <Disclosure
+              title="About this check"
+              detail="Educational only — not financial advice"
+              className="mt-8"
+            >
+              <div className="space-y-4 text-sm leading-relaxed text-slate">
+                <p>
+                  This is a simplified first look — your Basic Freedom
+                  Score. It estimates one indicative number from four
+                  inputs and three assumptions; the full Freedom Score
+                  assesses your position across five dimensions.
+                </p>
+                <p>
+                  All four are required. Your figures are saved only on
+                  this device while this tab is open, so they are still
+                  here if you go back a page — they are never sent
+                  anywhere or used for analytics.
+                </p>
+                <p>
+                  Your figures are saved only on this device while this
+                  tab is open — never sent anywhere or used for
+                  analytics.
+                </p>
+              </div>
+            </Disclosure>
           </form>
 
           {result !== null && snapshot !== null && (
-            <div aria-live="polite">
-              <CalculatorSection
-                eyebrow="Your results"
-                title="Your indicative Freedom Number"
-                description="An estimate from the figures and assumptions above — for education, not a plan and not advice. Change any input or assumption and recalculate."
-              >
+            <div aria-live="polite" className="mt-14 border-t border-sage/80 pt-12">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+                Your results
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-navy">
+                Your indicative Freedom Number
+              </h2>
+              <p className="mt-2 text-sm text-slate">
+                An estimate for education — not a plan and not advice.
+              </p>
+              <div className="mt-10">
                 {result.freedomNumber === null ? (
-                  <div className="rounded-xl border border-sage bg-ivory p-6">
+                  <div>
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
                       Your freedom status
                     </p>
-                    <p className="mt-1 font-display text-2xl font-extrabold text-navy">
+                    <p className="mt-1 font-display text-3xl font-extrabold text-navy">
                       Insufficient Information
                     </p>
                     <p
@@ -1171,8 +1187,8 @@ export default function BasicFreedomCheck() {
                         metric cards are unchanged — the numbers are
                         the same. */}
                     {result.fiProgressRatio !== null && (
-                      <div className="mb-8">
-                      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                      <div className="mb-12">
+                      <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
                         <svg
                           width="120"
                           height="120"
@@ -1240,7 +1256,7 @@ export default function BasicFreedomCheck() {
                           <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
                             Your freedom status
                           </p>
-                          <p className="mt-1 font-display text-2xl font-extrabold text-navy">
+                          <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy">
                             {freedomStatusLabel}
                           </p>
                           {fiStatus !== null && (
@@ -1250,17 +1266,17 @@ export default function BasicFreedomCheck() {
                           )}
                         </div>
                       </div>
-                      <p className="mt-5 text-base leading-relaxed text-slate">
+                      <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate">
                         {keyInsightFor(result, snapshot)}
                       </p>
                       </div>
                     )}
-                    <dl className="space-y-8">
-                    <div>
+                    <dl className="grid gap-10 sm:grid-cols-2 sm:gap-x-8">
+                    <div className="sm:col-span-2">
                       <dt className="font-display text-base font-bold text-navy">
                         Your estimated Freedom Number
                       </dt>
-                      <dd className="mt-1 font-display text-4xl font-extrabold text-navy">
+                      <dd className="mt-1 font-display text-[2.5rem] font-extrabold leading-none tracking-tight text-navy sm:text-6xl">
                         {formatSgd(result.freedomNumber)}
                       </dd>
                       <dd className="mt-2 text-sm leading-relaxed text-slate">
@@ -1270,19 +1286,19 @@ export default function BasicFreedomCheck() {
                         withdrawal rate.
                       </dd>
                     </div>
-                    <div>
+                    <div className="border-t border-sage/80 pt-6">
                       <dt className="font-display text-base font-bold text-navy">
                         Your current investable assets
                       </dt>
-                      <dd className="mt-1 font-display text-4xl font-extrabold text-navy">
+                      <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy">
                         {formatSgd(snapshot.investableAssets)}
                       </dd>
                     </div>
-                    <div>
+                    <div className="border-t border-sage/80 pt-6">
                       <dt className="font-display text-base font-bold text-navy">
                         Your estimated wealth gap
                       </dt>
-                      <dd className="mt-1 font-display text-4xl font-extrabold text-navy">
+                      <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy">
                         {result.wealthGap === 0
                           ? "S$0"
                           : formatSgd(result.wealthGap ?? 0)}
@@ -1293,31 +1309,43 @@ export default function BasicFreedomCheck() {
                           : "The additional wealth the check estimates you would need, at today's figures, to reach your Freedom Number — before any future growth."}
                       </dd>
                     </div>
-                    {result.fiProgressRatio !== null && (
-                      <div>
-                        <ResultsBar
-                          label="Your current FI progress"
-                          ratio={Math.min(1, result.fiProgressRatio)}
-                          caption="of your indicative Freedom Number"
-                        />
-                        {result.fiProgressRatio >= 1 && (
-                          <p className="mt-2 text-sm leading-relaxed text-slate">
-                            You have already passed your indicative Freedom
-                            Number.
-                          </p>
-                        )}
-                      </div>
-                    )}
                   </dl>
                   </>
                 )}
 
-                <div className="mt-8">
+                <Disclosure
+                  title="Projection details"
+                  detail={
+                    result.projectedFreedom !== null
+                      ? result.projectedFreedom.monthsToFreedom === 0
+                        ? `Already covered · ${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`
+                        : `Around age ${Math.round(result.projectedFreedom.ageAtFreedom)} · ${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`
+                      : `${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`
+                  }
+                  className="mt-12"
+                >
+                {result.freedomNumber !== null &&
+                  result.fiProgressRatio !== null && (
+                    <div className="mb-10">
+                      <ResultsBar
+                        label="Your current FI progress"
+                        ratio={Math.min(1, result.fiProgressRatio)}
+                        caption="of your indicative Freedom Number"
+                      />
+                      {result.fiProgressRatio >= 1 && (
+                        <p className="mt-2 text-sm leading-relaxed text-slate">
+                          You have already passed your indicative Freedom
+                          Number.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                <div>
                   <p className="font-display text-base font-bold text-navy">
                     Your projected wealth at age{" "}
                     {BASIC_FREEDOM_CHECK_RETIREMENT_AGE}
                   </p>
-                  <p className="mt-1 font-display text-4xl font-extrabold text-navy">
+                  <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy">
                     {formatSgd(result.projectedWealthNominal)}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-slate">
@@ -1335,7 +1363,7 @@ export default function BasicFreedomCheck() {
                   </p>
                 </div>
 
-                <div className="mt-8">
+                <div className="mt-10">
                   <p className="font-display text-base font-bold text-navy">
                     Illustrative age you could reach your Freedom Number
                   </p>
@@ -1347,7 +1375,7 @@ export default function BasicFreedomCheck() {
                       </p>
                     ) : (
                       <>
-                        <p className="mt-1 font-display text-4xl font-extrabold text-navy">
+                        <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy">
                           Around age{" "}
                           {Math.round(result.projectedFreedom.ageAtFreedom)}
                         </p>
@@ -1381,7 +1409,7 @@ export default function BasicFreedomCheck() {
                   )}
                 </div>
 
-                <div className="mt-8">
+                <div className="mt-10">
                   <p className="font-display text-base font-bold text-navy">
                     Key assumptions
                   </p>
@@ -1405,7 +1433,8 @@ export default function BasicFreedomCheck() {
                     </li>
                   </ul>
                 </div>
-              </CalculatorSection>
+                </Disclosure>
+              </div>
 
               {/* Share / save as a photo — only when there is a
                   Freedom Number to share. The image is drawn in the
@@ -1414,7 +1443,17 @@ export default function BasicFreedomCheck() {
                 <BasicFreedomCheckShare result={result} snapshot={snapshot} />
               )}
 
+              <Disclosure
+                title="How this check is worked out"
+                detail="Method and limits — educational only, not advice"
+              >
+              <p className="mb-6 text-sm leading-relaxed text-slate">
+                An estimate from the figures and assumptions above — for
+                education, not a plan and not advice. Change any input or
+                assumption and recalculate.
+              </p>
               <MethodologyBox
+                plain
                 title="How this check is worked out"
                 method={[
                   "Your annual lifestyle expenses are your desired monthly lifestyle expenses × 12.",
@@ -1431,6 +1470,7 @@ export default function BasicFreedomCheck() {
                 ]}
                 methodologyHref={null}
               />
+              </Disclosure>
 
               {/* Educational disclosure (redesign Phase 3, spec
                   Part 8): what the check measures — and what it does
@@ -1443,11 +1483,14 @@ export default function BasicFreedomCheck() {
                   + withdrawal rate) and explains the passive-income
                   distinction, without implying the check assesses
                   passive-income sustainability — it does not. */}
-              <div className="mt-10 rounded-2xl border border-sage bg-white p-6 sm:p-8">
-                <h3 className="font-display text-2xl font-extrabold text-navy">
+              <Disclosure
+                title="What this measures"
+                detail="A portfolio-funded retirement framework"
+              >
+                <h3 className="sr-only">
                   What Does Your Basic Freedom Score Measure?
                 </h3>
-                <p className="mt-3 leading-relaxed text-slate">
+                <p className="leading-relaxed text-slate">
                   Your Basic Freedom Score provides an initial
                   assessment of your financial independence position
                   using our standard financial planning framework. It
@@ -1467,7 +1510,7 @@ export default function BasicFreedomCheck() {
                   influence the financial independence plan that is
                   right for you.
                 </p>
-              </div>
+              </Disclosure>
 
               {/* Pathway (redesign Phase 4, spec Parts 9–12): shown
                   only once a Freedom Number exists — pathway discovery
@@ -1477,8 +1520,12 @@ export default function BasicFreedomCheck() {
                   of this changes the score or any figure above. */}
               {result.freedomNumber !== null && (
                 <>
-                  <div className="mt-10">
-                    <h3 className="font-display text-2xl font-extrabold text-navy">
+                  <Disclosure
+                    title="Choose your path"
+                    detail="Pathways, funding and lifestyle — optional"
+                  >
+                  <div>
+                    <h3 className="font-display text-xl font-extrabold text-navy">
                       What Does Financial Freedom Mean to You?
                     </h3>
                     <p className="mt-3 leading-relaxed text-slate">
@@ -1486,11 +1533,11 @@ export default function BasicFreedomCheck() {
                       freedom. Choose the approach that best reflects the
                       life you want.
                     </p>
-                    <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                    <div className="mt-6 grid gap-x-8 gap-y-8 sm:grid-cols-2">
                       {PATHWAYS.map((pathway) => (
                         <div
                           key={pathway.title}
-                          className="rounded-2xl border border-sage bg-white p-5 sm:p-6"
+                          className="border-t border-sage/80 pt-5"
                         >
                           <p className="font-display text-lg font-extrabold text-navy">
                             {pathway.title}
@@ -1515,8 +1562,8 @@ export default function BasicFreedomCheck() {
                     </p>
                   </div>
 
-                  <div className="mt-10">
-                    <h3 className="font-display text-2xl font-extrabold text-navy">
+                  <div className="mt-12">
+                    <h3 className="font-display text-xl font-extrabold text-navy">
                       How Do You Want to Fund Your Lifestyle?
                     </h3>
                     <p className="mt-3 leading-relaxed text-slate">
@@ -1568,8 +1615,8 @@ export default function BasicFreedomCheck() {
                     </div>
                   </div>
 
-                  <div className="mt-10">
-                    <h3 className="font-display text-2xl font-extrabold text-navy">
+                  <div className="mt-12">
+                    <h3 className="font-display text-xl font-extrabold text-navy">
                       What Lifestyle Do You Want Your Wealth to Support?
                     </h3>
                     <p className="mt-3 leading-relaxed text-slate">
@@ -1619,8 +1666,10 @@ export default function BasicFreedomCheck() {
                     </div>
                   </div>
 
-                  <div className="mt-10 rounded-2xl bg-navy px-6 py-8 text-center text-ivory sm:px-8">
-                    <h3 className="font-display text-2xl font-extrabold text-ivory">
+                  </Disclosure>
+
+                  <div className="mt-12 rounded-[28px] bg-navy px-6 py-10 text-center text-ivory sm:px-10 sm:py-12">
+                    <h3 className="font-display text-3xl font-extrabold tracking-tight text-ivory">
                       Ready to Build Your Financial Freedom Plan?
                     </h3>
                     <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
@@ -1654,8 +1703,8 @@ export default function BasicFreedomCheck() {
                 </>
               )}
 
-              <div className="mt-10 rounded-2xl border border-sage bg-ivory p-6 sm:p-8">
-                <h3 className="font-display text-2xl font-extrabold text-navy">
+              <div className="mt-12 border-t border-sage/80 pt-10">
+                <h3 className="font-display text-2xl font-extrabold tracking-tight text-navy">
                   Want a more complete picture of your financial freedom?
                 </h3>
                 <p className="mt-3 leading-relaxed text-slate">
@@ -1666,7 +1715,7 @@ export default function BasicFreedomCheck() {
                   <button
                     type="button"
                     onClick={handleFullFreedomScoreClick}
-                    className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+                    className="inline-flex items-center rounded-full border border-emerald px-7 py-3.5 font-display text-base font-bold text-emerald transition-colors hover:bg-emerald/10"
                   >
                     Discover My Full Freedom Score
                   </button>
@@ -1693,7 +1742,6 @@ export default function BasicFreedomCheck() {
               </div>
             </div>
           )}
-          </div>
         </div>
       </div>
     </section>
