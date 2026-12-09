@@ -3237,7 +3237,7 @@ export default function FreedomCalculator() {
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     Freedom Number
                   </p>
-                  <p className="mt-1 break-words font-display text-xl font-extrabold text-navy sm:text-2xl">
+                  <p className="mt-1 font-display text-lg font-extrabold leading-tight text-navy sm:text-2xl">
                     {formatSGDOrDash(results.freedomNumber.value)}
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-slate">
@@ -3278,7 +3278,7 @@ export default function FreedomCalculator() {
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     Freedom Gap
                   </p>
-                  <p className="mt-1 break-words font-display text-xl font-extrabold text-navy sm:text-2xl">
+                  <p className="mt-1 font-display text-lg font-extrabold leading-tight text-navy sm:text-2xl">
                     {results.freedomNumber.value !== null &&
                     results.accessibleInvestableAssets !== null
                       ? results.freedomNumber.value -
