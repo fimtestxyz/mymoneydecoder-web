@@ -178,3 +178,45 @@ export function unallocatedDollars(result: AllocationResult): number {
   if (!result.ok || result.difference >= 0) return 0;
   return Math.round((result.totalAmount * -result.difference) / 100);
 }
+
+/** S$ over-allocated when the percentages sum to more than 100. */
+export function overallocatedDollars(result: AllocationResult): number {
+  if (!result.ok || result.difference <= 0) return 0;
+  return Math.round((result.totalAmount * result.difference) / 100);
+}
+
+/**
+ * Parse the raw text of a percentage field while the user is typing.
+ * Returns the clamped whole percentage to commit, or null when the
+ * text is empty/partial ("", "-", ".") and must NOT commit yet.
+ *
+ * Regression guard: Number("") === 0, so treating empty text as a
+ * number silently zeroed the category the moment the user cleared
+ * the field to type a new value.
+ */
+export function parsePercentageText(text: string): number | null {
+  const trimmed = text.trim();
+  if (trimmed === "" || trimmed === "-" || trimmed === ".") return null;
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed)) return null;
+  return Math.min(
+    PERCENTAGE_LIMITS.max,
+    Math.max(PERCENTAGE_LIMITS.min, Math.round(parsed)),
+  );
+}
+
+/**
+ * Display width (%) for one allocation-bar segment. When the
+ * percentages sum to more than 100 the segments are normalised so
+ * the bar still shows true proportions instead of flex-shrinking
+ * unevenly; at or under 100 the raw percentage is the width and any
+ * remainder stays visibly empty.
+ */
+export function barSegmentWidth(
+  percentage: number,
+  percentageTotal: number,
+): number {
+  if (percentage <= 0) return 0;
+  if (percentageTotal <= 100) return percentage;
+  return (percentage / percentageTotal) * 100;
+}

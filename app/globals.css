@@ -163,6 +163,18 @@ body {
   margin-bottom: 0.375rem;
 }
 
+/* IG rate carousel slides carry their own layout; article prose
+   margins/bullets must not inflate the fixed 4:5 slides. */
+.mdx-content .ig-carousel p,
+.mdx-content .ig-carousel ul,
+.mdx-content .ig-carousel li {
+  margin: 0;
+}
+.mdx-content .ig-carousel ul {
+  padding-left: 0;
+  list-style: none;
+}
+
 .mdx-content a {
   color: var(--color-emerald);
   /* Underline that draws in on hover (300ms) instead of snapping:

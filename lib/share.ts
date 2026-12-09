@@ -15,7 +15,8 @@ export type SharePlatform =
   | "facebook"
   | "x"
   | "copy_link"
-  | "native_share";
+  | "native_share"
+  | "download_image";
 
 export type ShareLocation =
   | "article-top"
@@ -122,4 +123,19 @@ export function shouldFireShareClick(
   if (firedShareKeys.has(key)) return false;
   firedShareKeys.add(key);
   return true;
+}
+
+/**
+ * Decide how an image share proceeds: Web Share API with the PNG
+ * file only when the device explicitly says it can share files,
+ * otherwise download the PNG. Pure so the fallback is unit-testable
+ * without a real share sheet.
+ */
+export function chooseImageShareAction(capabilities: {
+  hasShare: boolean;
+  canShareFiles: boolean;
+}): "share-file" | "download" {
+  return capabilities.hasShare && capabilities.canShareFiles
+    ? "share-file"
+    : "download";
 }

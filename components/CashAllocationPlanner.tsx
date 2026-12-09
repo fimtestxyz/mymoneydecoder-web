@@ -10,7 +10,10 @@ import {
 } from "@/config/cash-allocation-assumptions";
 import {
   allocationDollars,
+  barSegmentWidth,
   isValidAllocation,
+  overallocatedDollars,
+  parsePercentageText,
   unallocatedDollars,
   type PercentageMap,
 } from "@/lib/cash-allocation-calculator";
@@ -88,6 +91,7 @@ export default function CashAllocationPlanner({
     if (
       !startedTracked.current ||
       completedTracked.current ||
+      result.totalAmount <= 0 ||
       !isValidAllocation(result)
     ) {
       return;
@@ -132,16 +136,20 @@ export default function CashAllocationPlanner({
 
   function changePercentageText(id: CashCategoryId, text: string) {
     setPctText((prev) => ({ ...prev, [id]: text }));
-    const parsed = Number(text);
-    if (Number.isFinite(parsed)) {
-      // Count as an interaction only once the text is a real number.
+    // Empty/partial text is an editing state, not zero: Number("")
+    // is 0, which used to zero the category the moment the field
+    // was cleared. Only a real number commits.
+    const parsed = parsePercentageText(text);
+    if (parsed !== null) {
       markInteracted();
-      const clamped = Math.min(
-        PERCENTAGE_LIMITS.max,
-        Math.max(PERCENTAGE_LIMITS.min, Math.round(parsed)),
-      );
-      setPercentages((prev) => ({ ...prev, [id]: clamped }));
+      setPercentages((prev) => ({ ...prev, [id]: parsed }));
     }
+  }
+
+  function blurPercentageText(id: CashCategoryId) {
+    // Leaving the field empty/invalid restores the last committed
+    // value, so the text never disagrees with the slider/amounts.
+    setPctText((prev) => ({ ...prev, [id]: String(percentages[id]) }));
   }
 
   function resetAll() {
@@ -161,23 +169,29 @@ export default function CashAllocationPlanner({
   }
 
   const unallocated = unallocatedDollars(result);
+  const overallocated = overallocatedDollars(result);
   const largest = CASH_ALLOCATION_CATEGORIES.reduce((best, c) =>
     result.amounts[c.id] > result.amounts[best.id] ? c : best,
   );
 
   const validationMessage = !result.ok
     ? (result.error ?? "Check your numbers and try again.")
-    : result.isComplete
-      ? `Your allocation adds up to 100% — all ${fmtSGD(result.totalAmount)} is allocated.`
-      : result.difference < 0
-        ? `You're ${Math.abs(result.difference)} points short of 100% — add ${Math.abs(result.difference)} more points across the categories. ${fmtSGD(unallocated)} is still unallocated.`
-        : `You're ${result.difference} points over 100% — reduce the total by ${result.difference} points.`;
+    : result.totalAmount <= 0
+      ? "Enter a cash amount above S$0 to see your allocation."
+      : result.isComplete
+        ? `Your allocation adds up to 100% — all ${fmtSGD(result.totalAmount)} is allocated.`
+        : result.difference < 0
+          ? `You're ${Math.abs(result.difference)} points short of 100% — add ${Math.abs(result.difference)} more points across the categories. ${fmtSGD(unallocated)} is still unallocated.`
+          : `You're ${result.difference} points over 100% — reduce the total by ${result.difference} points. That's ${fmtSGD(overallocated)} more than you have.`;
 
-  const summary = result.ok
-    ? result.isComplete
-      ? `With ${fmtSGD(result.totalAmount)}, the largest share — ${fmtSGD(result.amounts[largest.id])} (${percentages[largest.id]}%) — goes to ${largest.label.toLowerCase()}.`
-      : `With ${fmtSGD(result.totalAmount)}, ${fmtSGD(unallocated)} is still unallocated until the percentages add up to 100%.`
-    : "Enter a cash amount and percentages to see your allocation.";
+  const summary =
+    result.ok && result.totalAmount > 0
+      ? result.isComplete
+        ? `With ${fmtSGD(result.totalAmount)}, the largest share — ${fmtSGD(result.amounts[largest.id])} (${percentages[largest.id]}%) — goes to ${largest.label.toLowerCase()}.`
+        : result.difference > 0
+          ? `With ${fmtSGD(result.totalAmount)}, you've allocated ${fmtSGD(overallocated)} more than the total — trim ${result.difference} points to balance.`
+          : `With ${fmtSGD(result.totalAmount)}, ${fmtSGD(unallocated)} is still unallocated until the percentages add up to 100%.`
+      : "Enter a cash amount and percentages to see your allocation.";
 
   return (
     <section
@@ -254,8 +268,9 @@ export default function CashAllocationPlanner({
                   onChange={(e) =>
                     changePercentageText(category.id, e.target.value)
                   }
+                  onBlur={() => blurPercentageText(category.id)}
                   aria-label={`${category.label} percentage`}
-                  className="w-16 rounded-lg border border-sage bg-white px-2 py-2 text-center text-base text-navy focus:border-emerald focus:outline-none"
+                  className="h-11 w-16 rounded-lg border border-sage bg-white px-2 py-2 text-center text-base text-navy focus:border-emerald focus:outline-none"
                 />
                 <span aria-hidden="true" className="text-sm font-bold text-navy">
                   %
@@ -296,7 +311,9 @@ export default function CashAllocationPlanner({
             key={c.id}
             aria-hidden="true"
             className={`${SEGMENT_CLASSES[c.id]} h-full border-r border-white last:border-r-0`}
-            style={{ width: `${percentages[c.id]}%` }}
+            style={{
+              width: `${barSegmentWidth(percentages[c.id], result.percentageTotal)}%`,
+            }}
           />
         ))}
       </div>
@@ -317,7 +334,7 @@ export default function CashAllocationPlanner({
         <button
           type="button"
           onClick={resetAll}
-          className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2.5 text-sm font-bold text-navy hover:border-emerald hover:text-emerald focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sage bg-white px-4 py-2.5 text-sm font-bold text-navy hover:border-emerald hover:text-emerald focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
         >
           <ResetIcon />
           Reset to defaults

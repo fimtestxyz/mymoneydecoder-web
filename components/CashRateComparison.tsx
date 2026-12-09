@@ -1,0 +1,746 @@
+"use client";
+
+import { useRef, useState } from "react";
+import {
+  CASH_RATE_GROUPS,
+  CASH_RATE_SLIDES,
+  CASH_RATES_ARTICLE_URL,
+  CASH_RATES_CAVEAT,
+  CASH_RATES_CHECKED_LABEL,
+  CASH_RATES_SOURCE_LINE,
+  IG_SLIDE_HEIGHT,
+  IG_SLIDE_WIDTH,
+  cashRateSlideFileName,
+  type CashRateSlide,
+} from "@/lib/cash-rate-comparison";
+import { trackShareClick } from "@/lib/analytics";
+import { chooseImageShareAction, copyTextToClipboard } from "@/lib/share";
+
+/**
+ * CashRateComparison — the dated Singapore cash-rate snapshot as an
+ * Instagram-native carousel: six 4:5 portrait slides (1080×1350
+ * export), swipeable in the article, grouped like-for-like by
+ * access and term, never ranked across groups.
+ *
+ * "Share IG carousel" redraws each slide as a 1080×1350 PNG in the
+ * browser (Canvas 2D, no dependencies, nothing uploaded) and shares
+ * all six files via the Web Share API where supported; otherwise
+ * the six PNGs download individually. Download slides and Copy
+ * link are the explicit fallbacks. A cancelled share sheet is not
+ * an error and fires no analytics.
+ *
+ * Slide text is real DOM text (crawlable), and a collapsed table
+ * below the carousel carries the same data in table form for
+ * screen readers and anyone who prefers it.
+ *
+ * Analytics reuse trackShareClick (share_click + article_share).
+ * No financial inputs or PII are sent — only slug, title,
+ * canonical URL, platform.
+ */
+
+const NAVY = "#10233E";
+const EMERALD = "#18865B";
+const IVORY = "#F7F6F1";
+const SAGE = "#DCE9E1";
+const GOLD = "#C5A66A";
+const SLATE = "#334155";
+const FONT =
+  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+export const SHARE_IMAGE_WIDTH = IG_SLIDE_WIDTH;
+export const SHARE_IMAGE_HEIGHT = IG_SLIDE_HEIGHT;
+const SLIDE_COUNT = CASH_RATE_SLIDES.length;
+const ARTICLE_PATH =
+  "mymoneydecoder.com/articles/how-to-optimise-500k-cash-singapore";
+
+/* ------------------------------------------------------------------ */
+/* Canvas export — mirrors the DOM slides below at 1080×1350.          */
+/* ------------------------------------------------------------------ */
+
+function wrapText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    const next = line === "" ? word : `${line} ${word}`;
+    if (ctx.measureText(next).width > maxWidth && line !== "") {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line !== "") lines.push(line);
+  return lines;
+}
+
+function drawBrand(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
+  ctx.font = `800 ${size}px ${FONT}`;
+  const w = ctx.measureText("my money ").width;
+  ctx.fillStyle = IVORY;
+  ctx.fillText("my money ", x, y);
+  ctx.fillStyle = EMERALD;
+  ctx.fillText("decoder", x + w, y);
+}
+
+/** Footer on every exported slide: brand, date, URL, progress. */
+function drawSlideFooter(
+  ctx: CanvasRenderingContext2D,
+  index: number,
+  dark: boolean,
+) {
+  const margin = 72;
+  const y = IG_SLIDE_HEIGHT - 64;
+  if (dark) {
+    drawBrand(ctx, margin, y, 34);
+  } else {
+    ctx.font = `800 34px ${FONT}`;
+    const w = ctx.measureText("my money ").width;
+    ctx.fillStyle = NAVY;
+    ctx.fillText("my money ", margin, y);
+    ctx.fillStyle = EMERALD;
+    ctx.fillText("decoder", margin + w, y);
+  }
+  ctx.font = `700 28px ${FONT}`;
+  ctx.fillStyle = dark ? GOLD : SLATE;
+  const counter = `${index + 1} / ${SLIDE_COUNT}`;
+  ctx.fillText(
+    counter,
+    IG_SLIDE_WIDTH - margin - ctx.measureText(counter).width,
+    y,
+  );
+  // Progress dots, centred.
+  const dotR = 9;
+  const gap = 34;
+  const startX = IG_SLIDE_WIDTH / 2 - ((SLIDE_COUNT - 1) * gap) / 2;
+  for (let i = 0; i < SLIDE_COUNT; i += 1) {
+    ctx.beginPath();
+    ctx.arc(startX + i * gap, y - 10, i === index ? dotR + 3 : dotR, 0, Math.PI * 2);
+    ctx.fillStyle =
+      i === index ? EMERALD : dark ? "rgba(247,246,241,0.35)" : SAGE;
+    ctx.fill();
+  }
+  ctx.font = `400 21px ${FONT}`;
+  ctx.fillStyle = dark ? "rgba(247,246,241,0.75)" : SLATE;
+  ctx.fillText(
+    `${CASH_RATES_CHECKED_LABEL} · ${ARTICLE_PATH}`,
+    margin,
+    y - 52,
+  );
+}
+
+function drawCoverSlide(ctx: CanvasRenderingContext2D) {
+  const margin = 72;
+  ctx.fillStyle = NAVY;
+  ctx.fillRect(0, 0, IG_SLIDE_WIDTH, IG_SLIDE_HEIGHT);
+  ctx.fillStyle = GOLD;
+  ctx.fillRect(margin, 150, 96, 10);
+  ctx.font = `800 34px ${FONT}`;
+  ctx.fillStyle = GOLD;
+  ctx.fillText("SINGAPORE CASH RATES · DEC 2026", margin, 232);
+  ctx.font = `800 158px ${FONT}`;
+  ctx.fillStyle = IVORY;
+  ctx.fillText("S$500,000", margin, 420);
+  ctx.font = `800 88px ${FONT}`;
+  let y = 540;
+  for (const line of wrapText(ctx, "cash: where does it earn most?", 880)) {
+    ctx.fillText(line, margin, y);
+    y += 104;
+  }
+  ctx.font = `400 36px ${FONT}`;
+  ctx.fillStyle = "rgba(247,246,241,0.85)";
+  y += 36;
+  for (const line of wrapText(
+    ctx,
+    "Savings, fixed deposits, T-bills, SSB and cash management — grouped by access, not ranked. Headline rates come with caps and conditions.",
+    880,
+  )) {
+    ctx.fillText(line, margin, y);
+    y += 50;
+  }
+  ctx.font = `700 34px ${FONT}`;
+  ctx.fillStyle = GOLD;
+  ctx.fillText(`${CASH_RATES_CHECKED_LABEL} · swipe →`, margin, y + 56);
+}
+
+function drawGroupSlide(
+  ctx: CanvasRenderingContext2D,
+  slide: Extract<CashRateSlide, { kind: "group" }>,
+) {
+  const margin = 72;
+  const contentWidth = IG_SLIDE_WIDTH - margin * 2;
+  ctx.fillStyle = IVORY;
+  ctx.fillRect(0, 0, IG_SLIDE_WIDTH, IG_SLIDE_HEIGHT);
+  ctx.font = `800 32px ${FONT}`;
+  ctx.fillStyle = EMERALD;
+  ctx.fillText(slide.eyebrow.toUpperCase(), margin, 128);
+  ctx.font = `800 76px ${FONT}`;
+  ctx.fillStyle = NAVY;
+  let y = 222;
+  for (const line of wrapText(ctx, slide.headline, contentWidth)) {
+    ctx.fillText(line, margin, y);
+    y += 90;
+  }
+  ctx.font = `400 31px ${FONT}`;
+  ctx.fillStyle = SLATE;
+  for (const line of wrapText(ctx, slide.group.note, contentWidth)) {
+    ctx.fillText(line, margin, y + 6);
+    y += 42;
+  }
+  const rows = slide.group.rows;
+  const dense = rows.length > 4;
+  const top = y + 44;
+  const bottom = IG_SLIDE_HEIGHT - 190;
+  const rowHeight = (bottom - top) / rows.length;
+  rows.forEach((row, i) => {
+    const rowY = top + i * rowHeight;
+    const baseline = rowY + (dense ? 58 : 74);
+    let rateSize = dense ? 56 : 72;
+    ctx.font = `800 ${rateSize}px ${FONT}`;
+    ctx.font = `800 ${dense ? 34 : 38}px ${FONT}`;
+    const nameWidth = ctx.measureText(row.name).width;
+    ctx.font = `800 ${rateSize}px ${FONT}`;
+    while (
+      nameWidth + ctx.measureText(row.rate).width + 48 > contentWidth &&
+      rateSize > 40
+    ) {
+      rateSize -= 4;
+      ctx.font = `800 ${rateSize}px ${FONT}`;
+    }
+    ctx.fillStyle = EMERALD;
+    const rateWidth = ctx.measureText(row.rate).width;
+    ctx.fillText(row.rate, IG_SLIDE_WIDTH - margin - rateWidth, baseline);
+    ctx.font = `800 ${dense ? 34 : 38}px ${FONT}`;
+    ctx.fillStyle = NAVY;
+    ctx.fillText(row.name, margin, baseline);
+    ctx.font = `400 ${dense ? 26 : 29}px ${FONT}`;
+    ctx.fillStyle = SLATE;
+    let detailY = baseline + (dense ? 36 : 42);
+    for (const line of wrapText(ctx, row.detail, contentWidth - rateWidth - 60)) {
+      ctx.fillText(line, margin, detailY);
+      detailY += dense ? 33 : 38;
+    }
+    if (i < rows.length - 1) {
+      ctx.strokeStyle = SAGE;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(margin, rowY + rowHeight - 14);
+      ctx.lineTo(IG_SLIDE_WIDTH - margin, rowY + rowHeight - 14);
+      ctx.stroke();
+    }
+  });
+}
+
+function drawTakeawaySlide(ctx: CanvasRenderingContext2D) {
+  const margin = 72;
+  ctx.fillStyle = NAVY;
+  ctx.fillRect(0, 0, IG_SLIDE_WIDTH, IG_SLIDE_HEIGHT);
+  ctx.font = `800 32px ${FONT}`;
+  ctx.fillStyle = GOLD;
+  ctx.fillText("THE LINE THAT MATTERS", margin, 150);
+  ctx.font = `800 150px ${FONT}`;
+  ctx.fillStyle = IVORY;
+  ctx.fillText("S$100,000", margin, 330);
+  ctx.font = `800 62px ${FONT}`;
+  let y = 440;
+  for (const line of wrapText(ctx, "SDIC cover per depositor, per bank", 880)) {
+    ctx.fillText(line, margin, y);
+    y += 78;
+  }
+  ctx.font = `400 36px ${FONT}`;
+  ctx.fillStyle = "rgba(247,246,241,0.85)";
+  y += 30;
+  for (const line of wrapText(
+    ctx,
+    "Aggregated across eligible SGD accounts — DBS and POSB count as one bank. Cash management funds are investments and are not covered.",
+    880,
+  )) {
+    ctx.fillText(line, margin, y);
+    y += 50;
+  }
+  y += 44;
+  ctx.font = `400 30px ${FONT}`;
+  for (const line of wrapText(ctx, CASH_RATES_CAVEAT, 880)) {
+    ctx.fillText(line, margin, y);
+    y += 42;
+  }
+  for (const line of wrapText(ctx, CASH_RATES_SOURCE_LINE, 880)) {
+    ctx.fillText(line, margin, y);
+    y += 42;
+  }
+}
+
+export function drawCashRateSlideImage(index: number): HTMLCanvasElement {
+  const slide = CASH_RATE_SLIDES[index];
+  const canvas = document.createElement("canvas");
+  canvas.width = IG_SLIDE_WIDTH;
+  canvas.height = IG_SLIDE_HEIGHT;
+  const ctx = canvas.getContext("2d");
+  if (ctx === null) throw new Error("Canvas 2D is not available");
+  if (slide.kind === "cover") drawCoverSlide(ctx);
+  else if (slide.kind === "group") drawGroupSlide(ctx, slide);
+  else drawTakeawaySlide(ctx);
+  drawSlideFooter(ctx, index, slide.kind !== "group");
+  return canvas;
+}
+
+function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), "image/png");
+  });
+}
+
+async function makeSlideFiles(): Promise<File[] | null> {
+  try {
+    const files: File[] = [];
+    for (let i = 0; i < SLIDE_COUNT; i += 1) {
+      const blob = await canvasToBlob(drawCashRateSlideImage(i));
+      if (blob === null) return null;
+      files.push(
+        new File([blob], cashRateSlideFileName(i), { type: "image/png" }),
+      );
+    }
+    return files;
+  } catch {
+    return null;
+  }
+}
+
+async function downloadFiles(files: File[]) {
+  for (const file of files) {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    // Stagger so the browser does not swallow later downloads.
+    await new Promise((resolve) => window.setTimeout(resolve, 350));
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* DOM slides — real text, 4:5, sized in container-query units so the  */
+/* type scales with the slide exactly as it does in the PNG export.    */
+/* ------------------------------------------------------------------ */
+
+function SlideFooter({ index, dark }: { index: number; dark: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`mt-auto flex items-end justify-between pt-[4cqw] text-[3.4cqw] font-bold ${
+        dark ? "text-ivory" : "text-navy"
+      }`}
+    >
+      <span>
+        my money <span className="text-emerald">decoder</span>
+      </span>
+      <span className={dark ? "text-gold" : "text-slate"}>
+        {index + 1} / {SLIDE_COUNT}
+      </span>
+    </div>
+  );
+}
+
+function CoverSlide({ index }: { index: number }) {
+  return (
+    <div className="flex h-full flex-col bg-navy p-[7cqw]">
+      <div aria-hidden="true" className="h-[1cqw] w-[10cqw] bg-gold" />
+      <p className="mt-[6cqw] text-[3.4cqw] font-extrabold uppercase tracking-[0.18em] text-gold">
+        Singapore cash rates · Dec 2026
+      </p>
+      <p className="mt-[4cqw] font-display text-[15.5cqw] font-extrabold leading-none text-ivory">
+        S$500,000
+      </p>
+      <p className="mt-[3cqw] font-display text-[8.6cqw] font-extrabold leading-[1.08] text-ivory">
+        cash: where does it earn most?
+      </p>
+      <p className="mt-[5cqw] text-[3.9cqw] leading-relaxed text-ivory/85">
+        Savings, fixed deposits, T-bills, SSB and cash management —
+        grouped by access, not ranked. Headline rates come with caps
+        and conditions.
+      </p>
+      <p className="mt-[5cqw] text-[3.7cqw] font-bold text-gold">
+        {CASH_RATES_CHECKED_LABEL} · swipe →
+      </p>
+      <SlideFooter index={index} dark />
+    </div>
+  );
+}
+
+function GroupSlide({
+  slide,
+  index,
+}: {
+  slide: Extract<CashRateSlide, { kind: "group" }>;
+  index: number;
+}) {
+  const dense = slide.group.rows.length > 4;
+  return (
+    <div className="flex h-full flex-col bg-ivory p-[6cqw]">
+      <p className="text-[3.3cqw] font-extrabold uppercase tracking-[0.18em] text-emerald">
+        {slide.eyebrow}
+      </p>
+      <p
+        className={`mt-[2cqw] font-display font-extrabold leading-[1.08] text-navy ${
+          dense ? "text-[6.4cqw]" : "text-[7cqw]"
+        }`}
+      >
+        {slide.headline}
+      </p>
+      <p
+        className={`mt-[2cqw] leading-snug text-slate ${
+          dense ? "text-[3.1cqw]" : "text-[3.3cqw]"
+        }`}
+      >
+        {slide.group.note}
+      </p>
+      <ul className="mt-[2cqw] flex flex-1 flex-col justify-between">
+        {slide.group.rows.map((row) => (
+          <li
+            key={row.name}
+            className={`border-b border-sage last:border-b-0 ${
+              dense ? "py-[0.8cqw]" : "py-[1.5cqw]"
+            }`}
+          >
+            <div className="flex items-baseline justify-between gap-[4cqw]">
+              <p
+                className={`font-bold text-navy ${
+                  dense ? "text-[3.7cqw]" : "text-[4.3cqw]"
+                }`}
+              >
+                {row.name}
+              </p>
+              <p
+                className={`shrink-0 font-display font-extrabold leading-none text-emerald ${
+                  dense
+                    ? "text-[6.4cqw]"
+                    : row.rate.length > 8
+                      ? "text-[6.6cqw]"
+                      : "text-[8.2cqw]"
+                }`}
+              >
+                {row.rate}
+              </p>
+            </div>
+            <p
+              className={`mt-[0.6cqw] max-w-[74%] leading-tight text-slate ${
+                dense ? "text-[3cqw]" : "text-[3.5cqw]"
+              }`}
+            >
+              {row.detail}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <SlideFooter index={index} dark={false} />
+    </div>
+  );
+}
+
+function TakeawaySlide({ index }: { index: number }) {
+  return (
+    <div className="flex h-full flex-col bg-navy p-[7cqw]">
+      <p className="text-[3.3cqw] font-extrabold uppercase tracking-[0.18em] text-gold">
+        The line that matters
+      </p>
+      <p className="mt-[5cqw] font-display text-[14.5cqw] font-extrabold leading-none text-ivory">
+        S$100,000
+      </p>
+      <p className="mt-[3.5cqw] font-display text-[6.8cqw] font-extrabold leading-[1.12] text-ivory">
+        SDIC cover per depositor, per bank
+      </p>
+      <p className="mt-[4.5cqw] text-[3.9cqw] leading-relaxed text-ivory/85">
+        Aggregated across eligible SGD accounts — DBS and POSB count
+        as one bank. Cash management funds are investments and are
+        not covered.
+      </p>
+      <p className="mt-[4.5cqw] text-[3.4cqw] leading-relaxed text-ivory/75">
+        {CASH_RATES_CAVEAT} {CASH_RATES_SOURCE_LINE}
+      </p>
+      <SlideFooter index={index} dark />
+    </div>
+  );
+}
+
+function slideLabel(slide: CashRateSlide): string {
+  if (slide.kind === "cover") return "Cover: S$500,000 cash rates compared";
+  if (slide.kind === "group") return slide.group.title;
+  return "Takeaway: SDIC S$100,000 per bank";
+}
+
+export default function CashRateComparison({
+  articleSlug = "how-to-optimise-500k-cash-singapore",
+  articleTitle = "How to Optimise S$500,000 Cash in Singapore",
+}: {
+  articleSlug?: string;
+  articleTitle?: string;
+}) {
+  const [status, setStatus] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [active, setActive] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  function fireAnalytics(
+    platform: "native_share" | "download_image" | "copy_link",
+  ) {
+    trackShareClick({
+      platform,
+      article_slug: articleSlug,
+      article_title: articleTitle,
+      content_url: CASH_RATES_ARTICLE_URL,
+      location: "article-actions",
+    });
+  }
+
+  function goToSlide(index: number) {
+    const track = trackRef.current;
+    if (track === null) return;
+    const clamped = Math.max(0, Math.min(SLIDE_COUNT - 1, index));
+    track.scrollTo({ left: clamped * track.clientWidth, behavior: "smooth" });
+    setActive(clamped);
+  }
+
+  function handleScroll() {
+    const track = trackRef.current;
+    if (track === null || track.clientWidth === 0) return;
+    setActive(
+      Math.max(
+        0,
+        Math.min(
+          SLIDE_COUNT - 1,
+          Math.round(track.scrollLeft / track.clientWidth),
+        ),
+      ),
+    );
+  }
+
+  async function handleShare() {
+    if (busy) return;
+    setBusy(true);
+    setStatus(null);
+    const files = await makeSlideFiles();
+    if (files === null) {
+      setStatus("We couldn't create the images — try Copy link instead.");
+      setBusy(false);
+      return;
+    }
+    const action = chooseImageShareAction({
+      hasShare: typeof navigator !== "undefined" && "share" in navigator,
+      canShareFiles:
+        typeof navigator !== "undefined" &&
+        typeof navigator.canShare === "function" &&
+        navigator.canShare({ files }),
+    });
+    if (action === "share-file") {
+      try {
+        await navigator.share({
+          files,
+          title: "Singapore cash rates — MyMoneyDecoder",
+          text: `Singapore cash rates compared fairly (${CASH_RATES_CHECKED_LABEL.toLowerCase()}). ${CASH_RATES_ARTICLE_URL}`,
+        });
+        fireAnalytics("native_share");
+        setStatus("Shared.");
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          setBusy(false);
+          return;
+        }
+        await downloadFiles(files);
+        fireAnalytics("download_image");
+        setStatus(
+          "Sharing isn't available here — the 6 slides were downloaded instead.",
+        );
+      }
+    } else {
+      await downloadFiles(files);
+      fireAnalytics("download_image");
+      setStatus(
+        "Sharing isn't available on this device — the 6 slides were downloaded instead.",
+      );
+    }
+    setBusy(false);
+  }
+
+  async function handleDownload() {
+    if (busy) return;
+    setBusy(true);
+    setStatus(null);
+    const files = await makeSlideFiles();
+    if (files === null) {
+      setStatus("We couldn't create the images — please try again.");
+    } else {
+      await downloadFiles(files);
+      fireAnalytics("download_image");
+      setStatus("6 slides downloaded (1080×1350 PNG each).");
+    }
+    setBusy(false);
+  }
+
+  async function handleCopyLink() {
+    const ok = await copyTextToClipboard(CASH_RATES_ARTICLE_URL);
+    if (ok) {
+      fireAnalytics("copy_link");
+      setStatus("Link copied.");
+    } else {
+      setStatus("Copy didn't work here — the link is in your address bar.");
+    }
+  }
+
+  return (
+    <section
+      aria-label="Singapore cash rate comparison"
+      className="ig-carousel my-8"
+    >
+      <div className="mx-auto max-w-[540px]">
+        <div
+          ref={trackRef}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Singapore cash rates, six slides. Swipe or use the arrow keys."
+          tabIndex={0}
+          onScroll={handleScroll}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") goToSlide(active + 1);
+            if (e.key === "ArrowLeft") goToSlide(active - 1);
+          }}
+          className="flex snap-x snap-mandatory overflow-x-auto rounded-3xl shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {CASH_RATE_SLIDES.map((slide, i) => (
+            <article
+              key={slide.id}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`Slide ${i + 1} of ${SLIDE_COUNT}: ${slideLabel(slide)}`}
+              className="aspect-[4/5] w-full shrink-0 snap-center overflow-hidden"
+              style={{ containerType: "inline-size" }}
+            >
+              {slide.kind === "cover" && <CoverSlide index={i} />}
+              {slide.kind === "group" && <GroupSlide slide={slide} index={i} />}
+              {slide.kind === "takeaway" && <TakeawaySlide index={i} />}
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-2 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => goToSlide(active - 1)}
+            disabled={active === 0}
+            aria-label="Previous slide"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-sage bg-white text-lg font-bold text-navy disabled:opacity-40"
+          >
+            ←
+          </button>
+          <div className="flex items-center" role="tablist" aria-label="Slides">
+            {CASH_RATE_SLIDES.map((slide, i) => (
+              <button
+                key={slide.id}
+                type="button"
+                role="tab"
+                aria-selected={i === active}
+                aria-label={`Go to slide ${i + 1}: ${slideLabel(slide)}`}
+                onClick={() => goToSlide(i)}
+                className="flex h-11 w-8 items-center justify-center"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`rounded-full transition-all ${
+                    i === active
+                      ? "h-2.5 w-2.5 bg-emerald"
+                      : "h-2 w-2 bg-sage"
+                  }`}
+                />
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => goToSlide(active + 1)}
+            disabled={active === SLIDE_COUNT - 1}
+            aria-label="Next slide"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-sage bg-white text-lg font-bold text-navy disabled:opacity-40"
+          >
+            →
+          </button>
+        </div>
+        <p aria-live="polite" className="text-center text-sm text-slate">
+          Slide {active + 1} of {SLIDE_COUNT} · {CASH_RATES_CHECKED_LABEL}
+        </p>
+
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={handleShare}
+            disabled={busy}
+            className="inline-flex min-h-11 items-center rounded-full bg-emerald px-6 py-3 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 disabled:opacity-60"
+          >
+            Share IG carousel
+          </button>
+          <button
+            type="button"
+            onClick={handleDownload}
+            disabled={busy}
+            className="inline-flex min-h-11 items-center rounded-full border border-emerald px-6 py-3 font-display text-base font-bold text-emerald transition-colors hover:bg-emerald/10 disabled:opacity-60"
+          >
+            Download slides
+          </button>
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="inline-flex min-h-11 items-center rounded-full border border-sage px-6 py-3 font-display text-base font-bold text-navy transition-colors hover:border-emerald hover:text-emerald"
+          >
+            Copy link
+          </button>
+        </div>
+        {status !== null && (
+          <p className="mt-4 text-center text-sm font-medium text-navy" role="status">
+            {status}
+          </p>
+        )}
+
+        <details className="mt-5 rounded-2xl border border-sage bg-white px-5 py-4">
+          <summary className="min-h-11 cursor-pointer py-2 font-display text-base font-bold text-navy">
+            Read the comparison as a table
+          </summary>
+          {CASH_RATE_GROUPS.map((group) => (
+            <div key={group.id} className="mt-4">
+              <h4 className="font-display text-base font-extrabold text-navy">
+                {group.title}
+              </h4>
+              <p className="mt-1 text-sm text-slate">{group.note}</p>
+              <table className="mt-2 w-full text-left text-sm">
+                <caption className="sr-only">{group.title}</caption>
+                <thead>
+                  <tr className="border-b border-sage text-slate">
+                    <th scope="col" className="py-2 pr-3 font-bold">Product</th>
+                    <th scope="col" className="py-2 pr-3 font-bold">Rate</th>
+                    <th scope="col" className="py-2 font-bold">Cap / conditions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {group.rows.map((row) => (
+                    <tr key={row.name} className="border-b border-sage/60 align-top">
+                      <th scope="row" className="py-2 pr-3 font-bold text-navy">
+                        {row.name}
+                      </th>
+                      <td className="py-2 pr-3 font-bold text-emerald">{row.rate}</td>
+                      <td className="py-2 text-slate">{row.detail}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+          <p className="mt-4 text-sm leading-relaxed text-slate">
+            {CASH_RATES_CAVEAT} {CASH_RATES_SOURCE_LINE}
+          </p>
+        </details>
+      </div>
+    </section>
+  );
+}

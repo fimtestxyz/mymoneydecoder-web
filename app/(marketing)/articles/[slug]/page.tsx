@@ -4,6 +4,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import BarChart from "@/components/BarChart";
 import CashAllocationPlanner from "@/components/CashAllocationPlanner";
+import CashRateComparison from "@/components/CashRateComparison";
 import BuffettClosing from "@/components/BuffettClosing";
 import Disclaimer from "@/components/Disclaimer";
 import EditorialTransparency from "@/components/EditorialTransparency";
@@ -118,6 +119,7 @@ const mdxComponents = {
   WealthFreedomConcepts,
   BarChart,
   CashAllocationPlanner,
+  CashRateComparison,
   BuffettClosing,
   FreedomChecklistVisual,
   SalaryVsIncomeVisual,
