@@ -332,7 +332,7 @@ function SlideFooter({ index, dark }: { index: number; dark: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className={`mt-auto flex items-end justify-between pt-[4cqw] text-[3.4cqw] font-bold ${
+      className={`mt-auto flex items-end justify-between pt-[2.5cqw] text-[3.4cqw] font-bold ${
         dark ? "text-ivory" : "text-navy"
       }`}
     >
@@ -387,14 +387,14 @@ function GroupSlide({
       </p>
       <p
         className={`mt-[2cqw] font-display font-extrabold leading-[1.08] text-navy ${
-          dense ? "text-[6.4cqw]" : "text-[7cqw]"
+          dense ? "text-[5.8cqw]" : "text-[7cqw]"
         }`}
       >
         {slide.headline}
       </p>
       <p
         className={`mt-[2cqw] leading-snug text-slate ${
-          dense ? "text-[3.1cqw]" : "text-[3.3cqw]"
+          dense ? "text-[2.9cqw]" : "text-[3.3cqw]"
         }`}
       >
         {slide.group.note}
@@ -404,13 +404,13 @@ function GroupSlide({
           <li
             key={row.name}
             className={`border-b border-sage last:border-b-0 ${
-              dense ? "py-[0.8cqw]" : "py-[1.5cqw]"
+              dense ? "py-[0.45cqw]" : "py-[1.5cqw]"
             }`}
           >
             <div className="flex items-baseline justify-between gap-[4cqw]">
               <p
                 className={`font-bold text-navy ${
-                  dense ? "text-[3.7cqw]" : "text-[4.3cqw]"
+                  dense ? "text-[3.4cqw]" : "text-[4.3cqw]"
                 }`}
               >
                 {row.name}
@@ -418,7 +418,7 @@ function GroupSlide({
               <p
                 className={`shrink-0 font-display font-extrabold leading-none text-emerald ${
                   dense
-                    ? "text-[6.4cqw]"
+                    ? "text-[5.8cqw]"
                     : row.rate.length > 8
                       ? "text-[6.6cqw]"
                       : "text-[8.2cqw]"
@@ -429,7 +429,7 @@ function GroupSlide({
             </div>
             <p
               className={`mt-[0.6cqw] max-w-[74%] leading-tight text-slate ${
-                dense ? "text-[3cqw]" : "text-[3.5cqw]"
+                dense ? "text-[2.8cqw]" : "text-[3.5cqw]"
               }`}
             >
               {row.detail}
