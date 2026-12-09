@@ -3,6 +3,23 @@ import path from "path";
 import matter from "gray-matter";
 import { PILLARS, type PillarSlug } from "@/content/site";
 
+/**
+ * Visual key takeaways — the standard article summary: a short
+ * headline, exactly four compact tiles (scannable value + brief
+ * label) and a navy footer takeaway. Rendered by
+ * components/ArticleKeyTakeawaysVisual.tsx. Required on every
+ * article; the old lengthy bullet `takeaways` format is retired.
+ */
+export type ArticleTakeawayVisual = {
+  title: string;
+  /** Short side note beside the headline, e.g. "Wealth ≠ freedom". */
+  accent?: string;
+  items: { value: string; label: string }[];
+  footer: string;
+  /** Substring of `footer` rendered in gold. */
+  footerHighlight?: string;
+};
+
 export type ArticleFrontmatter = {
   title: string;
   description: string;
@@ -19,8 +36,8 @@ export type ArticleFrontmatter = {
    * articles from the links already in their bodies.
    */
   sources?: { label: string; href: string }[];
-  /** 3–5 takeaway bullets, shown in a box near the top of longer articles. */
-  takeaways?: string[];
+  /** Visual key takeaways shown near the top of every article. */
+  takeawayVisual: ArticleTakeawayVisual;
   /** FAQ pairs, shown in the article body and emitted as FAQPage JSON-LD. */
   faqs?: { question: string; answer: string }[];
   author: string;
@@ -80,6 +97,7 @@ const REQUIRED_FIELDS: (keyof ArticleFrontmatter)[] = [
   "slug",
   "pillar",
   "tags",
+  "takeawayVisual",
   "publishedAt",
   "updatedAt",
   "author",
@@ -96,6 +114,57 @@ const REQUIRED_FIELDS: (keyof ArticleFrontmatter)[] = [
 const VALID_PILLAR_SLUGS = new Set<string>(
   PILLARS.map((pillar) => pillar.slug),
 );
+
+/**
+ * The visual key-takeaways standard is exact: a headline, four
+ * tiles and a footer. Anything else fails the build rather than
+ * rendering a broken or lengthy summary.
+ */
+export function validateTakeawayVisual(
+  visual: unknown,
+  fileName: string,
+): ArticleTakeawayVisual {
+  const fail = (reason: string): never => {
+    throw new Error(
+      `Article ${fileName} has invalid takeawayVisual: ${reason}`,
+    );
+  };
+  if (!visual || typeof visual !== "object") fail("missing object");
+  const v = visual as Record<string, unknown>;
+  if (typeof v.title !== "string" || v.title.trim() === "") {
+    fail("title must be a non-empty string");
+  }
+  if (typeof v.footer !== "string" || v.footer.trim() === "") {
+    fail("footer must be a non-empty string");
+  }
+  if (
+    v.accent !== undefined &&
+    (typeof v.accent !== "string" || v.accent.trim() === "")
+  ) {
+    fail("accent must be a non-empty string when present");
+  }
+  if (
+    v.footerHighlight !== undefined &&
+    (typeof v.footerHighlight !== "string" ||
+      !(v.footer as string).includes(v.footerHighlight))
+  ) {
+    fail("footerHighlight must be a substring of footer");
+  }
+  if (!Array.isArray(v.items) || v.items.length !== 4) {
+    fail("items must contain exactly four tiles");
+  }
+  for (const item of v.items as unknown[]) {
+    if (!item || typeof item !== "object") fail("each tile must be an object");
+    const tile = item as Record<string, unknown>;
+    if (typeof tile.value !== "string" || tile.value.trim() === "") {
+      fail("each tile needs a non-empty value");
+    }
+    if (typeof tile.label !== "string" || tile.label.trim() === "") {
+      fail("each tile needs a non-empty label");
+    }
+  }
+  return visual as ArticleTakeawayVisual;
+}
 
 function readingTimeMinutes(content: string): number {
   const words = content.trim().split(/\s+/).filter(Boolean).length;
@@ -121,6 +190,10 @@ function parseArticleFile(filePath: string): Article {
   }
 
   const frontmatter = data as unknown as ArticleFrontmatter;
+  frontmatter.takeawayVisual = validateTakeawayVisual(
+    data.takeawayVisual,
+    path.basename(filePath),
+  );
   return {
     ...frontmatter,
     tags: Array.isArray(frontmatter.tags) ? frontmatter.tags : [],

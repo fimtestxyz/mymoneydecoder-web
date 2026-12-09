@@ -63,7 +63,12 @@
 - Published: 2026-12-09 | Updated: 2026-12-09
 - Tags: Retirement, CPF & CPF LIFE, FIRE
 
-<RetirementKeyTakeawaysVisual />
+Key takeaways: S$3 million is a starting point, not the answer.
+- S$3m ≠ freedom: Assets alone do not decide
+- Paid vs mortgage: Housing changes monthly needs
+- S$500 vs S$5,000: Illustrative monthly Freedom Gaps
+- 45 → 65: Inflation compounds; CPF LIFE comes later
+Desired spending − sustainable non-employment income = Freedom Gap
 
 Two people can have millions in assets but very different levels of financial freedom. One may have a valuable property, a large mortgage and high monthly expenses. Another may have a fully paid home, lower expenses and a smaller investment portfolio that already covers most of the household’s spending.
 
@@ -155,6 +160,13 @@ Don’t just accumulate wealth. Build a financial position that gives you contro
 - Pillar: Wealth Optimisation
 - Published: 2026-12-04 | Updated: 2026-12-04
 - Tags: Cash Optimisation, High-Interest Savings Accounts, Fixed Deposits, T-bills, Singapore Savings Bonds, SDIC
+
+Key takeaways: Structure beats leaving cash idle.
+- S$250 vs S$8,290: Illustrative annual amounts: 0.05% account vs example rated buckets
+- Up to 5.85%: Headline rates capped at first S$100,000 and conditional
+- S$100k per bank: SDIC per depositor; DBS and POSB count as one
+- Dates matter: SSB and deposit offers have closing dates
+Rates verified 4 December 2026 — check current rates, caps and conditions before moving money.
 
 How to optimise 500k cash in Singapore comes down to structure more than to any single rate. S$500,000 in one ordinary account earning only the 0.05% base rate illustrates about S$250 a year; the same money, spread across high-interest savings accounts, fixed deposits, T-bills and Singapore Savings Bonds in the example allocation below, illustrates S$8,290 a year from its three rated buckets. The difference is not a clever product — it is giving each part of the money a purpose, a time horizon, and a home that fits. All rates here were verified against official sources on 4 December 2026.
 
@@ -373,6 +385,13 @@ Optimising S$500,000 is less about finding the highest number on a comparison pa
 - Published: 2026-12-02 | Updated: 2026-12-02
 - Tags: FIRE, Lifestyle, Estate & Legacy
 
+Key takeaways: A life that defined “enough”.
+- 96 years: Died 1 Dec 2026; Berkshire worth about US$1.2 trillion
+- Age 11 → 60+: Most of the fortune arrived after 60, through compounding
+- US$31,500 house: Omaha home bought in 1958, kept for life
+- 99% to charity: Will directs wealth via his children; over US$66bn already given
+Freedom to choose work, protect what matters and live on your own terms.
+
 <p className="text-center text-sm font-bold uppercase tracking-[0.2em] text-emerald">A tribute to the Oracle of Omaha — and what his life teaches us about money, freedom and purpose.</p>
 
 Warren Buffett died on Tuesday, 1 December 2026. He was 96.
@@ -487,6 +506,13 @@ The same principles apply in Singapore dollars: start early so compounding has t
 - Pillar: Life & Money
 - Published: 2026-12-02 | Updated: 2026-12-05
 - Tags: FIRE, Financial Independence, Retirement, Banking
+
+Key takeaways: Wealth is not recognised income.
+- Payslips + CPF: Banks assess documented income, not portfolio size
+- Alternative documents: Dividends, interest, rent and CPF LIFE statements
+- TDSR 55%: Debt cap; plan mortgages before leaving work
+- A system: Liquidity, records, tax review, intentional debt
+Tax relief only helps when taxable income exists — reassess SRS and CPF top-ups annually.
 
 You can have substantial assets, investment income and financial security, yet discover that life becomes surprisingly complicated when you no longer receive a monthly payslip.
 
@@ -759,6 +785,13 @@ This article is for educational and informational purposes only. Banking, lendin
 - Published: 2026-11-29 | Updated: 2026-11-29
 - Tags: FIRE, Retirement, Banking
 
+Key takeaways: Maxing SRS is a tax-and-liquidity decision.
+- S$15,300 cap: Maximum saving S$3,672 at the 24% top rate
+- YA 2027 relief: 2026 contributions; S$80,000 overall relief cap
+- Age 64 lock-in: Prescribed retirement age for new accounts
+- 50% taxable: Withdrawals over 10 years from 64; early penalty applies
+SRS funds life after 64 — not an early-retirement bridge; fit depends on tax, liquidity and timeline.
+
 <p className="text-center text-sm font-bold uppercase tracking-[0.2em] text-emerald">A Singapore guide to SRS, tax savings, investing, liquidity and financial freedom.</p>
 
 <SrsCallout />
@@ -910,6 +943,13 @@ Sources: [IRAS — SRS contributions and tax relief](https://www.iras.gov.sg/IRA
 - Published: 2026-11-25 | Updated: 2026-11-25
 - Tags: Fat FIRE, FIRE, Lifestyle, Retirement
 
+Key takeaways: Design the week before the number.
+- Ordinary week: Describe it before setting the target
+- 4% ≠ promise: US backtest; not Singapore-specific or longer-horizon proof
+- US$2.5m vs US$2.86m: US$100k/yr at 4% vs 3.5%; arithmetic, not a target
+- CPF LIFE floor: 2026 sums about S$950 / S$1,780 / S$3,440 from 65
+In Singapore, housing, transport and eating out decide much of “comfortable”.
+
 Fat FIRE, done well, is not a bigger number. It is a life designed first, and priced second. I have watched people reach their number and find the days after it oddly blank — not because they did anything wrong, but because no one had asked them to describe those days yet. That is my view: the real work happens before the maths, in the ordinary week.
 
 ## Why I hold this view
@@ -969,6 +1009,13 @@ That is why I start with the week, not the number. So here is my question: if wo
 - Pillar: Wealth Optimisation
 - Published: 2026-11-25 | Updated: 2026-11-25
 - Tags: Lifestyle, Fat FIRE
+
+Key takeaways: After enough, time becomes scarce.
+- Sums covered: Retirement sums plus a buffer for shocks
+- S$12,446 median: The article’s “enough” income reference
+- Hedonic treadmill: Extra income buys less beyond a point
+- Relationships at 50: Linked to health at 80 in the Harvard study
+Money still helps — and privilege, purpose and healthy years limit the trade-off.
 
 I spent twenty years in banking watching capable, careful people chase a number. The number always moved. My view is this: once enough is covered, the scarcest resource is no longer money but time — healthy time, unhurried time, time with people who matter. Money's best remaining job, in my view, is to buy time back and protect healthspan — not to push the portfolio total higher.
 
@@ -1055,6 +1102,13 @@ My view: once enough is covered, time is the thing I would rather optimise for.
 - Published: 2026-11-25 | Updated: 2026-11-25
 - Tags: Foundations, CPF & CPF LIFE, Banking, Retirement
 
+Key takeaways: Wealth is a system, not a salary.
+- Automatic steps: The system catches what salary lets pass
+- CPF floors: OA 2.5%; Special, MediSave and Retirement 4% in Q4 2026
+- S$1,780 → S$2,380: Estimated CPF LIFE Full sum: 65 vs defer to 70
+- 4 biases: Present bias, loss aversion, status quo, anchoring
+Floors are policy, not physics — the 4% floor runs only to 31 December 2027.
+
 I spent twenty years inside a bank, and the lesson I carried out was not a product. It was this: wealth is a system, not a salary. A salary is a flow that passes through; wealth is what a system catches. That is my view — and where it falls short.
 
 ## Why I hold it
@@ -1112,6 +1166,13 @@ Whether the 4% floor is extended beyond 31 December 2027, and what the formulae 
 - Published: 2026-11-25 | Updated: 2026-11-25
 - Tags: Estate & Legacy, CPF & CPF LIFE
 
+Key takeaways: Who decides, receives, and under which rules?
+- 3 questions: Decision-maker, recipient, governing country
+- CPF ceilings: S$8,000 wage ceiling; Full sum about S$1,780/mo
+- Will ≠ CPF: Separate nomination avoids the Public Trustee route
+- US$60k threshold: US estate-tax exemption; dividends face 30% withholding
+Singapore has no estate duty or capital-gains tax — but foreign rules can still apply.
+
 In twenty years in banking, I heard questions about returns and reliefs — and almost never the three questions that decide whether wealth survives its owner: who decides if I cannot, who actually receives what, and which country's rules quietly apply to my portfolio. I hold a simple view: earning well does not protect wealth; the unasked questions do. Asking them early costs almost nothing, and leaving them is a cost that lands on the family later, at the worst possible time.
 
 ## Why I hold this view
@@ -1160,6 +1221,13 @@ One thing I would watch next is my own nomination and LPA status. Beyond that, I
 - Pillar: FIRE & Freedom
 - Published: 2026-11-25 | Updated: 2026-11-25
 - Tags: FIRE, Retirement
+
+Key takeaways: A number is a guide, not freedom itself.
+- 25× spending: The spending underneath matters most
+- 4% has limits: Bengen 1994, US data, 30 years, no fees
+- 3.9% → 2.9%: Morningstar 2025: 30-year to 50-year base case
+- Flex to 5.7%: Flexible spending vs 3.9% fixed in the research
+CPF LIFE can be one floor — about S$1,780/mo on the Full sum — not the whole plan.
 
 In twenty years in banking, I have watched people reach their number and find the feeling they expected didn't arrive with it. A FIRE number is a useful planning aid and a poor definition of freedom. Freedom is better described as a range, a spending plan that can bend, and a life already learning to be enjoyed.
 
@@ -1232,6 +1300,13 @@ A number is a planning aid; freedom is a range, a plan that can bend, and a life
 - Pillar: FIRE & Freedom
 - Published: 2026-11-25 | Updated: 2026-11-25
 - Tags: FIRE, Retirement, CPF & CPF LIFE
+
+Key takeaways: S$1m depends on spending and horizon.
+- ≤ S$40k/yr: Spending where it can be enough, home paid off
+- 40 years, not 30: Morningstar 40-year rate about 3.1%
+- 45 → 65 bridge: Investable assets fund years before CPF LIFE
+- Inflation + healthcare: 2022 inflation was 6.1%; healthcare rises with age
+At 3–3.5%, S$1m pays about S$2,500–S$2,917 a month — illustrative, not guaranteed.
 
 S$1 million in investable assets can be enough for early retirement if annual spending stays near S$40,000 or below and the home is paid off — but the classic 4% rule was designed for a 30-year retirement, not the roughly 40 years faced by someone stopping work at 45. At a more cautious 3–3.5% rate, the same S$1 million supports roughly S$2,500–S$2,917 a month. Whether that is enough depends less on the S$1 million than on monthly spending, household size, housing and health.
 
@@ -1308,6 +1383,13 @@ The round number is the anchor, not the test. One approach is to start from the 
 - Published: 2026-11-25 | Updated: 2026-11-25
 - Tags: FIRE, CPF & CPF LIFE, Retirement
 
+Key takeaways: Work after FI should feel chosen.
+- 3.7%, not 4%: Morningstar 2025; 30-year US backtest
+- S$1,780 → S$2,380: About, monthly: CPF LIFE Full sum, 65 vs defer to 70
+- Gentler first decade: Work can soften early portfolio withdrawals
+- Healthy time: Extra work years have a real cost
+Chosen work can add resilience and SRS optionality — not become “one more year” by habit.
+
 I would keep working after financial independence, not because my number was wrong, but because the money's job changed. Before FI, work bought freedom. After FI, it buys resilience: a gentler first decade, a larger CPF LIFE payout for life, work I choose.
 
 ## Why I hold this view
@@ -1378,6 +1460,13 @@ If you reached your number tomorrow — what would your work be for?
 - Published: 2026-11-24 | Updated: 2026-11-24
 - Tags: Foundations, Emergency Fund, CPF & CPF LIFE
 
+Key takeaways: Five numbers before optimisation.
+- Spending + 3–6 mo: Essential monthly cost and emergency fund in cash
+- Net worth: Assets minus liabilities, right now
+- CPF base layer: Balances, retirement sums and CPF LIFE from 65
+- Insurance coverage: Protect the household if income stops early
+Emergency fund first: written down, reviewed yearly, and not invested.
+
 Before portfolios, planning and optimisation, there are the foundations — five numbers that show where wealth stands and what to build first. Knowing them does not require a spreadsheet the size of a business plan; it requires an honest hour with the actual figures.
 
 ## The five numbers
@@ -1430,6 +1519,13 @@ None of this is sophisticated. That is the point. The foundations are unglamorou
 - Pillar: Wealth Optimisation
 - Published: 2026-11-24 | Updated: 2026-11-24
 - Tags: Portfolio
+
+Key takeaways: Roles first, products second.
+- Equities + bonds: Growth engine plus income and ballast
+- Cash + property: Liquidity plus real-asset income; alternatives add complexity
+- Local + global: Balance familiarity against concentration
+- Rebalance: Calendar or drift band; mind fees and overlap
+Illustrative mixes are not recommendations; construction spreads risk, it does not remove it.
 
 A multi-asset portfolio is built from several kinds of assets — equities, bonds, cash and sometimes property or alternatives — so that no single asset class decides the outcome. The construction question is not which asset is best, but how the pieces fit together for a particular household's time horizon, spending needs and tolerance for volatility.
 
@@ -1489,6 +1585,13 @@ Construction is a framework for thinking, not a finished answer. The mix that fi
 - Pillar: Life & Money
 - Published: 2026-11-24 | Updated: 2026-11-24
 - Tags: Estate & Legacy, Lifestyle
+
+Key takeaways: Price the life before the legacy.
+- Life first: Everything beyond it is the legacy pool
+- Five components: Will, CPF nomination, insurance, trusts, records
+- S$2m example: Equal, family plus giving, or staged by trust
+- Values + stories: Involve the next generation early
+A will does not cover CPF — start with a will, nomination and family conversation.
 
 Legacy planning starts with a lifestyle question, not a legal one: what is the wealth for? The life it supports comes first — where to live, how to spend time, what work means — and the legacy is what remains after that life is funded. Answering the first question makes the second one much easier to think about.
 
@@ -1552,6 +1655,13 @@ The numbers behind the lifestyle side are covered in [Fat FIRE vs Lean FIRE: Whi
 - Pillar: Wealth Foundations
 - Published: 2026-11-24 | Updated: 2026-11-24
 - Tags: Emergency Fund, Foundations, CPF & CPF LIFE
+
+Key takeaways: Size the fund to essential spending.
+- 3–6 months: MAS starting point; 12 if income is irregular
+- Essentials, not salary: Include loans, premiums and taxes
+- S$17.8k–S$35.6k: 2023 average-spending reference, not a target
+- Days vs a month: First layer reachable fast; SSB can take up to a month
+CPF is for retirement, healthcare and housing — not emergencies.
 
 In Singapore, the official starting point is at least three to six months of expenses, and 12 months when income is irregular — that is the rule of thumb in the MAS Basic Financial Planning Guide, refreshed as "Your Financial Basics" in October 2026. The fund is sized on essential monthly spending, including loan repayments, insurance premiums and taxes, not on salary. And CPF savings do not count towards it, because CPF is earmarked for retirement, healthcare and housing, and cannot be freely withdrawn for a general emergency.
 
@@ -1625,6 +1735,13 @@ If you counted only your essentials, how many months would your savings cover to
 - Pillar: Wealth Building
 - Published: 2026-01-15 | Updated: 2026-01-15
 - Tags: Fat FIRE, Retirement
+
+Key takeaways: Start with spending, not a single number.
+- S$60k → S$1.5m: Annual spending to rough investable target
+- S$120k → S$3m: Framing, not a promise
+- CPF LIFE from 65: 2026 sums pay about S$950 / S$1,780 / S$3,440
+- Home + healthcare: Outside the 25× arithmetic
+(Spending − CPF LIFE − other reliable income) × 25, before inflation, tax and surprises.
 
 There is no single number that fits everyone. One common framing is to take the annual spending a household expects in retirement and multiply it by 25 — so S$60,000 a year points to roughly S$1.5 million in investable assets, and S$120,000 a year points to roughly S$3 million. In Singapore that figure sits alongside CPF LIFE payouts, a paid-off home, and healthcare costs, so the full picture is a combination, not one account balance.
 
@@ -1703,6 +1820,13 @@ The number that comes out is a starting point for thinking, not a verdict. Spend
 - Published: 2026-01-15 | Updated: 2026-01-15
 - Tags: Fat FIRE, Lean FIRE, FIRE
 
+Key takeaways: Same independence, different spending.
+- Lean: S$30–45k/yr: Illustrative; roughly S$750k–S$1.1m at 25×
+- Fat: S$120k+/yr: Illustrative; roughly S$3m+ at 25×
+- Buffer: thin vs wide: Sooner and fragile vs later and flexible
+- CPF from 65: Full sum about S$1,780/mo for the 2026 cohort
+Figures are illustrations, not household targets; housing and healthcare foundations still matter.
+
 Fat FIRE and Lean FIRE share the same goal — financial independence — and differ mainly in how much a household plans to spend each year. Lean FIRE pairs a frugal lifestyle with a smaller wealth target; Fat FIRE pairs a higher-spending lifestyle with a larger target and more buffer. The choice is about lifestyle design, not about which one is better.
 
 ## The same idea, two spending levels
@@ -1777,6 +1901,13 @@ Lean or Fat is a question of how much life a household wants its wealth to suppo
 - Pillar: Wealth Optimisation
 - Published: 2026-01-15 | Updated: 2026-01-15
 - Tags: Portfolio
+
+Key takeaways: Diversification is a system, not a stock count.
+- Layers: Cash, bonds, equities, property and REITs
+- Mix > picks: Allocation matters more than securities
+- About ±5 pts: Rebalance on drift or calendar
+- Costs + habits: Costs, taxes and habits shape outcomes
+Ten technology stocks are not diversified — and diversification is not a guarantee.
 
 A diversified portfolio spreads wealth across different asset classes and geographies so that no single holding dominates the outcome. One common way to think about it is in layers: cash for near-term needs, bonds for stability, equities for long-term growth, and property or REITs for income and inflation linkage — with the mix shifting as goals and time horizons change.
 

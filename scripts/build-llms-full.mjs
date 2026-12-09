@@ -146,6 +146,16 @@ const fullParts = [
       `- Published: ${a.publishedAt} | Updated: ${a.updatedAt}`,
       `- Tags: ${(a.tags ?? []).join(", ")}`,
       ``,
+      ...(a.takeawayVisual
+        ? [
+            `Key takeaways: ${a.takeawayVisual.title}`,
+            ...a.takeawayVisual.items.map(
+              (item) => `- ${item.value}: ${item.label}`,
+            ),
+            a.takeawayVisual.footer,
+            ``,
+          ]
+        : []),
       stripCharts(a.body),
       ``,
       `---`,

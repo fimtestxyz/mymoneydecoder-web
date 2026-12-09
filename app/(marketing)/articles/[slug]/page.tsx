@@ -10,6 +10,7 @@ import EditorialTransparency from "@/components/EditorialTransparency";
 import ArticleHeroImage from "@/components/ArticleHeroImage";
 import ArticleShareButton from "@/components/ArticleShareButton";
 import ArticleAnalytics from "@/components/ArticleAnalytics";
+import ArticleKeyTakeawaysVisual from "@/components/ArticleKeyTakeawaysVisual";
 import ArticleCtas from "@/components/ArticleCtas";
 import ArticleDiscussion from "@/components/ArticleDiscussion";
 import ArticleFeedback from "@/components/ArticleFeedback";
@@ -35,7 +36,6 @@ import {
   CpfLifeTimeline,
   FreedomGapVisual,
   HousingBalanceSheet,
-  RetirementKeyTakeawaysVisual,
   RetirementOpeningComparison,
   WealthFreedomConcepts,
 } from "@/components/retirement-freedom-article/visuals";
@@ -92,7 +92,6 @@ const mdxComponents = {
   HousingBalanceSheet,
   InflationExplorer,
   RetirementChecksAndActions,
-  RetirementKeyTakeawaysVisual,
   RetirementOpeningComparison,
   WealthFreedomConcepts,
   BarChart,
@@ -285,26 +284,9 @@ export default async function ArticlePage({
           enters the viewport (40ms stagger when several enter together);
           h2 titles wipe in left to right instead. Same reveal system as
           the rest of the site; MDX itself is untouched. */}
-      {/* Key takeaways — only on longer articles that carry them in
-          frontmatter; the bullets summarise the article's own content. */}
-      {article.takeaways && article.takeaways.length > 0 && (
-        <section
-          aria-labelledby="key-takeaways"
-          className="mt-10 rounded-2xl border border-sage bg-ivory px-6 py-6 sm:px-8"
-        >
-          <h2
-            id="key-takeaways"
-            className="font-display text-xl font-extrabold text-navy"
-          >
-            Key takeaways
-          </h2>
-          <ul className="mt-4 list-disc space-y-2.5 pl-5 leading-relaxed text-slate">
-            {article.takeaways.map((takeaway) => (
-              <li key={takeaway}>{takeaway}</li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {/* Visual key takeaways — the standard summary on every
+          article, from `takeawayVisual` frontmatter. */}
+      <ArticleKeyTakeawaysVisual visual={article.takeawayVisual} />
 
       <RevealGroup className="mdx-content mt-10">
         <MDXRemote
