@@ -12,6 +12,15 @@ import ArticleShareButton from "@/components/ArticleShareButton";
 import ArticleAnalytics from "@/components/ArticleAnalytics";
 import ArticleKeyTakeawaysVisual from "@/components/ArticleKeyTakeawaysVisual";
 import ArticleCtas from "@/components/ArticleCtas";
+import {
+  ArticleDetail,
+  ArticleScene,
+  BlueprintPathwayCta,
+  SgBars,
+  SgCompare,
+  SgLadder,
+  ToolCta,
+} from "@/components/article-standard/ArticleStandard";
 import ArticleDiscussion from "@/components/ArticleDiscussion";
 import ArticleFeedback from "@/components/ArticleFeedback";
 import FreedomChecklistVisual from "@/components/FreedomChecklistVisual";
@@ -88,6 +97,13 @@ function formatDate(isoDate: string): string {
 
 const mdxComponents = {
   ArticleCtas,
+  ArticleDetail,
+  ArticleScene,
+  BlueprintPathwayCta,
+  SgBars,
+  SgCompare,
+  SgLadder,
+  ToolCta,
   BenchmarkScoreCta,
   CpfLifeTimeline,
   FreedomBlueprintArticleCta,
@@ -334,15 +350,31 @@ export default async function ArticlePage({
 
       {/* Tool CTA — rendered automatically by the template on every
           article, so authors no longer embed <ArticleCtas /> in MDX. */}
-      {article.slug !== "do-you-really-need-3-million-to-retire-singapore" && (
-        <ArticleCtas
-          slug={article.slug}
-          title={article.title}
-          category={article.pillar}
-        />
-      )}
+      {!article.content.includes("BlueprintPathwayCta") &&
+        article.slug !== "do-you-really-need-3-million-to-retire-singapore" && (
+          <ArticleCtas
+            slug={article.slug}
+            title={article.title}
+            category={article.pillar}
+          />
+        )}
 
-      <Disclaimer />
+      {/* Disclaimer — collapsed by default (article standard); the
+          short educational cue stays visible in the summary. */}
+      <details className="mt-12 border-t border-sage pt-2">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+          <span className="font-display text-lg font-extrabold text-navy">
+            Important disclaimer
+            <span className="mt-0.5 block font-sans text-sm font-normal leading-snug text-slate">
+              Educational only — not financial advice
+            </span>
+          </span>
+          <span aria-hidden="true" className="text-xl font-bold text-emerald">+</span>
+        </summary>
+        <div className="pb-4">
+          <Disclaimer plain />
+        </div>
+      </details>
 
       {/* Share buttons (bottom) — same component as the top, after the
           article body and before the newsletter. */}
