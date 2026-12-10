@@ -27,6 +27,7 @@ import ArticleDiscussion from "@/components/ArticleDiscussion";
 import ArticleFeedback from "@/components/ArticleFeedback";
 import FreedomChecklistVisual from "@/components/FreedomChecklistVisual";
 import SalaryVsIncomeVisual from "@/components/SalaryVsIncomeVisual";
+import BiasesVisual from "@/components/BiasesVisual";
 import ShareButtons from "@/components/ShareButtons";
 import SixPillarsVisual from "@/components/SixPillarsVisual";
 import ArticleCard from "@/components/ArticleCard";
@@ -125,6 +126,7 @@ const mdxComponents = {
   BuffettClosing,
   FreedomChecklistVisual,
   SalaryVsIncomeVisual,
+  BiasesVisual,
   SixPillarsVisual,
   SrsCalculator,
   SrsCallout,
