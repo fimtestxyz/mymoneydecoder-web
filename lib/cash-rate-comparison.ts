@@ -78,6 +78,13 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
         href: "https://www.sc.com/sg/save/current-accounts/saveandinvest/",
       },
       {
+        name: "Standard Chartered Wealth $aver",
+        rate: "0.40%",
+        detail:
+          "Priority Banking · S$200k–<S$1.5m AUM, first S$2m · no salary/spend. Up to 3.80% with Wealth Booster + rolling top-up promo (3–6 mo).",
+        href: "https://www.sc.com/sg/wealth$aver/",
+      },
+      {
         name: "HSBC Everyday Global",
         rate: "1.76% EIR",
         detail:

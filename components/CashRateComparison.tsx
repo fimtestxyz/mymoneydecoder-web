@@ -165,6 +165,29 @@ function drawCoverSlide(ctx: CanvasRenderingContext2D) {
   ctx.fillText(`${CASH_RATES_CHECKED_LABEL} · swipe →`, margin, y + 56);
 }
 
+function truncateToWidth(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  const ellipsis = "…";
+  let lo = 0;
+  let hi = text.length;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (
+      ctx.measureText(`${text.slice(0, mid).trimEnd()}${ellipsis}`).width <=
+      maxWidth
+    ) {
+      lo = mid;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return `${text.slice(0, lo).trimEnd()}${ellipsis}`;
+}
+
 function drawGroupSlide(
   ctx: CanvasRenderingContext2D,
   slide: Extract<CashRateSlide, { kind: "group" }>,
@@ -191,7 +214,13 @@ function drawGroupSlide(
   }
   const rows = slide.group.rows;
   // Compact type when there are many rows or long detail lines
-  // (cash management / broker sweeps), so rows never reach the footer.
+  // (cash management / broker sweeps). Dense rows are drawn into a
+  // fixed band (top..IG_SLIDE_HEIGHT - 190) divided evenly, so the
+  // detail is clamped to ONE line with an ellipsis — the full text
+  // stays in the accessible table below the carousel — and the
+  // name baseline / detail offsets are tightened so the last row's
+  // detail ends above the footer instead of colliding with it
+  // (the 9-row group overflowed the footer before this clamp).
   const dense =
     rows.length >= 4 || rows.some((row) => row.detail.length > 100);
   const top = y + 44;
@@ -199,7 +228,7 @@ function drawGroupSlide(
   const rowHeight = (bottom - top) / rows.length;
   rows.forEach((row, i) => {
     const rowY = top + i * rowHeight;
-    const baseline = rowY + (dense ? 58 : 74);
+    const baseline = rowY + (dense ? 50 : 74);
     let rateSize = dense ? 56 : 72;
     ctx.font = `800 ${rateSize}px ${FONT}`;
     ctx.font = `800 ${dense ? 34 : 38}px ${FONT}`;
@@ -218,19 +247,30 @@ function drawGroupSlide(
     ctx.font = `800 ${dense ? 34 : 38}px ${FONT}`;
     ctx.fillStyle = NAVY;
     ctx.fillText(row.name, margin, baseline);
-    ctx.font = `400 ${dense ? 26 : 29}px ${FONT}`;
+    ctx.font = `400 ${dense ? 24 : 29}px ${FONT}`;
     ctx.fillStyle = SLATE;
-    let detailY = baseline + (dense ? 36 : 42);
-    for (const line of wrapText(ctx, row.detail, contentWidth)) {
-      ctx.fillText(line, margin, detailY);
-      detailY += dense ? 33 : 38;
+    let detailY = baseline + (dense ? 32 : 42);
+    if (dense) {
+      ctx.fillText(
+        truncateToWidth(ctx, row.detail, contentWidth),
+        margin,
+        detailY,
+      );
+    } else {
+      for (const line of wrapText(ctx, row.detail, contentWidth)) {
+        ctx.fillText(line, margin, detailY);
+        detailY += 38;
+      }
     }
     if (i < rows.length - 1) {
       ctx.strokeStyle = SAGE;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(margin, rowY + rowHeight - 14);
-      ctx.lineTo(IG_SLIDE_WIDTH - margin, rowY + rowHeight - 14);
+      // Dense: sit just below the name, above the one detail line —
+      // the old -14 offset struck through the name's descenders
+      // once the 9-row band shrank to ~70px.
+      ctx.moveTo(margin, rowY + rowHeight - (dense ? 8 : 14));
+      ctx.lineTo(IG_SLIDE_WIDTH - margin, rowY + rowHeight - (dense ? 8 : 14));
       ctx.stroke();
     }
   });
@@ -382,42 +422,64 @@ function GroupSlide({
   index: number;
 }) {
   // Compact type when there are many rows or long detail lines
-  // (cash management / broker sweeps): the roomy scale pushed
-  // slide 6's footer below the 4:5 frame.
+  // (cash management / broker sweeps). The dense scale is a
+  // height budget, not just smaller type: with 9 rows the old dense
+  // scale needed ~193cqw inside a 125cqw frame, so the footer was
+  // pushed below the frame. Dense now fits by construction —
+  // headline on one line, detail clamped to ONE line with an
+  // ellipsis (the full detail stays in the accessible table
+  // below the carousel), tighter padding/type throughout.
+  // Budget (dense, 9 rows): pad 10 + head ~19.5 + rows 9×~9.1
+  // + footer 5.9 ≈ 119cqw < 125cqw frame. See height-budget notes
+  // in the fix report; the `min-h-0` on the slide <article> below
+  // is the backstop that keeps the aspect-ratio frame from ever
+  // stretching past its content.
   const dense =
     slide.group.rows.length >= 4 ||
     slide.group.rows.some((row) => row.detail.length > 100);
   return (
-    <div className="flex h-full flex-col bg-ivory p-[6cqw]">
-      <p className="text-[3.3cqw] font-extrabold uppercase leading-tight tracking-[0.18em] text-emerald">
+    <div
+      className={`flex h-full flex-col bg-ivory ${
+        dense ? "p-[5cqw]" : "p-[6cqw]"
+      }`}
+    >
+      <p
+        className={`font-extrabold uppercase leading-tight tracking-[0.18em] text-emerald ${
+          dense ? "text-[3.1cqw]" : "text-[3.3cqw]"
+        }`}
+      >
         {slide.eyebrow}
       </p>
       <p
-        className={`mt-[2cqw] font-display font-extrabold leading-[1.08] text-navy ${
-          dense ? "text-[5.8cqw]" : "text-[7cqw]"
+        className={`font-display font-extrabold leading-[1.08] text-navy ${
+          dense ? "mt-[1.5cqw] text-[4.8cqw]" : "mt-[2cqw] text-[7cqw]"
         }`}
       >
         {slide.headline}
       </p>
       <p
-        className={`mt-[2cqw] leading-snug text-slate ${
-          dense ? "text-[2.9cqw]" : "text-[3.3cqw]"
+        className={`leading-snug text-slate ${
+          dense ? "mt-[1.5cqw] text-[2.7cqw]" : "mt-[2cqw] text-[3.3cqw]"
         }`}
       >
         {slide.group.note}
       </p>
-      <ul className="mt-[2cqw] flex min-h-0 flex-1 flex-col justify-between">
+      <ul
+        className={`flex min-h-0 flex-1 flex-col justify-between ${
+          dense ? "mt-[1.5cqw]" : "mt-[2cqw]"
+        }`}
+      >
         {slide.group.rows.map((row) => (
           <li
             key={row.name}
             className={`border-b border-sage last:border-b-0 ${
-              dense ? "py-[0.45cqw]" : "py-[1.5cqw]"
+              dense ? "py-[0.25cqw]" : "py-[1.5cqw]"
             }`}
           >
             <div className="flex items-baseline justify-between gap-[4cqw]">
               <p
                 className={`font-bold leading-tight text-navy ${
-                  dense ? "text-[3.4cqw]" : "text-[4.3cqw]"
+                  dense ? "text-[2.9cqw]" : "text-[4.3cqw]"
                 }`}
               >
                 <a
@@ -432,7 +494,7 @@ function GroupSlide({
               <p
                 className={`shrink-0 font-display font-extrabold leading-none text-emerald ${
                   dense
-                    ? "text-[5.8cqw]"
+                    ? "text-[4.8cqw]"
                     : row.rate.length > 14
                       ? "text-[5.2cqw]"
                       : row.rate.length > 8
@@ -444,8 +506,10 @@ function GroupSlide({
               </p>
             </div>
             <p
-              className={`mt-[0.6cqw] max-w-[88%] leading-tight text-slate ${
-                dense ? "text-[2.8cqw]" : "text-[3.5cqw]"
+              className={`max-w-[88%] leading-tight text-slate ${
+                dense
+                  ? "mt-[0.4cqw] truncate text-[2.5cqw]"
+                  : "mt-[0.6cqw] text-[3.5cqw]"
               }`}
             >
               {row.detail}
@@ -633,7 +697,7 @@ export default function CashRateComparison({
               role="group"
               aria-roledescription="slide"
               aria-label={`Slide ${i + 1} of ${SLIDE_COUNT}: ${slideLabel(slide)}`}
-              className="aspect-[4/5] w-full shrink-0 snap-center overflow-hidden"
+              className="aspect-[4/5] w-full min-h-0 shrink-0 snap-center overflow-hidden"
               style={{ containerType: "inline-size" }}
             >
               {slide.kind === "cover" && <CoverSlide index={i} />}
