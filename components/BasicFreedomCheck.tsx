@@ -1416,7 +1416,7 @@ export default function BasicFreedomCheck() {
                       {formatWithdrawalRate(snapshot.withdrawalRate)}{" "}
                       — the 4% rule:{" "}
                       <a
-                        href="https://robberger.com/wp-content/uploads/2024/01/retailinvestor.org_pdf_Bengen1.pdf"
+                        href="https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-medium text-emerald underline underline-offset-2 hover:text-navy"

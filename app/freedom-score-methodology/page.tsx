@@ -645,7 +645,7 @@ export default function FreedomScoreMethodologyPage() {
           The withdrawal-rate options (2.5%, 3%, 3.5%, 4%) come from
           the 4% rule literature:{" "}
           <a
-            href="https://robberger.com/wp-content/uploads/2024/01/retailinvestor.org_pdf_Bengen1.pdf"
+            href="https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf"
             target="_blank"
             rel="noopener noreferrer"
             className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
