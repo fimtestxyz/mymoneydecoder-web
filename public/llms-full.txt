@@ -178,7 +178,7 @@ Don’t just accumulate wealth. Build a life you have time to enjoy.
 
 # How to Optimise S$500,000 Cash in Singapore: Latest Rates Compared (Dec 2026)
 
-> S$500,000 in cash? Compare big-bank and digital-bank savings, fixed deposits, T-bills, SSB, cash management and broker cash sweeps — checked 10 Dec 2026 — and estimate what an optimised split could earn.
+> Idle at 0.05%, S$500,000 earns about S$250 a year. Compare Dec 2026 rates fairly — big and digital banks, fixed deposits, T-bills, SSB, cash management — and estimate an illustrative split at S$10,720 a year.
 
 - URL: https://mymoneydecoder.com/articles/how-to-optimise-500k-cash-singapore
 - Pillar: Wealth Optimisation
@@ -257,6 +257,8 @@ Those are assumptions, not promises. Caps mean the first S$100,000 may earn a bo
 Use the optimiser to test your own proportions and rates, then check each bank balance against the SDIC limit. If a bucket has no job and no date, ask why it is still cash.
 
 <CashAllocationPlanner articleSlug="how-to-optimise-500k-cash-singapore" />
+
+<ContinueReading slug="emergency-fund-size-singapore" fromSlug="how-to-optimise-500k-cash-singapore" fromTitle="How to Optimise S$500,000 Cash in Singapore" />
 
 ## Avoid the quiet traps
 

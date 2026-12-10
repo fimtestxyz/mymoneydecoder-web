@@ -30,6 +30,7 @@ export default function ArticleCard({
   wholeCardClickable = false,
   featuredPosition,
   relatedFrom,
+  relatedSection = "keep-reading",
 }: {
   article: ArticleMeta;
   display?: ArticleCardDisplay;
@@ -51,9 +52,12 @@ export default function ArticleCard({
    * fire related_article_click with the source article identity.
    */
   relatedFrom?: { slug: string; title: string };
+  /** Analytics section for related clicks (keep-reading / mid-article). */
+  relatedSection?: string;
 }) {
-  const title = display?.title ?? article.title;
-  const description = display?.description ?? article.description;
+  const title = display?.title ?? article.cardTitle ?? article.title;
+  const description =
+    display?.description ?? article.cardDescription ?? article.description;
   // Homepage featured cards fire featured_article_click (§9) INSTEAD
   // of article_click — one event per click, with the displayed title,
   // the card's position and the article path. Every other card keeps
@@ -85,7 +89,7 @@ export default function ArticleCard({
                   article_title: relatedFrom.title,
                   related_article_slug: article.slug,
                   related_article_title: title,
-                  section: "keep-reading",
+                  section: relatedSection,
                 },
               ]
             : []),
@@ -102,7 +106,7 @@ export default function ArticleCard({
     />
   );
   const card = (
-    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-sage bg-white shadow-sm transition-shadow hover:shadow-md">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-sage bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-lg">
       {wholeCardClickable ? (
         hero
       ) : (
@@ -134,12 +138,17 @@ export default function ArticleCard({
         <p className="mt-2 flex-1 text-sm leading-relaxed text-slate">
           {description}
         </p>
-        <p className="mt-4 text-xs text-slate/70">
-          <time dateTime={article.publishedAt}>
-            {formatDate(article.publishedAt)}
-          </time>
-          {" · "}
-          {article.readingTimeMinutes} min read
+        <p className="mt-4 flex items-center justify-between text-xs text-slate/70">
+          <span>
+            <time dateTime={article.publishedAt}>
+              {formatDate(article.publishedAt)}
+            </time>
+            {" · "}
+            {article.readingTimeMinutes} min read
+          </span>
+          <span aria-hidden="true" className="font-bold text-emerald">
+            Read →
+          </span>
         </p>
       </div>
     </article>

@@ -190,7 +190,10 @@ function drawGroupSlide(
     y += 42;
   }
   const rows = slide.group.rows;
-  const dense = rows.length >= 4;
+  // Compact type when there are many rows or long detail lines
+  // (cash management / broker sweeps), so rows never reach the footer.
+  const dense =
+    rows.length >= 4 || rows.some((row) => row.detail.length > 100);
   const top = y + 44;
   const bottom = IG_SLIDE_HEIGHT - 190;
   const rowHeight = (bottom - top) / rows.length;
@@ -332,7 +335,7 @@ function SlideFooter({ index, dark }: { index: number; dark: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className={`mt-auto flex items-end justify-between pt-[2.5cqw] text-[3.4cqw] font-bold ${
+      className={`mt-auto flex shrink-0 items-end justify-between pt-[2.5cqw] text-[3.4cqw] font-bold leading-none ${
         dark ? "text-ivory" : "text-navy"
       }`}
     >
@@ -378,10 +381,15 @@ function GroupSlide({
   slide: Extract<CashRateSlide, { kind: "group" }>;
   index: number;
 }) {
-  const dense = slide.group.rows.length >= 4;
+  // Compact type when there are many rows or long detail lines
+  // (cash management / broker sweeps): the roomy scale pushed
+  // slide 6's footer below the 4:5 frame.
+  const dense =
+    slide.group.rows.length >= 4 ||
+    slide.group.rows.some((row) => row.detail.length > 100);
   return (
     <div className="flex h-full flex-col bg-ivory p-[6cqw]">
-      <p className="text-[3.3cqw] font-extrabold uppercase tracking-[0.18em] text-emerald">
+      <p className="text-[3.3cqw] font-extrabold uppercase leading-tight tracking-[0.18em] text-emerald">
         {slide.eyebrow}
       </p>
       <p
@@ -398,7 +406,7 @@ function GroupSlide({
       >
         {slide.group.note}
       </p>
-      <ul className="mt-[2cqw] flex flex-1 flex-col justify-between">
+      <ul className="mt-[2cqw] flex min-h-0 flex-1 flex-col justify-between">
         {slide.group.rows.map((row) => (
           <li
             key={row.name}
@@ -408,7 +416,7 @@ function GroupSlide({
           >
             <div className="flex items-baseline justify-between gap-[4cqw]">
               <p
-                className={`font-bold text-navy ${
+                className={`font-bold leading-tight text-navy ${
                   dense ? "text-[3.4cqw]" : "text-[4.3cqw]"
                 }`}
               >
@@ -594,8 +602,9 @@ export default function CashRateComparison({
 
   return (
     <section
+      id="rate-comparison"
       aria-label="Singapore cash rate comparison"
-      className="ig-carousel my-8"
+      className="ig-carousel my-8 scroll-mt-24"
     >
       <div className="mx-auto max-w-[540px]">
         <div

@@ -212,8 +212,9 @@ export default function CashAllocationPlanner({
 
   return (
     <section
+      id="cash-optimiser"
       aria-label="Cash Optimiser"
-      className="my-10 border-y border-sage/80 py-8"
+      className="my-10 scroll-mt-24 border-y border-sage/80 py-8"
     >
       <h3 className="font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
         Cash Optimiser: what could your split earn?

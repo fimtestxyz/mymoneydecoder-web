@@ -32,7 +32,7 @@ export default function ArticleHeroImage({
 
   if (exists) {
     return (
-      <div className={`relative aspect-[16/9] w-full overflow-hidden rounded-xl ${className}`}>
+      <div className={`relative aspect-[16/9] w-full overflow-hidden rounded-3xl shadow-sm ring-1 ring-navy/10 ${className}`}>
         <Image
           src={article.heroImage}
           alt={alt}
@@ -46,7 +46,7 @@ export default function ArticleHeroImage({
 
   return (
     <div
-      className={`relative flex aspect-[16/9] w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-xl bg-navy ${className}`}
+      className={`relative flex aspect-[16/9] w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-3xl bg-navy shadow-sm ring-1 ring-navy/10 ${className}`}
       role="img"
       aria-label={`Branded placeholder for the hero image of “${alt}” — photography to be supplied`}
     >

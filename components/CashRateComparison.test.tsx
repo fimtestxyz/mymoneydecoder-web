@@ -18,7 +18,9 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import CashRateComparison from "./CashRateComparison";
+import CashRateComparison, {
+  drawCashRateSlideImage,
+} from "./CashRateComparison";
 
 function stubCanvasAndDownload() {
   const ctxStub = {
@@ -77,6 +79,33 @@ describe("CashRateComparison", () => {
     // Accessible table equivalent carries the same rows.
     expect(screen.getByText("Read the comparison as a table")).toBeTruthy();
     expect(screen.getAllByText("HL Bank · 6 months").length).toBe(2);
+  });
+
+  it("every slide carries its in-slide brand footer and counter", () => {
+    const { container } = render(<CashRateComparison />);
+    const slides = container.querySelectorAll(
+      '[aria-roledescription="slide"]',
+    );
+    slides.forEach((slide, i) => {
+      expect(slide.textContent).toContain("my money decoder");
+      expect(slide.textContent).toContain(`${i + 1} / 8`);
+    });
+    // Slide 6 (cash management) keeps its full rate detail.
+    expect(slides[5].textContent).toContain("Chocolate Finance");
+    expect(slides[5].textContent).toContain("top-up support on first S$150k");
+  });
+
+  it("exported slide 6 is 1080×1350 and draws its footer counter", () => {
+    stubCanvasAndDownload();
+    const canvas = drawCashRateSlideImage(5);
+    expect(canvas.width).toBe(1080);
+    expect(canvas.height).toBe(1350);
+    const ctx = (
+      HTMLCanvasElement.prototype.getContext as ReturnType<typeof vi.fn>
+    ).mock.results[0].value as { fillText: ReturnType<typeof vi.fn> };
+    const drawn = ctx.fillText.mock.calls.map((c) => String(c[0]));
+    expect(drawn).toContain("6 / 8");
+    expect(drawn.some((t) => t.includes("my money"))).toBe(true);
   });
 
   it("Share falls back to downloading all eight slides when unsupported", async () => {

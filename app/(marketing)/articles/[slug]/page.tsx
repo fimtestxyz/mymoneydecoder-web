@@ -29,6 +29,7 @@ import SalaryVsIncomeVisual from "@/components/SalaryVsIncomeVisual";
 import ShareButtons from "@/components/ShareButtons";
 import SixPillarsVisual from "@/components/SixPillarsVisual";
 import ArticleCard from "@/components/ArticleCard";
+import ContinueReading from "@/components/ContinueReading";
 import ReadingProgress from "@/components/ReadingProgress";
 import Reveal, { RevealGroup } from "@/components/Reveal";
 import SrsCalculator from "@/components/SrsCalculator";
@@ -97,6 +98,7 @@ function formatDate(isoDate: string): string {
 
 const mdxComponents = {
   ArticleCtas,
+  ContinueReading,
   ArticleDetail,
   ArticleScene,
   BlueprintPathwayCta,
@@ -295,9 +297,44 @@ export default async function ArticlePage({
         />
       </div>
 
-      <div className="mt-8">
-        <ArticleHeroImage article={article} />
-      </div>
+      {article.slug === "how-to-optimise-500k-cash-singapore" && (
+        <div className="mt-8 rounded-3xl bg-navy p-6 text-ivory sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-gold">
+            The payoff, in one line
+          </p>
+          <p className="mt-3 font-display text-2xl font-extrabold leading-snug sm:text-3xl">
+            Idle at 0.05%, S$500,000 earns about S$250 a year. An
+            illustrative optimised split estimates S$10,720 a year.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-ivory/80">
+            Illustrative, not guaranteed. Rates checked 10 Dec 2026,
+            compared by access and conditions — not headline alone.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a
+              href="#rate-comparison"
+              className="inline-flex min-h-11 items-center rounded-full bg-emerald px-5 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:bg-emerald/85"
+            >
+              Compare the rates ↓
+            </a>
+            <a
+              href="#cash-optimiser"
+              className="inline-flex min-h-11 items-center rounded-full border border-ivory/40 px-5 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:border-gold hover:text-gold"
+            >
+              Try the optimiser ↓
+            </a>
+          </div>
+        </div>
+      )}
+
+      {/* The S$500k article's payoff panel above carries the hook;
+          its thumbnail graphic is for cards/OG, so the hero image
+          is not repeated here. */}
+      {article.slug !== "how-to-optimise-500k-cash-singapore" && (
+        <div className="mt-8">
+          <ArticleHeroImage article={article} />
+        </div>
+      )}
 
       {/* Mobile table of contents — collapsible, above the body.
           Desktop uses the sticky sidebar aside instead. */}
@@ -415,6 +452,9 @@ export default async function ArticlePage({
             >
               Keep reading
             </h2>
+            <p className="mt-2 text-slate">
+              The next questions this money usually asks.
+            </p>
           </Reveal>
           <div
             className={`mt-6 grid gap-6 sm:grid-cols-2 ${

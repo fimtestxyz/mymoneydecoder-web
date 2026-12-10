@@ -175,6 +175,15 @@ body {
   list-style: none;
 }
 
+/* Mid-article continue-reading card carries its own layout too. */
+.mdx-content .continue-reading p,
+.mdx-content .continue-reading h3 {
+  margin: 0;
+}
+.mdx-content .continue-reading a {
+  color: inherit;
+}
+
 .mdx-content a {
   color: var(--color-emerald);
   /* Underline that draws in on hover (300ms) instead of snapping:

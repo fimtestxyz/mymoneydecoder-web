@@ -76,6 +76,13 @@ export type ArticleFrontmatter = {
   feedback?: boolean;
   heroImage: string;
   ogImage: string;
+  /**
+   * Benefit-led card copy for article cards (homepage, pillar hubs,
+   * related). Display only — H1, SEO title and description are
+   * untouched. Falls back to title/description when absent.
+   */
+  cardTitle?: string;
+  cardDescription?: string;
   disclaimer: boolean;
 };
 
