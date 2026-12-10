@@ -2,14 +2,20 @@
  * Cash rate comparison snapshot for the S$500,000 cash article.
  *
  * Rates checked 10 Dec 2026 against official provider / MAS / SDIC
- * pages where possible. HL Bank's 6-month rate was not exposed on
- * its official pages, so it is labelled as a secondary-source figure
- * (rate trackers checked 9 Dec 2026) wherever it appears.
+ * pages where possible. HL Bank's 6-month rate (2.35%) was confirmed
+ * via rate trackers reading HL Bank's own page on 10 Dec 2026 — the
+ * official page's rate table is not exposed in text — so it is
+ * labelled as a secondary-source figure wherever it appears. The
+ * GXS promo end date and account cap are likewise secondary-source
+ * (†): GXS publishes no end date and shows its cap only in-app.
  *
  * Products are grouped like-for-like by access and term. Groups are
  * NOT ranked against each other: an instant-access conditional rate,
  * a locked fixed deposit and a projected fund yield are different
  * promises, and the headline number alone does not compare them.
+ * The digital-banks group also holds the big-bank fresh-funds
+ * promos: like the digital banks they ask for no salary or spend,
+ * and their rates are temporary.
  *
  * This is a dated educational snapshot, not a recommendation. Rates,
  * caps and conditions change without notice — always check the
@@ -64,17 +70,52 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
         detail: "On S$150k · salary + S$500 card spend. 3.40% is only the top S$25k slice.",
         href: "https://www.uob.com.sg/assets/web-resources/personal/pdf/save/everyday-accounts/revision-of-interest-rates-for-uob-one-account.pdf",
       },
+      {
+        name: "Standard Chartered Bonus$aver",
+        rate: "1.85% EIR",
+        detail:
+          "First S$100k · Salary S$3k + S$1k spend. 5.85% needs Invest + Insure too (6 mo); 7.35% incl. sign-up bonus to 1 Feb 2027.",
+        href: "https://www.sc.com/sg/save/current-accounts/saveandinvest/",
+      },
+      {
+        name: "HSBC Everyday Global",
+        rate: "1.76% EIR",
+        detail:
+          "First S$100k · Salary S$5k + S$1k transactions. 6.01% needs Invest + Insure + home loan. Dec promo to 2.10% to 31 Mar 2027.",
+        href: "https://www.hsbc.com.sg/accounts/products/everyday-global/",
+      },
+      {
+        name: "Citi Interest Booster (Citi Plus)",
+        rate: "1.70%",
+        detail:
+          "First S$50k · 1.50% base + S$500 card spend. Up to 4.0% needs Invest + Insure + home loan. Min TRB S$15k. No salary mission.",
+        href: "https://www.citibank.com.sg/personal-banking/deposits/savings-account/pdf/citi-interest-booster-terms-and-conditions.pdf",
+      },
+      {
+        name: "Bank of China SmartSaver",
+        rate: "1.20% EIR",
+        detail:
+          "First S$100k · Salary S$3k + S$750 card spend. 4.60% needs wealth product (6 mo). Min avg balance S$1,500 for bonus.",
+        href: "https://www.boc.cn/sg/pbservice/pb1/202212/t20221230_22348761.html",
+      },
+      {
+        name: "Maybank SaveUp",
+        rate: "1.17% EIR",
+        detail:
+          "First S$50k · Salary + S$500 card spend (2 of 9 products). 3.08% on S$75k needs 3+ products. Base tiers 0.19–0.31%.",
+        href: "https://sslsecure.maybank.com.sg/scripts/mbb_rates_savings.jsp",
+      },
     ],
   },
   {
     id: "digital-banks",
-    title: "Digital banks — simpler, still conditional",
-    note: "Instant access. SDIC-insured to S$100,000 per bank. Separate ongoing rates from temporary bonuses.",
+    title: "Digital banks & fresh-funds promos — no salary, no spend",
+    note: "Instant access. SDIC-insured to S$100,000 per bank. Low monthly homework — but promo rates expire, so check the end date.",
     rows: [
       {
         name: "GXS Saving Pockets",
         rate: "1.20% promo",
-        detail: "No lock-in or monthly tasks · limited-time to 31 Jan 2027† · account cap in app (S$95k reported). Main Account 0.88%.",
+        detail: "No lock-in or monthly tasks · limited-time promo; no end date published (31 Jan 2027 reported)† · cap in app (S$95k reported)†. Main 0.88%.",
         href: "https://www.gxs.com.sg/savings-account",
       },
       {
@@ -95,6 +136,34 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
         detail: "Locked 3–18 months · 3m 1.50%, 12m 1.75%, 18m 2.00% if held to maturity.",
         href: "https://www.gxs.com.sg/savings-account",
       },
+      {
+        name: "Standard Chartered e$aver",
+        rate: "1.60–2.30% promo",
+        detail:
+          "Incremental fresh funds to S$2m · Dec 1.60% → Feb 1.80% (2.30% with wealth) · fund by 31 Dec 2026, ends 28 Feb 2027, then 0.05%.",
+        href: "https://www.sc.com/sg/save/savings-accounts/esaver/",
+      },
+      {
+        name: "Maybank iSAVvy",
+        rate: "2.20% promo",
+        detail:
+          "Incremental ADB ≥S$20k vs Oct 2026 · 1 Nov 2026–31 Jan 2027 · no salary/spend. Board rate 0.38% (0.42% eff. ≥S$100k).",
+        href: "https://www.maybank2u.com.sg/eb/2026/privilege/nov-web.html",
+      },
+      {
+        name: "CIMB FastSaver",
+        rate: "Up to 3.20%",
+        detail:
+          "First S$25k · Dec fresh-funds bonus +1.20% (≥S$10k by 31 Dec 2026, to Feb 2027) + salary 0.50% + card 1.00%. Base 0.50–1.58%.",
+        href: "https://www.cimb.com.sg/content/dam/cimbsg/personal/document/tnc/accounts/2026/tncs-casa-bonus-interest.pdf",
+      },
+      {
+        name: "Citi MaxiGain",
+        rate: "Up to 2.41%",
+        detail:
+          "First S$100k · step-up +0.20%/mo for holding/growing lowest balance; 2.41% at the top, year-1 avg ≈1.31%. No salary or spend.",
+        href: "https://www.citibank.com.sg/personal-banking/deposits/savings-account/citi-maxigain-savings-account",
+      },
     ],
   },
   {
@@ -105,7 +174,7 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
       {
         name: "HL Bank · 6 months",
         rate: "2.35%",
-        detail: "Min S$10k online. †Secondary source — see sources.",
+        detail: "Min S$10k online. 12-month 2.20%. †Secondary source — confirmed 2.35% as of 10 Dec 2026 via trackers reading HL Bank's own page.",
         href: "https://www.hlbank.com.sg/en/personal-banking/promotions/fixed-deposit-promotion-2026.html",
       },
       {
@@ -212,7 +281,7 @@ export const CASH_RATES_CAVEAT =
   "Educational snapshot, not a recommendation. Rates change — check current terms, caps and conditions before moving money.";
 
 export const CASH_RATES_SOURCE_LINE =
-  "Sources: official provider, MAS and SDIC pages checked 10 Dec 2026 (†HL Bank and GXS promo end/cap via secondary trackers checked 9 Dec 2026).";
+  "Sources: official provider, MAS and SDIC pages checked 10 Dec 2026 (†HL Bank and GXS promo end/cap via secondary trackers checked 10 Dec 2026).";
 
 /**
  * Instagram carousel model: the same snapshot as eight 4:5 portrait
@@ -245,8 +314,8 @@ const GROUP_SLIDE_HEADINGS: Record<
     headline: "Bonus rates, monthly homework",
   },
   "digital-banks": {
-    eyebrow: "02 · Digital banks",
-    headline: "GXS, MariBank & Trust",
+    eyebrow: "02 · Digital banks & promos",
+    headline: "Simple parking, expiring rates",
   },
   "fixed-deposits": {
     eyebrow: "03 · Fixed deposits",
