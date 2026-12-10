@@ -18,14 +18,14 @@ import { chooseImageShareAction, copyTextToClipboard } from "@/lib/share";
 
 /**
  * CashRateComparison — the dated Singapore cash-rate snapshot as an
- * Instagram-native carousel: seven 4:5 portrait slides (1080×1350
+ * Instagram-native carousel: eight 4:5 portrait slides (1080×1350
  * export), swipeable in the article, grouped like-for-like by
  * access and term, never ranked across groups.
  *
  * "Share" redraws each slide as a 1080×1350 PNG in the
  * browser (Canvas 2D, no dependencies, nothing uploaded) and shares
- * all seven files via the Web Share API where supported; otherwise
- * the seven PNGs download individually. Download slides and Copy
+ * all eight files via the Web Share API where supported; otherwise
+ * the eight PNGs download individually. Download slides and Copy
  * link are the explicit fallbacks. A cancelled share sheet is not
  * an error and fires no analytics.
  *
@@ -154,7 +154,7 @@ function drawCoverSlide(ctx: CanvasRenderingContext2D) {
   y += 36;
   for (const line of wrapText(
     ctx,
-    "Big-bank and digital-bank savings, fixed deposits, T-bills, SSB and cash management — grouped by access, not ranked.",
+    "Big-bank and digital-bank savings, fixed deposits, T-bills, SSB, cash management and broker sweeps — grouped by access, not ranked.",
     880,
   )) {
     ctx.fillText(line, margin, y);
@@ -218,7 +218,7 @@ function drawGroupSlide(
     ctx.font = `400 ${dense ? 26 : 29}px ${FONT}`;
     ctx.fillStyle = SLATE;
     let detailY = baseline + (dense ? 36 : 42);
-    for (const line of wrapText(ctx, row.detail, contentWidth - rateWidth - 60)) {
+    for (const line of wrapText(ctx, row.detail, contentWidth)) {
       ctx.fillText(line, margin, detailY);
       detailY += dense ? 33 : 38;
     }
@@ -361,7 +361,7 @@ function CoverSlide({ index }: { index: number }) {
       </p>
       <p className="mt-[5cqw] text-[3.9cqw] leading-relaxed text-ivory/85">
         Big-bank and digital-bank savings, fixed deposits, T-bills,
-        SSB and cash management — grouped by access, not ranked.
+        SSB, cash management and broker sweeps — grouped by access, not ranked.
       </p>
       <p className="mt-[5cqw] text-[3.7cqw] font-bold text-gold">
         {CASH_RATES_CHECKED_LABEL} · swipe →
@@ -418,16 +418,18 @@ function GroupSlide({
                 className={`shrink-0 font-display font-extrabold leading-none text-emerald ${
                   dense
                     ? "text-[5.8cqw]"
-                    : row.rate.length > 8
-                      ? "text-[6.6cqw]"
-                      : "text-[8.2cqw]"
+                    : row.rate.length > 14
+                      ? "text-[5.2cqw]"
+                      : row.rate.length > 8
+                        ? "text-[6.6cqw]"
+                        : "text-[8.2cqw]"
                 }`}
               >
                 {row.rate}
               </p>
             </div>
             <p
-              className={`mt-[0.6cqw] max-w-[74%] leading-tight text-slate ${
+              className={`mt-[0.6cqw] max-w-[88%] leading-tight text-slate ${
                 dense ? "text-[2.8cqw]" : "text-[3.5cqw]"
               }`}
             >

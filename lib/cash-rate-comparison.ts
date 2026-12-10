@@ -143,9 +143,15 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
   },
   {
     id: "cash-management",
-    title: "Cash management — investments, not deposits",
-    note: "Projected yields, not guaranteed. Not SDIC-covered. Values can move.",
+    title: "Cash management — managed accounts, not deposits",
+    note: "Target/projected returns, not guaranteed. Not SDIC-covered. Withdrawal timing varies.",
     rows: [
+      {
+        name: "Chocolate Finance",
+        rate: "2.2% / 1.9% target",
+        detail:
+          "First S$20k / next S$130k · top-up support on first S$150k to 30 Jun 2027 or S$2.5b AUM · no lock-in.",
+      },
       {
         name: "StashAway Simple",
         rate: "1.7% projected",
@@ -158,6 +164,25 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
       },
     ],
   },
+  {
+    id: "broker-cash-sweeps",
+    title: "Broker cash sweeps — idle trading cash",
+    note: "Money-market funds, not deposits. Yields float; not SDIC-covered. Promo coupons are separate and capped.",
+    rows: [
+      {
+        name: "moomoo Cash Plus",
+        rate: "1.60–1.61% 7-day",
+        detail:
+          "Fullerton SGD Liquidity (T+0) / SGD Cash (T+1) · last 7-day yield checked 10 Dec 2026 · from S$0.01, $0 subscription/redemption fees.",
+      },
+      {
+        name: "Longbridge Cash Plus",
+        rate: "SGD yield not stated",
+        detail:
+          "Auto-sweeps to iFAST SGD Enhanced Liquidity Fund · “up to 3.71%” spans SGD+USD funds, not an SGD rate · fund returned 1.28% over 1 yr to 30 Oct 2026 · to bank within 3 business days.",
+      },
+    ],
+  },
 ];
 
 export const CASH_RATES_CAVEAT =
@@ -167,7 +192,7 @@ export const CASH_RATES_SOURCE_LINE =
   "Sources: official provider, MAS and SDIC pages checked 10 Dec 2026 (†HL Bank and GXS promo end/cap via secondary trackers checked 9 Dec 2026).";
 
 /**
- * Instagram carousel model: the same snapshot as seven 4:5 portrait
+ * Instagram carousel model: the same snapshot as eight 4:5 portrait
  * slides (1080×1350 export). Slide content derives from
  * CASH_RATE_GROUPS so the in-article carousel, the exported PNGs
  * and the accessible table can never drift apart.
@@ -210,7 +235,11 @@ const GROUP_SLIDE_HEADINGS: Record<
   },
   "cash-management": {
     eyebrow: "05 · Cash management",
-    headline: "Investments, not deposits",
+    headline: "Managed accounts, not deposits",
+  },
+  "broker-cash-sweeps": {
+    eyebrow: "06 · Broker cash sweeps",
+    headline: "Idle trading cash at work",
   },
 };
 

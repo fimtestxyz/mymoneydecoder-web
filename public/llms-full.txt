@@ -178,12 +178,12 @@ Don’t just accumulate wealth. Build a life you have time to enjoy.
 
 # How to Optimise S$500,000 Cash in Singapore: Latest Rates Compared (Dec 2026)
 
-> S$500,000 in cash? Compare big-bank and digital-bank savings, fixed deposits, T-bills, SSB and cash management — checked 10 Dec 2026 — and estimate what an optimised split could earn.
+> S$500,000 in cash? Compare big-bank and digital-bank savings, fixed deposits, T-bills, SSB, cash management and broker cash sweeps — checked 10 Dec 2026 — and estimate what an optimised split could earn.
 
 - URL: https://mymoneydecoder.com/articles/how-to-optimise-500k-cash-singapore
 - Pillar: Wealth Optimisation
 - Published: 2026-12-04 | Updated: 2026-12-10
-- Tags: Cash Optimisation, High-Interest Savings Accounts, Digital Banks, GXS, MariBank, Trust Bank, Fixed Deposits, T-bills, Singapore Savings Bonds, SDIC
+- Tags: Cash Optimisation, High-Interest Savings Accounts, Digital Banks, GXS, MariBank, Trust Bank, Fixed Deposits, T-bills, Singapore Savings Bonds, SDIC, Cash Management, Chocolate Finance, moomoo, Longbridge
 
 Key takeaways: Compare fairly, then give every dollar a date.
 - 1.20–2.75%: Instant-access range: GXS promo to OCBC 360 conditions
@@ -219,6 +219,14 @@ GXS, MariBank and Trust belong in any honest comparison because they change the 
 **Trust is the most conditional of the three.** Zen pays a flat 0.40% with no strings. Signature pays up to 1.00%. Flex advertises up to **2.40%** on the first S$1.2 million, starting from a 0.05% base and requiring three chosen monthly “scoops”; reaching the top needs the +1.20% scoop for referring a new credit-card customer who is approved that month. Without that referral, the practical ceiling is lower. Trust therefore suits someone who will actually do the monthly tasks, not someone who wants to park S$500,000 and forget it.
 
 The differentiation is effort versus certainty. GXS asks the least, MariBank asks for a subscription and salary route, Trust asks for monthly behaviour. A slightly lower rate you reliably earn can beat a higher rate you miss.
+
+## Cash management: managed accounts vs broker sweeps
+
+Managed accounts (Chocolate Finance, StashAway Simple, Endowus Cash Smart Secure) invest in short-duration and money-market funds. Broker sweeps (moomoo and Longbridge Cash Plus) park idle trading cash in money-market funds. None is a deposit or SDIC-covered; returns can move.
+
+**Chocolate Finance targets 2.2% on the first S$20,000 and 1.9% on the next S$130,000**, with promotional top-up support on that first S$150,000 until 30 Jun 2027 or S$2.5 billion AUM; above that, up to 1.9% unsupported. No lock-in; withdrawals are usually same-day, up to three business days. StashAway Simple projects 1.7% net of fees, Endowus Cash Smart Secure 1.4% after fees — no top-up programme.
+
+**moomoo Cash Plus** showed last 7-day yields of **1.60–1.61%** for its two Fullerton SGD funds when checked on 10 Dec 2026, with T+0 or T+1 settlement, from S$0.01 and no subscription or redemption fees. **Longbridge Cash Plus** auto-sweeps SGD into the iFAST SGD Enhanced Liquidity Fund, but does not publish an SGD-specific yield: its “up to 3.71%” spans SGD and USD funds, so it is not an SGD rate. The underlying fund returned 1.28% over the year to 30 Oct 2026, and moving money back to your bank takes up to three business days after switching the sweep off. Broker promo coupons are temporary and capped — never annualise them across S$500,000.
 
 ## Differentiate by job, not by logo
 
@@ -258,7 +266,7 @@ Finally, ask whether all S$500,000 should remain cash. Cash protects near-term p
 
 <ArticleDetail title="Sources and method" detail="How these rates were checked">
 
-Rates were checked 10 Dec 2026 on official provider, MAS and SDIC pages (linked in Sources below), except HL Bank’s 6-month rate and the GXS promotion end date/account cap, which official pages did not clearly expose; those figures come from secondary rate trackers checked 9 Dec 2026 and are marked † where shown. Savings figures are effective rates on the stated balances, not headline maxima. Cash-management figures are projected yields as dated by each provider. Verify rates, caps, eligibility, fees and expiry dates before acting.
+Rates were checked 10 Dec 2026 on official provider, MAS and SDIC pages (linked in Sources below), except HL Bank’s 6-month rate and the GXS promotion end date/account cap, which official pages did not clearly expose; those figures come from secondary rate trackers checked 9 Dec 2026 and are marked † where shown. Savings figures are effective rates on the stated balances, not headline maxima. Cash-management figures are target, projected or past 7-day yields as dated by each provider; Longbridge publishes no SGD-specific Cash Plus yield, so the underlying iFAST fund factsheet is shown instead of its cross-currency headline. Verify rates, caps, eligibility, fees and expiry dates before acting.
 
 </ArticleDetail>
 

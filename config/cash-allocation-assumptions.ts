@@ -63,7 +63,7 @@ export const CASH_ALLOCATION_CATEGORIES: CashAllocationCategory[] = [
     defaultPercentage: 20,
     blurb: "Near-access invested cash; yield projected, not guaranteed.",
     defaultRate: 1.7,
-    rateNote: "StashAway Simple projected example",
+    rateNote: "StashAway Simple projected example; comparison range 1.4–2.2% target/projected",
     job: "Near-access · not SDIC-covered",
   },
   {

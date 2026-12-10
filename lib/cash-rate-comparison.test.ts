@@ -19,6 +19,7 @@ describe("cash rate comparison snapshot", () => {
       "fixed-deposits",
       "government",
       "cash-management",
+      "broker-cash-sweeps",
     ]);
   });
 
@@ -26,7 +27,7 @@ describe("cash rate comparison snapshot", () => {
     for (const group of CASH_RATE_GROUPS) {
       expect(group.rows.length).toBeGreaterThan(0);
       for (const row of group.rows) {
-        expect(row.rate).toMatch(/%/);
+        expect(row.rate.length).toBeGreaterThan(3);
         expect(row.detail.length).toBeGreaterThan(10);
       }
     }
@@ -37,8 +38,18 @@ describe("cash rate comparison snapshot", () => {
       (g) => g.id === "cash-management",
     );
     for (const row of cashManagement?.rows ?? []) {
-      expect(row.rate).toContain("projected");
+      expect(row.rate).toMatch(/projected|target/);
     }
+    const sweeps = CASH_RATE_GROUPS.find((g) => g.id === "broker-cash-sweeps");
+    expect(sweeps?.rows.map((r) => r.name)).toEqual([
+      "moomoo Cash Plus",
+      "Longbridge Cash Plus",
+    ]);
+    // Longbridge does not publish an SGD-specific yield; never show the
+    // cross-currency "up to 3.71%" as its SGD rate.
+    const longbridge = sweeps?.rows.find((r) => r.name.startsWith("Longbridge"));
+    expect(longbridge?.rate).toContain("not stated");
+    expect(longbridge?.detail).toContain("not an SGD rate");
     const hl = CASH_RATE_GROUPS.flatMap((g) => g.rows).find((r) =>
       r.name.startsWith("HL Bank"),
     );
@@ -56,12 +67,13 @@ describe("cash rate comparison snapshot", () => {
 });
 
 describe("IG carousel slides", () => {
-  it("is seven 4:5 slides: cover, five groups, takeaway", () => {
+  it("is eight 4:5 slides: cover, six groups, takeaway", () => {
     expect(IG_SLIDE_WIDTH).toBe(1080);
     expect(IG_SLIDE_HEIGHT).toBe(1350);
     expect(IG_SLIDE_WIDTH / IG_SLIDE_HEIGHT).toBeCloseTo(4 / 5);
     expect(CASH_RATE_SLIDES.map((s) => s.kind)).toEqual([
       "cover",
+      "group",
       "group",
       "group",
       "group",
@@ -76,8 +88,8 @@ describe("IG carousel slides", () => {
   });
 
   it("names exported slide files in order", () => {
-    expect(cashRateSlideFileName(0)).toContain("slide-1-of-7.png");
-    expect(cashRateSlideFileName(6)).toContain("slide-7-of-7.png");
+    expect(cashRateSlideFileName(0)).toContain("slide-1-of-8.png");
+    expect(cashRateSlideFileName(7)).toContain("slide-8-of-8.png");
   });
 });
 
