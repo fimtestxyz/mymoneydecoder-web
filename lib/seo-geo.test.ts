@@ -155,3 +155,72 @@ describe("sitemap static pages", () => {
     }
   });
 });
+
+/**
+ * SEO audit guards (2026-12-10): every article has a unique,
+ * search-length effective title/meta description, a real 1600x900
+ * OG thumbnail with dimensions + alt, and sitemap image entries;
+ * named AI-bot rules keep the /api/ exclusion.
+ */
+import { articleMetadata } from "./seo";
+import { getAllArticleMeta } from "./mdx";
+import robots from "../app/robots";
+
+describe("article SEO metadata (all articles)", () => {
+  const articles = getAllArticleMeta();
+
+  it("covers all 19 articles with unique titles and meta descriptions", () => {
+    expect(articles).toHaveLength(19);
+    const titles = articles.map((a) => a.seoTitle?.trim() || a.title);
+    const descriptions = articles.map(
+      (a) => a.seoDescription?.trim() || a.description,
+    );
+    expect(new Set(titles).size).toBe(titles.length);
+    expect(new Set(descriptions).size).toBe(descriptions.length);
+  });
+
+  it("keeps effective title (with brand) and meta description in range", () => {
+    for (const a of articles) {
+      const title = `${a.seoTitle?.trim() || a.title} — MyMoneyDecoder`;
+      expect(title.length, a.slug).toBeLessThanOrEqual(70);
+      const description = a.seoDescription?.trim() || a.description;
+      expect(description.length, a.slug).toBeGreaterThanOrEqual(100);
+      expect(description.length, a.slug).toBeLessThanOrEqual(165);
+    }
+  });
+
+  it("advertises the 1600x900 thumbnail with alt and a canonical", () => {
+    for (const a of articles) {
+      expect(a.heroImageExists, a.slug).toBe(true);
+      const meta = articleMetadata(a);
+      expect(meta.alternates?.canonical).toBe(
+        `https://mymoneydecoder.com/articles/${a.slug}`,
+      );
+      const images = meta.openGraph?.images as
+        | { url: string; width?: number; height?: number; alt?: string }[]
+        | undefined;
+      expect(images?.[0]?.width, a.slug).toBe(1600);
+      expect(images?.[0]?.height, a.slug).toBe(900);
+      expect(images?.[0]?.alt, a.slug).toBe(a.title);
+    }
+  });
+
+  it("sitemap carries an image for every article", () => {
+    const entries = sitemap().filter((e) =>
+      e.url.startsWith("https://mymoneydecoder.com/articles/"),
+    );
+    expect(entries).toHaveLength(19);
+    for (const entry of entries) {
+      expect(entry.images?.[0]).toMatch(
+        /^https:\/\/mymoneydecoder\.com\/images\/articles\/.+\.png$/,
+      );
+    }
+  });
+
+  it("named AI-bot robots rules still disallow /api/", () => {
+    const rules = robots().rules;
+    const list = Array.isArray(rules) ? rules : [rules];
+    const gpt = list.find((r) => r.userAgent === "GPTBot");
+    expect(gpt?.disallow).toBe("/api/");
+  });
+});

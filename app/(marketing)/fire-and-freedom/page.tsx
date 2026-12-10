@@ -5,9 +5,9 @@ import { pageMetadata } from "@/lib/seo";
 const pillar = PILLARS.find((p) => p.slug === "fire-and-freedom")!;
 
 export const metadata = pageMetadata({
-  title: "FIRE & Freedom",
+  title: "FIRE & Freedom in Singapore",
   description:
-    "Financial independence, explored as a lifestyle choice — Lean FIRE, Fat FIRE, and everything in between.",
+    "Financial independence in Singapore, explored as a lifestyle choice — Lean FIRE, Fat FIRE, your Freedom Number, and what freedom costs.",
   path: "/fire-and-freedom",
 });
 

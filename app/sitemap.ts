@@ -7,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const articles = getAllArticleMeta();
 
   const staticPages: MetadataRoute.Sitemap = [
-    { url: `${SITE_URL}/`, changeFrequency: "daily", priority: 1 },
+    { url: SITE_URL, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/wealth-foundations`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/wealth-building`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/fire-and-freedom`, changeFrequency: "weekly", priority: 0.9 },
@@ -38,6 +38,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date(article.updatedAt),
     changeFrequency: "monthly",
     priority: 0.8,
+    // 1600x900 thumbnail (heroImage === ogImage, enforced in lib/mdx).
+    images: [`${SITE_URL}${article.ogImage}`],
   }));
 
   return [...staticPages, ...articlePages];

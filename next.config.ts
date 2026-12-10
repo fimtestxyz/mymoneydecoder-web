@@ -6,6 +6,15 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   async redirects() {
     return [
+      // Canonical host is the apex (SITE_URL in content/site.ts);
+      // send www there permanently, preserving the path. Inert if
+      // www is not attached to this deployment.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.mymoneydecoder.com" }],
+        destination: "https://mymoneydecoder.com/:path*",
+        permanent: true,
+      },
       // Pillar 02 was renamed Wealth Intelligence → Wealth Building.
       {
         source: "/wealth-intelligence",

@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/seo";
 const pillar = PILLARS.find((p) => p.slug === "wealth-building")!;
 
 export const metadata = pageMetadata({
-  title: "Wealth Building",
+  title: "Wealth Building in Singapore",
   description:
     "How wealth is actually built in Singapore — earning, saving, investing and compounding, explained from first principles.",
   path: "/wealth-building",

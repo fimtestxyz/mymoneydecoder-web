@@ -10,7 +10,7 @@ import { breadcrumbJsonLd, faqPageJsonLd, pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "How We Calculate Your Freedom Score",
   description:
-    "How the MyMoneyDecoder Freedom Score is calculated: the five dimensions and their weights, the Freedom Number, CPF and property treatment, sustainable passive income, emergency reserves, lifestyle flexibility, withdrawal-rate assumptions and the limitations of the score. Educational information, not financial advice.",
+    "How the Freedom Score is calculated: five dimensions and weights, the Freedom Number, CPF and property treatment, assumptions and limitations. Not financial advice.",
   path: "/freedom-score-methodology",
 });
 

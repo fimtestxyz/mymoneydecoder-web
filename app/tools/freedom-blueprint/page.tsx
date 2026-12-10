@@ -1,13 +1,15 @@
 import Link from "next/link";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import BlueprintNotifyMe from "@/components/BlueprintNotifyMe";
 import BlueprintQuestionnaire from "@/components/BlueprintQuestionnaire";
 import BlueprintReportOutline from "@/components/BlueprintReportOutline";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, webApplicationJsonLd } from "@/lib/seo";
+import { SITE_URL } from "@/content/site";
 
 export const metadata = pageMetadata({
-  title: "Freedom Blueprint",
+  title: "Freedom Blueprint — Singapore",
   description:
     "Build your free Freedom Blueprint: eight short steps that turn your Freedom Score into an illustrative plan. Educational only, not financial advice.",
   path: "/tools/freedom-blueprint",
@@ -22,6 +24,20 @@ export const metadata = pageMetadata({
 export default function FreedomBlueprintPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
+      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Freedom Blueprint", path: "/tools/freedom-blueprint" }]} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            webApplicationJsonLd({
+              name: "Freedom Blueprint",
+              url: `${SITE_URL}/tools/freedom-blueprint`,
+              description:
+                "Build your free Freedom Blueprint: eight short steps that turn your Freedom Score into an illustrative plan. Educational only, not financial advice.",
+            }),
+          ),
+        }}
+      />
       <header className="text-center">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
           Tools · Freedom Blueprint

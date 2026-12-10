@@ -8,6 +8,7 @@ import CashRateComparison from "@/components/CashRateComparison";
 import BuffettClosing from "@/components/BuffettClosing";
 import Disclaimer from "@/components/Disclaimer";
 import EditorialTransparency from "@/components/EditorialTransparency";
+import FaqSection from "@/components/FaqSection";
 import ArticlePayoffPanel from "@/components/ArticlePayoffPanel";
 import ArticleShareButton from "@/components/ArticleShareButton";
 import ArticleAnalytics from "@/components/ArticleAnalytics";
@@ -321,6 +322,13 @@ export default async function ArticlePage({
           components={mdxComponents}
         />
       </RevealGroup>
+
+      {/* Visible FAQ — the same frontmatter Q&A the FAQPage JSON-LD
+          above describes. Collapsible (answers stay in the DOM),
+          matching the site's progressive-disclosure standard. */}
+      {article.faqs && article.faqs.length > 0 && (
+        <FaqSection faqs={article.faqs} collapsible />
+      )}
 
       {/* Sources — only when the article carries frontmatter `sources`;
           the links are the article's own, collected from its body. */}

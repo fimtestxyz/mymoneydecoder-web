@@ -53,9 +53,16 @@ export default function robots(): MetadataRoute.Robots {
       ...SOCIAL_CRAWLERS.map((userAgent) => ({
         userAgent,
         allow: ["/", "/api/og"],
-        disallow: "/api/newsletter",
+        disallow: ["/api/newsletter", "/api/comments"],
       })),
-      ...AI_BOTS.map((userAgent) => ({ userAgent, allow: "/" })),
+      // A named rule replaces the "*" rule for that bot, so the
+      // /api/ exclusion must be repeated here or AI bots could
+      // crawl API routes the default rule keeps them out of.
+      ...AI_BOTS.map((userAgent) => ({
+        userAgent,
+        allow: "/",
+        disallow: "/api/",
+      })),
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

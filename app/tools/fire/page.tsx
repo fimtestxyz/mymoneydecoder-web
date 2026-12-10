@@ -1,14 +1,16 @@
 import FireCalculator from "@/components/FireCalculator";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
 import NextSteps from "@/components/calculator/NextSteps";
 import PrivacyControls from "@/components/calculator/PrivacyControls";
 import RelatedReading from "@/components/calculator/RelatedReading";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, webApplicationJsonLd } from "@/lib/seo";
+import { SITE_URL } from "@/content/site";
 
 export const metadata = pageMetadata({
-  title: "FIRE & Freedom Planner",
+  title: "FIRE & Freedom Planner — Singapore",
   description:
     "Estimate your Freedom Number and the timeline to reach it — an illustrative, educational tool based on your own assumptions. Not financial advice.",
   path: "/tools/fire",
@@ -23,6 +25,20 @@ const OUTPUTS = [
 export default function FireCalculatorPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
+      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "FIRE & Freedom Planner", path: "/tools/fire" }]} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            webApplicationJsonLd({
+              name: "FIRE & Freedom Planner",
+              url: `${SITE_URL}/tools/fire`,
+              description:
+                "Estimate your Freedom Number and the timeline to reach it — an illustrative, educational tool based on your own assumptions. Not financial advice.",
+            }),
+          ),
+        }}
+      />
       <header className="mx-auto max-w-3xl text-center">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
           Tools · FIRE &amp; Freedom

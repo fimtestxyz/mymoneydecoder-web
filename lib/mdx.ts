@@ -65,6 +65,12 @@ export type ArticleFrontmatter = {
    */
   seoTitle?: string;
   /**
+   * SEO meta description override. When absent, `description` (the
+   * visible dek under the H1) is used. Lets a long visible dek keep
+   * a search-length meta description without changing the page.
+   */
+  seoDescription?: string;
+  /**
    * Related articles to show first, in order, by slug. Slugs that do
    * not match a published article are skipped; the list is then
    * filled with the standard same-pillar-first related articles.

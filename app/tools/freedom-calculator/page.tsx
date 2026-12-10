@@ -1,4 +1,5 @@
 import FreedomCalculator from "@/components/FreedomCalculator";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
 import FaqSection from "@/components/FaqSection";
@@ -11,9 +12,9 @@ import { CALCULATOR_FAQS } from "@/lib/freedom-faqs";
 import { faqPageJsonLd, pageMetadata, webApplicationJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Freedom Calculator",
+  title: "Freedom Score Calculator — Singapore",
   description:
-    "How financially free are you? Get your personalised Freedom Score, Freedom Number and projected Freedom Age — an illustrative, educational tool based on your own assumptions. Not financial advice.",
+    "How financially free are you in Singapore? Get your Freedom Score, Freedom Number and Freedom Age — illustrative and educational. Not financial advice.",
   path: "/tools/freedom-calculator",
 });
 
@@ -33,6 +34,7 @@ const inputTextClass = "mt-1 text-sm leading-relaxed text-slate";
 export default function FreedomCalculatorPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
+      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Freedom Calculator", path: "/tools/freedom-calculator" }]} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -47,7 +49,7 @@ export default function FreedomCalculatorPage() {
               name: "Freedom Calculator",
               url: `${SITE_URL}/tools/freedom-calculator`,
               description:
-                "How financially free are you? Get your personalised Freedom Score, Freedom Number and projected Freedom Age — an illustrative, educational tool based on your own assumptions. Not financial advice.",
+                "How financially free are you in Singapore? Get your Freedom Score, Freedom Number and Freedom Age — illustrative and educational. Not financial advice.",
             }),
           ),
         }}

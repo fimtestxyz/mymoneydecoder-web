@@ -86,6 +86,7 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
 
       {articles.length > 0 ? (
         <Reveal className="mt-12">
+          <h2 className="sr-only">Articles in {intro.title}</h2>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {articles.map((article) => (
               <ArticleCard key={article.slug} article={article} />

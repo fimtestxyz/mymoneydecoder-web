@@ -5,9 +5,9 @@ import { pageMetadata } from "@/lib/seo";
 const pillar = PILLARS.find((p) => p.slug === "wealth-optimisation")!;
 
 export const metadata = pageMetadata({
-  title: "Wealth Optimisation",
+  title: "Wealth Optimisation in Singapore",
   description:
-    "Portfolios, asset allocation and wealth efficiency, explained from first principles.",
+    "Wealth optimisation in Singapore: portfolios, asset allocation, cash and tax efficiency, explained from first principles.",
   path: "/wealth-optimisation",
 });
 

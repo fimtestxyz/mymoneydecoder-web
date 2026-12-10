@@ -44,8 +44,12 @@ const PILLAR_ICONS: Record<
 
 export const metadata = pageMetadata({
   title: "About MyMoneyDecoder | Wealth Intelligence & Financial Freedom",
+  // Absolute: the title already carries the brand, so the layout
+  // template must not append "— MyMoneyDecoder" a second time.
+  absoluteTitle:
+    "About MyMoneyDecoder | Wealth Intelligence & Financial Freedom",
   description:
-    "Discover MyMoneyDecoder, a Singapore-focused wealth intelligence platform covering wealth building, FIRE, financial optimisation and wealth preservation through practical insights, transparent frameworks and financial tools.",
+    "Discover MyMoneyDecoder, a Singapore wealth intelligence platform covering wealth building, FIRE, optimisation and preservation, with practical insights and tools.",
   path: "/about",
 });
 

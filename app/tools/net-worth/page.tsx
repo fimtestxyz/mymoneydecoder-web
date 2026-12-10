@@ -1,4 +1,5 @@
 import NetWorthCalculator from "@/components/NetWorthCalculator";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
@@ -6,10 +7,11 @@ import NextSteps from "@/components/calculator/NextSteps";
 import PrivacyControls from "@/components/calculator/PrivacyControls";
 import RelatedReading from "@/components/calculator/RelatedReading";
 import { NET_WORTH_DRAFT_KEY } from "@/config/net-worth-assumptions";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, webApplicationJsonLd } from "@/lib/seo";
+import { SITE_URL } from "@/content/site";
 
 export const metadata = pageMetadata({
-  title: "Net Worth Decoder",
+  title: "Net Worth Decoder — Singapore",
   description:
     "See your total, investable and liquid wealth. An illustrative, educational tool based on your own assumptions. Not financial advice.",
   path: "/tools/net-worth",
@@ -24,6 +26,20 @@ const OUTPUTS = [
 export default function NetWorthPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
+      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Net Worth Decoder", path: "/tools/net-worth" }]} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            webApplicationJsonLd({
+              name: "Net Worth Decoder",
+              url: `${SITE_URL}/tools/net-worth`,
+              description:
+                "See your total, investable and liquid wealth. An illustrative, educational tool based on your own assumptions. Not financial advice.",
+            }),
+          ),
+        }}
+      />
       <header className="mx-auto max-w-3xl text-center">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
           Tools · Net Worth

@@ -5,7 +5,7 @@ import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Contact",
   description:
-    "How to reach MyMoneyDecoder: email us, or join the newsletter for weekly wealth insights.",
+    "Contact MyMoneyDecoder in Singapore: email us, or join the newsletter for weekly wealth and financial freedom insights.",
   path: "/contact",
 });
 

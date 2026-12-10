@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
 import TrackedLink, {
@@ -8,9 +9,9 @@ import { PILLARS, TOOLS } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Tools & Calculators",
+  title: "Singapore Wealth Tools & Calculators",
   description:
-    "Five free tools to decode your money: your Freedom Score, FIRE planning, net worth, passive income and a Freedom Blueprint. Illustrative and educational — not financial advice.",
+    "Five free Singapore wealth tools: Freedom Score, FIRE planning, net worth, passive income and a Freedom Blueprint. Educational — not financial advice.",
   path: "/tools",
 });
 
@@ -27,6 +28,7 @@ export const metadata = pageMetadata({
 export default function ToolsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
+      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }]} />
       <header className="text-center">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
           Tools &amp; Calculators

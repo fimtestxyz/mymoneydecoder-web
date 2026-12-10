@@ -70,7 +70,7 @@ export function pageMetadata({
       siteName: SITE_NAME,
       title: displayTitle,
       description,
-      images: [{ url: image, width: 1200, height: 630 }],
+      images: [{ url: image, width: 1200, height: 630, alt: displayTitle }],
     },
     twitter: {
       card: "summary_large_image",
@@ -91,15 +91,17 @@ export function articleMetadata(article: ArticleMeta): Metadata {
   // article's own title. Open Graph / Twitter keep the H1 title so
   // the shared card matches the page a reader sees.
   const pageTitle = article.seoTitle?.trim() || article.title;
+  const metaDescription =
+    article.seoDescription?.trim() || article.description;
   return {
     title: pageTitle,
-    description: article.description,
+    description: metaDescription,
     openGraph: {
       type: "article",
       url,
       siteName: SITE_NAME,
       title: article.title,
-      description: article.description,
+      description: metaDescription,
       publishedTime: article.publishedAt,
       ...(article.updatedAt !== article.publishedAt
         ? { modifiedTime: article.updatedAt }
@@ -107,13 +109,20 @@ export function articleMetadata(article: ArticleMeta): Metadata {
       authors: [article.bylineAuthor ?? "MyMoneyDecoder Editorial"],
       tags: article.tags,
       images: isGenerated
-        ? [{ url: ogImage, width: 1200, height: 630 }]
-        : [{ url: ogImage }],
+        ? [{ url: ogImage, width: 1200, height: 630, alt: article.title }]
+        : [
+            {
+              url: ogImage,
+              width: 1600,
+              height: 900,
+              alt: article.title,
+            },
+          ],
     },
     twitter: {
       card: "summary_large_image",
       title: article.title,
-      description: article.description,
+      description: metaDescription,
       images: [ogImage],
     },
     alternates: { canonical: url },
@@ -140,7 +149,7 @@ export function articleJsonLd(article: ArticleMeta) {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: article.title,
-    description: article.description,
+    description: article.seoDescription?.trim() || article.description,
     inLanguage: "en-SG",
     author: article.bylineAuthor
       ? {
@@ -157,6 +166,7 @@ export function articleJsonLd(article: ArticleMeta) {
       "@type": "Organization",
       name: SITE_NAME,
       url: SITE_URL,
+      logo: `${SITE_URL}/logo-horizontal.png`,
     },
     datePublished: article.publishedAt,
     dateModified: article.updatedAt,
@@ -173,8 +183,10 @@ export function organisationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
     url: SITE_URL,
+    logo: `${SITE_URL}/logo-horizontal.png`,
     description:
       "A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore.",
     founder: {

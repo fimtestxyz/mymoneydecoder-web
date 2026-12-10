@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/seo";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 
 export const metadata = pageMetadata({
   title: "Privacy Policy",
@@ -10,6 +11,7 @@ export const metadata = pageMetadata({
 export default function PrivacyPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+      <BreadcrumbJsonLd trail={[{ name: "Privacy Policy", path: "/legal/privacy" }]} />
       <header>
         <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
           Legal

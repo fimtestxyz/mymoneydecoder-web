@@ -5,9 +5,9 @@ import { pageMetadata } from "@/lib/seo";
 const pillar = PILLARS.find((p) => p.slug === "wealth-foundations")!;
 
 export const metadata = pageMetadata({
-  title: "Wealth Foundations",
+  title: "Wealth Foundations in Singapore",
   description:
-    "The starting point: cash flow, emergency funds, CPF and the numbers every plan stands on.",
+    "Wealth foundations for Singapore: cash flow, emergency funds, CPF and the five numbers every financial plan stands on.",
   path: "/wealth-foundations",
 });
 

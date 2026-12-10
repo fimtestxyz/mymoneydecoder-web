@@ -3,7 +3,7 @@ import { PILLARS, SITE_URL } from "@/content/site";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Pillars",
+  title: "Our Wealth Framework: Six Pillars",
   description:
     "Six pillars, one framework for wealth and freedom: Wealth Foundations, Wealth Building, FIRE & Freedom, Wealth Optimisation, Wealth Preservation, Life & Money.",
   path: "/pillars",

@@ -1,4 +1,5 @@
 import ArticleCard from "@/components/ArticleCard";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import ArticleHeroImage from "@/components/ArticleHeroImage";
 import ArticlesIndex from "@/components/ArticlesIndex";
 import TrackedLink from "@/components/TrackedLink";
@@ -6,9 +7,9 @@ import { getAllArticleMeta, type ArticleMeta } from "@/lib/mdx";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Resources — All Articles",
+  title: "Singapore Wealth & Financial Freedom Articles",
   description:
-    "Every article from MyMoneyDecoder — wealth foundations, wealth building, FIRE and freedom, wealth optimisation, wealth preservation, and life and money.",
+    "Every MyMoneyDecoder article for Singapore readers — wealth foundations, building, FIRE and freedom, optimisation, preservation, and life and money.",
   path: "/articles",
 });
 
@@ -90,6 +91,7 @@ export default function ArticlesIndexPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-14">
+      <BreadcrumbJsonLd trail={[{ name: "Articles", path: "/articles" }]} />
       <header className="max-w-3xl">
         <p className="text-[13px] font-bold uppercase tracking-[0.25em] text-emerald">
           Resources · All Articles

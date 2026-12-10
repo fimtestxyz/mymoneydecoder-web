@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -11,6 +12,7 @@ export const metadata = pageMetadata({
 export default function TermsPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+      <BreadcrumbJsonLd trail={[{ name: "Terms of Use", path: "/legal/terms" }]} />
       <header>
         <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
           Legal

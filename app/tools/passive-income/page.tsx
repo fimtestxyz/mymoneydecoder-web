@@ -1,4 +1,5 @@
 import PassiveIncomeCalculator from "@/components/PassiveIncomeCalculator";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
@@ -6,10 +7,11 @@ import NextSteps from "@/components/calculator/NextSteps";
 import PrivacyControls from "@/components/calculator/PrivacyControls";
 import RelatedReading from "@/components/calculator/RelatedReading";
 import { PASSIVE_INCOME_DRAFT_KEY } from "@/components/PassiveIncomeCalculator";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, webApplicationJsonLd } from "@/lib/seo";
+import { SITE_URL } from "@/content/site";
 
 export const metadata = pageMetadata({
-  title: "Passive Income Calculator",
+  title: "Passive Income Calculator — Singapore",
   description:
     "See if your investments can cover your income needs. An illustrative, educational tool based on your own assumptions. Not financial advice.",
   path: "/tools/passive-income",
@@ -24,6 +26,20 @@ const OUTPUTS = [
 export default function PassiveIncomeCalculatorPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
+      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Passive Income Calculator", path: "/tools/passive-income" }]} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            webApplicationJsonLd({
+              name: "Passive Income Calculator",
+              url: `${SITE_URL}/tools/passive-income`,
+              description:
+                "See if your investments can cover your income needs. An illustrative, educational tool based on your own assumptions. Not financial advice.",
+            }),
+          ),
+        }}
+      />
       <header className="mx-auto max-w-3xl text-center">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
           Tools · Passive Income

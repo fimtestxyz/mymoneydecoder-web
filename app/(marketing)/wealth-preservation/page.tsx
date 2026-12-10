@@ -5,9 +5,9 @@ import { pageMetadata } from "@/lib/seo";
 const pillar = PILLARS.find((p) => p.slug === "wealth-preservation")!;
 
 export const metadata = pageMetadata({
-  title: "Wealth Preservation",
+  title: "Wealth Preservation in Singapore",
   description:
-    "Protecting what has been built — risk, succession and planning for generations.",
+    "Wealth preservation in Singapore: protecting what you have built through risk, succession and planning for the next generation.",
   path: "/wealth-preservation",
 });
 
