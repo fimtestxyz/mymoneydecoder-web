@@ -630,9 +630,79 @@ export default function FreedomScoreMethodologyPage() {
         </p>
       </section>
 
+      <section aria-labelledby="sources">
+        <h2 id="sources" className={h2}>
+          15. Sources
+        </h2>
+        <p className={p}>
+          The 35/25/20/10/10 dimension weights are MyMoneyDecoder&apos;s
+          own design choice for this framework — they come from no
+          external study. They are published in full in section 2 so
+          the arithmetic is checkable: the overall score is the
+          weighted sum shown there.
+        </p>
+        <p className={p}>
+          The withdrawal-rate options (2.5%, 3%, 3.5%, 4%) come from
+          the 4% rule literature:{" "}
+          <a
+            href="https://robberger.com/wp-content/uploads/2024/01/retailinvestor.org_pdf_Bengen1.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+          >
+            Bengen (1994), &ldquo;Determining Withdrawal Rates Using
+            Historical Data&rdquo;, Journal of Financial Planning
+          </a>
+          {", "}
+          <a
+            href="https://www.aaii.com/files/pdf/6794_retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+          >
+            Cooley, Hubbard &amp; Walz (1998), &ldquo;Retirement
+            Savings: Choosing a Withdrawal Rate That Is
+            Sustainable&rdquo;, AAII Journal (the Trinity study)
+          </a>
+          {", and "}
+          <a
+            href="https://www.morningstar.com/content/cs-assets/v3/assets/blt9415ea4cc4157833/bltb73b87c5d0c70ead/The_State_of_Retirement_Income_2025.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+          >
+            Morningstar (2025), The State of Retirement Income
+          </a>{" "}
+          (3.7% base case, 30-year, 90% success). The rate you choose
+          is an assumption, not a guarantee — see section 13.
+        </p>
+        <p className={p}>
+          Expected return and inflation are assumptions you enter, not
+          sourced forecasts. Singapore CPI history is published by{" "}
+          <a
+            href="https://www.singstat.gov.sg/find-data/explore-data-themes/economy-prices/consumer-price-index/latest-news-data"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+          >
+            SingStat
+          </a>
+          .
+        </p>
+        <p className={p}>
+          Zero income and the 90 cap — a deliberate design choice, not
+          an error: when annual income is exactly zero, the
+          accumulation dimension is not applicable rather than zero —
+          it is not scored, and its 10% weight is still not
+          redistributed to the other dimensions, so a fully covered
+          retiree&apos;s overall score caps at 90 by design (see
+          section 2). A missing weight is never moved elsewhere.
+        </p>
+      </section>
+
       <FaqSection
         faqs={METHODOLOGY_FAQS}
-        heading="15. Frequently asked questions"
+        heading="16. Frequently asked questions"
       />
     </div>
   );

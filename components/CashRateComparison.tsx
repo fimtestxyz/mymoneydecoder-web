@@ -420,7 +420,14 @@ function GroupSlide({
                   dense ? "text-[3.4cqw]" : "text-[4.3cqw]"
                 }`}
               >
-                {row.name}
+                <a
+                  href={row.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-2 hover:text-emerald"
+                >
+                  {row.name}
+                </a>
               </p>
               <p
                 className={`shrink-0 font-display font-extrabold leading-none text-emerald ${
@@ -736,7 +743,14 @@ export default function CashRateComparison({
                   {group.rows.map((row) => (
                     <tr key={row.name} className="border-b border-sage/60 align-top">
                       <th scope="row" className="py-2 pr-3 font-bold text-navy">
-                        {row.name}
+                        <a
+                          href={row.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline underline-offset-2 hover:text-emerald"
+                        >
+                          {row.name}
+                        </a>
                       </th>
                       <td className="py-2 pr-3 font-bold text-emerald">{row.rate}</td>
                       <td className="py-2 text-slate">{row.detail}</td>

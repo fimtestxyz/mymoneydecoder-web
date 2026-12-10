@@ -127,6 +127,54 @@ export default function FireCalculatorPage() {
             ]}
             methodologyHref={null}
           />
+          <p className="mt-4 text-sm leading-relaxed text-slate">
+            Sources: the 4% rule —{" "}
+            <a
+              href="https://robberger.com/wp-content/uploads/2024/01/retailinvestor.org_pdf_Bengen1.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+            >
+              Bengen (1994)
+            </a>
+            {", "}
+            <a
+              href="https://www.aaii.com/files/pdf/6794_retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+            >
+              Cooley, Hubbard &amp; Walz (1998), the Trinity study
+            </a>
+            {", and "}
+            <a
+              href="https://www.morningstar.com/content/cs-assets/v3/assets/blt9415ea4cc4157833/bltb73b87c5d0c70ead/The_State_of_Retirement_Income_2025.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+            >
+              Morningstar (2025)
+            </a>{" "}
+            (3.7% base case, 30-year, 90% success). Expected return
+            and inflation are your own long-run assumptions, not
+            forecasts — Singapore CPI history is published by{" "}
+            <a
+              href="https://www.singstat.gov.sg/find-data/explore-data-themes/economy-prices/consumer-price-index/latest-news-data"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+            >
+              SingStat
+            </a>
+            .
+          </p>
+          <p className="mt-4 text-sm leading-relaxed text-slate">
+            A note on comparing tools: this planner projects year by
+            year in today&apos;s dollars, while the Basic Freedom Check
+            on the homepage compounds monthly and projects in nominal
+            dollars to age 65 — so the same inputs can give different
+            projected ages. That is the models differing, not a mistake.
+          </p>
         </Disclosure>
 
         <Disclosure title="Related reading">

@@ -1413,14 +1413,51 @@ export default function BasicFreedomCheck() {
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate">
                     <li>
                       Withdrawal rate:{" "}
-                      {formatWithdrawalRate(snapshot.withdrawalRate)}
+                      {formatWithdrawalRate(snapshot.withdrawalRate)}{" "}
+                      — the 4% rule:{" "}
+                      <a
+                        href="https://robberger.com/wp-content/uploads/2024/01/retailinvestor.org_pdf_Bengen1.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                      >
+                        Bengen 1994
+                      </a>{" "}
+                      ·{" "}
+                      <a
+                        href="https://www.aaii.com/files/pdf/6794_retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                      >
+                        Trinity 1998
+                      </a>{" "}
+                      ·{" "}
+                      <a
+                        href="https://www.morningstar.com/content/cs-assets/v3/assets/blt9415ea4cc4157833/bltb73b87c5d0c70ead/The_State_of_Retirement_Income_2025.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                      >
+                        Morningstar 2025
+                      </a>
                     </li>
                     <li>
                       Annual investment return:{" "}
-                      {formatWithdrawalRate(snapshot.annualReturn)}
+                      {formatWithdrawalRate(snapshot.annualReturn)}{" "}
+                      — your long-run assumption, not a forecast
                     </li>
                     <li>
-                      Inflation: {formatWithdrawalRate(snapshot.inflation)}
+                      Inflation: {formatWithdrawalRate(snapshot.inflation)}{" "}
+                      — your long-run assumption; Singapore CPI history:{" "}
+                      <a
+                        href="https://www.singstat.gov.sg/find-data/explore-data-themes/economy-prices/consumer-price-index/latest-news-data"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                      >
+                        SingStat CPI
+                      </a>
                     </li>
                     <li>
                       Projection horizon: age {snapshot.age} to age{" "}
@@ -1465,9 +1502,17 @@ export default function BasicFreedomCheck() {
                   "It does not model tax, market volatility, changing income or spending, or CPF. The projected wealth is one deterministic path at your assumed return — an illustration, not a forecast.",
                   "It is general education, not financial advice, and not a recommendation to buy or sell any product.",
                 ]}
-                methodologyHref={null}
+                methodologyHref="/freedom-score-methodology"
               />
-              </Disclosure>
+              <p className="mt-4 text-sm leading-relaxed text-slate">
+                A note on comparing tools: this check compounds monthly
+                and projects in nominal dollars to age 65, while the
+                FIRE &amp; Freedom Planner projects year by year in
+                today&apos;s dollars — so the same inputs can give
+                different projected ages. That is the models differing,
+                not a mistake.
+              </p>
+            </Disclosure>
 
               {/* Educational disclosure (redesign Phase 3, spec
                   Part 8): what the check measures — and what it does

@@ -33,7 +33,7 @@
  *
  * This score is an educational MyMoneyDecoder indicator: it
  * summarises the user's own inputs and assumptions. It is independent
- * of the free calculator's six-component score, which is untouched.
+ * of the free calculator's five-dimension score, which is untouched.
  * It is arithmetic, not advice.
  */
 
