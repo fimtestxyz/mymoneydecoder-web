@@ -72,9 +72,9 @@ export default function HomePage() {
       />
       <Hero />
       <BasicFreedomCheck />
-      <Pillars />
-      <Tools />
       <FeaturedArticles />
+      <Tools />
+      <Pillars />
       <BrandIntro />
       {SHOW_NEWSLETTER_ON_HOMEPAGE && <Newsletter source="homepage" />}
     </>

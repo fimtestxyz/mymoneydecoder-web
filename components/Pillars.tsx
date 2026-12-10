@@ -26,7 +26,7 @@ const PILLAR_ICONS: Record<
 export default function Pillars() {
   return (
     <section aria-labelledby="what-is-heading" className="bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
         <Reveal>
           <p className="text-center text-xs font-bold uppercase tracking-[0.25em] text-emerald">
             The MyMoneyDecoder Framework
@@ -35,18 +35,17 @@ export default function Pillars() {
             id="what-is-heading"
             className="mx-auto mt-3 max-w-3xl text-center font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
           >
-            Explore the Six Pillars of Wealth
+            Six pillars, one life
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-center leading-relaxed text-slate">
-            Build, grow and protect your wealth while designing the life
-            you want.
+            The framework behind every article and tool.
           </p>
         </Reveal>
 
-        <Reveal className="mt-12">
+        <Reveal className="mt-8">
           {/* 2 columns on mobile, 3 on desktop (Homepage Final
               Requirements §6). */}
-          <div className="grid grid-cols-2 gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
             {PILLARS.map((pillar) => {
               const Icon = PILLAR_ICONS[pillar.slug];
               const isFire = pillar.slug === "fire-and-freedom";
@@ -62,7 +61,7 @@ export default function Pillars() {
                       },
                     ]}
                     ariaLabel={`Explore ${pillar.title}`}
-                    className={`group flex h-full flex-col rounded-xl border p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${
+                    className={`group flex h-full flex-col rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${
                       isFire
                         ? "border-emerald bg-emerald/5 hover:border-emerald"
                         : "border-sage bg-white hover:border-gold/60"

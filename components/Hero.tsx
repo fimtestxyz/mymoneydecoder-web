@@ -1,77 +1,95 @@
-import Image from "next/image";
-import { PILLARS } from "@/content/site";
 import TrackedCtaLink from "@/components/TrackedCtaLink";
+import TrackedLink from "@/components/TrackedLink";
 
 const FREEDOM_CHECK_HREF = "#basic-freedom-check";
 
+/**
+ * Homepage hero — premium HNW redo (2026-12-10). Quiet private-bank
+ * editorial confidence: fewer words, more whitespace, one large
+ * question, a muted ivory CTA, and a minimal number treatment
+ * instead of a SaaS card. The H1 stays the standing brand line
+ * "Decode Money. Design Freedom." but is visually subordinate to
+ * the question. The illustrative example is at HNW scale
+ * (S$15,000/mo at a 4% withdrawal rate implies S$4,500,000) and
+ * labelled illustrative; the benchmark line reuses the SingStat
+ * HES 2023 retiree-household figure already sourced across the
+ * articles. No "free / 30 seconds" lead-gen language — discretion
+ * is the reassurance.
+ */
 export default function Hero() {
   return (
     <section className="bg-navy text-ivory">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20 lg:py-24">
-        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+      <div className="mx-auto max-w-6xl px-5 py-9 sm:px-6 sm:py-20 lg:py-28">
+        <div className="grid gap-10 lg:gap-14 lg:grid-cols-[1.15fr_1fr] lg:gap-24">
           <div>
-            {/* Brand wordmark, colour-coded like the logo: "my money" in ivory
-                (navy on light backgrounds) and "decoder" in emerald. */}
-            <p
-              aria-label="mymoneydecoder"
-              className="mt-4 font-display text-2xl font-extrabold tracking-tight sm:mt-6 sm:text-3xl"
-            >
-              <span className="text-ivory">my money</span>
-              <span className="text-emerald">decoder</span>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.3em] text-gold">
+              MyMoneyDecoder · Singapore
             </p>
-            {/* H1 stays "Decode Money. Design Freedom." — standing user
-                decision 2026-12-06, confirmed again for the Homepage
-                Final Requirements (2026-12-06): the spec headline "How
-                close are you to financial freedom?" was NOT adopted as
-                the H1, or anywhere else on the page. Supporting copy and
-                the single primary CTA below are the spec text. */}
-            <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.05] text-ivory sm:mt-6 sm:text-5xl lg:text-6xl">
+            <h1 className="mt-4 font-display text-xl font-medium tracking-tight text-ivory/70 sm:text-2xl">
               Decode Money. Design Freedom.
             </h1>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-ivory/85 sm:mt-6">
-              Understand your financial position, discover your Freedom
-              Number and see how your wealth can support the life you
-              want.
+            <p className="mt-6 font-display text-[2.35rem] font-normal leading-[1.08] tracking-tight text-ivory sm:mt-10 sm:text-6xl lg:text-7xl">
+              How much is enough for work to become optional?
             </p>
-            {/* Single CTA (Final Requirements §1): the Basic Freedom
-                Check is the primary entry point — no competing CTAs
-                above the calculator. The secondary "Explore Wealth
-                Insights" CTA was removed by user approval 2026-12-06. */}
-            <div className="mt-6 sm:mt-8">
+            <p className="mt-5 max-w-md sm:mt-7 text-lg leading-relaxed text-ivory/75">
+              Wealth is a system, not a salary.
+            </p>
+            <div className="mt-7 sm:mt-9">
               <TrackedCtaLink
                 href={FREEDOM_CHECK_HREF}
                 ctaId="hero_freedom_check"
                 ctaLabel="Calculate My Freedom Number"
                 location="hero"
-                className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+                className="inline-flex min-h-[52px] w-full items-center justify-center rounded-sm bg-ivory px-8 py-3.5 font-display text-base font-semibold tracking-wide text-navy transition-colors hover:bg-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:w-auto"
               >
-                Calculate My Freedom Number
+                See my Freedom Number
               </TrackedCtaLink>
             </div>
-            <p className="mt-8 text-xs font-bold uppercase tracking-[0.15em] text-ivory/60 sm:mt-12">
-              {PILLARS.map((pillar) => pillar.title).join("  ·  ")}
+            <p className="mt-4 text-sm text-ivory/60">
+              Private by design — inputs stay on your device.
             </p>
           </div>
 
-          <div className="flex flex-col gap-6">
-            <div className="overflow-hidden rounded-2xl">
-              <Image
-                src="/images/hero-freedom.jpg"
-                alt="A woman walking along the Marina Bay waterfront in Singapore at golden hour"
-                width={1120}
-                height={2240}
-                priority
-                className="aspect-[16/9] w-full object-cover object-[center_25%] sm:aspect-[4/3]"
-              />
-            </div>
-            {/* No live score in the hero: the homepage's interactive
-                experience is the Basic Freedom Check in the section
-                immediately below (components/BasicFreedomCheck), an
-                indicative four-input check — not a Freedom Score. The
-                full calculator remains the sole source of a
-                personalised Freedom Score. */}
+          <div
+            aria-label="Illustrative Freedom Number example"
+            className="self-end border-t border-gold/50 pt-6 lg:pb-2"
+          >
+            <p className="text-[13px] font-semibold uppercase tracking-[0.25em] text-ivory/50">
+              Illustrative
+            </p>
+            <p className="mt-5 text-base leading-relaxed text-ivory/75">
+              A month costing{" "}
+              <span className="text-ivory">S$15,000</span>, at a 4%
+              withdrawal rate, implies
+            </p>
+            <p className="mt-3 font-display text-5xl font-normal tracking-tight text-ivory sm:text-6xl">
+              S$4,500,000
+            </p>
+            <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/60">
+              Yet the average retiree household spent S$2,349 a month
+              in 2023. Headline numbers mean little without the month
+              behind them.
+            </p>
           </div>
         </div>
+            <p className="mt-12 border-t border-ivory/15 pt-5 lg:mt-16 text-base text-ivory/75">
+              <span className="text-ivory/50">Reading&nbsp;·&nbsp;</span>
+              <TrackedLink
+                href="/articles/how-to-optimise-500k-cash-singapore"
+                events={[
+                  {
+                    event: "article_click",
+                    article_slug: "how-to-optimise-500k-cash-singapore",
+                    article_title:
+                      "S$500,000 cash: latest rates, compared fairly",
+                    location: "homepage-hero",
+                  },
+                ]}
+                className="inline-flex min-h-[44px] items-center font-medium text-ivory underline decoration-gold/60 underline-offset-4 transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              >
+                S$500,000 cash: latest rates, compared fairly
+              </TrackedLink>
+            </p>
       </div>
     </section>
   );

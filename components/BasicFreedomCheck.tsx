@@ -842,21 +842,21 @@ export default function BasicFreedomCheck() {
         <div className="rounded-[28px] bg-white px-5 py-10 shadow-sm sm:px-10 sm:py-14">
           <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
-            Free · 4 figures · About 30 seconds
+            The Freedom Check
           </p>
           <h2
             id="basic-freedom-check-heading"
-            className="mt-4 font-display text-4xl font-extrabold leading-tight tracking-tight text-navy sm:text-5xl"
+            className="mt-4 font-display text-4xl font-normal leading-tight tracking-tight text-navy sm:text-5xl"
           >
-            Discover Your Freedom Score
+            What is your Freedom Number?
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate">
-            Start with four simple inputs to estimate your financial freedom
-            number and understand where you stand today.
+            Four figures estimate your Freedom Number and the gap to
+            the life you want.
           </p>
           <p className="mt-4 text-sm text-slate">
-            A simplified first look — educational only, not financial
-            advice.
+            Private — inputs stay on your device. Educational only,
+            not financial advice.
           </p>
           </div>
 
@@ -1104,9 +1104,6 @@ export default function BasicFreedomCheck() {
                     ? "Recalculate"
                     : "Calculate My Freedom Score"}
               </button>
-              <p className="mt-3 text-center text-sm font-semibold text-slate">
-                Free · No registration required
-              </p>
               <p className="mt-1 text-center text-sm leading-relaxed text-slate">
                 Saved only on this device — never sent anywhere.
               </p>

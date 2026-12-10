@@ -1,4 +1,5 @@
 import Link from "next/link";
+import TrackedCtaLink from "@/components/TrackedCtaLink";
 import { Emblem } from "@/components/Logo";
 
 /**
@@ -16,7 +17,7 @@ import { Emblem } from "@/components/Logo";
 export default function BrandIntro() {
   return (
     <section aria-labelledby="brand-intro-heading" className="bg-navy text-ivory">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-3xl text-center">
           <Emblem light className="mx-auto mb-6 h-12 w-auto" />
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-gold">
@@ -24,9 +25,9 @@ export default function BrandIntro() {
           </p>
           <h2
             id="brand-intro-heading"
-            className="mt-4 font-display text-3xl font-extrabold leading-tight text-ivory sm:text-4xl"
+            className="mt-4 font-display text-4xl font-normal leading-tight text-ivory sm:text-5xl"
           >
-            Towards Financial Freedom.
+            Your number is waiting.
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-ivory/85">
             MyMoneyDecoder brings together financial insights, practical
@@ -38,17 +39,20 @@ export default function BrandIntro() {
             wealth management analytics and financial data.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <Link
-              href="/about"
-              className="inline-block rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+            <TrackedCtaLink
+              href="#basic-freedom-check"
+              ctaId="final_freedom_check"
+              ctaLabel="Calculate My Freedom Number"
+              location="brand-intro"
+              className="inline-flex min-h-[52px] items-center rounded-sm bg-ivory px-8 py-3.5 font-display text-base font-semibold tracking-wide text-navy transition-colors hover:bg-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
             >
-              Explore Our Framework
-            </Link>
+              See my Freedom Number
+            </TrackedCtaLink>
             <Link
               href="/articles"
-              className="inline-block rounded-full border border-ivory/60 px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:border-ivory hover:bg-ivory/10"
+              className="inline-block rounded-sm border border-ivory/40 px-8 py-3.5 font-display text-base font-medium text-ivory transition-colors hover:border-ivory hover:bg-ivory/10"
             >
-              Discover Our Insights
+              Read the articles
             </Link>
           </div>
         </div>

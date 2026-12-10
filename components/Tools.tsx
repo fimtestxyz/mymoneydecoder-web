@@ -15,28 +15,34 @@ import TrackedLink, {
  * these are. The Basic Freedom Check remains the primary entry point;
  * these cards carry no hero-competing CTAs.
  */
+const TOOL_QUESTIONS: Record<string, string> = {
+  "/tools/freedom-calculator": "How ready am I, really?",
+  "/tools/fire": "When could work become optional?",
+  "/tools/passive-income": "Could my investments pay me?",
+  "/tools/freedom-blueprint": "What would my plan look like?",
+};
+
 export default function Tools() {
   return (
     <section aria-labelledby="tools-heading" className="bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
         <p className="text-center text-xs font-bold uppercase tracking-[0.25em] text-emerald">
-          Featured Wealth Tools
+          Wealth tools
         </p>
         <h2
           id="tools-heading"
           className="mx-auto mt-3 max-w-3xl text-center font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
         >
-          Tools to Make Your Wealth Work Smarter
+          What are you trying to decide?
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-center leading-relaxed text-slate">
-          Practical tools to help you understand, plan and optimise your
-          finances.
+          Pick the question. Each tool answers one, in minutes.
         </p>
 
         {/* 2 columns on mobile, 4 on desktop — the four cards collapse
             into 2 rows on iOS/small screens (same mobile-first pattern
             as the pillars grid). */}
-        <div className="mt-12 grid grid-cols-2 gap-6 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURED_TOOLS.map((tool) => {
             const pillar =
               PILLARS.find((p) => p.slug === tool.pillar)?.title ?? "";
@@ -61,7 +67,7 @@ export default function Tools() {
             return (
               <article
                 key={tool.href}
-                className="flex flex-col rounded-xl border border-sage bg-ivory p-6"
+                className="flex flex-col rounded-2xl border border-sage bg-ivory p-5 transition hover:-translate-y-0.5 hover:shadow-md"
               >
                 <p className="font-display text-sm font-bold text-gold">
                   Live · {pillar}
@@ -75,13 +81,16 @@ export default function Tools() {
                     {tool.title}
                   </TrackedLink>
                 </h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate">
+                <p className="mt-2 font-display text-base font-bold leading-snug text-navy">
+                  {TOOL_QUESTIONS[tool.href] ?? tool.description}
+                </p>
+                <p className="mt-1 flex-1 text-sm leading-relaxed text-slate">
                   {tool.description}
                 </p>
                 <TrackedLink
                   href={tool.href}
                   events={events}
-                  className="mt-4 text-sm font-semibold text-emerald hover:text-navy"
+                  className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-emerald hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald"
                   ariaLabel={`Open ${tool.title}`}
                 >
                   Open →
