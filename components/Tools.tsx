@@ -72,10 +72,12 @@ export default function Tools() {
           Pick the question. Each tool answers one, in minutes.
         </p>
 
-        {/* 2 columns on mobile, 4 on desktop — the four cards collapse
-            into 2 rows on iOS/small screens (same mobile-first pattern
-            as the pillars grid). */}
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* 2 columns from mobile up, 4 on desktop — the same
+            mobile-first pattern as the pillars grid (grid-cols-2),
+            so two calculators sit side by side on a phone. Cards
+            are compact on mobile (smaller tile, title and body) and
+            roomier from sm up. */}
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {FEATURED_TOOLS.map((tool) => {
             const pillar =
               PILLARS.find((p) => p.slug === tool.pillar)?.title ?? "";
@@ -102,20 +104,20 @@ export default function Tools() {
             return (
               <article
                 key={tool.href}
-                className="flex flex-col rounded-2xl border border-sage bg-ivory p-5 transition hover:-translate-y-0.5 hover:shadow-md"
+                className="flex flex-col rounded-2xl border border-sage bg-ivory p-4 transition hover:-translate-y-0.5 hover:shadow-md sm:p-5"
               >
                 {VisualIcon && (
                   <div
                     aria-hidden="true"
-                    className={`flex h-14 w-14 items-center justify-center rounded-2xl ${visual.tile}`}
+                    className={`flex h-11 w-11 items-center justify-center rounded-2xl sm:h-14 sm:w-14 ${visual.tile}`}
                   >
-                    <VisualIcon className="h-7 w-7" />
+                    <VisualIcon className="h-6 w-6 sm:h-7 sm:w-7" />
                   </div>
                 )}
-                <p className="mt-4 font-display text-sm font-bold text-gold">
+                <p className="mt-3 font-display text-xs font-bold text-gold sm:mt-4 sm:text-sm">
                   Live · {pillar}
                 </p>
-                <h3 className="mt-3 font-display text-xl font-bold text-navy">
+                <h3 className="mt-2 font-display text-base font-bold text-navy sm:mt-3 sm:text-xl">
                   <TrackedLink
                     href={tool.href}
                     events={events}
@@ -124,10 +126,10 @@ export default function Tools() {
                     {tool.title}
                   </TrackedLink>
                 </h3>
-                <p className="mt-2 font-display text-base font-bold leading-snug text-navy">
+                <p className="mt-1 font-display text-sm font-bold leading-snug text-navy sm:text-base">
                   {TOOL_QUESTIONS[tool.href] ?? tool.description}
                 </p>
-                <p className="mt-1 flex-1 text-sm leading-relaxed text-slate">
+                <p className="mt-1 flex-1 text-xs leading-relaxed text-slate sm:text-sm">
                   {tool.description}
                 </p>
                 <TrackedLink
