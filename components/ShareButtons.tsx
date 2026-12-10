@@ -5,7 +5,9 @@ import { CopyIcon, MessageIcon } from "@/components/icons";
 import {
   FacebookIcon,
   LinkedInIcon,
+  ThreadsIcon,
   WhatsAppIcon,
+  XiaohongshuIcon,
   XIcon,
 } from "@/components/SocialIcons";
 import { trackShareClick } from "@/lib/analytics";
@@ -13,7 +15,9 @@ import {
   copyTextToClipboard,
   facebookShareUrl,
   linkedinShareUrl,
+  shareToXiaohongshu,
   shouldFireShareClick,
+  threadsShareUrl,
   whatsappShareUrl,
   xShareUrl,
   type ShareLocation,
@@ -21,10 +25,18 @@ import {
 } from "@/lib/share";
 
 /**
- * Reusable share buttons — LinkedIn, WhatsApp and Copy Link — for
- * every article, with no per-article configuration: the article page
- * template passes title / canonical URL / slug once, and every
- * article gets the same buttons automatically.
+ * Reusable share buttons — LinkedIn, WhatsApp, Facebook, X, Threads,
+ * Xiaohongshu and Copy Link — for every article, with no per-article
+ * configuration: the article page template passes title / canonical
+ * URL / slug once, and every article gets the same buttons
+ * automatically.
+ *
+ * Threads opens Meta's web intent (threads.com/intent/post) with the
+ * title and URL prefilled. Xiaohongshu has no web intent, so its
+ * button tries the OS share sheet first (on mobile the sheet lists
+ * Xiaohongshu when it is installed) and falls back to copying the
+ * title + link for pasting into the app — see shareToXiaohongshu in
+ * lib/share.ts.
  *
  * Tracking: each share action fires share_click exactly once per
  * platform per page view (shouldFireShareClick in lib/share.ts is
@@ -55,11 +67,14 @@ export default function ShareButtons({
   variant?: "buttons" | "links";
 }) {
   const [copied, setCopied] = useState(false);
+  const [xhsCopied, setXhsCopied] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const xhsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => {
       if (resetTimer.current) clearTimeout(resetTimer.current);
+      if (xhsTimer.current) clearTimeout(xhsTimer.current);
     };
   }, []);
 
@@ -84,10 +99,21 @@ export default function ShareButtons({
     resetTimer.current = setTimeout(() => setCopied(false), 2000);
   };
 
+  const shareXiaohongshu = async () => {
+    const outcome = await shareToXiaohongshu(title, url);
+    if (outcome === "cancelled") return;
+    fireShare("xiaohongshu");
+    if (outcome !== "copied") return;
+    setXhsCopied(true);
+    if (xhsTimer.current) clearTimeout(xhsTimer.current);
+    xhsTimer.current = setTimeout(() => setXhsCopied(false), 3000);
+  };
+
   const linkedinHref = linkedinShareUrl(url);
   const whatsappHref = whatsappShareUrl(title, url);
   const facebookHref = facebookShareUrl(url);
   const xHref = xShareUrl(title, url);
+  const threadsHref = threadsShareUrl(title, url);
 
   if (variant === "links") {
     return (
@@ -140,6 +166,35 @@ export default function ShareButtons({
         >
           <XIcon className="h-5 w-5 shrink-0" />
         </a>
+        <a
+          href={threadsHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => fireShare("threads")}
+          title={`Share ${title} on Threads`}
+          aria-label={`Share ${title} on Threads`}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald"
+        >
+          <ThreadsIcon className="h-5 w-5 shrink-0" />
+        </a>
+        <button
+          type="button"
+          onClick={shareXiaohongshu}
+          aria-live="polite"
+          title={
+            xhsCopied ? "Copied — paste it in Xiaohongshu" : "Share on Xiaohongshu"
+          }
+          aria-label={
+            xhsCopied
+              ? "Copied — paste it in Xiaohongshu"
+              : `Share ${title} on Xiaohongshu`
+          }
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white text-navy hover:border-emerald"
+        >
+          <XiaohongshuIcon
+            className={`h-5 w-5 shrink-0 ${xhsCopied ? "opacity-60" : ""}`}
+          />
+        </button>
         <button
           type="button"
           onClick={copyLink}
@@ -206,6 +261,31 @@ export default function ShareButtons({
         <XIcon className="h-4 w-4 shrink-0" />
         X
       </a>
+      <a
+        href={threadsHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => fireShare("threads")}
+        aria-label={`Share ${title} on Threads`}
+        className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald"
+      >
+        <ThreadsIcon className="h-4 w-4 shrink-0" />
+        Threads
+      </a>
+      <button
+        type="button"
+        onClick={shareXiaohongshu}
+        aria-live="polite"
+        aria-label={
+          xhsCopied
+            ? "Copied — paste it in Xiaohongshu"
+            : `Share ${title} on Xiaohongshu`
+        }
+        className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald"
+      >
+        <XiaohongshuIcon className="h-4 w-4 shrink-0" />
+        {xhsCopied ? "Copied — paste in Xiaohongshu" : "Xiaohongshu"}
+      </button>
       <button
         type="button"
         onClick={copyLink}

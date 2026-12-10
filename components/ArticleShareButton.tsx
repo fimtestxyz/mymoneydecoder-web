@@ -5,6 +5,8 @@ import { CopyIcon, MessageIcon, ShareIcon } from "@/components/icons";
 import {
   FacebookIcon,
   LinkedInIcon,
+  ThreadsIcon,
+  XiaohongshuIcon,
   XIcon,
 } from "@/components/SocialIcons";
 import { trackShareClick } from "@/lib/analytics";
@@ -12,7 +14,9 @@ import {
   copyTextToClipboard,
   facebookShareUrl,
   linkedinShareUrl,
+  shareToXiaohongshu,
   shouldFireShareClick,
+  threadsShareUrl,
   whatsappShareUrl,
   xShareUrl,
   type SharePlatform,
@@ -22,11 +26,13 @@ import {
  * Floating share button — article pages only.
  *
  * A gold circular button, fixed bottom-right, always visible while
- * reading. Tapping it opens a small menu above the button with three
- * actions: LinkedIn and WhatsApp (shared URL builders in
- * lib/share.ts, opening in a new tab) and Copy link (clipboard API
- * with a textarea fallback, "Copied!" confirmation). The menu closes
- * on an outside click and on Escape.
+ * reading. Tapping it opens a small menu above the button with
+ * LinkedIn, WhatsApp, Facebook, X and Threads (shared URL builders
+ * in lib/share.ts, opening in a new tab), Xiaohongshu (OS share
+ * sheet first, clipboard fallback — see shareToXiaohongshu in
+ * lib/share.ts, since Xiaohongshu has no web intent) and Copy link
+ * (clipboard API with a textarea fallback, "Copied!"
+ * confirmation). The menu closes on an outside click and on Escape.
  *
  * Tracking: each action fires share_click once per platform per page
  * view (shared guard in lib/share.ts, so this menu and the inline
@@ -50,12 +56,15 @@ export default function ArticleShareButton({
 }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [xhsCopied, setXhsCopied] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const xhsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => {
       if (resetTimer.current) clearTimeout(resetTimer.current);
+      if (xhsTimer.current) clearTimeout(xhsTimer.current);
     };
   }, []);
 
@@ -99,6 +108,16 @@ export default function ArticleShareButton({
     setCopied(true);
     if (resetTimer.current) clearTimeout(resetTimer.current);
     resetTimer.current = setTimeout(() => setCopied(false), 2000);
+  };
+
+  const shareXiaohongshu = async () => {
+    const outcome = await shareToXiaohongshu(title, url);
+    if (outcome === "cancelled") return;
+    fireShare("xiaohongshu");
+    if (outcome !== "copied") return;
+    setXhsCopied(true);
+    if (xhsTimer.current) clearTimeout(xhsTimer.current);
+    xhsTimer.current = setTimeout(() => setXhsCopied(false), 3000);
   };
 
   return (
@@ -149,6 +168,31 @@ export default function ArticleShareButton({
             <XIcon className="h-5 w-5 shrink-0" />
             X
           </a>
+          <a
+            href={threadsShareUrl(title, url)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => fireShare("threads")}
+            aria-label={`Share ${title} on Threads`}
+            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
+          >
+            <ThreadsIcon className="h-5 w-5 shrink-0" />
+            Threads
+          </a>
+          <button
+            type="button"
+            onClick={shareXiaohongshu}
+            aria-live="polite"
+            aria-label={
+              xhsCopied
+                ? "Copied — paste it in Xiaohongshu"
+                : `Share ${title} on Xiaohongshu`
+            }
+            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
+          >
+            <XiaohongshuIcon className="h-5 w-5 shrink-0" />
+            {xhsCopied ? "Copied — paste in Xiaohongshu" : "Xiaohongshu"}
+          </button>
           <button
             type="button"
             onClick={copyLink}

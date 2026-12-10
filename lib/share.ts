@@ -14,6 +14,8 @@ export type SharePlatform =
   | "whatsapp"
   | "facebook"
   | "x"
+  | "threads"
+  | "xiaohongshu"
   | "copy_link"
   | "native_share"
   | "download_image";
@@ -66,6 +68,46 @@ export function facebookShareUrl(url: string): string {
 
 export function xShareUrl(title: string, url: string): string {
   return `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
+}
+
+/**
+ * Threads web intent (threads.com is the current host; threads.net
+ * 301-redirects there). Meta documents text + url parameters; the
+ * user still confirms the post, so nothing auto-publishes. Posts cap
+ * at 500 characters, and article titles here are far shorter than
+ * that once the URL is added.
+ */
+export function threadsShareUrl(title: string, url: string): string {
+  return `https://www.threads.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
+}
+
+/**
+ * Xiaohongshu (RED) has no web share intent — the app publishes no
+ * public composer URL. So the button tries the OS share sheet first
+ * (on mobile the sheet lists Xiaohongshu when it is installed), and
+ * falls back to copying "title URL" for pasting into the app.
+ * Returns "shared" when the sheet completed, "copied" when the
+ * clipboard fallback ran, "cancelled" when the user dismissed the
+ * sheet or the copy failed. Never throws.
+ */
+export async function shareToXiaohongshu(
+  title: string,
+  url: string,
+): Promise<"shared" | "copied" | "cancelled"> {
+  if (typeof navigator !== "undefined" && navigator.share) {
+    try {
+      await navigator.share({ title, text: title, url });
+      return "shared";
+    } catch (error) {
+      // The user dismissed the sheet: do nothing more.
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return "cancelled";
+      }
+      // A real share failure: fall through to the clipboard copy.
+    }
+  }
+  const ok = await copyTextToClipboard(`${title} ${url}`);
+  return ok ? "copied" : "cancelled";
 }
 
 /**
