@@ -1,7 +1,14 @@
 import { FEATURED_TOOLS, PILLARS } from "@/content/site";
+import {
+  GaugeIcon,
+  IncomeBarsIcon,
+  ProjectionIcon,
+  TargetIcon,
+} from "@/components/icons";
 import TrackedLink, {
   type TrackedClickEvent,
 } from "@/components/TrackedLink";
+import type { JSX } from "react";
 
 /**
  * Homepage featured tools (Homepage Final Requirements §5) — exactly
@@ -20,6 +27,32 @@ const TOOL_QUESTIONS: Record<string, string> = {
   "/tools/fire": "When could work become optional?",
   "/tools/passive-income": "Could my investments pay me?",
   "/tools/freedom-blueprint": "What would my plan look like?",
+};
+
+/**
+ * One visual per calculator (2026-12-10): a line icon in a tinted
+ * tile at the top of each card, so the four calculators read as
+ * visuals first instead of four blocks of text. Tints use the chart
+ * palette (emerald / gold / navy / slate), one per tool; the icons
+ * are aria-hidden — the card title still carries the meaning.
+ */
+const TOOL_VISUALS: Record<
+  string,
+  { icon: (props: { className?: string }) => JSX.Element; tile: string }
+> = {
+  "/tools/freedom-calculator": {
+    icon: GaugeIcon,
+    tile: "bg-emerald/10 text-emerald",
+  },
+  "/tools/fire": { icon: TargetIcon, tile: "bg-gold/15 text-gold" },
+  "/tools/passive-income": {
+    icon: IncomeBarsIcon,
+    tile: "bg-navy/10 text-navy",
+  },
+  "/tools/freedom-blueprint": {
+    icon: ProjectionIcon,
+    tile: "bg-slate/10 text-slate",
+  },
 };
 
 export default function Tools() {
@@ -64,12 +97,22 @@ export default function Tools() {
                 location: "homepage-tools",
               });
             }
+            const visual = TOOL_VISUALS[tool.href];
+            const VisualIcon = visual?.icon;
             return (
               <article
                 key={tool.href}
                 className="flex flex-col rounded-2xl border border-sage bg-ivory p-5 transition hover:-translate-y-0.5 hover:shadow-md"
               >
-                <p className="font-display text-sm font-bold text-gold">
+                {VisualIcon && (
+                  <div
+                    aria-hidden="true"
+                    className={`flex h-14 w-14 items-center justify-center rounded-2xl ${visual.tile}`}
+                  >
+                    <VisualIcon className="h-7 w-7" />
+                  </div>
+                )}
+                <p className="mt-4 font-display text-sm font-bold text-gold">
                   Live · {pillar}
                 </p>
                 <h3 className="mt-3 font-display text-xl font-bold text-navy">

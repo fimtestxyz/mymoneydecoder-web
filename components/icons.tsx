@@ -192,3 +192,59 @@ export function HeartIcon({ className }: IconProps): JSX.Element {
     </Svg>
   );
 }
+
+// ---------------------------------------------------------------------------
+// Homepage tool-card visuals (2026-12-10). One line icon per featured
+// calculator, drawn in the same style as the icons above — no new
+// dependency. Each is shown large in a tinted tile at the top of its
+// Tools-section card, so the four calculators read as visuals first,
+// not as four blocks of text. Paths follow Lucide line-icon shapes
+// where one exists (gauge, bar-chart-3); the other two are drawn to
+// match: a target for the Freedom Number, a solid-then-dashed rising
+// line for the projection.
+// ---------------------------------------------------------------------------
+
+// Semicircular gauge with a needle — Freedom Score (readiness).
+export function GaugeIcon({ className }: IconProps): JSX.Element {
+  return (
+    <Svg className={className}>
+      <path d="m12 14 4-4" />
+      <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+    </Svg>
+  );
+}
+
+// Concentric target — Freedom Number (the number is the target).
+export function TargetIcon({ className }: IconProps): JSX.Element {
+  return (
+    <Svg className={className}>
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="12" r="6" />
+      <circle cx="12" cy="12" r="2" />
+    </Svg>
+  );
+}
+
+// Three rising bars — Passive Income Calculator (income streams).
+export function IncomeBarsIcon({ className }: IconProps): JSX.Element {
+  return (
+    <Svg className={className}>
+      <path d="M3 3v18h18" />
+      <path d="M18 17V9" />
+      <path d="M13 17V5" />
+      <path d="M8 17v-3" />
+    </Svg>
+  );
+}
+
+// Rising line, solid then dashed — Wealth Projection (the plan, then
+// the projected path). The dashed half is the projection, not history.
+export function ProjectionIcon({ className }: IconProps): JSX.Element {
+  return (
+    <Svg className={className}>
+      <polyline points="3 17 9 11 13 13" />
+      <polyline points="13 13 21 5" strokeDasharray="3 2" />
+      <circle cx="21" cy="5" r="1.5" fill="currentColor" stroke="none" />
+    </Svg>
+  );
+}
