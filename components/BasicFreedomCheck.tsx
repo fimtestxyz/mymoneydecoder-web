@@ -1123,7 +1123,7 @@ export default function BasicFreedomCheck() {
               <div className="space-y-4 text-sm leading-relaxed text-slate">
                 <p>
                   This is a simplified first look — your Basic Freedom
-                  Score. It estimates one indicative number from four
+                  Number. It estimates one indicative number from four
                   inputs and three assumptions; the full Freedom Score
                   assesses your position across five dimensions.
                 </p>
