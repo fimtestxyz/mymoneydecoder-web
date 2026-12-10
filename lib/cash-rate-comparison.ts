@@ -291,7 +291,7 @@ export const CASH_RATES_SOURCE_LINE =
   "Sources: official provider, MAS and SDIC pages checked 10 Dec 2026 (†HL Bank and GXS promo end/cap via secondary trackers checked 10 Dec 2026).";
 
 /**
- * Instagram carousel model: the same snapshot as eight 4:5 portrait
+ * Instagram carousel model: the same snapshot as ten 4:5 portrait
  * slides (1080×1350 export). Slide content derives from
  * CASH_RATE_GROUPS so the in-article carousel, the exported PNGs
  * and the accessible table can never drift apart.
@@ -342,15 +342,51 @@ const GROUP_SLIDE_HEADINGS: Record<
   },
 };
 
+/**
+ * The two densest groups are split across two slides each so every
+ * row's detail can be shown in full: instant-access (9 rows) 5 + 4
+ * and digital-banks (8 rows) 4 + 4. The split is slide-only — the
+ * six CASH_RATE_GROUPS above, and the accessible table built from
+ * them, are unchanged. A split slide shares its group's id, title
+ * and note and carries only its half of the rows; the second half
+ * is marked "(continued)" in its eyebrow.
+ */
+const SPLIT_AFTER: Record<string, number> = {
+  "instant-access": 5,
+  "digital-banks": 4,
+};
+
 export const CASH_RATE_SLIDES: CashRateSlide[] = [
   { kind: "cover", id: "cover" },
-  ...CASH_RATE_GROUPS.map((group) => ({
-    kind: "group" as const,
-    id: group.id,
-    eyebrow: GROUP_SLIDE_HEADINGS[group.id].eyebrow,
-    headline: GROUP_SLIDE_HEADINGS[group.id].headline,
-    group,
-  })),
+  ...CASH_RATE_GROUPS.flatMap((group) => {
+    const heading = GROUP_SLIDE_HEADINGS[group.id];
+    const splitAfter = SPLIT_AFTER[group.id];
+    if (splitAfter === undefined) {
+      return [
+        {
+          kind: "group" as const,
+          id: group.id,
+          eyebrow: heading.eyebrow,
+          headline: heading.headline,
+          group,
+        },
+      ];
+    }
+    return [0, 1].map((half) => ({
+      kind: "group" as const,
+      id: `${group.id}-${half + 1}`,
+      eyebrow:
+        half === 0 ? heading.eyebrow : `${heading.eyebrow} (continued)`,
+      headline: heading.headline,
+      group: {
+        ...group,
+        rows:
+          half === 0
+            ? group.rows.slice(0, splitAfter)
+            : group.rows.slice(splitAfter),
+      },
+    }));
+  }),
   { kind: "takeaway", id: "takeaway" },
 ];
 

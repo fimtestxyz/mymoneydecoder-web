@@ -7,8 +7,17 @@ import {
   IG_SLIDE_HEIGHT,
   IG_SLIDE_WIDTH,
   cashRateSlideFileName,
+  type CashRateSlide,
 } from "./cash-rate-comparison";
 import { chooseImageShareAction } from "./share";
+
+type GroupSlide = Extract<CashRateSlide, { kind: "group" }>;
+
+function getGroupSlides(): GroupSlide[] {
+  return CASH_RATE_SLIDES.filter(
+    (s): s is GroupSlide => s.kind === "group",
+  );
+}
 
 describe("cash rate comparison snapshot", () => {
   it("is date-stamped and grouped like-for-like", () => {
@@ -67,10 +76,11 @@ describe("cash rate comparison snapshot", () => {
 });
 
 describe("IG carousel slides", () => {
-  it("is eight 4:5 slides: cover, six groups, takeaway", () => {
+  it("is ten 4:5 slides: cover, eight group slides, takeaway", () => {
     expect(IG_SLIDE_WIDTH).toBe(1080);
     expect(IG_SLIDE_HEIGHT).toBe(1350);
     expect(IG_SLIDE_WIDTH / IG_SLIDE_HEIGHT).toBeCloseTo(4 / 5);
+    expect(CASH_RATE_SLIDES).toHaveLength(10);
     expect(CASH_RATE_SLIDES.map((s) => s.kind)).toEqual([
       "cover",
       "group",
@@ -79,17 +89,111 @@ describe("IG carousel slides", () => {
       "group",
       "group",
       "group",
+      "group",
+      "group",
       "takeaway",
     ]);
-    const groupSlides = CASH_RATE_SLIDES.filter((s) => s.kind === "group");
-    expect(groupSlides.map((s) => s.id)).toEqual(
-      CASH_RATE_GROUPS.map((g) => g.id),
+    const slides = getGroupSlides();
+    expect(slides.map((s) => s.id)).toEqual([
+      "instant-access-1",
+      "instant-access-2",
+      "digital-banks-1",
+      "digital-banks-2",
+      "fixed-deposits",
+      "government",
+      "cash-management",
+      "broker-cash-sweeps",
+    ]);
+  });
+
+  it("splits the two densest groups across two slides each, in order", () => {
+    const slides = getGroupSlides();
+    const byId = new Map(slides.map((s) => [s.id, s]));
+    // instant-access (9 rows) splits 5 + 4; digital-banks (8 rows) 4 + 4.
+    expect(byId.get("instant-access-1")?.group.rows.map((r) => r.name)).toEqual([
+      "OCBC 360",
+      "DBS Multiplier",
+      "UOB One",
+      "Standard Chartered Bonus$aver",
+      "Standard Chartered Wealth $aver",
+    ]);
+    expect(byId.get("instant-access-2")?.group.rows.map((r) => r.name)).toEqual([
+      "HSBC Everyday Global",
+      "Citi Interest Booster (Citi Plus)",
+      "Bank of China SmartSaver",
+      "Maybank SaveUp",
+    ]);
+    expect(byId.get("digital-banks-1")?.group.rows.map((r) => r.name)).toEqual([
+      "GXS Saving Pockets",
+      "MariBank Savings",
+      "Trust Flex",
+      "GXS Boost Pocket",
+    ]);
+    expect(byId.get("digital-banks-2")?.group.rows.map((r) => r.name)).toEqual([
+      "Standard Chartered e$aver",
+      "Maybank iSAVvy",
+      "CIMB FastSaver",
+      "Citi MaxiGain",
+    ]);
+    // No row is lost or duplicated by the split: the slides carry
+    // exactly the groups' rows, in the same order.
+    const slideRows = slides.flatMap((s) => s.group.rows.map((r) => r.name));
+    const groupRows = CASH_RATE_GROUPS.flatMap((g) =>
+      g.rows.map((r) => r.name),
+    );
+    expect(slideRows).toEqual(groupRows);
+    // The six groups themselves are unchanged by the slide-only split.
+    expect(CASH_RATE_GROUPS.map((g) => g.id)).toEqual([
+      "instant-access",
+      "digital-banks",
+      "fixed-deposits",
+      "government",
+      "cash-management",
+      "broker-cash-sweeps",
+    ]);
+  });
+
+  it("marks only the second half of each split group as continued", () => {
+    const slides = getGroupSlides();
+    const byId = new Map(slides.map((s) => [s.id, s]));
+    expect(byId.get("instant-access-1")?.eyebrow).toBe("01 · Big-bank savings");
+    expect(byId.get("instant-access-2")?.eyebrow).toBe(
+      "01 · Big-bank savings (continued)",
+    );
+    expect(byId.get("digital-banks-1")?.eyebrow).toBe(
+      "02 · Digital banks & promos",
+    );
+    expect(byId.get("digital-banks-2")?.eyebrow).toBe(
+      "02 · Digital banks & promos (continued)",
+    );
+    // Unsplit groups are never marked continued.
+    for (const id of ["fixed-deposits", "government", "cash-management", "broker-cash-sweeps"]) {
+      expect(byId.get(id)?.eyebrow).not.toContain("(continued)");
+    }
+    // Split halves share their group's title, note and headline.
+    expect(byId.get("instant-access-1")?.group.title).toBe(
+      byId.get("instant-access-2")?.group.title,
+    );
+    expect(byId.get("instant-access-1")?.group.note).toBe(
+      byId.get("instant-access-2")?.group.note,
+    );
+    expect(byId.get("instant-access-1")?.headline).toBe(
+      "Bonus rates, monthly homework",
+    );
+    expect(byId.get("instant-access-2")?.headline).toBe(
+      "Bonus rates, monthly homework",
+    );
+    expect(byId.get("digital-banks-1")?.headline).toBe(
+      "Simple parking, expiring rates",
+    );
+    expect(byId.get("digital-banks-2")?.headline).toBe(
+      "Simple parking, expiring rates",
     );
   });
 
   it("names exported slide files in order", () => {
-    expect(cashRateSlideFileName(0)).toContain("slide-1-of-8.png");
-    expect(cashRateSlideFileName(7)).toContain("slide-8-of-8.png");
+    expect(cashRateSlideFileName(0)).toContain("slide-1-of-10.png");
+    expect(cashRateSlideFileName(9)).toContain("slide-10-of-10.png");
   });
 });
 

@@ -18,14 +18,14 @@ import { chooseImageShareAction, copyTextToClipboard } from "@/lib/share";
 
 /**
  * CashRateComparison — the dated Singapore cash-rate snapshot as an
- * Instagram-native carousel: eight 4:5 portrait slides (1080×1350
+ * Instagram-native carousel: ten 4:5 portrait slides (1080×1350
  * export), swipeable in the article, grouped like-for-like by
  * access and term, never ranked across groups.
  *
  * "Share" redraws each slide as a 1080×1350 PNG in the
  * browser (Canvas 2D, no dependencies, nothing uploaded) and shares
- * all eight files via the Web Share API where supported; otherwise
- * the eight PNGs download individually. Download slides and Copy
+ * all ten files via the Web Share API where supported; otherwise
+ * the ten PNGs download individually. Download slides and Copy
  * link are the explicit fallbacks. A cancelled share sheet is not
  * an error and fires no analytics.
  *
@@ -165,29 +165,6 @@ function drawCoverSlide(ctx: CanvasRenderingContext2D) {
   ctx.fillText(`${CASH_RATES_CHECKED_LABEL} · swipe →`, margin, y + 56);
 }
 
-function truncateToWidth(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number,
-): string {
-  if (ctx.measureText(text).width <= maxWidth) return text;
-  const ellipsis = "…";
-  let lo = 0;
-  let hi = text.length;
-  while (lo < hi) {
-    const mid = (lo + hi + 1) >> 1;
-    if (
-      ctx.measureText(`${text.slice(0, mid).trimEnd()}${ellipsis}`).width <=
-      maxWidth
-    ) {
-      lo = mid;
-    } else {
-      hi = mid - 1;
-    }
-  }
-  return `${text.slice(0, lo).trimEnd()}${ellipsis}`;
-}
-
 function drawGroupSlide(
   ctx: CanvasRenderingContext2D,
   slide: Extract<CashRateSlide, { kind: "group" }>,
@@ -213,25 +190,43 @@ function drawGroupSlide(
     y += 42;
   }
   const rows = slide.group.rows;
-  // Compact type when there are many rows or long detail lines
-  // (cash management / broker sweeps). Dense rows are drawn into a
-  // fixed band (top..IG_SLIDE_HEIGHT - 190) divided evenly, so the
-  // detail is clamped to ONE line with an ellipsis — the full text
-  // stays in the accessible table below the carousel — and the
-  // name baseline / detail offsets are tightened so the last row's
-  // detail ends above the footer instead of colliding with it
-  // (the 9-row group overflowed the footer before this clamp).
+  // No truncation: every row's detail is wrapped in full with
+  // wrapText, like the DOM slides. That fits because the two
+  // densest groups are split across two slides each (max 5 rows
+  // per slide, 6 for fixed deposits, whose details are short) and
+  // each row gets exactly the height its wrapped lines need
+  // instead of an even share of a fixed band. Budgeted with real
+  // measureText: the tallest slide (instant-access, 5 rows) ends
+  // at 1018px, 142px above the footer band at 1160px; see the
+  // height-budget notes in the fix report.
   const dense =
     rows.length >= 4 || rows.some((row) => row.detail.length > 100);
-  const top = y + 44;
-  const bottom = IG_SLIDE_HEIGHT - 190;
-  const rowHeight = (bottom - top) / rows.length;
+  const nameSize = dense ? 34 : 38;
+  const detailSize = dense ? 24 : 29;
+  const detailLineHeight = dense ? 30 : 36;
+  // Row top -> name baseline; name baseline -> first detail line.
+  const nameOffset = dense ? 40 : 52;
+  const detailOffset = dense ? 28 : 32;
+  const bottomPad = dense ? 12 : 16;
+  ctx.font = `400 ${detailSize}px ${FONT}`;
+  const detailLines = rows.map((row) =>
+    wrapText(ctx, row.detail, contentWidth),
+  );
+  const rowHeights = detailLines.map(
+    (lines) =>
+      nameOffset +
+      detailOffset +
+      detailLineHeight * (lines.length - 1) +
+      8 +
+      bottomPad,
+  );
+  let rowY = y + 32;
   rows.forEach((row, i) => {
-    const rowY = top + i * rowHeight;
-    const baseline = rowY + (dense ? 50 : 74);
+    const rowHeight = rowHeights[i];
+    const baseline = rowY + nameOffset;
     let rateSize = dense ? 56 : 72;
     ctx.font = `800 ${rateSize}px ${FONT}`;
-    ctx.font = `800 ${dense ? 34 : 38}px ${FONT}`;
+    ctx.font = `800 ${nameSize}px ${FONT}`;
     const nameWidth = ctx.measureText(row.name).width;
     ctx.font = `800 ${rateSize}px ${FONT}`;
     while (
@@ -244,35 +239,28 @@ function drawGroupSlide(
     ctx.fillStyle = EMERALD;
     const rateWidth = ctx.measureText(row.rate).width;
     ctx.fillText(row.rate, IG_SLIDE_WIDTH - margin - rateWidth, baseline);
-    ctx.font = `800 ${dense ? 34 : 38}px ${FONT}`;
+    ctx.font = `800 ${nameSize}px ${FONT}`;
     ctx.fillStyle = NAVY;
     ctx.fillText(row.name, margin, baseline);
-    ctx.font = `400 ${dense ? 24 : 29}px ${FONT}`;
+    ctx.font = `400 ${detailSize}px ${FONT}`;
     ctx.fillStyle = SLATE;
-    let detailY = baseline + (dense ? 32 : 42);
-    if (dense) {
-      ctx.fillText(
-        truncateToWidth(ctx, row.detail, contentWidth),
-        margin,
-        detailY,
-      );
-    } else {
-      for (const line of wrapText(ctx, row.detail, contentWidth)) {
-        ctx.fillText(line, margin, detailY);
-        detailY += 38;
-      }
+    let detailY = baseline + detailOffset;
+    for (const line of detailLines[i]) {
+      ctx.fillText(line, margin, detailY);
+      detailY += detailLineHeight;
     }
     if (i < rows.length - 1) {
       ctx.strokeStyle = SAGE;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      // Dense: sit just below the name, above the one detail line —
-      // the old -14 offset struck through the name's descenders
-      // once the 9-row band shrank to ~70px.
-      ctx.moveTo(margin, rowY + rowHeight - (dense ? 8 : 14));
-      ctx.lineTo(IG_SLIDE_WIDTH - margin, rowY + rowHeight - (dense ? 8 : 14));
+      // Just below the last detail line's descenders, above the
+      // next row — the old fixed offset struck through the name's
+      // descenders once row heights varied.
+      ctx.moveTo(margin, rowY + rowHeight - 6);
+      ctx.lineTo(IG_SLIDE_WIDTH - margin, rowY + rowHeight - 6);
       ctx.stroke();
     }
+    rowY += rowHeight;
   });
 }
 
@@ -422,18 +410,22 @@ function GroupSlide({
   index: number;
 }) {
   // Compact type when there are many rows or long detail lines
-  // (cash management / broker sweeps). The dense scale is a
-  // height budget, not just smaller type: with 9 rows the old dense
-  // scale needed ~193cqw inside a 125cqw frame, so the footer was
-  // pushed below the frame. Dense now fits by construction —
-  // headline on one line, detail clamped to ONE line with an
-  // ellipsis (the full detail stays in the accessible table
-  // below the carousel), tighter padding/type throughout.
-  // Budget (dense, 9 rows): pad 10 + head ~19.5 + rows 9×~9.1
-  // + footer 5.9 ≈ 119cqw < 125cqw frame. See height-budget notes
-  // in the fix report; the `min-h-0` on the slide <article> below
-  // is the backstop that keeps the aspect-ratio frame from ever
-  // stretching past its content.
+  // (cash management / broker sweeps). Details are NEVER truncated
+  // now: they wrap in full, which fits because the two densest
+  // groups are split across two slides each (max 5 rows per slide,
+  // 6 for fixed deposits, whose details are short). The rows list
+  // is top-aligned with a fixed 2cqw gap — the old justify-between
+  // spread a sparse slide's rows across the frame and left a weird
+  // blank band in the middle. The footer stays pinned to the bottom
+  // by mt-auto, so the spare room now sits between the last row and
+  // the footer, where it reads as breathing room. Measured in
+  // headless Chromium at 360/390/430px (DejaVu Sans, wider than
+  // system sans, so conservative): every group slide fits with
+  // 19.5–58.8cqw to spare inside the 125cqw frame and zero
+  // overflow; the tightest is fixed deposits (6 rows) at ~20cqw
+  // spare. The `min-h-0` on the slide <article> below is the
+  // backstop that keeps the aspect-ratio frame from ever stretching
+  // past its content.
   const dense =
     slide.group.rows.length >= 4 ||
     slide.group.rows.some((row) => row.detail.length > 100);
@@ -465,7 +457,7 @@ function GroupSlide({
         {slide.group.note}
       </p>
       <ul
-        className={`flex min-h-0 flex-1 flex-col justify-between ${
+        className={`flex min-h-0 flex-1 flex-col justify-start gap-[2cqw] ${
           dense ? "mt-[1.5cqw]" : "mt-[2cqw]"
         }`}
       >
@@ -508,7 +500,7 @@ function GroupSlide({
             <p
               className={`max-w-[88%] leading-tight text-slate ${
                 dense
-                  ? "mt-[0.4cqw] truncate text-[2.5cqw]"
+                  ? "mt-[0.4cqw] text-[2.5cqw]"
                   : "mt-[0.6cqw] text-[3.5cqw]"
               }`}
             >
@@ -549,7 +541,10 @@ function TakeawaySlide({ index }: { index: number }) {
 
 function slideLabel(slide: CashRateSlide): string {
   if (slide.kind === "cover") return "Cover: S$500,000 cash rates compared";
-  if (slide.kind === "group") return slide.group.title;
+  if (slide.kind === "group")
+    return slide.id.endsWith("-2")
+      ? `${slide.group.title} (continued)`
+      : slide.group.title;
   return "Takeaway: SDIC S$100,000 per bank";
 }
 
