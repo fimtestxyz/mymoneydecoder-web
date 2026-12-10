@@ -114,12 +114,13 @@ export default function ArticleCard({
           href={`/articles/${article.slug}`}
           events={events}
           ariaLabel={title}
+          className="block rounded-t-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-inset"
         >
           {hero}
         </TrackedLink>
       )}
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-xs font-bold uppercase tracking-widest text-emerald">
+        <p className="text-[13px] font-bold uppercase tracking-widest text-emerald">
           {article.pillar.replaceAll("-", " ")}
         </p>
         <h3 className="mt-2 font-display text-lg font-bold leading-snug text-navy">
@@ -129,7 +130,7 @@ export default function ArticleCard({
             <TrackedLink
               href={`/articles/${article.slug}`}
               events={events}
-              className="hover:text-emerald"
+              className="rounded-sm hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
             >
               {title}
             </TrackedLink>
@@ -138,7 +139,7 @@ export default function ArticleCard({
         <p className="mt-2 flex-1 text-sm leading-relaxed text-slate">
           {description}
         </p>
-        <p className="mt-4 flex items-center justify-between text-xs text-slate/70">
+        <p className="mt-4 flex items-center justify-between text-[13px] text-slate">
           <span>
             <time dateTime={article.publishedAt}>
               {formatDate(article.publishedAt)}
