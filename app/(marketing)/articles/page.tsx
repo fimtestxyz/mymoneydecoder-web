@@ -17,7 +17,7 @@ const FEATURED_SLUG = "how-to-optimise-500k-cash-singapore";
 const PICK_SLUGS = [
   "do-you-really-need-3-million-to-retire-singapore",
   "srs-singapore-2026",
-  "what-i-learned-about-wealth-after-20-years-in-banking",
+  "wealth-foundations-five-numbers",
 ];
 
 /**
