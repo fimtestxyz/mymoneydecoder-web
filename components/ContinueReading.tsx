@@ -7,15 +7,9 @@ import { getArticleBySlug } from "@/lib/mdx";
  * Clicks fire the existing related_article_click event with
  * section "mid-article" (slugs/titles only, no financial inputs).
  *
- * Benefit-led framing copy lives here keyed by target slug so MDX
- * stays a one-line tag; unknown slugs fall back to a neutral frame.
+ * Benefit-led framing copy lives in the source article's
+ * `continueReading` frontmatter, so MDX stays a one-line tag.
  */
-const FRAMING: Record<string, { eyebrow: string; heading: string }> = {
-  "emergency-fund-size-singapore": {
-    eyebrow: "Before you move a dollar",
-    heading: "How much of this cash must stay reachable?",
-  },
-};
 
 export default function ContinueReading({
   slug,
@@ -28,10 +22,11 @@ export default function ContinueReading({
 }) {
   const article = getArticleBySlug(slug);
   if (!article) return null;
-  const framing = FRAMING[slug] ?? {
-    eyebrow: "Keep reading",
-    heading: "One more piece of the picture",
-  };
+  const source = getArticleBySlug(fromSlug);
+  const framing =
+    source && source.continueReading.slug === slug
+      ? source.continueReading
+      : { eyebrow: "Keep reading", heading: "One more piece of the picture" };
   return (
     <aside
       aria-label={`Continue reading: ${article.title}`}

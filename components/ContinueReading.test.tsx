@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import ArticleCard from "./ArticleCard";
 import ContinueReading from "./ContinueReading";
-import { getArticleBySlug } from "@/lib/mdx";
+import { getAllArticles, getArticleBySlug } from "@/lib/mdx";
+import EditorialTransparency from "./EditorialTransparency";
+import ArticlePayoffPanel from "./ArticlePayoffPanel";
 
 afterEach(() => cleanup());
 
@@ -37,7 +39,42 @@ describe("retention modules", () => {
       screen.getByText("How much of this cash must stay reachable?"),
     ).toBeTruthy();
     expect(
-      screen.getByText("How Big Should an Emergency Fund Be in Singapore?"),
+      screen.getByText("Emergency fund: 3–6 months of what, exactly?"),
     ).toBeTruthy();
+  });
+  it("every article carries the retention standard frontmatter", () => {
+    const articles = getAllArticles();
+    expect(articles).toHaveLength(19);
+    for (const a of articles) {
+      expect(a.cardTitle.length, a.slug).toBeGreaterThan(10);
+      expect(a.cardDescription.length, a.slug).toBeGreaterThan(20);
+      expect(a.heroImage, a.slug).toBe(a.ogImage);
+      expect(a.heroImage.endsWith(".png"), a.slug).toBe(true);
+      expect(a.heroImageExists, a.slug).toBe(true);
+      expect(a.payoff.headline.length, a.slug).toBeGreaterThan(20);
+      expect(a.payoff.ctas.length, a.slug).toBeGreaterThanOrEqual(1);
+      expect(a.continueReading.slug, a.slug).not.toBe(a.slug);
+      expect(getArticleBySlug(a.continueReading.slug), a.slug).not.toBeNull();
+      expect(a.content.match(/<ContinueReading/g), a.slug).toHaveLength(1);
+      expect(a.readingTimeMinutes, a.slug).toBeLessThanOrEqual(
+        a.slug === "how-to-optimise-500k-cash-singapore" ? 8 : 4,
+      );
+    }
+  });
+
+  it("payoff panel and collapsed editorial transparency render", () => {
+    const article = getArticleBySlug("srs-singapore-2026")!;
+    const { container } = render(
+      <>
+        <ArticlePayoffPanel article={article} />
+        <EditorialTransparency />
+      </>,
+    );
+    expect(screen.getByText(/tax-and-liquidity decision/)).toBeTruthy();
+    const details = container.querySelector("details");
+    expect(details).not.toBeNull();
+    expect(details!.hasAttribute("open")).toBe(false);
+    expect(details!.textContent).toContain("Editorial Transparency");
+    expect(details!.textContent).toContain("AI-assisted");
   });
 });

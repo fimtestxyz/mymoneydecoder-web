@@ -8,7 +8,7 @@ import CashRateComparison from "@/components/CashRateComparison";
 import BuffettClosing from "@/components/BuffettClosing";
 import Disclaimer from "@/components/Disclaimer";
 import EditorialTransparency from "@/components/EditorialTransparency";
-import ArticleHeroImage from "@/components/ArticleHeroImage";
+import ArticlePayoffPanel from "@/components/ArticlePayoffPanel";
 import ArticleShareButton from "@/components/ArticleShareButton";
 import ArticleAnalytics from "@/components/ArticleAnalytics";
 import ArticleKeyTakeawaysVisual from "@/components/ArticleKeyTakeawaysVisual";
@@ -169,7 +169,7 @@ export default async function ArticlePage({
   const relatedArticles =
     article.relatedSlugs && article.relatedSlugs.length > 0
       ? relatedWithPriority(slug, article.relatedSlugs, 3)
-      : related(slug, 2);
+      : related(slug, 3);
   const pillarTitle =
     PILLARS.find((p) => p.slug === article.pillar)?.title ??
     article.pillar.replaceAll("-", " ");
@@ -297,44 +297,10 @@ export default async function ArticlePage({
         />
       </div>
 
-      {article.slug === "how-to-optimise-500k-cash-singapore" && (
-        <div className="mt-8 rounded-3xl bg-navy p-6 text-ivory sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-gold">
-            The payoff, in one line
-          </p>
-          <p className="mt-3 font-display text-2xl font-extrabold leading-snug sm:text-3xl">
-            Idle at 0.05%, S$500,000 earns about S$250 a year. An
-            illustrative optimised split estimates S$10,720 a year.
-          </p>
-          <p className="mt-3 text-sm leading-relaxed text-ivory/80">
-            Illustrative, not guaranteed. Rates checked 10 Dec 2026,
-            compared by access and conditions — not headline alone.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <a
-              href="#rate-comparison"
-              className="inline-flex min-h-11 items-center rounded-full bg-emerald px-5 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:bg-emerald/85"
-            >
-              Compare the rates ↓
-            </a>
-            <a
-              href="#cash-optimiser"
-              className="inline-flex min-h-11 items-center rounded-full border border-ivory/40 px-5 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:border-gold hover:text-gold"
-            >
-              Try the optimiser ↓
-            </a>
-          </div>
-        </div>
-      )}
-
-      {/* The S$500k article's payoff panel above carries the hook;
-          its thumbnail graphic is for cards/OG, so the hero image
-          is not repeated here. */}
-      {article.slug !== "how-to-optimise-500k-cash-singapore" && (
-        <div className="mt-8">
-          <ArticleHeroImage article={article} />
-        </div>
-      )}
+      {/* First-viewport payoff panel (retention standard, every
+          article). The thumbnail graphic carries the hook on
+          cards/OG and is not repeated as a hero here. */}
+      <ArticlePayoffPanel article={article} />
 
       {/* Mobile table of contents — collapsible, above the body.
           Desktop uses the sticky sidebar aside instead. */}
@@ -414,6 +380,10 @@ export default async function ArticlePage({
         </div>
       </details>
 
+      {/* Editorial transparency — collapsed, directly after the
+          Important disclaimer (retention standard). */}
+      <EditorialTransparency />
+
       {/* Share buttons (bottom) — same component as the top, after the
           article body and before the newsletter. */}
       <div className="mt-10">
@@ -440,9 +410,6 @@ export default async function ArticlePage({
         <ArticleDiscussion slug={article.slug} title={article.title} />
       )}
 
-      {/* Editorial transparency — directly before related articles. */}
-      <EditorialTransparency />
-
       {relatedArticles.length > 0 && (
         <section aria-labelledby="keep-reading" className="mt-14">
           <Reveal variant="wipe">
@@ -457,9 +424,7 @@ export default async function ArticlePage({
             </p>
           </Reveal>
           <div
-            className={`mt-6 grid gap-6 sm:grid-cols-2 ${
-              relatedArticles.length > 2 ? "lg:grid-cols-3" : ""
-            }`}
+            className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
           >
             {relatedArticles.map((relatedArticle) => (
               <ArticleCard

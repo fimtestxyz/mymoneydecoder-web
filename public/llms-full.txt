@@ -124,6 +124,8 @@ A’s monthly Freedom Gap is **S$500**. C’s is **S$5,000**, even though C has 
 
 <HouseholdComparison />
 
+<ContinueReading slug="how-much-wealth-retire-singapore" fromSlug="do-you-really-need-3-million-to-retire-singapore" />
+
 ## Time is the quiet multiplier
 
 Retiring at 45 is not just retiring “earlier”. It gives inflation more years to work.
@@ -338,6 +340,8 @@ For most households, preservation is unglamorous: an emergency fund, suitable in
 
 Building wealth and keeping wealth are different skills. He practised both.
 
+<ContinueReading slug="when-you-have-enough-money-what-are-you-optimising-for" fromSlug="warren-buffett-greatest-legacy" />
+
 ## Freedom, then generosity
 
 His fortune did not buy a different life. It bought choice — his work, his city, his company, into his nineties.
@@ -426,6 +430,8 @@ CPF LIFE can later become a documented income layer:
 
 <SgLadder eyebrow="Singapore benchmark" title="CPF LIFE estimates from age 65" scene="cpf" data='{"items":[{"label":"Basic · S$110,200 at 55","value":"About S$950/mo","note":"Turning 55 in 2026"},{"label":"Full · S$220,400 at 55","value":"About S$1,780/mo","note":"A steadier monthly layer"},{"label":"Enhanced · S$440,800 at 55","value":"About S$3,440/mo","note":"More locked away for later"}]}' footnote="CPF estimates for a male member on the Standard Plan, turning 55 in 2026; payouts may adjust. Averages and estimates are not targets." />
 
+<ContinueReading slug="continue-working-after-financial-independence" fromSlug="financially-independent-without-a-salary" />
+
 ## 4. Your financial identity changes
 
 A salary arrives monthly. Dividends may arrive quarterly, unevenly, or fall in a bad year.
@@ -495,6 +501,8 @@ Inside SRS, idle cash does little. Investments can rise or fall, and direct prop
 Dreaming of leaving work at 45 to travel, care for parents or start something new? SRS cannot penalty-free fund the years before 64.
 
 Think in buckets: cash for flexibility, regular investments for the freedom bridge, CPF for the retirement foundation, SRS for tax-efficient later life. A contribution that starves the bridge can delay freedom, even while saving tax.
+
+<ContinueReading slug="financially-independent-without-a-salary" fromSlug="srs-singapore-2026" />
 
 ## SRS beside CPF
 
@@ -573,6 +581,8 @@ William Bengen's 1994 study simulated 30-year US retirements from 1926, roughly 
 
 </ArticleDetail>
 
+<ContinueReading slug="fat-fire-vs-lean-fire" fromSlug="why-fat-fire-is-about-lifestyle-design" />
+
 ## The honest counter-argument
 
 A bigger lifestyle pushes the finish line away. At an illustrative 25×, every extra S$1,000 a month needs about S$300,000 more. Tastes also rise with income. That is normal, not failure.
@@ -645,6 +655,8 @@ The Harvard Study of Adult Development, running since 1938, found people most sa
 
 These are other populations, in US dollars — instructive, not a Singapore measurement. Still, the direction is consistent: time back, people close, a little generosity.
 
+<ContinueReading slug="lifestyle-and-legacy-planning" fromSlug="when-you-have-enough-money-what-are-you-optimising-for" />
+
 ## The honest counter-argument
 
 Money still helps most people. Optimising for time is a privilege that only makes sense once foundations are covered. And freed hours without purpose tend to refill with work.
@@ -716,6 +728,8 @@ Present bias lets today's spending beat a payoff years away. Loss aversion makes
 Status quo bias keeps a system never set up, never set up. Anchoring turns the first number we see — a past return, or S$1,780 — into our yardstick.
 
 Naming these is not judgement. It is noticing the pull before it decides for us.
+
+<ContinueReading slug="wealth-foundations-five-numbers" fromSlug="what-i-learned-about-wealth-after-20-years-in-banking" />
 
 ## The honest counter-argument
 
@@ -813,6 +827,8 @@ Doing nothing feels neutral (status quo bias). This year's bonus feels urgent; a
 Cautions: the US$60,000 rule is described as reported, not advice on what to hold. Domicile, treaty position and US-situs details need your own advisers. An LPA, nomination and will do not prevent disputes or guarantee outcomes.
 </ArticleDetail>
 
+<ContinueReading slug="lifestyle-and-legacy-planning" fromSlug="wealth-questions-high-earners-dont-ask-early-enough" />
+
 ## Ask while it is still easy
 
 Yes, these arrangements may not be needed for decades. They take time, family conversations and possibly professional fees.
@@ -889,6 +905,8 @@ Withdrawal research is illustrative and mostly US-based. No Singapore-specific s
 
 </ArticleDetail>
 
+<ContinueReading slug="is-one-million-enough-early-retirement-singapore" fromSlug="problem-with-chasing-a-number-financial-freedom" />
+
 ## Hold the number lightly
 
 A number still helps you save and make trade-offs. Keep it — as a guide you revisit, beside [how much wealth you need to retire in Singapore](/articles/how-much-wealth-retire-singapore) and [whether you really need S$3 million](/articles/do-you-really-need-3-million-to-retire-singapore).
@@ -961,6 +979,8 @@ Singapore headline inflation was 6.1% in 2022 and 4.8% in 2023, then much lower 
 
 </ArticleDetail>
 
+<ContinueReading slug="fat-fire-vs-lean-fire" fromSlug="is-one-million-enough-early-retirement-singapore" />
+
 ## So, is it enough?
 
 For spending around S$2,500–S$2,917 a month, a paid-off home and flexibility to adjust, possibly yes.
@@ -1030,6 +1050,8 @@ Poor returns early, while withdrawals are being made, can permanently damage a p
 Loss aversion, anchoring on 4%, and overconfidence in a backtest are the biases I am trying not to obey.
 
 </ArticleDetail>
+
+<ContinueReading slug="when-you-have-enough-money-what-are-you-optimising-for" fromSlug="continue-working-after-financial-independence" />
 
 ## The honest counter-argument
 
@@ -1102,6 +1124,8 @@ Of the five, this one comes first.
 Without it, a broken fridge, a medical bill or a job loss becomes a rushed choice: sell investments at a bad moment, or borrow. Cash buys time to think.
 
 A single-income household with children or parents to support usually leans towards six months. Irregular income may need more. Keep it separate, reachable and not invested.
+
+<ContinueReading slug="emergency-fund-size-singapore" fromSlug="wealth-foundations-five-numbers" />
 
 ## CPF is your base layer
 
@@ -1184,6 +1208,8 @@ Same ingredients, different proportions. Figures are equities/bonds/cash/alterna
 <SgCompare eyebrow="Illustrative only" title="Proportions follow the job" scene="family" data='{"cols":[{"label":"Growth","value":"80/10/5/5","points":["Long horizon","Larger swings"]},{"label":"Balanced","value":"55/30/10/5","points":["Middle path","Growth plus ballast"]},{"label":"Income","value":"30/50/15/5","points":["Spending sooner","Lower growth aim"]}]}' footnote="Illustrative allocations for discussion only — not recommendations or targets. Each sums to 100%." />
 
 A longer horizon can usually tolerate more equity volatility. Money needed sooner needs stability and access. Neither mix guarantees an outcome.
+
+<ContinueReading slug="diversified-portfolio-long-term-wealth" fromSlug="multi-asset-portfolio-construction" />
 
 ## Rebalance and remove waste
 
@@ -1277,6 +1303,8 @@ Involve the next generation early — in family decisions, giving and the reason
 
 </ArticleDetail>
 
+<ContinueReading slug="wealth-questions-high-earners-dont-ask-early-enough" fromSlug="lifestyle-and-legacy-planning" />
+
 ## Where to start
 
 Start small: a will, a CPF nomination, and a conversation with the people affected.
@@ -1355,6 +1383,8 @@ CPF is earmarked for retirement, healthcare and housing, and cannot be freely wi
 
 Think layers: CPF for later life, reachable cash for a bad season now.
 
+<ContinueReading slug="how-to-optimise-500k-cash-singapore" fromSlug="emergency-fund-size-singapore" />
+
 ## Where should the cash live?
 
 Timing matters. Keep the first month or two reachable within days, usually in savings accounts.
@@ -1427,6 +1457,8 @@ For members turning 55 in 2026, CPF estimates these Standard Plan payouts from 6
 <SgLadder eyebrow="CPF benchmarks · turning 55 in 2026" title="Retirement sums and estimated payouts" scene="cpf" data='{"items":[{"label":"Basic · S$110,200","value":"S$950/mo","note":"Estimated from 65"},{"label":"Full · S$220,400","value":"S$1,780/mo","note":"Estimated from 65"},{"label":"Enhanced · S$440,800","value":"S$3,440/mo","note":"Estimated from 65"}]}' footnote="Male Standard Plan estimates; may adjust. Source: CPF Board." />
 
 Your portfolio mainly needs to cover the gap between spending and CPF LIFE or other reliable income. Longevity matters: a resident aged 65 is expected to live to 86.6, based on preliminary 2025 data.
+
+<ContinueReading slug="do-you-really-need-3-million-to-retire-singapore" fromSlug="how-much-wealth-retire-singapore" />
 
 ## Home and healthcare sit outside 25×
 
@@ -1514,6 +1546,8 @@ The trade-off is time. A larger target can mean extra working years. Treat Fat a
 
 </ArticleDetail>
 
+<ContinueReading slug="why-fat-fire-is-about-lifestyle-design" fromSlug="fat-fire-vs-lean-fire" />
+
 ## Which one fits you?
 
 Ask what a good week looks like, then price it honestly. How much buffer helps you sleep? Is work something to escape, or something you would keep in a smaller dose? What changes at 65, when CPF LIFE begins?
@@ -1577,6 +1611,8 @@ CPF LIFE can also form part of the base from 65. For members turning 55 in 2026,
 That base does not replace investing. It changes how much risk the rest of your money may need to carry.
 
 <ToolCta slug="diversified-portfolio-long-term-wealth" articleTitle="Building a Diversified Portfolio for Long-Term Wealth" heading="What income could your portfolio support?" body="Test the monthly picture, not just the balance." href="/tools/passive-income" label="Try Passive Income" />
+
+<ContinueReading slug="multi-asset-portfolio-construction" fromSlug="diversified-portfolio-long-term-wealth" />
 
 ## The mix matters more than the picks
 

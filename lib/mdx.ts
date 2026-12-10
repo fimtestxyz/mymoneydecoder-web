@@ -81,8 +81,20 @@ export type ArticleFrontmatter = {
    * related). Display only — H1, SEO title and description are
    * untouched. Falls back to title/description when absent.
    */
-  cardTitle?: string;
-  cardDescription?: string;
+  cardTitle: string;
+  cardDescription: string;
+  /** Thumbnail artwork copy (1600x900 graphic, legible at card size). */
+  thumbnailHook: string;
+  thumbnailPill: string;
+  thumbnailNote: string;
+  /** First-viewport payoff panel: tension -> payoff, 1-2 anchors. */
+  payoff: {
+    headline: string;
+    detail: string;
+    ctas: { label: string; href: string }[];
+  };
+  /** Mid-article continue-reading target + framing. */
+  continueReading: { slug: string; eyebrow: string; heading: string };
   disclaimer: boolean;
 };
 
@@ -110,6 +122,13 @@ const REQUIRED_FIELDS: (keyof ArticleFrontmatter)[] = [
   "author",
   "heroImage",
   "ogImage",
+  "cardTitle",
+  "cardDescription",
+  "thumbnailHook",
+  "thumbnailPill",
+  "thumbnailNote",
+  "payoff",
+  "continueReading",
   "disclaimer",
 ];
 
@@ -201,6 +220,22 @@ function parseArticleFile(filePath: string): Article {
     data.takeawayVisual,
     path.basename(filePath),
   );
+  const fm = frontmatter as unknown as Record<string, unknown>;
+  const payoff = fm.payoff as { headline?: unknown; detail?: unknown; ctas?: unknown } | undefined;
+  if (!payoff || typeof payoff.headline !== "string" || !payoff.headline.trim() ||
+      typeof payoff.detail !== "string" || !Array.isArray(payoff.ctas) ||
+      payoff.ctas.length < 1 || payoff.ctas.length > 2 ||
+      payoff.ctas.some((c) => !c || typeof (c as {label?:unknown}).label !== "string" || typeof (c as {href?:unknown}).href !== "string")) {
+    throw new Error(`Article ${path.basename(filePath)} has invalid payoff frontmatter`);
+  }
+  const cont = fm.continueReading as { slug?: unknown; eyebrow?: unknown; heading?: unknown } | undefined;
+  if (!cont || typeof cont.slug !== "string" || cont.slug === frontmatter.slug ||
+      typeof cont.eyebrow !== "string" || typeof cont.heading !== "string") {
+    throw new Error(`Article ${path.basename(filePath)} has invalid continueReading frontmatter`);
+  }
+  if (frontmatter.heroImage !== frontmatter.ogImage || !frontmatter.heroImage.endsWith(".png")) {
+    throw new Error(`Article ${path.basename(filePath)} must wire thumbnail PNG as heroImage and ogImage`);
+  }
   return {
     ...frontmatter,
     tags: Array.isArray(frontmatter.tags) ? frontmatter.tags : [],
