@@ -1530,10 +1530,10 @@ export default function BasicFreedomCheck() {
                 detail="A portfolio-funded retirement framework"
               >
                 <h3 className="sr-only">
-                  What Does Your Basic Freedom Score Measure?
+                  What Does Your Basic Freedom Number Measure?
                 </h3>
                 <p className="leading-relaxed text-slate">
-                  Your Basic Freedom Score provides an initial
+                  Your Basic Freedom Number provides an initial
                   assessment of your financial independence position
                   using our standard financial planning framework. It
                   is primarily a portfolio-funded retirement
@@ -1611,7 +1611,7 @@ export default function BasicFreedomCheck() {
                     <p className="mt-3 leading-relaxed text-slate">
                       Pick the approach that feels closest — this is an
                       educational preference, not a calculation input,
-                      and it does not change your Basic Freedom Score or
+                      and it does not change your Basic Freedom Number or
                       any figure above.
                     </p>
                     <div
@@ -1664,7 +1664,7 @@ export default function BasicFreedomCheck() {
                     <p className="mt-3 leading-relaxed text-slate">
                       Your lifestyle is a personal choice — it shapes the
                       freedom target that is right for you. Choosing one
-                      here does not change your Basic Freedom Score or
+                      here does not change your Basic Freedom Number or
                       its projections.
                     </p>
                     <div
