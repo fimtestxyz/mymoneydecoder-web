@@ -81,7 +81,7 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
         name: "Standard Chartered Wealth $aver",
         rate: "0.40%",
         detail:
-          "Priority Banking · S$200k–<S$1.5m AUM, first S$2m · no salary/spend. Up to 3.80% with Wealth Booster + rolling top-up promo (3–6 mo).",
+          "Priority Banking · S$200k–<S$1.5m AUM, first S$2m · no salary/spend. Up to 3.80% new-to-deposits (existing 3.30%) with Wealth Booster + rolling top-up promo (3–6 mo).",
         href: "https://www.sc.com/sg/wealth$aver/",
       },
       {
@@ -128,7 +128,7 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
       {
         name: "MariBank Savings",
         rate: "1.48%",
-        detail: "0.88% base + 0.40% ShopeeVIP + 0.20% salary · promo to 30 Jun 2027. New users: 3.08% only first 30 days.",
+        detail: "0.88% base + 0.40% ShopeeVIP + 0.20% salary · promo to 30 Jun 2027. New users: 3.08% only first 30 days. Salary +0.40% from 1 Jan 2027: 1.68% ongoing, 3.28% new users.",
         href: "https://www.maribank.sg/promo/mari-savings-account-bonus-interest-promotion",
       },
       {
