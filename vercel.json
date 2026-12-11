@@ -7,7 +7,7 @@
       "statusCode": 301
     },
     {
-      "destination": "/tools/assessment",
+      "destination": "/tools/freedom-calculator",
       "source": "/assessment.html",
       "statusCode": 301
     },
@@ -27,12 +27,12 @@
       "statusCode": 301
     },
     {
-      "destination": "/tools/report",
+      "destination": "/tools/freedom-blueprint",
       "source": "/report.html",
       "statusCode": 301
     },
     {
-      "destination": "/tools/assessment",
+      "destination": "/tools/freedom-calculator",
       "source": "/tools/assessment.html",
       "statusCode": 301
     },
@@ -52,7 +52,7 @@
       "statusCode": 301
     },
     {
-      "destination": "/tools/report",
+      "destination": "/tools/freedom-blueprint",
       "source": "/tools/report.html",
       "statusCode": 301
     },
@@ -60,48 +60,16 @@
       "destination": "/articles/srs-singapore-2026",
       "source": "/srs-singapore-2026",
       "statusCode": 301
-    }
-  ],
-  "rewrites": [
-    {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/styles.css",
-      "source": "/styles.css"
     },
     {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/calculators.js",
-      "source": "/calculators.js"
+      "destination": "/tools/freedom-calculator",
+      "source": "/tools/assessment",
+      "statusCode": 301
     },
     {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/app.js",
-      "source": "/app.js"
-    },
-    {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/tools/assessment",
-      "source": "/tools/assessment"
-    },
-    {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/assessment.html",
-      "source": "/tools/assessment.html"
-    },
-    {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/tools/report",
-      "source": "/tools/report"
-    },
-    {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/report.html",
-      "source": "/tools/report.html"
-    },
-    {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/styles.css",
-      "source": "/tools/styles.css"
-    },
-    {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/calculators.js",
-      "source": "/tools/calculators.js"
-    },
-    {
-      "destination": "https://mymoneydecoder-calculators.vercel.app/app.js",
-      "source": "/tools/app.js"
+      "destination": "/tools/freedom-blueprint",
+      "source": "/tools/report",
+      "statusCode": 301
     }
   ]
 }

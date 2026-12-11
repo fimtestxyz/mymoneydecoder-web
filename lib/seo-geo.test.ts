@@ -144,6 +144,12 @@ describe("sitemap static pages", () => {
     }
   });
 
+  it("does not list the retired legacy assessment/report tools", () => {
+    const urls = sitemap().map((e) => e.url);
+    expect(urls).not.toContain("https://mymoneydecoder.com/tools/assessment");
+    expect(urls).not.toContain("https://mymoneydecoder.com/tools/report");
+  });
+
   it("keeps real updatedAt lastModified on article pages", () => {
     const entries = sitemap();
     const articles = entries.filter((e) =>
@@ -153,6 +159,45 @@ describe("sitemap static pages", () => {
     for (const entry of articles) {
       expect(entry.lastModified).toBeInstanceOf(Date);
     }
+  });
+});
+
+/**
+ * Legacy tools retirement (2026-12-11, design review C1): the old
+ * assessment/report pages were proxied from the separate calculators
+ * app. They now 301 to their journey successors — assessment to the
+ * Full Freedom Score (Step 2), report to the Freedom Footprint
+ * (Step 3) — and no rewrite proxies the calculators app any more.
+ */
+describe("legacy assessment/report retirement (vercel.json)", () => {
+  const config = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, "../vercel.json"), "utf8"),
+  ) as {
+    redirects: { source: string; destination: string; statusCode: number }[];
+    rewrites?: { source: string; destination: string }[];
+  };
+  const bySource = new Map(config.redirects.map((r) => [r.source, r]));
+
+  it.each([
+    ["/tools/assessment", "/tools/freedom-calculator"],
+    ["/tools/assessment.html", "/tools/freedom-calculator"],
+    ["/assessment.html", "/tools/freedom-calculator"],
+    ["/tools/report", "/tools/freedom-blueprint"],
+    ["/tools/report.html", "/tools/freedom-blueprint"],
+    ["/report.html", "/tools/freedom-blueprint"],
+  ])("301s %s directly to %s (no chain)", (source, destination) => {
+    expect(bySource.get(source)).toEqual({
+      source,
+      destination,
+      statusCode: 301,
+    });
+  });
+
+  it("proxies nothing to the legacy calculators app", () => {
+    expect(config.rewrites ?? []).toEqual([]);
+    expect(JSON.stringify(config)).not.toContain(
+      "mymoneydecoder-calculators",
+    );
   });
 });
 
