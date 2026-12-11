@@ -6,6 +6,7 @@ import {
   trackArticleCommentSubmit,
   trackFormSubmit,
 } from "@/lib/analytics";
+import { buttonClasses } from "@/lib/button-classes";
 
 type ApprovedComment = {
   id: string;
@@ -172,7 +173,7 @@ export default function ArticleDiscussion({
   return (
     <section
       aria-labelledby="discussion-heading"
-      className="mt-14 rounded-2xl border border-sage bg-white px-6 py-8 sm:px-8"
+      className="mt-14 rounded-card border border-sage bg-white px-6 py-8 sm:px-8"
     >
       <h2
         id="discussion-heading"
@@ -196,7 +197,7 @@ export default function ArticleDiscussion({
             >
               <p className="text-sm font-bold text-navy">
                 {comment.name}
-                <span className="ml-2 font-normal text-slate/60">
+                <span className="ml-2 font-normal text-slate/80">
                   {new Date(comment.createdAt).toLocaleDateString("en-SG", {
                     day: "numeric",
                     month: "long",
@@ -212,7 +213,7 @@ export default function ArticleDiscussion({
                 type="button"
                 onClick={() => handleReport(comment.id)}
                 disabled={reported.has(comment.id)}
-                className="mt-2 text-xs font-semibold text-slate/60 underline-offset-2 hover:text-navy hover:underline disabled:no-underline disabled:opacity-60"
+                className="mt-2 text-xs font-semibold text-slate/80 underline-offset-2 hover:text-navy hover:underline disabled:no-underline disabled:opacity-60"
               >
                 {reported.has(comment.id) ? "Reported — thank you" : "Report this comment"}
               </button>
@@ -257,7 +258,7 @@ export default function ArticleDiscussion({
                 onFocus={onFirstFocus}
                 placeholder="How should your comment be signed?"
                 disabled={status.kind === "loading"}
-                className="mt-1.5 w-full rounded-lg border border-sage bg-white px-4 py-3 text-sm text-navy placeholder:text-slate/50 focus:border-emerald focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-sage bg-white px-4 py-3 text-sm text-navy placeholder:text-slate/75 focus:border-emerald-dark focus:outline-none"
               />
             </div>
             <div>
@@ -265,7 +266,7 @@ export default function ArticleDiscussion({
                 htmlFor="discussion-email"
                 className="text-sm font-bold text-navy"
               >
-                Email <span className="font-normal text-slate/60">(optional — never displayed)</span>
+                Email <span className="font-normal text-slate/80">(optional — never displayed)</span>
               </label>
               <input
                 id="discussion-email"
@@ -277,7 +278,7 @@ export default function ArticleDiscussion({
                 onFocus={onFirstFocus}
                 placeholder="Only if you would like a reply"
                 disabled={status.kind === "loading"}
-                className="mt-1.5 w-full rounded-lg border border-sage bg-white px-4 py-3 text-sm text-navy placeholder:text-slate/50 focus:border-emerald focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-sage bg-white px-4 py-3 text-sm text-navy placeholder:text-slate/75 focus:border-emerald-dark focus:outline-none"
               />
             </div>
           </div>
@@ -300,9 +301,9 @@ export default function ArticleDiscussion({
               onFocus={onFirstFocus}
               placeholder="Share your experience or perspective…"
               disabled={status.kind === "loading"}
-              className="mt-1.5 w-full resize-y rounded-lg border border-sage bg-white px-4 py-3 text-sm leading-relaxed text-navy placeholder:text-slate/50 focus:border-emerald focus:outline-none"
+              className="mt-1.5 w-full resize-y rounded-lg border border-sage bg-white px-4 py-3 text-sm leading-relaxed text-navy placeholder:text-slate/75 focus:border-emerald-dark focus:outline-none"
             />
-            <p className="mt-1 text-right text-xs text-slate/60">
+            <p className="mt-1 text-right text-xs text-slate/80">
               {text.length}/2000
             </p>
           </div>
@@ -342,7 +343,7 @@ export default function ArticleDiscussion({
           <button
             type="submit"
             disabled={status.kind === "loading" || !canSubmit}
-            className="mt-5 rounded-full bg-emerald px-7 py-3 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 disabled:opacity-60"
+            className={buttonClasses({ variant: "primary", size: "md", className: "mt-5" })}
           >
             {status.kind === "loading"
               ? "Submitting…"

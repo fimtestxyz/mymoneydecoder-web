@@ -17,6 +17,7 @@ import {
   trackHomepageFreedomScoreMethodologyClick,
   trackHomepageFreedomScoreSectionView,
 } from "@/lib/analytics";
+import { buttonClasses } from "@/lib/button-classes";
 
 const METHODOLOGY_HREF = "/freedom-score-methodology";
 const CALCULATOR_HREF = "/tools/freedom-calculator";
@@ -106,7 +107,7 @@ function ScoreRing() {
           strokeDashoffset={
             SCORE_RING_CIRCUMFERENCE * (1 - score / 100)
           }
-          className="text-emerald"
+          className="text-emerald-dark"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -155,14 +156,14 @@ export default function FreedomScoreSection() {
       aria-labelledby="freedom-score-heading"
       className="bg-ivory"
     >
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="mx-auto max-w-container-standard px-4 py-16 sm:px-6 sm:py-section-lg">
         <Reveal>
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
+          <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
             Freedom Number Explorer
           </p>
           <h2
             id="freedom-number-heading"
-            className="mt-3 max-w-3xl font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
+            className="mt-3 max-w-container-reading font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
           >
             Know Your Freedom Number.
           </h2>
@@ -178,7 +179,7 @@ export default function FreedomScoreSection() {
         </Reveal>
 
         <Reveal className="mt-8">
-          <p className="max-w-3xl text-sm leading-relaxed text-slate">
+          <p className="max-w-container-reading text-sm leading-relaxed text-slate">
             How it works: your Freedom Number is your monthly retirement
             expenses × 12 ÷ your withdrawal rate. Change either input and
             the required capital changes with it — a higher spending level
@@ -193,7 +194,7 @@ export default function FreedomScoreSection() {
               ctaId="freedom_number_explorer_full_calculator"
               ctaLabel="Explore My Financial Freedom"
               location="freedom_number_explorer"
-              className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+              className={buttonClasses({ variant: "primary", size: "lg" })}
             >
               Explore My Financial Freedom
             </TrackedCtaLink>
@@ -207,7 +208,7 @@ export default function FreedomScoreSection() {
         <Reveal className="mt-16">
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
+              <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
                 Freedom Score
               </p>
               <h2
@@ -226,7 +227,7 @@ export default function FreedomScoreSection() {
                 <Link
                   href={CALCULATOR_HREF}
                   onClick={trackHomepageFreedomScoreCtaClick}
-                  className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+                  className={buttonClasses({ variant: "primary", size: "lg" })}
                 >
                   Take the Full Freedom Score
                 </Link>
@@ -237,7 +238,7 @@ export default function FreedomScoreSection() {
                       "Understand How It Works",
                     )
                   }
-                  className="text-sm font-semibold text-emerald hover:text-navy"
+                  className="text-sm font-semibold text-emerald-dark hover:text-navy"
                 >
                   Understand How It Works →
                 </Link>
@@ -250,7 +251,7 @@ export default function FreedomScoreSection() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-sage bg-white p-6 shadow-xl sm:p-8">
+            <div className="rounded-card border border-sage bg-white p-6 shadow-xl sm:p-8">
               <p className="text-center">
                 <span className="inline-block rounded-full bg-gold/20 px-3 py-1 text-xs font-bold text-navy">
                   Illustrative example — not your score
@@ -284,9 +285,9 @@ export default function FreedomScoreSection() {
             {example.dimensions.map((dimension) => (
               <li
                 key={dimension.id}
-                className="rounded-2xl border border-sage bg-white p-5 shadow-sm"
+                className="rounded-card border border-sage bg-white p-5 shadow-card"
               >
-                <p className="font-display text-3xl font-extrabold text-emerald">
+                <p className="font-display text-3xl font-extrabold text-emerald-dark">
                   {Math.round(dimension.weight * 100)}%
                 </p>
                 <h4 className="mt-2 font-display text-lg font-bold leading-snug text-navy">
@@ -307,7 +308,7 @@ export default function FreedomScoreSection() {
                       dimension.name,
                     )
                   }
-                  className="mt-3 inline-block text-sm font-semibold text-emerald hover:text-navy"
+                  className="mt-3 inline-block text-sm font-semibold text-emerald-dark hover:text-navy"
                 >
                   Methodology →
                 </Link>
@@ -323,7 +324,7 @@ export default function FreedomScoreSection() {
           <ol className="mt-8 grid gap-10 sm:grid-cols-3 lg:gap-6">
             {JOURNEY_STEPS.map((step) => (
               <li key={step.step} className="relative">
-                <p className="font-display text-4xl font-extrabold text-gold">
+                <p className="font-display text-4xl font-extrabold text-gold-dark">
                   {step.step}
                 </p>
                 <h4 className="mt-3 font-display text-xl font-bold text-navy">
@@ -338,8 +339,8 @@ export default function FreedomScoreSection() {
         </Reveal>
 
         <Reveal className="mt-16">
-          <div className="rounded-2xl border border-sage bg-white p-6 shadow-sm sm:p-8">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+          <div className="rounded-card border border-sage bg-white p-6 shadow-card sm:p-8">
+            <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
               Results preview
             </p>
             <h3 className="mt-2 font-display text-2xl font-extrabold text-navy">
@@ -469,7 +470,7 @@ export default function FreedomScoreSection() {
                   "Explore the Methodology",
                 )
               }
-              className="text-sm font-semibold text-emerald hover:text-navy"
+              className="text-sm font-semibold text-emerald-dark hover:text-navy"
             >
               Explore the Methodology →
             </Link>

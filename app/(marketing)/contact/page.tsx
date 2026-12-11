@@ -1,6 +1,8 @@
 import ContactForm from "@/components/ContactForm";
 import { CONTACT_EMAIL, SITE_URL } from "@/content/site";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { buttonClasses } from "@/lib/button-classes";
+import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
   title: "Contact",
@@ -12,7 +14,7 @@ export const metadata = pageMetadata({
 export default function ContactPage() {
   return (
     <>
-      <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+      <div className="mx-auto max-w-container-reading px-4 py-section sm:px-6">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -25,14 +27,11 @@ export default function ContactPage() {
           }}
         />
 
-        <header>
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
-            Contact
-          </p>
-          <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
-            Get in touch.
-          </h1>
-        </header>
+        <PageHeader
+          variant="standard"
+          eyebrow="Contact"
+          title="Get in touch."
+        />
 
         <div className="mdx-content mt-10">
           <p>
@@ -51,7 +50,7 @@ export default function ContactPage() {
           <p>
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="inline-block rounded-full bg-gold px-6 py-3 font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
+              className={buttonClasses({ variant: "gold", size: "md" })}
             >
               Email us →
             </a>

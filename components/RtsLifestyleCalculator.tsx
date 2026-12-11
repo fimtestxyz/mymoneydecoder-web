@@ -103,7 +103,7 @@ function SliderField({
           value={value}
           onChange={(e) => onChange(clamp(Number(e.target.value), min, max))}
           aria-label={`${label} (number)`}
-          className="h-11 w-24 shrink-0 rounded-lg border border-sage bg-white px-2 py-2 text-center text-base text-navy focus:border-emerald focus:outline-none"
+          className="h-11 w-24 shrink-0 rounded-lg border border-sage bg-white px-2 py-2 text-center text-base text-navy focus:border-emerald-dark focus:outline-none"
         />
       </div>
     </div>
@@ -172,7 +172,7 @@ export default function RtsLifestyleCalculator() {
             className={`min-h-11 rounded-full border px-4 py-2.5 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
               preset === id
                 ? "border-navy bg-navy text-ivory"
-                : "border-sage bg-white text-navy hover:border-emerald hover:text-emerald"
+                : "border-sage bg-white text-navy hover:border-emerald-dark hover:text-emerald-dark"
             }`}
           >
             {PRESETS[id].label}
@@ -238,7 +238,7 @@ export default function RtsLifestyleCalculator() {
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-3xl border border-sage bg-white p-5">
+        <div className="rounded-panel border border-sage bg-white p-5">
           <p className="text-sm font-bold uppercase tracking-wide text-slate">
             Living in Singapore
           </p>
@@ -248,7 +248,7 @@ export default function RtsLifestyleCalculator() {
           </p>
           <p className="mt-1 text-sm text-slate">Rent only, as entered.</p>
         </div>
-        <div className="rounded-3xl border border-sage bg-white p-5">
+        <div className="rounded-panel border border-sage bg-white p-5">
           <p className="text-sm font-bold uppercase tracking-wide text-slate">
             Living in JB + RTS
           </p>
@@ -264,7 +264,7 @@ export default function RtsLifestyleCalculator() {
       </div>
 
       <div
-        className="not-prose mt-4 rounded-3xl bg-navy p-5 text-ivory"
+        className="not-prose mt-4 rounded-panel bg-navy p-5 text-ivory"
         aria-label="What the difference means"
         aria-live="polite"
       >

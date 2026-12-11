@@ -73,8 +73,8 @@ export default function FreedomNumberExplorer() {
   const result = freedomNumber(monthlyExpenses, withdrawalRate);
 
   return (
-    <div className="rounded-2xl border border-sage bg-white p-6 shadow-sm sm:p-8">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+    <div className="rounded-card border border-sage bg-white p-6 shadow-card sm:p-8">
+      <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
         Interactive explorer
       </p>
       <h3 className="mt-2 font-display text-2xl font-extrabold text-navy">
@@ -105,7 +105,7 @@ export default function FreedomNumberExplorer() {
               }
               ariaLabel="Monthly retirement expenses"
               className="relative w-32 shrink-0"
-              inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-1.5 pr-9 text-right text-base font-bold text-navy focus:border-emerald focus:outline-none"
+              inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-1.5 pr-9 text-right text-base font-bold text-navy focus:border-emerald-dark focus:outline-none"
             />
           </div>
           <input
@@ -149,7 +149,7 @@ export default function FreedomNumberExplorer() {
                 className={
                   withdrawalRate === rate
                     ? "rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-ivory"
-                    : "rounded-full border border-sage bg-ivory px-5 py-2.5 text-sm font-bold text-navy hover:border-emerald"
+                    : "rounded-full border border-sage bg-ivory px-5 py-2.5 text-sm font-bold text-navy hover:border-emerald-dark"
                 }
               >
                 {formatWithdrawalRate(rate)}

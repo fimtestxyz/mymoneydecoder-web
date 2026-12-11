@@ -8,6 +8,7 @@ import PrivacyControls from "@/components/calculator/PrivacyControls";
 import RelatedReading from "@/components/calculator/RelatedReading";
 import { pageMetadata, webApplicationJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/content/site";
+import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
   title: "FIRE & Freedom Planner — Singapore",
@@ -39,17 +40,14 @@ export default function FireCalculatorPage() {
           ),
         }}
       />
-      <header className="mx-auto max-w-3xl text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
-          Tools · FIRE &amp; Freedom
-        </p>
-        <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-6xl">
-          FIRE &amp; Freedom Planner
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-slate">
-          See the portfolio size that could cover your spending — and when
-          you might reach it.
-        </p>
+      <PageHeader
+        variant="tool" large
+        className="mx-auto max-w-container-reading"
+        eyebrow="Tools · FIRE &amp; Freedom"
+        title="FIRE &amp; Freedom Planner"
+        lede="See the portfolio size that could cover your spending — and when
+          you might reach it."
+      >
         <div
           aria-label="What you will get"
           className="mx-auto mt-8 grid max-w-2xl grid-cols-3 divide-x divide-sage/80"
@@ -68,9 +66,9 @@ export default function FireCalculatorPage() {
         <p className="mt-6 text-sm text-slate">
           Four short steps · Private · Educational, not advice
         </p>
-      </header>
+      </PageHeader>
 
-      <div className="mx-auto mt-10 max-w-3xl sm:mt-14">
+      <div className="mx-auto mt-10 max-w-container-reading sm:mt-14">
         <FireCalculator />
       </div>
 
@@ -133,7 +131,7 @@ export default function FireCalculatorPage() {
               href="https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+              className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
             >
               Bengen (1994)
             </a>
@@ -142,7 +140,7 @@ export default function FireCalculatorPage() {
               href="https://www.aaii.com/files/pdf/6794_retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+              className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
             >
               Cooley, Hubbard &amp; Walz (1998), the Trinity study
             </a>
@@ -151,7 +149,7 @@ export default function FireCalculatorPage() {
               href="https://www.morningstar.com/content/cs-assets/v3/assets/blt9415ea4cc4157833/bltb73b87c5d0c70ead/The_State_of_Retirement_Income_2025.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+              className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
             >
               Morningstar (2025)
             </a>{" "}
@@ -162,7 +160,7 @@ export default function FireCalculatorPage() {
               href="https://www.singstat.gov.sg/find-data/explore-data-themes/economy-prices/consumer-price-index/latest-news-data"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+              className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
             >
               SingStat
             </a>

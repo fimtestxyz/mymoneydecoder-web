@@ -9,6 +9,7 @@ import RelatedReading from "@/components/calculator/RelatedReading";
 import { NET_WORTH_DRAFT_KEY } from "@/config/net-worth-assumptions";
 import { pageMetadata, webApplicationJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/content/site";
+import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
   title: "Net Worth Decoder — Singapore",
@@ -40,16 +41,13 @@ export default function NetWorthPage() {
           ),
         }}
       />
-      <header className="mx-auto max-w-3xl text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
-          Tools · Net Worth
-        </p>
-        <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-6xl">
-          How financially healthy are you?
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-slate">
-          See what you own, what you owe, and where you stand today.
-        </p>
+      <PageHeader
+        variant="tool" large
+        className="mx-auto max-w-container-reading"
+        eyebrow="Tools · Net Worth"
+        title="How financially healthy are you?"
+        lede="See what you own, what you owe, and where you stand today."
+      >
         <div
           aria-label="What you will get"
           className="mx-auto mt-8 grid max-w-2xl grid-cols-3 divide-x divide-sage/80"
@@ -68,9 +66,9 @@ export default function NetWorthPage() {
         <p className="mt-6 text-sm text-slate">
           Private · Educational, not advice
         </p>
-      </header>
+      </PageHeader>
 
-      <div className="mx-auto mt-10 max-w-3xl sm:mt-14">
+      <div className="mx-auto mt-10 max-w-container-reading sm:mt-14">
         <NetWorthCalculator />
       </div>
 

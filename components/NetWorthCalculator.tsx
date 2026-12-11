@@ -20,6 +20,7 @@ import {
 import MoneyInput from "@/components/MoneyInput";
 import CalculatorField from "@/components/calculator/CalculatorField";
 import Disclosure from "@/components/calculator/Disclosure";
+import { buttonClasses } from "@/lib/button-classes";
 
 const DISCLAIMER =
   "This calculator provides illustrative estimates for educational purposes only, based on the figures and assumptions you entered. It does not constitute financial, investment, tax or legal advice.";
@@ -467,7 +468,7 @@ export default function NetWorthCalculator() {
         <button
           type="button"
           onClick={seeResults}
-          className="w-full rounded-full bg-emerald px-6 py-4 font-display text-lg font-bold text-ivory hover:bg-navy sm:w-auto sm:px-10"
+          className={buttonClasses({ variant: "primary", size: "hero", fullWidth: true, className: "sm:w-auto sm:px-10" })}
         >
           See my net worth
         </button>
@@ -492,8 +493,8 @@ export default function NetWorthCalculator() {
           </h2>
 
           {/* Net worth hero */}
-          <div className="mt-6 rounded-3xl bg-navy px-6 py-10 text-center text-ivory">
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-ivory/70">
+          <div className="mt-6 rounded-panel bg-navy px-6 py-10 text-center text-ivory">
+            <p className="text-xs font-bold uppercase tracking-eyebrow text-ivory/70">
               Your net worth
             </p>
             <p className="mt-3 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
@@ -513,7 +514,7 @@ export default function NetWorthCalculator() {
 
           {/* Investable + liquid wealth */}
           <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-3xl bg-white/70 p-5">
+            <div className="rounded-panel bg-white/70 p-5">
               <dt className="text-xs font-bold uppercase tracking-wide text-slate">
                 Investable wealth
               </dt>
@@ -521,7 +522,7 @@ export default function NetWorthCalculator() {
                 {formatSGD(results.investableWealth)}
               </dd>
             </div>
-            <div className="rounded-3xl bg-white/70 p-5">
+            <div className="rounded-panel bg-white/70 p-5">
               <dt className="text-xs font-bold uppercase tracking-wide text-slate">
                 Liquid wealth
               </dt>
@@ -570,7 +571,7 @@ export default function NetWorthCalculator() {
                 worth is {formatSGD(results.netWorth)}. Read our{" "}
                 <Link
                   href="/legal/disclaimer"
-                  className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                  className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
                 >
                   Financial Disclaimer
                 </Link>

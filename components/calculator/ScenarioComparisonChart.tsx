@@ -281,7 +281,7 @@ export default function ScenarioComparisonChart({
       {hoveredAge !== null && (
         <div
           role="tooltip"
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-sage bg-white px-3 py-2 text-xs shadow-sm"
+          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-sage bg-white px-3 py-2 text-xs shadow-card"
           style={{ left: `${tooltipLeftPct}%` }}
         >
           <span className="font-bold text-navy">Age {hoveredAge}</span>

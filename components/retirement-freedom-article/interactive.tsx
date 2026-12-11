@@ -24,6 +24,8 @@ import {
 } from "@/lib/retirement-freedom-article";
 import { copyTextToClipboard } from "@/lib/share";
 import { SITE_URL } from "@/content/site";
+import { TOKENS } from "@/lib/tokens";
+import { buttonClasses } from "@/lib/button-classes";
 
 const articleParams = {
   article_slug: RETIREMENT_FREEDOM_ARTICLE.slug,
@@ -45,7 +47,7 @@ function HouseholdBar({ household }: { household: HouseholdScenario }) {
         aria-label={`Household ${household.id}: ${formatSingaporeDollars(household.monthlyInvestmentIncome)} of monthly investment income against ${formatSingaporeDollars(household.monthlySpending)} of monthly spending, leaving a ${formatSingaporeDollars(freedomGap(household.monthlySpending, household.monthlyInvestmentIncome))} Freedom Gap.`}
       >
         <div
-          className="flex min-w-0 items-center justify-center bg-emerald px-1 text-[11px] font-bold text-ivory transition-[width] duration-300"
+          className="flex min-w-0 items-center justify-center bg-emerald-dark px-1 text-[11px] font-bold text-ivory transition-[width] duration-300"
           style={{ width: `${incomeWidth}%` }}
         >
           Income
@@ -85,11 +87,11 @@ export function HouseholdComparison() {
 
   return (
     <figure
-      className="my-8 overflow-hidden rounded-3xl border border-sage bg-white shadow-sm"
+      className="my-8 overflow-hidden rounded-panel border border-sage bg-white shadow-card"
       aria-labelledby="household-comparison-title"
     >
       <div className="px-5 py-6 sm:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald">
+        <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
           Four illustrative households
         </p>
         <p
@@ -124,10 +126,10 @@ export function HouseholdComparison() {
                     household_scenario: household.id,
                   });
                 }}
-                className={`min-h-12 rounded-2xl border px-2 py-2 font-display font-extrabold transition-colors ${
+                className={`min-h-12 rounded-card border px-2 py-2 font-display font-extrabold transition-colors ${
                   active
                     ? "border-navy bg-navy text-ivory"
-                    : "border-sage bg-ivory text-navy hover:border-emerald"
+                    : "border-sage bg-ivory text-navy hover:border-emerald-dark"
                 }`}
               >
                 {household.id}
@@ -140,20 +142,20 @@ export function HouseholdComparison() {
         </div>
 
         <section
-          className="mt-5 rounded-3xl bg-ivory px-5 py-6"
+          className="mt-5 rounded-panel bg-ivory px-5 py-6"
           aria-live="polite"
           aria-label={`Household ${selected.id} details`}
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald">
+              <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
                 Household {selected.id} · {selected.housing}
               </p>
               <p className="mt-1 font-display text-2xl font-extrabold text-navy">
                 {selected.label}
               </p>
             </div>
-            <div className="rounded-2xl bg-navy px-4 py-3 text-right text-ivory">
+            <div className="rounded-card bg-navy px-4 py-3 text-right text-ivory">
               <p className="text-[11px] font-bold uppercase tracking-wide text-gold">
                 Freedom Gap
               </p>
@@ -164,7 +166,7 @@ export function HouseholdComparison() {
           </div>
           <dl className="mt-6 grid grid-cols-3 gap-3">
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wide text-slate/70">
+              <dt className="text-[11px] font-bold uppercase tracking-wide text-slate/80">
                 Investable assets
               </dt>
               <dd className="mt-1 font-display text-lg font-extrabold text-navy sm:text-2xl">
@@ -172,7 +174,7 @@ export function HouseholdComparison() {
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wide text-slate/70">
+              <dt className="text-[11px] font-bold uppercase tracking-wide text-slate/80">
                 Monthly spending
               </dt>
               <dd className="mt-1 font-display text-lg font-extrabold text-navy sm:text-2xl">
@@ -180,7 +182,7 @@ export function HouseholdComparison() {
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wide text-slate/70">
+              <dt className="text-[11px] font-bold uppercase tracking-wide text-slate/80">
                 Income coverage
               </dt>
               <dd className="mt-1 font-display text-lg font-extrabold text-navy sm:text-2xl">
@@ -197,7 +199,7 @@ export function HouseholdComparison() {
           {HOUSEHOLD_SCENARIOS.map((household) => (
             <section
               key={household.id}
-              className={`rounded-2xl border px-4 py-4 ${
+              className={`rounded-card border px-4 py-4 ${
                 household.id === "C"
                   ? "border-gold bg-gold/10"
                   : "border-sage bg-white"
@@ -218,12 +220,12 @@ export function HouseholdComparison() {
                       household.monthlyInvestmentIncome,
                     ),
                   )}
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate/70">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate/80">
                     monthly gap
                   </span>
                 </p>
               </div>
-              <p className="mt-2 text-sm font-semibold text-emerald">
+              <p className="mt-2 text-sm font-semibold text-emerald-dark">
                 {household.label}
               </p>
               <p className="mt-1 text-sm text-slate">
@@ -269,11 +271,11 @@ export function InflationExplorer() {
 
   return (
     <figure
-      className="my-8 overflow-hidden rounded-3xl border border-sage bg-white shadow-sm"
+      className="my-8 overflow-hidden rounded-panel border border-sage bg-white shadow-card"
       aria-labelledby="inflation-explorer-title"
     >
       <div className="px-5 py-6 sm:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald">
+        <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
           The cost of time
         </p>
         <p
@@ -311,8 +313,8 @@ export function InflationExplorer() {
                 }}
                 className={`min-h-12 rounded-full border px-3 py-2 font-display font-extrabold transition-colors ${
                   active
-                    ? "border-emerald bg-emerald text-ivory"
-                    : "border-sage bg-ivory text-navy hover:border-emerald"
+                    ? "border-emerald bg-emerald-dark text-ivory"
+                    : "border-sage bg-ivory text-navy hover:border-emerald-dark"
                 }`}
               >
                 {percent}% inflation
@@ -321,10 +323,10 @@ export function InflationExplorer() {
           })}
         </div>
 
-        <div className="mt-6 rounded-3xl bg-ivory px-4 py-5 sm:px-6">
+        <div className="mt-6 rounded-panel bg-ivory px-4 py-5 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-slate/70">
+              <p className="text-xs font-bold uppercase tracking-wide text-slate/80">
                 At age {age}
               </p>
               <p className="font-display text-4xl font-extrabold text-navy" aria-live="polite">
@@ -385,10 +387,10 @@ export function InflationExplorer() {
                 type="button"
                 aria-pressed={itemAge === age}
                 onClick={() => setAge(itemAge)}
-                className={`min-h-14 rounded-2xl border px-2 py-2 text-center transition-colors ${
+                className={`min-h-14 rounded-card border px-2 py-2 text-center transition-colors ${
                   itemAge === age
                     ? "border-navy bg-navy text-ivory"
-                    : "border-sage bg-white text-navy hover:border-emerald"
+                    : "border-sage bg-white text-navy hover:border-emerald-dark"
                 }`}
               >
                 <span className="block text-xs font-bold uppercase tracking-wide">
@@ -415,7 +417,7 @@ export function InflationExplorer() {
 export function FreedomScoreArticleCta() {
   return (
     <aside
-      className="my-10 overflow-hidden rounded-3xl bg-emerald px-5 py-8 text-center text-ivory shadow-sm sm:px-10"
+      className="my-10 overflow-hidden rounded-panel bg-emerald-dark px-5 py-8 text-center text-ivory shadow-card sm:px-10"
       aria-labelledby="freedom-score-article-cta-title"
     >
       <p
@@ -437,8 +439,8 @@ export function FreedomScoreArticleCta() {
             section: "freedom-gap-cta",
           })
         }
-        className="mt-7 flex min-h-14 w-full items-center justify-center rounded-full bg-navy px-7 py-4 font-display text-lg font-extrabold shadow-sm transition-transform hover:-translate-y-0.5 sm:mx-auto sm:w-auto sm:min-w-80"
-        style={{ color: "#F7F6F1", backgroundImage: "none" }}
+        className={buttonClasses({ variant: "navy", size: "hero", fullWidth: true, className: "mt-7 shadow-card transition-transform hover:-translate-y-0.5 sm:mx-auto sm:w-auto sm:min-w-80" })}
+        style={{ color: TOKENS.ivory, backgroundImage: "none" }}
       >
         Take the Full Freedom Score
       </Link>
@@ -570,11 +572,11 @@ export function RetirementChecksAndActions() {
   return (
     <div className="my-8 space-y-6">
       <section
-        className="overflow-hidden rounded-3xl border border-sage bg-white shadow-sm"
+        className="overflow-hidden rounded-panel border border-sage bg-white shadow-card"
         aria-labelledby="retirement-checks-title"
       >
         <div className="px-5 py-6 sm:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald">
+          <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
             Practical next steps
           </p>
           <p
@@ -587,10 +589,10 @@ export function RetirementChecksAndActions() {
             {CHECKS.map((check, index) => (
               <li
                 key={check.title}
-                className="flex gap-4 rounded-2xl bg-ivory px-4 py-4"
+                className="flex gap-4 rounded-card bg-ivory px-4 py-4"
                 style={{ marginBottom: 0 }}
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald font-display font-extrabold text-ivory">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-dark font-display font-extrabold text-ivory">
                   {index + 1}
                 </span>
                 <div>
@@ -617,7 +619,7 @@ export function RetirementChecksAndActions() {
       </section>
 
       <section
-        className="rounded-3xl border border-sage bg-ivory px-5 py-6 sm:px-8"
+        className="rounded-panel border border-sage bg-ivory px-5 py-6 sm:px-8"
         aria-labelledby="article-actions-title"
       >
         <p id="article-actions-title" className="font-display text-xl font-extrabold text-navy">
@@ -636,7 +638,7 @@ export function RetirementChecksAndActions() {
                   section: "article-actions-explore",
                 })
               }
-              className="block rounded-2xl border border-sage bg-white px-4 py-3 font-semibold leading-snug"
+              className="block rounded-card border border-sage bg-white px-4 py-3 font-semibold leading-snug"
             >
               {item.title} →
             </Link>
@@ -646,7 +648,7 @@ export function RetirementChecksAndActions() {
           <button
             type="button"
             onClick={shareArticle}
-            className="min-h-12 rounded-full bg-navy px-5 py-3 font-display font-extrabold text-ivory transition-colors hover:bg-emerald"
+            className={buttonClasses({ variant: "navy", size: "md", className: "min-h-12" })}
           >
             Share this article
           </button>
@@ -656,8 +658,8 @@ export function RetirementChecksAndActions() {
             onClick={toggleSaved}
             className={`min-h-12 rounded-full border px-5 py-3 font-display font-extrabold transition-colors ${
               saved
-                ? "border-emerald bg-emerald text-ivory"
-                : "border-navy/25 bg-white text-navy hover:border-emerald"
+                ? "border-emerald bg-emerald-dark text-ivory"
+                : "border-navy/25 bg-white text-navy hover:border-emerald-dark"
             }`}
           >
             {saved ? "Saved for later ✓" : "Save this article for later"}
@@ -676,7 +678,7 @@ export function RetirementChecksAndActions() {
 
 export function BenchmarkScoreCta() {
   return (
-    <aside className="my-8 rounded-3xl border border-sage bg-ivory px-5 py-6 text-center sm:px-8" aria-labelledby="benchmark-score-cta-title">
+    <aside className="my-8 rounded-panel border border-sage bg-ivory px-5 py-6 text-center sm:px-8" aria-labelledby="benchmark-score-cta-title">
       <p id="benchmark-score-cta-title" className="font-display text-2xl font-extrabold text-navy">Where do you sit?</p>
       <p className="mx-auto mt-2 max-w-xl leading-relaxed text-slate">
         Benchmarks describe Singapore. Your Full Freedom Score starts with your home, spending and income.
@@ -684,8 +686,8 @@ export function BenchmarkScoreCta() {
       <Link
         href="/tools/freedom-calculator"
         onClick={() => trackFreedomScoreCtaClick({ ...articleParams, section: "benchmark-soft-cta" })}
-        className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-emerald px-6 py-3 font-display font-extrabold text-ivory transition-colors hover:bg-navy sm:mx-auto sm:w-auto sm:min-w-72"
-        style={{ color: "#F7F6F1", backgroundImage: "none" }}
+        className={buttonClasses({ variant: "primary", size: "md", fullWidth: true, className: "mt-5 min-h-12 sm:mx-auto sm:w-auto sm:min-w-72" })}
+        style={{ color: TOKENS.ivory, backgroundImage: "none" }}
       >
         Take the Full Freedom Score
       </Link>
@@ -695,8 +697,8 @@ export function BenchmarkScoreCta() {
 
 export function FreedomBlueprintArticleCta() {
   return (
-    <aside className="my-10 overflow-hidden rounded-3xl bg-navy px-5 py-8 text-ivory sm:px-8" aria-labelledby="blueprint-article-cta-title">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">Free score now · Deeper plan later</p>
+    <aside className="my-10 overflow-hidden rounded-panel bg-navy px-5 py-8 text-ivory sm:px-8" aria-labelledby="blueprint-article-cta-title">
+      <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">Free score now · Deeper plan later</p>
       <p id="blueprint-article-cta-title" className="mt-3 font-display text-3xl font-extrabold leading-tight">
         Want the fuller picture behind your number?
       </p>
@@ -704,11 +706,11 @@ export function FreedomBlueprintArticleCta() {
         Start with the free Full Freedom Score. When you want a deeper, personalised view of your Freedom Date, CPF, housing and monthly gap, build your Freedom Footprint — eight short steps to a dated plan.
       </p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl bg-ivory/10 px-4 py-4">
+        <div className="rounded-card bg-ivory/10 px-4 py-4">
           <p className="font-display font-extrabold">1 · Full Freedom Score</p>
           <p className="mt-1 text-sm leading-relaxed text-ivory/80">A free first read on where you stand.</p>
         </div>
-        <div className="rounded-2xl bg-ivory/10 px-4 py-4">
+        <div className="rounded-card bg-ivory/10 px-4 py-4">
           <p className="font-display font-extrabold">2 · Freedom Footprint</p>
           <p className="mt-1 text-sm leading-relaxed text-ivory/80">Eight short steps that turn your score into a plan with a date on it. Free to use.</p>
         </div>
@@ -716,7 +718,7 @@ export function FreedomBlueprintArticleCta() {
       <Link
         href="/tools/freedom-blueprint#blueprint-report-notify"
         onClick={() => trackFreedomBlueprintClick({ ...articleParams, cta_placement: "article-end-blueprint" })}
-        className="mt-6 flex min-h-14 w-full items-center justify-center rounded-full bg-gold px-7 py-4 text-center font-display text-lg font-extrabold text-navy transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-80"
+        className={buttonClasses({ variant: "gold", size: "hero", fullWidth: true, className: "mt-6 transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-80" })}
         style={{ backgroundImage: "none" }}
       >
         Explore the Freedom Footprint

@@ -188,7 +188,7 @@ export default async function ArticlePage({
       title={article.title}
       category={article.pillar}
     />
-    <div className="mx-auto max-w-6xl px-4 sm:px-6">
+    <div className="mx-auto max-w-container-standard px-4 sm:px-6">
       <div className="lg:flex lg:gap-12">
         {/* Desktop table of contents — sticky in the left aside.
             Mobile gets the collapsible inline version inside the
@@ -198,7 +198,7 @@ export default async function ArticlePage({
             <TableOfContents variant="sidebar" />
           </div>
         </aside>
-    <article className="mx-auto w-full max-w-3xl py-14">
+    <article className="mx-auto w-full max-w-container-reading py-section">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -230,7 +230,7 @@ export default async function ArticlePage({
       )}
 
       <header>
-        <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
+        <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
           <Link
             href={`/${article.pillar}`}
             className="hover:text-navy"
@@ -238,7 +238,7 @@ export default async function ArticlePage({
             {pillarTitle}
           </Link>
         </p>
-        <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
+        <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-5xl">
           {article.title}
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-slate">
@@ -253,7 +253,7 @@ export default async function ArticlePage({
             whenever `lastReviewed` is set in frontmatter (spec
             format "DD MMM YYYY"). A `correctionNote` in frontmatter,
             when present, is shown as its own line under the byline. */}
-        <p className="mt-5 text-sm text-slate/70">
+        <p className="mt-5 text-sm text-slate/80">
           {article.bylineAuthor ? (
             <>By {article.bylineAuthor} ·</>
           ) : (
@@ -283,7 +283,7 @@ export default async function ArticlePage({
           {article.readingTimeMinutes} min read
         </p>
         {article.correctionNote && (
-          <p className="mt-2 text-sm text-slate/70">
+          <p className="mt-2 text-sm text-slate/80">
             {article.correctionNote}
           </p>
         )}
@@ -345,7 +345,7 @@ export default async function ArticlePage({
             >
               Sources &amp; methodology
             </h2>
-            <span aria-hidden="true" className="text-xl font-bold text-emerald">+</span>
+            <span aria-hidden="true" className="text-xl font-bold text-emerald-dark">+</span>
           </summary>
           <ul className="mt-2 list-disc space-y-2 pl-5 leading-relaxed text-slate">
             {article.sources.map((source) => (
@@ -354,7 +354,7 @@ export default async function ArticlePage({
                   href={source.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-emerald hover:text-navy"
+                  className="font-medium text-emerald-dark hover:text-navy"
                 >
                   {source.label}
                 </a>
@@ -385,7 +385,7 @@ export default async function ArticlePage({
               Educational only — not financial advice
             </span>
           </span>
-          <span aria-hidden="true" className="text-xl font-bold text-emerald">+</span>
+          <span aria-hidden="true" className="text-xl font-bold text-emerald-dark">+</span>
         </summary>
         <div className="pb-4">
           <Disclaimer plain />

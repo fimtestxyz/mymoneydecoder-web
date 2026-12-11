@@ -30,7 +30,7 @@ export default function RelatedReading({
       className={plain ? "" : "mt-10"}
     >
       {!plain && (
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+        <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
           Related reading
         </p>
       )}

@@ -78,6 +78,7 @@ import {
   MARITAL_STATUSES,
   WITHDRAWAL_RATE_OPTIONS,
 } from "@/config/freedom-assumptions";
+import { buttonClasses } from "@/lib/button-classes";
 import {
   calculateFreedomScoreV2,
   FLEXIBILITY_SCENARIO_LABELS,
@@ -214,7 +215,7 @@ const STEP_LABELS: Record<number, string> = {
 };
 
 const inputClass =
-  "min-h-14 w-full rounded-2xl border border-sage/80 bg-white/80 px-4 py-3.5 text-lg text-navy transition focus:border-emerald focus:outline-none focus:ring-4 focus:ring-emerald/15 aria-[invalid=true]:border-gold aria-[invalid=true]:ring-4 aria-[invalid=true]:ring-gold/20";
+  "min-h-14 w-full rounded-card border border-sage/80 bg-white/80 px-4 py-3.5 text-lg text-navy transition focus:border-emerald-dark focus:outline-none focus:ring-4 focus:ring-emerald/15 aria-[invalid=true]:border-gold aria-[invalid=true]:ring-4 aria-[invalid=true]:ring-gold/20";
 const labelClass = "font-display text-base font-bold text-navy";
 const hintClass = "mt-1 text-sm text-slate";
 const sectionClass =
@@ -876,7 +877,7 @@ export default function FreedomCalculator() {
 
   // Shared "From your homepage check" badge for carried fields.
   const carriedBadge = (
-    <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald">
+    <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald-dark">
       From your homepage check
     </span>
   );
@@ -1873,7 +1874,7 @@ export default function FreedomCalculator() {
               <button
                 type="button"
                 onClick={() => goTo("results")}
-                className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
               >
                 See your results so far →
               </button>
@@ -1921,7 +1922,7 @@ export default function FreedomCalculator() {
                         aspirationSkipped: false,
                       }));
                     }}
-                    className={`min-h-20 rounded-3xl border px-5 py-4 text-left pressable ${
+                    className={`min-h-20 rounded-panel border px-5 py-4 text-left pressable ${
                       selected
                         ? "border-emerald bg-emerald/10 ring-4 ring-emerald/15"
                         : "border-transparent bg-white/60 hover:border-sage"
@@ -1947,7 +1948,7 @@ export default function FreedomCalculator() {
                   aspirationSkipped: true,
                 }))
               }
-              className="mt-3 rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald"
+              className="mt-3 rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald-dark"
             >
               Not sure yet — skip for now
             </button>
@@ -1969,7 +1970,7 @@ export default function FreedomCalculator() {
                 type="button"
                 aria-pressed={form.secondaryAspiration === null}
                 onClick={() => set("secondaryAspiration", null)}
-                className={`min-h-20 rounded-3xl border px-5 py-4 text-left pressable ${
+                className={`min-h-20 rounded-panel border px-5 py-4 text-left pressable ${
                   form.secondaryAspiration === null
                     ? "border-emerald bg-emerald/10 ring-4 ring-emerald/15"
                     : "border-transparent bg-white/60 hover:border-sage"
@@ -1994,7 +1995,7 @@ export default function FreedomCalculator() {
                     onClick={() =>
                       set("secondaryAspiration", selected ? null : a.id)
                     }
-                    className={`min-h-20 rounded-3xl border px-5 py-4 text-left pressable ${
+                    className={`min-h-20 rounded-panel border px-5 py-4 text-left pressable ${
                       selected
                         ? "border-emerald bg-emerald/10 ring-4 ring-emerald/15"
                         : "border-transparent bg-white/60 hover:border-sage"
@@ -2072,7 +2073,7 @@ export default function FreedomCalculator() {
               <button
                 type="button"
                 onClick={resetCarriedValues}
-                className="mt-3 rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald"
+                className="mt-3 rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald-dark"
               >
                 Start with the calculator defaults instead
               </button>
@@ -2084,7 +2085,7 @@ export default function FreedomCalculator() {
             here so you can come back later.{" "}
             <Link
               href="/freedom-score-methodology"
-              className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+              className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
             >
               How we calculate your Freedom Score
             </Link>
@@ -2101,12 +2102,12 @@ export default function FreedomCalculator() {
             <button
               type="button"
               onClick={loadDemoFigures}
-              className="mt-3 rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald"
+              className="mt-3 rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald-dark"
             >
               Fill in example figures
             </button>
             {demoNoteShown && (
-              <p className="mt-3 text-sm font-bold text-emerald">
+              <p className="mt-3 text-sm font-bold text-emerald-dark">
                 Example figures loaded — every figure is illustrative and
                 can be changed.
               </p>
@@ -2256,7 +2257,7 @@ export default function FreedomCalculator() {
                 aria-pressed={form.incomePeriod === p}
                 className={`rounded-full border px-5 py-3 min-h-11 font-display text-base font-bold ${
                   form.incomePeriod === p
-                    ? "border-emerald bg-emerald text-ivory"
+                    ? "border-emerald bg-emerald-dark text-ivory"
                     : "border-sage bg-white text-navy hover:border-emerald/60"
                 }`}
               >
@@ -2428,7 +2429,7 @@ export default function FreedomCalculator() {
               aria-pressed={form.expenseMode === "known"}
               className={`rounded-full border px-5 py-3 min-h-11 font-display text-base font-bold ${
                 form.expenseMode === "known"
-                  ? "border-emerald bg-emerald text-ivory"
+                  ? "border-emerald bg-emerald-dark text-ivory"
                   : "border-sage bg-white text-navy hover:border-emerald/60"
               }`}
             >
@@ -2440,7 +2441,7 @@ export default function FreedomCalculator() {
               aria-pressed={form.expenseMode === "estimate"}
               className={`rounded-full border px-5 py-3 min-h-11 font-display text-base font-bold ${
                 form.expenseMode === "estimate"
-                  ? "border-emerald bg-emerald text-ivory"
+                  ? "border-emerald bg-emerald-dark text-ivory"
                   : "border-sage bg-white text-navy hover:border-emerald/60"
               }`}
             >
@@ -2540,7 +2541,7 @@ export default function FreedomCalculator() {
                       set("annualRetirementExpenses", annualCurrentExpenses);
                       clearCarried("annualRetirementExpenses");
                     }}
-                    className="mt-2 text-sm font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                    className="mt-2 text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                   >
                     Use current spending (
                     {formatSGD(annualCurrentExpenses)} a year)
@@ -2564,7 +2565,7 @@ export default function FreedomCalculator() {
                     onClick={() =>
                       set("annualEssentialExpenses", annualCurrentExpenses)
                     }
-                    className="mt-2 text-sm font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                    className="mt-2 text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                   >
                     Use current spending (
                     {formatSGD(annualCurrentExpenses)} a year)
@@ -2666,7 +2667,7 @@ export default function FreedomCalculator() {
                   <button
                     type="button"
                     onClick={countUnallocatedAsInvestments}
-                    className="mt-3 rounded-full border border-emerald bg-emerald px-5 py-2.5 font-display text-sm font-bold text-ivory pressable hover:bg-emerald/85"
+                    className={buttonClasses({ variant: "primary", size: "sm", className: "mt-3 pressable" })}
                   >
                     Count it as one investment figure
                   </button>
@@ -2685,14 +2686,14 @@ export default function FreedomCalculator() {
                   </p>
                   {allocatedAssets >= form.unallocatedAssets && (
                     <div className="mt-3 flex flex-wrap items-center gap-3">
-                      <p className="text-sm font-bold text-emerald">
+                      <p className="text-sm font-bold text-emerald-dark">
                         Fully split — every dollar is now in the fields
                         below.
                       </p>
                       <button
                         type="button"
                         onClick={dismissUnallocated}
-                        className="rounded-full border border-sage bg-white px-4 py-2 font-display text-sm font-bold text-navy pressable hover:border-emerald"
+                        className="rounded-full border border-sage bg-white px-4 py-2 font-display text-sm font-bold text-navy pressable hover:border-emerald-dark"
                       >
                         Done — hide this
                       </button>
@@ -2924,7 +2925,7 @@ export default function FreedomCalculator() {
                           <button
                             type="button"
                             onClick={() => removeProperty(p.id)}
-                            className="text-sm font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                            className="text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                           >
                             Remove this property
                           </button>
@@ -3098,7 +3099,7 @@ export default function FreedomCalculator() {
                 <button
                   type="button"
                   onClick={addProperty}
-                  className="rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald"
+                  className="rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald-dark"
                 >
                   + Add another property
                 </button>
@@ -3186,7 +3187,7 @@ export default function FreedomCalculator() {
               <button
                 type="button"
                 onClick={useDefaultAssumptions}
-                className="mt-3 rounded-full border border-emerald bg-emerald px-5 py-2.5 font-display text-sm font-bold text-ivory pressable hover:bg-emerald/85"
+                className={buttonClasses({ variant: "primary", size: "sm", className: "mt-3 pressable" })}
               >
                 Use the defaults
               </button>
@@ -3220,7 +3221,7 @@ export default function FreedomCalculator() {
                     aria-pressed={form.withdrawalRate === r}
                     className={`rounded-full border px-5 py-3 min-h-11 font-display text-base font-bold ${
                       form.withdrawalRate === r
-                        ? "border-emerald bg-emerald text-ivory"
+                        ? "border-emerald bg-emerald-dark text-ivory"
                         : "border-sage bg-white text-navy hover:border-emerald/60"
                     }`}
                   >
@@ -3316,7 +3317,7 @@ export default function FreedomCalculator() {
                 <button
                   type="button"
                   onClick={resetCarriedAssumptions}
-                  className="mt-3 rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald"
+                  className="mt-3 rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald-dark"
                 >
                   Use the calculator defaults instead
                 </button>
@@ -3345,7 +3346,7 @@ export default function FreedomCalculator() {
                 <button
                   type="button"
                   onClick={fillTypicalScenarios}
-                  className="rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald"
+                  className="rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald-dark"
                 >
                   Fill in typical values
                 </button>
@@ -3449,7 +3450,7 @@ export default function FreedomCalculator() {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
               >
                 Change it
               </button>
@@ -3462,7 +3463,7 @@ export default function FreedomCalculator() {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
               >
                 Add it now
               </button>
@@ -3489,7 +3490,7 @@ export default function FreedomCalculator() {
               <button
                 type="button"
                 onClick={() => setStep(3)}
-                className="mt-4 rounded-full bg-emerald px-5 py-2.5 font-display text-base font-bold text-ivory pressable hover:bg-emerald/85"
+                className={buttonClasses({ variant: "primary", size: "sm", className: "mt-4 pressable" })}
               >
                 Go back and fix your inputs
               </button>
@@ -3499,8 +3500,8 @@ export default function FreedomCalculator() {
           {results !== null && (
             <>
               {/* A — Overall score */}
-              <div className="mt-6 overflow-hidden rounded-3xl bg-navy px-5 py-8 text-center text-ivory shadow-sm sm:px-8">
-                <p className="text-xs font-bold uppercase tracking-[0.15em] text-ivory/70">
+              <div className="mt-6 overflow-hidden rounded-panel bg-navy px-5 py-8 text-center text-ivory shadow-card sm:px-8">
+                <p className="text-xs font-bold uppercase tracking-eyebrow text-ivory/70">
                   Your Freedom Score
                 </p>
                 <div className="mt-6">
@@ -3589,7 +3590,7 @@ export default function FreedomCalculator() {
                 aria-label="Key results"
                 className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4"
               >
-                <div className="rounded-3xl bg-white/70 p-4">
+                <div className="rounded-panel bg-white/70 p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     Freedom Number
                   </p>
@@ -3609,14 +3610,14 @@ export default function FreedomCalculator() {
                       <button
                         type="button"
                         onClick={() => setStep(5)}
-                        className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                        className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Add retirement spending in Step 5 →
                       </button>
                     )}
                   </p>
                 </div>
-                <div className="rounded-3xl bg-white/70 p-4">
+                <div className="rounded-panel bg-white/70 p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     Projected Freedom Age
                   </p>
@@ -3634,7 +3635,7 @@ export default function FreedomCalculator() {
                       : "Under your assumptions"}
                   </p>
                 </div>
-                <div className="rounded-3xl bg-white/70 p-4">
+                <div className="rounded-panel bg-white/70 p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     FI progress
                   </p>
@@ -3650,7 +3651,7 @@ export default function FreedomCalculator() {
                       <button
                         type="button"
                         onClick={() => setStep(5)}
-                        className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                        className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Add retirement spending in Step 5 →
                       </button>
@@ -3658,14 +3659,14 @@ export default function FreedomCalculator() {
                       <button
                         type="button"
                         onClick={() => setStep(6)}
-                        className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                        className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Add your assets in Step 6 →
                       </button>
                     )}
                   </p>
                 </div>
-                <div className="rounded-3xl bg-sage/50 p-4">
+                <div className="rounded-panel bg-sage/50 p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     Freedom Gap
                   </p>
@@ -3687,7 +3688,7 @@ export default function FreedomCalculator() {
                       <button
                         type="button"
                         onClick={() => setStep(5)}
-                        className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                        className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Add retirement spending in Step 5 →
                       </button>
@@ -3695,7 +3696,7 @@ export default function FreedomCalculator() {
                       <button
                         type="button"
                         onClick={() => setStep(6)}
-                        className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                        className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Add your assets in Step 6 →
                       </button>
@@ -3756,7 +3757,7 @@ export default function FreedomCalculator() {
                       <button
                         type="button"
                         onClick={() => setStep(6)}
-                        className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                        className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Add your assets in Step 6 →
                       </button>
@@ -3765,7 +3766,7 @@ export default function FreedomCalculator() {
                       <button
                         type="button"
                         onClick={() => setStep(5)}
-                        className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                        className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Add retirement spending in Step 5 →
                       </button>
@@ -3810,7 +3811,7 @@ export default function FreedomCalculator() {
                           <button
                             type="button"
                             onClick={() => setStep(target)}
-                            className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                            className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                           >
                             Complete in Step {target} →
                           </button>
@@ -3859,7 +3860,7 @@ export default function FreedomCalculator() {
                             )}
                           {results.score.strongest !== null &&
                             d.id === results.score.strongest.id && (
-                              <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald">
+                              <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald-dark">
                                 Strongest
                               </span>
                             )}
@@ -3895,7 +3896,7 @@ export default function FreedomCalculator() {
                         />
                       </div>
                       <details className="mt-2 text-sm leading-relaxed text-slate">
-                        <summary className="flex min-h-11 cursor-pointer items-center rounded-lg font-bold text-emerald hover:text-navy">
+                        <summary className="flex min-h-11 cursor-pointer items-center rounded-lg font-bold text-emerald-dark hover:text-navy">
                           How this is calculated
                         </summary>
                         <p className="mt-2">{DIMENSION_FORMULAS[d.id]}</p>
@@ -4040,7 +4041,7 @@ export default function FreedomCalculator() {
                 )}
                 {/* Chart B — Passive income vs monthly expenses */}
                 <details className="mt-4 text-sm leading-relaxed text-slate">
-                  <summary className="flex min-h-11 cursor-pointer items-center rounded-lg font-bold text-emerald hover:text-navy">
+                  <summary className="flex min-h-11 cursor-pointer items-center rounded-lg font-bold text-emerald-dark hover:text-navy">
                     Passive income vs monthly expenses
                   </summary>
                   <div className="mt-3">
@@ -4069,7 +4070,7 @@ export default function FreedomCalculator() {
                 </details>
                 {/* Chart C — Capital progress */}
                 <details className="mt-4 text-sm leading-relaxed text-slate">
-                  <summary className="flex min-h-11 cursor-pointer items-center rounded-lg font-bold text-emerald hover:text-navy">
+                  <summary className="flex min-h-11 cursor-pointer items-center rounded-lg font-bold text-emerald-dark hover:text-navy">
                     Capital progress — assets vs your Freedom Number
                   </summary>
                   <div className="mt-3">
@@ -4228,7 +4229,7 @@ export default function FreedomCalculator() {
                                     stepForMissingInput(d.missingInputs[0]),
                                   )
                                 }
-                                className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                                className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                               >
                                 Complete in Step{" "}
                                 {stepForMissingInput(d.missingInputs[0])} →
@@ -4733,7 +4734,7 @@ export default function FreedomCalculator() {
                   <button
                     type="button"
                     onClick={() => setStep(7)}
-                    className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                    className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                   >
                     Change the return, inflation or withdrawal-rate
                     assumptions in Step 7 →
@@ -4786,7 +4787,7 @@ export default function FreedomCalculator() {
                           <td className="py-2.5 pr-3">
                             {s.label}
                             {s.id === results.flexibility.selectedScenario && (
-                              <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald">
+                              <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald-dark">
                                 Selected
                               </span>
                             )}
@@ -4820,7 +4821,7 @@ export default function FreedomCalculator() {
                   <button
                     type="button"
                     onClick={() => setStep(7)}
-                    className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                    className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                   >
                     Edit scenario incomes in Step 7 →
                   </button>
@@ -4848,7 +4849,7 @@ export default function FreedomCalculator() {
                     const links = resultsMoveLinksFor(a.dimensionId);
                     return (
                       <li key={a.title} className="flex gap-4">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald font-display text-base font-extrabold text-ivory">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-dark font-display text-base font-extrabold text-ivory">
                           {String(i + 1).padStart(2, "0")}
                         </span>
                         <div>
@@ -4861,7 +4862,7 @@ export default function FreedomCalculator() {
                           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                             <Link
                               href={links.pillarHref}
-                              className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                              className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                             >
                               {links.pillarLabel} →
                             </Link>
@@ -4869,7 +4870,7 @@ export default function FreedomCalculator() {
                               <Link
                                 key={r.href}
                                 href={r.href}
-                                className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                                className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                               >
                                 {r.label} →
                               </Link>
@@ -4901,7 +4902,7 @@ export default function FreedomCalculator() {
                     <button
                       type="button"
                       onClick={() => setStep(7)}
-                      className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                      className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
                       Edit in Step 7
                     </button>
@@ -4914,7 +4915,7 @@ export default function FreedomCalculator() {
                     <button
                       type="button"
                       onClick={() => setStep(7)}
-                      className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                      className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
                       Edit in Step 7
                     </button>
@@ -4933,7 +4934,7 @@ export default function FreedomCalculator() {
                     <button
                       type="button"
                       onClick={() => setStep(5)}
-                      className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                      className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
                       Edit in Step 5
                     </button>
@@ -4951,7 +4952,7 @@ export default function FreedomCalculator() {
                     <button
                       type="button"
                       onClick={() => setStep(4)}
-                      className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                      className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
                       Edit in Step 4
                     </button>
@@ -4964,7 +4965,7 @@ export default function FreedomCalculator() {
                     <button
                       type="button"
                       onClick={() => setStep(6)}
-                      className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                      className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
                       Edit in Step 6
                     </button>
@@ -4985,7 +4986,7 @@ export default function FreedomCalculator() {
                     sales), estate planning, or market volatility.{" "}
                     <Link
                       href="/freedom-score-methodology"
-                      className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                      className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
                       Read the full methodology
                     </Link>
@@ -4994,14 +4995,14 @@ export default function FreedomCalculator() {
                 <p className="mt-4 text-sm leading-relaxed text-slate">
                   <Link
                     href="/tools/fire"
-                    className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                    className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
                   >
                     Compare with the simpler FIRE calculator
                   </Link>{" "}
                   or{" "}
                   <Link
                     href="/articles"
-                    className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                    className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
                   >
                     browse the articles
                   </Link>
@@ -5051,7 +5052,7 @@ export default function FreedomCalculator() {
                               <td className="py-2.5 pr-3">
                                 {formatPct(row.rate)}
                                 {row.current && (
-                                  <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald">
+                                  <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald-dark">
                                     Yours
                                   </span>
                                 )}
@@ -5092,7 +5093,7 @@ export default function FreedomCalculator() {
                               <td className="py-2.5 pr-3">
                                 {formatPct(row.realReturn)}
                                 {row.delta === 0 && (
-                                  <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald">
+                                  <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald-dark">
                                     Yours
                                   </span>
                                 )}
@@ -5121,13 +5122,13 @@ export default function FreedomCalculator() {
                   <button
                     type="button"
                     onClick={() => setStep(7)}
-                    className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                    className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                   >
                     edit them in Step 7 →
                   </button>{" "}
                   <Link
                     href="/freedom-score-methodology"
-                    className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                    className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
                   >
                     Read the full methodology
                   </Link>
@@ -5137,7 +5138,7 @@ export default function FreedomCalculator() {
               </Disclosure>
 
               {/* Lead-gen CTA */}
-              <div className="mt-4 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
+              <div className="mt-4 rounded-card bg-navy px-6 py-8 text-center text-ivory">
                 <h3 className="font-display text-xl font-extrabold text-ivory">
                   Want to turn your Full Freedom Score into a plan?
                 </h3>
@@ -5165,7 +5166,7 @@ export default function FreedomCalculator() {
                       setPlanNoteShown(true);
                     }
                   }}
-                  className="mt-5 rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+                  className={buttonClasses({ variant: "primary", size: "lg", className: "mt-5" })}
                 >
                   Continue to your Footprint
                 </button>
@@ -5220,7 +5221,7 @@ export default function FreedomCalculator() {
             onClick={() =>
               goTo(step === 7 ? "results" : ((step + 1) as Step))
             }
-            className="min-h-12 flex-1 rounded-full bg-emerald px-5 py-3 font-display text-base font-bold text-ivory pressable hover:bg-emerald/85 disabled:cursor-not-allowed disabled:opacity-50 sm:ml-auto sm:flex-none sm:px-7 sm:py-3.5"
+            className={buttonClasses({ variant: "primary", size: "md", className: "min-h-12 flex-1 pressable sm:ml-auto sm:flex-none sm:px-7 sm:py-3.5" })}
           >
             {step === 2
               ? "Start with my figures"
@@ -5233,7 +5234,7 @@ export default function FreedomCalculator() {
           <button
             type="button"
             onClick={() => setStep(1)}
-            className="min-h-12 flex-1 rounded-full bg-emerald px-5 py-3 font-display text-base font-bold text-ivory pressable hover:bg-emerald/85 sm:ml-auto sm:flex-none sm:px-7 sm:py-3.5"
+            className={buttonClasses({ variant: "primary", size: "md", className: "min-h-12 flex-1 pressable sm:ml-auto sm:flex-none sm:px-7 sm:py-3.5" })}
           >
             <ResetIcon className="mr-2 inline-block align-[-3px]" />
             Edit your answers

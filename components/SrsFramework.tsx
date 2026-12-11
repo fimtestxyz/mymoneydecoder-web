@@ -39,7 +39,7 @@ export default function SrsFramework() {
           key={dimension.number}
           className="rounded-xl border border-sage bg-ivory px-4 py-5"
         >
-          <p className="font-display text-sm font-extrabold tracking-widest text-gold">
+          <p className="font-display text-sm font-extrabold tracking-widest text-gold-dark">
             {dimension.number}
           </p>
           <h3 className="mt-2 font-display text-lg font-extrabold text-navy">

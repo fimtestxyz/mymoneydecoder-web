@@ -8,6 +8,8 @@ import {
   trackFreedomScoreCtaClick,
   trackWealthToolClick,
 } from "@/lib/analytics";
+import { TOKENS } from "@/lib/tokens";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * Shared article-standard components (2026-12-10): the reusable
@@ -25,9 +27,9 @@ import {
  */
 
 const panelClass =
-  "my-8 overflow-hidden rounded-3xl border border-sage bg-white shadow-sm";
+  "my-8 overflow-hidden rounded-panel border border-sage bg-white shadow-card";
 const eyebrowClass =
-  "text-xs font-bold uppercase tracking-[0.18em] text-emerald";
+  "text-xs font-bold uppercase tracking-eyebrow text-emerald-dark";
 const titleClass =
   "mt-2 font-display text-2xl font-extrabold leading-tight text-navy";
 const footnoteClass = "mt-4 text-sm leading-relaxed text-slate/85";
@@ -82,7 +84,7 @@ function SceneMotif({ scene }: { scene: ArticleSceneName }) {
     case "kopi":
       return (
         <g>
-          <path d="M452 84h72l-8 58a14 14 0 0 1-14 12h-28a14 14 0 0 1-14-12z" fill="#ffffff" stroke={navy} strokeWidth="3" />
+          <path d="M452 84h72l-8 58a14 14 0 0 1-14 12h-28a14 14 0 0 1-14-12z" fill={TOKENS.white} stroke={navy} strokeWidth="3" />
           <path d="M524 96h14a16 16 0 0 1 0 32h-16" fill="none" stroke={navy} strokeWidth="3" />
           <path d="M458 96h60" stroke={gold} strokeWidth="8" strokeLinecap="round" />
           <path d="M474 66c0-10 10-10 10-20M498 66c0-10 10-10 10-20" fill="none" stroke={emerald} strokeWidth="4" strokeLinecap="round" />
@@ -104,7 +106,7 @@ function SceneMotif({ scene }: { scene: ArticleSceneName }) {
     case "portfolio":
       return (
         <g>
-          <circle cx="488" cy="112" r="58" fill="#ffffff" stroke={navy} strokeWidth="3" />
+          <circle cx="488" cy="112" r="58" fill={TOKENS.white} stroke={navy} strokeWidth="3" />
           <path d="M488 112V54a58 58 0 0 1 50 29z" fill={emerald} />
           <path d="M488 112l50 29a58 58 0 0 1-72 24z" fill={gold} />
           <path d="M488 112l-22 53a58 58 0 0 1-24-82z" fill={navy} opacity="0.85" />
@@ -143,7 +145,7 @@ function SceneMotif({ scene }: { scene: ArticleSceneName }) {
     case "travel":
       return (
         <g>
-          <path d="M420 128c44-34 92-52 142-54l-18 20c-38 6-74 20-106 42z" fill="#ffffff" stroke={navy} strokeWidth="3" />
+          <path d="M420 128c44-34 92-52 142-54l-18 20c-38 6-74 20-106 42z" fill={TOKENS.white} stroke={navy} strokeWidth="3" />
           <path d="M492 92l-22-34 26 4 24 30zM452 122l-30 16 30 2 22-12z" fill={emerald} stroke={navy} strokeWidth="2.5" />
           <path d="M408 152h70M430 166h52" stroke={gold} strokeWidth="5" strokeLinecap="round" />
         </g>
@@ -162,7 +164,7 @@ function SceneMotif({ scene }: { scene: ArticleSceneName }) {
       return (
         <g>
           <path d="M420 108 488 56l68 52" fill="none" stroke={navy} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-          <rect x="440" y="104" width="96" height="64" rx="6" fill="#ffffff" stroke={navy} strokeWidth="3" />
+          <rect x="440" y="104" width="96" height="64" rx="6" fill={TOKENS.white} stroke={navy} strokeWidth="3" />
           <rect x="474" y="128" width="28" height="40" rx="4" fill={emerald} />
           <circle cx="496" cy="149" r="3.5" fill={gold} />
         </g>
@@ -170,7 +172,7 @@ function SceneMotif({ scene }: { scene: ArticleSceneName }) {
     case "time":
       return (
         <g>
-          <circle cx="488" cy="112" r="58" fill="#ffffff" stroke={navy} strokeWidth="4" />
+          <circle cx="488" cy="112" r="58" fill={TOKENS.white} stroke={navy} strokeWidth="4" />
           <path d="M488 112V76M488 112l26 16" stroke={navy} strokeWidth="7" strokeLinecap="round" />
           <circle cx="488" cy="112" r="7" fill={gold} stroke={navy} strokeWidth="2.5" />
           {[0, 90, 180, 270].map((deg) => (
@@ -181,7 +183,7 @@ function SceneMotif({ scene }: { scene: ArticleSceneName }) {
     default:
       return (
         <g>
-          <rect x="424" y="104" width="150" height="38" rx="18" fill="#ffffff" stroke={navy} strokeWidth="2.5" />
+          <rect x="424" y="104" width="150" height="38" rx="18" fill={TOKENS.white} stroke={navy} strokeWidth="2.5" />
           <path d="M424 124h150" stroke={emerald} strokeWidth="7" />
           {[444, 484, 524].map((x) => (
             <rect key={x} x={x} y="112" width="28" height="14" rx="4" fill="var(--color-sage)" />
@@ -205,7 +207,7 @@ export function SceneArt({ scene = "skyline" }: { scene?: string }) {
       <circle cx="596" cy="38" r="22" fill="var(--color-gold)" />
       {[28, 92, 156].map((x, building) => (
         <g key={x}>
-          <rect x={x} y={52 + building * 8} width="52" height={104 - building * 8} rx="5" fill={building === 1 ? "#ffffff" : "var(--color-ivory)"} stroke="var(--color-navy)" strokeWidth="2" />
+          <rect x={x} y={52 + building * 8} width="52" height={104 - building * 8} rx="5" fill={building === 1 ? TOKENS.white : "var(--color-ivory)"} stroke="var(--color-navy)" strokeWidth="2" />
           {[0, 1, 2, 3].map((row) =>
             [0, 1].map((col) => (
               <rect key={`${row}-${col}`} x={x + 10 + col * 22} y={66 + building * 8 + row * 20} width="12" height="10" rx="2" fill={row === building ? "var(--color-gold)" : "var(--color-sage)"} />
@@ -233,8 +235,8 @@ export function SceneArt({ scene = "skyline" }: { scene?: string }) {
 function BasketChips({ items, label }: { items: string[]; label: string }) {
   if (items.length === 0) return null;
   return (
-    <div className="mt-6 rounded-2xl bg-ivory px-4 py-4">
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald">
+    <div className="mt-6 rounded-card bg-ivory px-4 py-4">
+      <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
         {label}
       </p>
       <ul
@@ -411,12 +413,12 @@ export function SgLadder({
               )}
               <span
                 aria-hidden="true"
-                className={`z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-sm font-extrabold ${index === parsed.items.length - 1 ? "bg-gold text-navy" : "bg-emerald text-ivory"}`}
+                className={`z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-sm font-extrabold ${index === parsed.items.length - 1 ? "bg-gold text-navy" : "bg-emerald-dark text-ivory"}`}
               >
                 {index + 1}
               </span>
               <div className="min-w-0 pt-0.5">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate/70">
+                <p className="text-xs font-bold uppercase tracking-eyebrow text-slate/80">
                   {item.label}
                 </p>
                 <p className="mt-0.5 font-display text-xl font-extrabold leading-snug text-navy">
@@ -475,10 +477,10 @@ export function SgCompare({
             <section
               key={col.label}
               aria-label={col.label}
-              className={`rounded-2xl px-4 py-4 ${index === parsed.cols.length - 1 ? "bg-navy text-ivory" : "bg-ivory"}`}
+              className={`rounded-card px-4 py-4 ${index === parsed.cols.length - 1 ? "bg-navy text-ivory" : "bg-ivory"}`}
             >
               <p
-                className={`text-xs font-bold uppercase tracking-[0.14em] ${index === parsed.cols.length - 1 ? "text-gold" : "text-emerald"}`}
+                className={`text-xs font-bold uppercase tracking-eyebrow ${index === parsed.cols.length - 1 ? "text-gold-dark" : "text-emerald-dark"}`}
               >
                 {col.label}
               </p>
@@ -579,7 +581,7 @@ export function ToolCta({
 }) {
   return (
     <aside
-      className="my-8 rounded-3xl border border-sage bg-ivory px-5 py-6 text-center sm:px-8"
+      className="my-8 rounded-panel border border-sage bg-ivory px-5 py-6 text-center sm:px-8"
       aria-label={heading}
     >
       <p className="font-display text-2xl font-extrabold leading-tight text-navy">
@@ -593,8 +595,8 @@ export function ToolCta({
         onClick={() =>
           trackToolClick({ slug, articleTitle, href, label, placement })
         }
-        className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-emerald px-6 py-3 font-display font-extrabold text-ivory transition-colors hover:bg-navy sm:mx-auto sm:w-auto sm:min-w-72"
-        style={{ color: "#F7F6F1", backgroundImage: "none" }}
+        className={buttonClasses({ variant: "primary", size: "md", fullWidth: true, className: "mt-5 min-h-12 sm:mx-auto sm:w-auto sm:min-w-72" })}
+        style={{ color: TOKENS.ivory, backgroundImage: "none" }}
       >
         {label}
       </Link>
@@ -627,10 +629,10 @@ export function BlueprintPathwayCta({
 }) {
   return (
     <aside
-      className="my-10 overflow-hidden rounded-3xl bg-navy px-5 py-8 text-ivory sm:px-8"
+      className="my-10 overflow-hidden rounded-panel bg-navy px-5 py-8 text-ivory sm:px-8"
       aria-label={heading}
     >
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
+      <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
         Free tool now · Deeper plan later
       </p>
       <p className="mt-3 font-display text-3xl font-extrabold leading-tight">
@@ -642,7 +644,7 @@ export function BlueprintPathwayCta({
         Footprint — eight short steps to a dated plan.
       </p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl bg-ivory/10 px-4 py-4">
+        <div className="rounded-card bg-ivory/10 px-4 py-4">
           <p className="font-display font-extrabold">1 · {toolLabel}</p>
           <p className="mt-1 text-sm leading-relaxed text-ivory/80">
             {toolNote}
@@ -664,7 +666,7 @@ export function BlueprintPathwayCta({
             Start free →
           </Link>
         </div>
-        <div className="rounded-2xl bg-ivory/10 px-4 py-4">
+        <div className="rounded-card bg-ivory/10 px-4 py-4">
           <p className="font-display font-extrabold">2 · Freedom Footprint</p>
           <p className="mt-1 text-sm leading-relaxed text-ivory/80">
             Eight short steps that turn your score into a plan with a
@@ -681,7 +683,7 @@ export function BlueprintPathwayCta({
             cta_placement: "article-end-blueprint",
           })
         }
-        className="mt-6 flex min-h-14 w-full items-center justify-center rounded-full bg-gold px-7 py-4 text-center font-display text-lg font-extrabold text-navy transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-80"
+        className={buttonClasses({ variant: "gold", size: "hero", fullWidth: true, className: "mt-6 transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-80" })}
         style={{ backgroundImage: "none" }}
       >
         Explore the Freedom Footprint

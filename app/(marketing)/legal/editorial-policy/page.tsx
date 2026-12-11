@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import { pageMetadata } from "@/lib/seo";
+import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
   title: "Editorial Policy",
@@ -11,16 +12,13 @@ export const metadata = pageMetadata({
 
 export default function EditorialPolicyPage() {
   return (
-    <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+    <article className="mx-auto max-w-container-reading px-4 py-section sm:px-6">
       <BreadcrumbJsonLd trail={[{ name: "Editorial Policy", path: "/legal/editorial-policy" }]} />
-      <header>
-        <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
-          Legal
-        </p>
-        <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
-          Editorial Policy
-        </h1>
-      </header>
+      <PageHeader
+        variant="standard"
+        eyebrow="Legal"
+        title="Editorial Policy"
+      />
 
       <div className="mdx-content mt-10">
         <p>

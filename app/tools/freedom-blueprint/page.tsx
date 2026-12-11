@@ -8,6 +8,7 @@ import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
 import { pageMetadata, webApplicationJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/content/site";
+import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
   title: "Freedom Footprint — Singapore",
@@ -24,7 +25,7 @@ export const metadata = pageMetadata({
  */
 export default function FreedomBlueprintPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
+    <div className="mx-auto max-w-container-reading px-4 py-10 sm:px-6 sm:py-16">
       <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Freedom Footprint", path: "/tools/freedom-blueprint" }]} />
       <script
         type="application/ld+json"
@@ -39,30 +40,28 @@ export default function FreedomBlueprintPage() {
           ),
         }}
       />
-      <header className="text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
-          Tools · Freedom Footprint
-        </p>
-        <p className="mt-3 text-sm text-slate">
+      <PageHeader
+        variant="tool" large
+        eyebrow="Tools · Freedom Footprint"
+        beforeTitle={(
+          <p className="mt-3 text-sm text-slate">
           Step 3 of 3 — Freedom Footprint ·{" "}
           <Link
             href="/#freedom-journey"
-            className="font-semibold text-emerald hover:text-navy"
+            className="font-semibold text-emerald-dark hover:text-navy"
           >
             Back to the three steps →
           </Link>
         </p>
-        <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-5xl">
-          Turn your Full Freedom Score into a plan
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-slate">
-          Eight short steps about your money, your household and your
-          assumptions.
-        </p>
+        )}
+        title="Turn your Full Freedom Score into a plan"
+        lede="Eight short steps about your money, your household and your
+          assumptions."
+      >
         <p className="mt-3 text-sm text-slate">
           Free · Saved on this device · Educational, not advice
         </p>
-      </header>
+      </PageHeader>
 
       <div className="mt-10 sm:mt-12">
         <BlueprintQuestionnaire />
@@ -101,14 +100,14 @@ export default function FreedomBlueprintPage() {
             </h2>
             <div className="mt-6 space-y-10">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+                <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
                   Free today
                 </p>
                 <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate">
                   <li>
                     <Link
                       href="/#basic-freedom-check"
-                      className="font-medium text-navy underline underline-offset-2 hover:text-emerald"
+                      className="font-medium text-navy underline underline-offset-2 hover:text-emerald-dark"
                     >
                       Basic Freedom Score
                     </Link>
@@ -117,7 +116,7 @@ export default function FreedomBlueprintPage() {
                   <li>
                     <Link
                       href="/tools/freedom-calculator"
-                      className="font-medium text-navy underline underline-offset-2 hover:text-emerald"
+                      className="font-medium text-navy underline underline-offset-2 hover:text-emerald-dark"
                     >
                       Full Freedom Score
                     </Link>

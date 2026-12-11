@@ -76,7 +76,7 @@ export default function SeeTheMaths() {
       {/* Visual A — the 25× rule as a worked example, then the
           honest caveat: the horizon moves the number. */}
       <Reveal delay={80}>
-        <div className="mt-6 rounded-2xl border border-sage bg-white p-6 shadow-sm sm:p-8">
+        <div className="mt-6 rounded-card border border-sage bg-white p-6 shadow-card sm:p-8">
           <h3 className="font-display text-xl font-extrabold text-navy">
             The number, drawn out
           </h3>
@@ -91,10 +91,10 @@ export default function SeeTheMaths() {
                 <div
                   className={
                     step.dark
-                      ? "flex-1 rounded-2xl bg-navy p-5 text-center"
+                      ? "flex-1 rounded-card bg-navy p-5 text-center"
                       : step.highlight
-                        ? "flex-1 rounded-2xl border-2 border-gold bg-ivory p-5 text-center"
-                        : "flex-1 rounded-2xl border border-sage bg-ivory/60 p-5 text-center"
+                        ? "flex-1 rounded-card border-2 border-gold bg-ivory p-5 text-center"
+                        : "flex-1 rounded-card border border-sage bg-ivory/60 p-5 text-center"
                   }
                 >
                   <p
@@ -133,7 +133,7 @@ export default function SeeTheMaths() {
                     <span className="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-navy">
                       {FLOW_OPERATORS[i]}
                     </span>
-                    <span className="text-lg leading-none text-gold">
+                    <span className="text-lg leading-none text-gold-dark">
                       <span className="lg:hidden">↓</span>
                       <span className="hidden lg:inline">→</span>
                     </span>
@@ -194,7 +194,7 @@ export default function SeeTheMaths() {
             number as a starting point, not a promise.{" "}
             <Link
               href="/articles/problem-with-chasing-a-number-financial-freedom"
-              className="font-semibold text-emerald hover:text-navy"
+              className="font-semibold text-emerald-dark hover:text-navy"
             >
               Read why your FIRE number hides three things →
             </Link>
@@ -206,7 +206,7 @@ export default function SeeTheMaths() {
           vignettes and the ranges are the Lean vs Fat article's own
           words and figures. */}
       <Reveal delay={80}>
-        <div className="mt-6 rounded-2xl border border-sage bg-white p-6 shadow-sm sm:p-8">
+        <div className="mt-6 rounded-card border border-sage bg-white p-6 shadow-card sm:p-8">
           <h3 className="font-display text-xl font-extrabold text-navy">
             Lean or Fat? Design the week, then price it
           </h3>
@@ -217,8 +217,8 @@ export default function SeeTheMaths() {
           </p>
 
           <div className="mt-6 grid gap-6 sm:grid-cols-2">
-            <div className="rounded-2xl border border-sage bg-ivory/60 p-5">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+            <div className="rounded-card border border-sage bg-ivory/60 p-5">
+              <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
                 Lean FIRE
               </p>
               <p className="mt-3 leading-relaxed text-slate">
@@ -247,8 +247,8 @@ export default function SeeTheMaths() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-sage bg-ivory/60 p-5">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+            <div className="rounded-card border border-sage bg-ivory/60 p-5">
+              <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
                 Fat FIRE
               </p>
               <p className="mt-3 leading-relaxed text-slate">
@@ -286,14 +286,14 @@ export default function SeeTheMaths() {
             Illustrative ranges, not Singapore targets.{" "}
             <Link
               href="/articles/fat-fire-vs-lean-fire"
-              className="font-semibold text-emerald hover:text-navy"
+              className="font-semibold text-emerald-dark hover:text-navy"
             >
               Read Lean vs Fat FIRE →
             </Link>{" "}
             ·{" "}
             <Link
               href="/articles/why-fat-fire-is-about-lifestyle-design"
-              className="font-semibold text-emerald hover:text-navy"
+              className="font-semibold text-emerald-dark hover:text-navy"
             >
               Read why Fat FIRE is about lifestyle design →
             </Link>

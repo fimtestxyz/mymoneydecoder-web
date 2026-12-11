@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import ArticleCard from "@/components/ArticleCard";
 import { PILLARS, type PillarSlug } from "@/content/site";
 import type { ArticleMeta } from "@/lib/mdx";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * Articles index with search and labelling (pillar + tag filters).
@@ -85,8 +86,8 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
   const chip = (active: boolean) =>
     `inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2 ${
       active
-        ? "border-emerald bg-emerald text-ivory"
-        : "border-sage bg-white text-navy hover:border-emerald"
+        ? "border-emerald bg-emerald-dark text-ivory"
+        : "border-sage bg-white text-navy hover:border-emerald-dark"
     }`;
 
   const filterControls = (searchId: string) => (
@@ -101,7 +102,7 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Search by question or topic…"
-        className="min-h-11 w-full rounded-xl border border-sage bg-white px-4 py-2.5 text-base text-navy placeholder:text-slate/70 focus:border-emerald focus:outline-none focus:ring-2 focus:ring-emerald/30"
+        className="min-h-11 w-full rounded-xl border border-sage bg-white px-4 py-2.5 text-base text-navy placeholder:text-slate/75 focus:border-emerald-dark focus:outline-none focus:ring-2 focus:ring-emerald/30"
       />
 
       <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by pillar">
@@ -142,7 +143,7 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
               type="button"
               onClick={() => setTagsExpanded((expanded) => !expanded)}
               aria-expanded={tagsExpanded}
-              className="inline-flex min-h-11 items-center rounded-full px-3 py-2 text-sm font-semibold text-emerald hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
+              className="inline-flex min-h-11 items-center rounded-full px-3 py-2 text-sm font-semibold text-emerald-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
             >
               {tagsExpanded ? "Fewer topics" : "More topics"}
             </button>
@@ -157,7 +158,7 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
     // last article card.
     <div className="pb-24 md:pb-0">
       {/* Desktop: inline controls, unchanged. */}
-      <div className="hidden rounded-3xl border border-sage bg-white p-5 shadow-sm md:block">
+      <div className="hidden rounded-panel border border-sage bg-white p-5 shadow-card md:block">
         {filterControls("article-search")}
       </div>
 
@@ -175,7 +176,7 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
           onClick={() => setSheetOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={sheetOpen}
-          className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-navy px-5 py-3 font-semibold text-ivory shadow-xl transition-colors hover:bg-emerald active:bg-emerald"
+          className={buttonClasses({ variant: "navy", size: "md", className: "pointer-events-auto shadow-xl" })}
         >
           <svg
             aria-hidden="true"
@@ -193,7 +194,7 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
           </svg>
           Search &amp; filter
           {activeCount > 0 && (
-            <span className="rounded-full bg-emerald px-2 py-0.5 text-[13px] font-bold text-ivory">
+            <span className="rounded-full bg-emerald-dark px-2 py-0.5 text-[13px] font-bold text-ivory">
               {activeCount} active
             </span>
           )}
@@ -230,14 +231,14 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
                 type="button"
                 onClick={resetFilters}
                 disabled={activeCount === 0}
-                className="flex-1 rounded-xl border border-sage bg-white px-4 py-3 font-medium text-navy transition-colors hover:border-emerald disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex-1 rounded-xl border border-sage bg-white px-4 py-3 font-medium text-navy transition-colors hover:border-emerald-dark disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Reset
               </button>
               <button
                 type="button"
                 onClick={closeSheet}
-                className="flex-1 rounded-xl bg-emerald px-4 py-3 font-bold text-ivory transition-colors hover:bg-navy"
+                className="flex-1 rounded-xl bg-emerald-dark px-4 py-3 font-bold text-ivory transition-colors hover:bg-navy"
               >
                 Show {filtered.length} {filtered.length === 1 ? "article" : "articles"}
               </button>
@@ -256,7 +257,7 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex min-h-11 items-center text-sm font-bold text-emerald underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center text-sm font-bold text-emerald-dark underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
           >
             Clear search &amp; filters
           </button>
@@ -270,7 +271,7 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
           ))}
         </div>
       ) : (
-        <div className="mt-4 rounded-3xl border border-sage bg-white p-6 text-center shadow-sm sm:p-10">
+        <div className="mt-4 rounded-panel border border-sage bg-white p-6 text-center shadow-card sm:p-10">
           <p className="font-display text-xl font-bold text-navy">
             No articles match that combination.
           </p>
@@ -281,7 +282,7 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-5 inline-flex min-h-11 items-center rounded-full bg-navy px-6 py-3 font-bold text-ivory transition-colors hover:bg-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
+            className={buttonClasses({ variant: "navy", size: "md", className: "mt-5 min-h-11" })}
           >
             Clear search &amp; filters
           </button>

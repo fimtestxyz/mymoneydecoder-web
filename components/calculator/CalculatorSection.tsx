@@ -29,7 +29,7 @@ export default function CalculatorSection({
   return (
     <section className="mt-10">
       {eyebrow !== undefined && (
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+        <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
           {eyebrow}
         </p>
       )}

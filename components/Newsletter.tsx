@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { trackNewsletterSignup } from "@/lib/analytics";
+import { buttonClasses } from "@/lib/button-classes";
 
 type Source = "homepage" | "article" | "my-story" | "contact" | "footer" | "blueprint";
 
@@ -112,12 +113,12 @@ export default function Newsletter({
           onChange={(event) => setEmail(event.target.value)}
           placeholder="Your email address"
           disabled={status.kind === "loading"}
-          className="flex-1 rounded-full border border-sage bg-white px-5 py-3.5 text-sm text-navy placeholder:text-slate/50 focus:border-emerald focus:outline-none"
+          className="flex-1 rounded-full border border-sage bg-white px-5 py-3.5 text-sm text-navy placeholder:text-slate/75 focus:border-emerald-dark focus:outline-none"
         />
         <button
           type="submit"
           disabled={status.kind === "loading" || !canSubmit}
-          className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 disabled:opacity-60"
+          className={buttonClasses({ variant: "primary", size: "lg" })}
         >
           {status.kind === "loading"
             ? "Joining…"
@@ -162,7 +163,7 @@ export default function Newsletter({
 
   if (variant === "blueprint") {
     return (
-      <div className="mx-auto max-w-3xl rounded-2xl border border-sage bg-ivory px-6 py-8 text-center sm:px-10">
+      <div className="mx-auto max-w-container-reading rounded-card border border-sage bg-ivory px-6 py-8 text-center sm:px-10">
         <h2
           id="blueprint-newsletter-heading"
           className="font-display text-2xl font-extrabold leading-tight text-navy"
@@ -197,7 +198,7 @@ export default function Newsletter({
 
   if (variant === "compact") {
     return (
-      <div className="mx-auto max-w-3xl text-center">
+      <div className="mx-auto max-w-container-reading text-center">
         <h2 className="font-display text-2xl font-extrabold leading-tight text-ivory">
           Get one email a week.
         </h2>
@@ -228,7 +229,7 @@ export default function Newsletter({
 
   return (
     <section aria-labelledby="newsletter-heading" className="bg-sage/40">
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-20">
+      <div className="mx-auto max-w-container-reading px-4 py-16 text-center sm:px-6 sm:py-section-lg">
         <h2
           id="newsletter-heading"
           className="font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
@@ -257,7 +258,7 @@ export default function Newsletter({
             )}
           </>
         )}
-        <p className="mt-4 text-xs text-slate/70">
+        <p className="mt-4 text-xs text-slate/80">
           One email a week. Unsubscribe anytime.
         </p>
       </div>

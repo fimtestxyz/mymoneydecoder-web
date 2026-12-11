@@ -17,14 +17,14 @@ export default function SalaryVsIncomeVisual() {
   return (
     <figure
       aria-label="A salary arrives as twelve equal monthly payments; investment income arrives irregularly, in varying amounts, across the year"
-      className="my-8 overflow-hidden rounded-2xl border border-sage bg-white"
+      className="my-8 overflow-hidden rounded-card border border-sage bg-white"
     >
       <figcaption className="border-b border-sage bg-ivory px-6 py-4 font-display text-lg font-extrabold text-navy">
         Salary vs investment income
       </figcaption>
       <div className="grid gap-6 px-6 py-6 sm:grid-cols-2">
         <div>
-          <p className="text-sm font-bold uppercase tracking-wide text-emerald">
+          <p className="text-sm font-bold uppercase tracking-wide text-emerald-dark">
             A monthly salary
           </p>
           <p className="mt-1 text-sm leading-relaxed text-slate">
@@ -44,7 +44,7 @@ export default function SalaryVsIncomeVisual() {
             ))}
           </div>
           <div
-            className="mt-1 flex gap-1.5 text-[10px] text-slate/60"
+            className="mt-1 flex gap-1.5 text-[10px] text-slate/80"
             aria-hidden="true"
           >
             {months.map((m) => (
@@ -75,7 +75,7 @@ export default function SalaryVsIncomeVisual() {
             ))}
           </div>
           <div
-            className="mt-1 flex gap-1.5 text-[10px] text-slate/60"
+            className="mt-1 flex gap-1.5 text-[10px] text-slate/80"
             aria-hidden="true"
           >
             {months.map((m) => (

@@ -5,10 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
 import { NAV_CTA, NAV_LINKS, PILLARS } from "@/content/site";
+import { buttonClasses } from "@/lib/button-classes";
 
 function linkClassName(active: boolean) {
-  return `text-sm font-medium transition-colors hover:text-emerald ${
-    active ? "text-emerald" : "text-navy"
+  return `text-sm font-medium transition-colors hover:text-emerald-dark ${
+    active ? "text-emerald-dark" : "text-navy"
   }`;
 }
 
@@ -69,7 +70,7 @@ export default function Nav() {
     <header className="sticky top-0 z-50 border-b border-sage bg-ivory/95 backdrop-blur">
       <nav
         aria-label="Main navigation"
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"
+        className="mx-auto flex h-16 max-w-container-standard items-center justify-between gap-4 px-4 sm:px-6"
       >
         <Link href="/" aria-label="MyMoneyDecoder — home" onClick={() => setOpen(false)}>
           {/* Full logo on desktop, emblem only on mobile */}
@@ -98,7 +99,7 @@ export default function Nav() {
         <div className="flex items-center gap-3">
           <Link
             href={ctaHref}
-            className="hidden rounded-full bg-emerald px-5 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:bg-emerald/85 sm:inline-flex"
+            className={buttonClasses({ variant: "primary", size: "sm", className: "max-sm:hidden" })}
           >
             {NAV_CTA.label}
           </Link>
@@ -116,14 +117,14 @@ export default function Nav() {
 
       {open && (
         <nav aria-label="Mobile navigation" id="mobile-menu" className="border-t border-sage md:hidden">
-          <ul className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+          <ul className="mx-auto max-w-container-standard px-4 py-3 sm:px-6">
             {NAV_LINKS.map((link) => (
               <li key={link.href} className="border-b border-sage">
                 <Link
                   href={link.href}
                   aria-current={isActive(link.href) ? "page" : undefined}
                   className={`block py-3 text-base font-medium ${
-                    isActive(link.href) ? "text-emerald" : "text-navy"
+                    isActive(link.href) ? "text-emerald-dark" : "text-navy"
                   }`}
                   onClick={() => setOpen(false)}
                 >
@@ -134,7 +135,7 @@ export default function Nav() {
             <li className="py-3">
               <Link
                 href={ctaHref}
-                className="inline-flex rounded-full bg-emerald px-5 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:bg-emerald/85"
+                className={buttonClasses({ variant: "primary", size: "sm" })}
                 onClick={() => setOpen(false)}
               >
                 {NAV_CTA.label}

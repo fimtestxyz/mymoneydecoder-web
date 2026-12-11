@@ -6,6 +6,7 @@ import FaqSection from "@/components/FaqSection";
 import { SITE_URL } from "@/content/site";
 import { METHODOLOGY_FAQS } from "@/lib/freedom-faqs";
 import { breadcrumbJsonLd, faqPageJsonLd, pageMetadata } from "@/lib/seo";
+import { Eyebrow } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
   title: "How We Calculate Your Full Freedom Score",
@@ -23,7 +24,7 @@ const formula =
 
 export default function FreedomScoreMethodologyPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+    <div className="mx-auto max-w-container-reading px-4 py-12 sm:px-6 sm:py-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -44,13 +45,11 @@ export default function FreedomScoreMethodologyPage() {
           ),
         }}
       />
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
-        Tools · Full Freedom Score
-      </p>
-      <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
+      <Eyebrow tone="goldDark">Tools · Full Freedom Score</Eyebrow>
+      <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-5xl">
         How We Calculate Your MyMoneyDecoder Full Freedom Score
       </h1>
-      <p className="mt-4 max-w-2xl text-sm font-semibold text-emerald">
+      <p className="mt-4 max-w-2xl text-sm font-semibold text-emerald-dark">
         This is the maths behind Step 2, the Full Freedom Score.{" "}
         <Link
           href="/#freedom-journey"
@@ -632,7 +631,7 @@ export default function FreedomScoreMethodologyPage() {
         <p className="mt-6">
           <Link
             href="/tools/freedom-calculator"
-            className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+            className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
           >
             Take the Full Freedom Score →
           </Link>
@@ -657,7 +656,7 @@ export default function FreedomScoreMethodologyPage() {
             href="https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+            className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
           >
             Bengen (1994), &ldquo;Determining Withdrawal Rates Using
             Historical Data&rdquo;, Journal of Financial Planning
@@ -667,7 +666,7 @@ export default function FreedomScoreMethodologyPage() {
             href="https://www.aaii.com/files/pdf/6794_retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+            className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
           >
             Cooley, Hubbard &amp; Walz (1998), &ldquo;Retirement
             Savings: Choosing a Withdrawal Rate That Is
@@ -678,7 +677,7 @@ export default function FreedomScoreMethodologyPage() {
             href="https://www.morningstar.com/content/cs-assets/v3/assets/blt9415ea4cc4157833/bltb73b87c5d0c70ead/The_State_of_Retirement_Income_2025.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+            className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
           >
             Morningstar (2025), The State of Retirement Income
           </a>{" "}
@@ -692,7 +691,7 @@ export default function FreedomScoreMethodologyPage() {
             href="https://www.singstat.gov.sg/find-data/explore-data-themes/economy-prices/consumer-price-index/latest-news-data"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+            className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
           >
             SingStat
           </a>

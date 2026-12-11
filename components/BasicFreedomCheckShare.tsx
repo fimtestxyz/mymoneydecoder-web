@@ -8,6 +8,8 @@ import {
   type BasicFreedomCheckInput,
   type BasicFreedomCheckResult,
 } from "@/lib/basic-freedom-check";
+import { TOKENS } from "@/lib/tokens";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * BasicFreedomCheckShare — share or save the check's results as a
@@ -24,12 +26,12 @@ import {
  * component draws them, it never recalculates anything.
  */
 
-const NAVY = "#10233E";
-const EMERALD = "#18865B";
-const IVORY = "#F7F6F1";
-const SAGE = "#DCE9E1";
-const GOLD = "#C5A66A";
-const SLATE = "#334155";
+const NAVY = TOKENS.navy;
+const EMERALD = TOKENS.emerald;
+const IVORY = TOKENS.ivory;
+const SAGE = TOKENS.sage;
+const GOLD = TOKENS.gold;
+const SLATE = TOKENS.slate;
 
 const FONT =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
@@ -314,7 +316,7 @@ export default function BasicFreedomCheckShare({
           type="button"
           onClick={handleShare}
           disabled={busy}
-          className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 disabled:opacity-60"
+          className={buttonClasses({ variant: "primary", size: "lg" })}
         >
           Share results
         </button>
@@ -322,7 +324,7 @@ export default function BasicFreedomCheckShare({
           type="button"
           onClick={handleSave}
           disabled={busy}
-          className="inline-flex items-center rounded-full border border-emerald px-7 py-3.5 font-display text-base font-bold text-emerald transition-colors hover:bg-emerald/10 disabled:opacity-60"
+          className={buttonClasses({ variant: "outline", size: "lg" })}
         >
           Save as photo
         </button>

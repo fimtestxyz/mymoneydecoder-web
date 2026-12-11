@@ -42,7 +42,7 @@ const VERDICTS = {
     emoji: "🟢",
     label: "Maximise",
     card: "border-emerald",
-    title: "text-emerald",
+    title: "text-emerald-dark",
   },
   partial: {
     emoji: "🟡",
@@ -270,7 +270,7 @@ export default function SrsCalculator() {
               onChange={changeAnnualIncome}
               ariaLabel="Annual income"
               className="relative mt-2"
-              inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-2.5 text-right text-base font-bold text-navy focus:border-emerald focus:outline-none"
+              inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-2.5 text-right text-base font-bold text-navy focus:border-emerald-dark focus:outline-none"
             />
           </div>
           <div>
@@ -289,7 +289,7 @@ export default function SrsCalculator() {
               }}
               ariaLabel="Estimated chargeable income"
               className="relative mt-2"
-              inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-2.5 text-right text-base font-bold text-navy focus:border-emerald focus:outline-none"
+              inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-2.5 text-right text-base font-bold text-navy focus:border-emerald-dark focus:outline-none"
             />
             <p className="mt-1.5 text-xs leading-relaxed text-slate/80">
               Estimated from your income minus reliefs — adjust it if you
@@ -310,7 +310,7 @@ export default function SrsCalculator() {
               onChange={changeReliefs}
               ariaLabel="Existing tax reliefs"
               className="relative mt-2"
-              inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-2.5 text-right text-base font-bold text-navy focus:border-emerald focus:outline-none"
+              inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-2.5 text-right text-base font-bold text-navy focus:border-emerald-dark focus:outline-none"
             />
             <p className="mt-1.5 text-xs leading-relaxed text-slate/80">
               All personal reliefs together are capped at S$80,000 a year.
@@ -350,7 +350,7 @@ export default function SrsCalculator() {
               onChange={setMonthlyExpenses}
               ariaLabel="Monthly expenses"
               className="relative mt-2"
-              inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-2.5 text-right text-base font-bold text-navy focus:border-emerald focus:outline-none"
+              inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-2.5 text-right text-base font-bold text-navy focus:border-emerald-dark focus:outline-none"
             />
           </div>
           <div>
@@ -366,13 +366,13 @@ export default function SrsCalculator() {
               onChange={setInvestableAssets}
               ariaLabel="Current investable assets"
               className="relative mt-2"
-              inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-2.5 text-right text-base font-bold text-navy focus:border-emerald focus:outline-none"
+              inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-2.5 text-right text-base font-bold text-navy focus:border-emerald-dark focus:outline-none"
             />
           </div>
         </div>
 
         <div className="mt-8 border-t border-sage pt-6">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+          <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
             Your SRS picture
           </p>
           <p className="mt-3 font-display text-4xl font-extrabold leading-none text-navy">
@@ -399,7 +399,7 @@ export default function SrsCalculator() {
 
           <div className="mt-6 divide-y divide-sage/70">
             <div className="py-4 first:pt-0 last:pb-0">
-              <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate">
+              <p className="text-xs font-bold uppercase tracking-eyebrow text-slate">
                 Liquidity impact
               </p>
               <p className="mt-2 font-display text-xl font-extrabold text-navy">
@@ -413,7 +413,7 @@ export default function SrsCalculator() {
               </p>
             </div>
             <div className="py-4 first:pt-0 last:pb-0">
-              <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate">
+              <p className="text-xs font-bold uppercase tracking-eyebrow text-slate">
                 Potential value at 64
               </p>
               <p className="mt-2 font-display text-xl font-extrabold text-navy">
@@ -426,7 +426,7 @@ export default function SrsCalculator() {
               </p>
             </div>
             <div className="py-4 first:pt-0 last:pb-0">
-              <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate">
+              <p className="text-xs font-bold uppercase tracking-eyebrow text-slate">
                 FIRE impact
               </p>
               <p className="mt-2 font-display text-xl font-extrabold text-navy">

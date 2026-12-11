@@ -66,14 +66,14 @@ export default function FreedomScoreDisclaimer({
       <p className="mt-2 text-sm leading-relaxed text-slate">
         <Link
           href="/freedom-score-methodology"
-          className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+          className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
         >
           How we calculate your Freedom Score
         </Link>{" "}
         ·{" "}
         <Link
           href="/legal/disclaimer"
-          className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+          className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
         >
           Financial Disclaimer
         </Link>

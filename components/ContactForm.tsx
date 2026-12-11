@@ -37,7 +37,7 @@ export default function ContactForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-8 rounded-2xl border border-sage bg-ivory p-6 sm:p-8"
+      className="mt-8 rounded-card border border-sage bg-ivory p-6 sm:p-8"
     >
       <h2 className="font-display text-xl font-extrabold text-navy">
         Write to us
@@ -59,7 +59,7 @@ export default function ContactForm() {
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="Your name"
-          className="mt-2 w-full rounded-xl border border-sage bg-white px-4 py-3 font-normal text-navy placeholder:text-slate/60 focus:border-gold focus:outline-none"
+          className="mt-2 w-full rounded-xl border border-sage bg-white px-4 py-3 font-normal text-navy placeholder:text-slate/75 focus:border-gold focus:outline-none"
         />
       </label>
       <label className="mt-4 block text-sm font-bold text-navy">
@@ -70,7 +70,7 @@ export default function ContactForm() {
           placeholder="What would you like to ask or tell us?"
           rows={5}
           required
-          className="mt-2 w-full rounded-xl border border-sage bg-white px-4 py-3 font-normal text-navy placeholder:text-slate/60 focus:border-gold focus:outline-none"
+          className="mt-2 w-full rounded-xl border border-sage bg-white px-4 py-3 font-normal text-navy placeholder:text-slate/75 focus:border-gold focus:outline-none"
         />
       </label>
       <button

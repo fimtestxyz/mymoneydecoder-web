@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import TrackedCtaLink from "@/components/TrackedCtaLink";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * MobileCheckBar — sticky bottom bar, homepage only (homepage
@@ -34,7 +35,7 @@ export default function MobileCheckBar() {
           ctaId="mobile_check_bar"
           ctaLabel="See my Basic Freedom Score"
           location="mobile-bar"
-          className="inline-flex min-h-[48px] flex-1 items-center justify-center rounded-sm bg-ivory px-4 py-3 font-display text-base font-semibold text-navy transition-colors hover:bg-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          className={buttonClasses({ variant: "premium", size: "md", className: "min-h-[48px] flex-1" })}
         >
           See my Basic Freedom Score
         </TrackedCtaLink>

@@ -23,6 +23,8 @@ import {
 } from "@/content/site";
 import { getArticlesByPillar } from "@/lib/mdx";
 import { breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
+import { interactiveCardClasses } from "@/components/Card";
+import { Eyebrow } from "@/components/PageHeader";
 
 /** Brief v1.0 §4 suggested icons, one per pillar (same map as the homepage Pillars section). */
 const PILLAR_ICONS: Record<
@@ -52,7 +54,7 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
     tools[0];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <div className="mx-auto max-w-container-standard px-4 py-section sm:px-6">
       <ReadingProgress />
       <script
         type="application/ld+json"
@@ -72,14 +74,12 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
         }}
       />
 
-      <header className="max-w-3xl">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-sage text-emerald">
+      <header className="max-w-container-reading">
+        <div className="flex h-14 w-14 items-center justify-center rounded-card bg-sage text-emerald-dark">
           <Icon className="h-7 w-7" />
         </div>
-        <p className="mt-5 text-xs font-bold uppercase tracking-[0.25em] text-emerald">
-          Pillar {pillar.number}
-        </p>
-        <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
+        <Eyebrow className="mt-5">Pillar {pillar.number}</Eyebrow>
+        <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-5xl">
           {intro.title}
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-slate">{intro.intro}</p>
@@ -124,15 +124,15 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
                 <article key={tool.href} className="h-full">
                   <Link
                     href={tool.href}
-                    className="group flex h-full flex-col rounded-2xl border border-sage bg-white p-6 transition-colors hover:border-emerald"
+                    className={`group flex h-full flex-col p-6 ${interactiveCardClasses}`}
                   >
-                    <h3 className="font-display text-xl font-bold text-navy transition-colors group-hover:text-emerald">
+                    <h3 className="font-display text-xl font-bold text-navy transition-colors group-hover:text-emerald-dark">
                       {tool.title}
                     </h3>
                     <p className="mt-2 flex-1 text-sm leading-relaxed text-slate">
                       {tool.description}
                     </p>
-                    <span className="mt-4 text-sm font-semibold text-emerald group-hover:text-navy">
+                    <span className="mt-4 text-sm font-semibold text-emerald-dark group-hover:text-navy">
                       Use the tool →
                     </span>
                   </Link>
@@ -140,7 +140,7 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
               ))}
             </div>
           ) : (
-            <p className="mt-6 max-w-3xl rounded-xl border border-sage bg-white p-6 text-slate">
+            <p className="mt-6 max-w-container-reading rounded-xl border border-sage bg-white p-6 text-slate">
               No calculator is mapped to this pillar yet. Browse the full
               set in{" "}
               <Link
@@ -177,12 +177,12 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
                     location: "pillar-hub-related-pillars",
                   },
                 ]}
-                className="group rounded-2xl border border-sage bg-white p-5 transition-colors hover:border-emerald"
+                className={`group block p-5 ${interactiveCardClasses}`}
               >
-                <p className="font-display text-sm font-bold text-emerald">
+                <p className="font-display text-sm font-bold text-emerald-dark">
                   {other.number}
                 </p>
-                <p className="mt-1 font-display text-lg font-bold leading-snug text-navy group-hover:text-emerald">
+                <p className="mt-1 font-display text-lg font-bold leading-snug text-navy group-hover:text-emerald-dark">
                   {other.title}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-slate">
@@ -194,7 +194,7 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
         </Reveal>
       </section>
 
-      <section aria-labelledby="faq-heading" className="mt-16 max-w-3xl">
+      <section aria-labelledby="faq-heading" className="mt-16 max-w-container-reading">
         <Reveal variant="wipe">
           <h2
             id="faq-heading"
@@ -217,11 +217,11 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
         </Reveal>
       </section>
 
-      <div className="mt-16 max-w-3xl">
+      <div className="mt-16 max-w-container-reading">
         <FreedomJourneyStrip embedded />
       </div>
 
-      <div className="mt-6 max-w-3xl">
+      <div className="mt-6 max-w-container-reading">
         <NextSteps
           location="pillar-next-steps"
           links={[

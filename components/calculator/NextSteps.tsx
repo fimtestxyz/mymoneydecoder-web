@@ -41,10 +41,10 @@ export default function NextSteps({
       className={
         plain
           ? "mt-16 border-t border-sage/80 pt-10"
-          : "mt-10 rounded-2xl border border-sage bg-white p-6 shadow-sm sm:p-8"
+          : "mt-10 rounded-card border border-sage bg-white p-6 shadow-card sm:p-8"
       }
     >
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+      <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
         Next steps
       </p>
       <h2
@@ -66,7 +66,7 @@ export default function NextSteps({
                       location: location ?? "next-steps",
                     },
                   ]}
-                  className="hover:text-emerald"
+                  className="hover:text-emerald-dark"
                 >
                   {link.title} →
                 </TrackedLink>
@@ -78,7 +78,7 @@ export default function NextSteps({
           ) : (
             <li key={link.href}>
               <p className="font-display text-base font-bold text-navy">
-                <Link href={link.href} className="hover:text-emerald">
+                <Link href={link.href} className="hover:text-emerald-dark">
                   {link.title} →
                 </Link>
               </p>

@@ -24,7 +24,7 @@ import { formatCoverage, formatMonths, formatSgd } from "@/lib/freedom-number";
  * — one definition, one palette.
  */
 export const STATUS_BADGE: Record<FiClassificationStatus, string> = {
-  achieved: "bg-emerald/10 text-emerald",
+  achieved: "bg-emerald/10 text-emerald-dark",
   "in-progress": "bg-gold/20 text-navy",
   "not-yet-achieved": "bg-sage/60 text-navy",
   "insufficient-information": "bg-sage/60 text-slate",

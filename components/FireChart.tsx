@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { YearPoint } from "@/lib/fire-calculator";
+import { TOKENS } from "@/lib/tokens";
 
 // Isomorphic layout effect: arming the draw-in before paint, so the
 // line is never flashed fully drawn and then hidden.
@@ -116,10 +117,10 @@ export default function FireChart({
               x2={W - PR}
               y1={y(v)}
               y2={y(v)}
-              stroke="#DCE9E1"
+              stroke={TOKENS.sage}
               strokeWidth="1"
             />
-            <text x={PL - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#334155">
+            <text x={PL - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill={TOKENS.slate}>
               {formatCompact(v)}
             </text>
           </g>
@@ -130,7 +131,7 @@ export default function FireChart({
           x2={W - PR}
           y1={y(freedomNumber)}
           y2={y(freedomNumber)}
-          stroke="#C5A66A"
+          stroke={TOKENS.gold}
           strokeWidth="2"
           strokeDasharray="6 4"
         />
@@ -140,7 +141,7 @@ export default function FireChart({
           textAnchor="end"
           fontSize="11"
           fontWeight="700"
-          fill="#334155"
+          fill={TOKENS.slate}
         >
           Freedom Number {formatCompact(freedomNumber)}
         </text>
@@ -150,7 +151,7 @@ export default function FireChart({
           x2={x(targetFireAge)}
           y1={PT}
           y2={H - PB}
-          stroke="#10233E"
+          stroke={TOKENS.navy}
           strokeWidth="1"
           strokeDasharray="3 3"
           opacity="0.45"
@@ -162,23 +163,23 @@ export default function FireChart({
             x2={x(fireAge)}
             y1={PT}
             y2={H - PB}
-            stroke="#18865B"
+            stroke={TOKENS.emerald}
             strokeWidth="1.5"
             strokeDasharray="3 3"
           />
         )}
         {/* Portfolio line */}
-        <path d={line} fill="none" stroke="#18865B" strokeWidth="2.5" strokeLinejoin="round" pathLength={1} className={armed ? (drawn ? "chart-line is-drawn" : "chart-line") : undefined} />
+        <path d={line} fill="none" stroke={TOKENS.emerald} strokeWidth="2.5" strokeLinejoin="round" pathLength={1} className={armed ? (drawn ? "chart-line is-drawn" : "chart-line") : undefined} />
         {/* Current age dot */}
-        <circle cx={x(currentAge)} cy={y(series[0]?.portfolio ?? 0)} r="5" fill="#10233E" stroke="#F7F6F1" strokeWidth="2" />
+        <circle cx={x(currentAge)} cy={y(series[0]?.portfolio ?? 0)} r="5" fill={TOKENS.navy} stroke={TOKENS.ivory} strokeWidth="2" />
         {/* FIRE age dot */}
         {fireAge !== null && (
           <circle
             cx={x(fireAge)}
             cy={y(series.find((p) => p.age === fireAge)?.portfolio ?? freedomNumber)}
             r="5"
-            fill="#18865B"
-            stroke="#F7F6F1"
+            fill={TOKENS.emerald}
+            stroke={TOKENS.ivory}
             strokeWidth="2"
           />
         )}
@@ -190,7 +191,7 @@ export default function FireChart({
             y={H - 8}
             textAnchor="middle"
             fontSize="11"
-            fill="#334155"
+            fill={TOKENS.slate}
           >
             {age}
           </text>

@@ -18,12 +18,15 @@ export default function ArticleHeroImage({
   className = "",
   altOverride,
   imageClassName = "",
+  inCard = false,
 }: {
   article: ArticleMeta;
   sizes?: string;
   className?: string;
   altOverride?: string;
   imageClassName?: string;
+  /** Inside a card: flush thumbnail, card clips the radius. */
+  inCard?: boolean;
 }) {
   // Existence is precomputed on the server (lib/mdx.ts) — this component
   // also renders inside client components, so it must not import fs.
@@ -32,7 +35,7 @@ export default function ArticleHeroImage({
 
   if (exists) {
     return (
-      <div className={`relative aspect-[16/9] w-full overflow-hidden rounded-3xl shadow-sm ring-1 ring-navy/10 ${className}`}>
+      <div className={`relative aspect-[16/9] w-full overflow-hidden ${inCard ? "" : "rounded-panel shadow-card ring-1 ring-navy/10"} ${className}`}>
         <Image
           src={article.heroImage}
           alt={alt}
@@ -46,7 +49,7 @@ export default function ArticleHeroImage({
 
   return (
     <div
-      className={`relative flex aspect-[16/9] w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-3xl bg-navy shadow-sm ring-1 ring-navy/10 ${className}`}
+      className={`relative flex aspect-[16/9] w-full flex-col items-center justify-center gap-3 overflow-hidden bg-navy ${inCard ? "" : "rounded-panel shadow-card ring-1 ring-navy/10"} ${className}`}
       role="img"
       aria-label={`Branded placeholder for the hero image of “${alt}” — photography to be supplied`}
     >

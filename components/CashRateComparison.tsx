@@ -15,6 +15,8 @@ import {
 } from "@/lib/cash-rate-comparison";
 import { trackShareClick } from "@/lib/analytics";
 import { chooseImageShareAction, copyTextToClipboard } from "@/lib/share";
+import { TOKENS } from "@/lib/tokens";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * CashRateComparison — the dated Singapore cash-rate snapshot as an
@@ -38,12 +40,12 @@ import { chooseImageShareAction, copyTextToClipboard } from "@/lib/share";
  * canonical URL, platform.
  */
 
-const NAVY = "#10233E";
-const EMERALD = "#18865B";
-const IVORY = "#F7F6F1";
-const SAGE = "#DCE9E1";
-const GOLD = "#C5A66A";
-const SLATE = "#334155";
+const NAVY = TOKENS.navy;
+const EMERALD = TOKENS.emerald;
+const IVORY = TOKENS.ivory;
+const SAGE = TOKENS.sage;
+const GOLD = TOKENS.gold;
+const SLATE = TOKENS.slate;
 const FONT =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 export const SHARE_IMAGE_WIDTH = IG_SLIDE_WIDTH;
@@ -368,7 +370,7 @@ function SlideFooter({ index, dark }: { index: number; dark: boolean }) {
       }`}
     >
       <span>
-        my money <span className="text-emerald">decoder</span>
+        my money <span className="text-emerald-dark">decoder</span>
       </span>
       <span className={dark ? "text-gold" : "text-slate"}>
         {index + 1} / {SLIDE_COUNT}
@@ -381,7 +383,7 @@ function CoverSlide({ index }: { index: number }) {
   return (
     <div className="flex h-full flex-col bg-navy p-[7cqw]">
       <div aria-hidden="true" className="h-[1cqw] w-[10cqw] bg-gold" />
-      <p className="mt-[6cqw] text-[3.4cqw] font-extrabold uppercase tracking-[0.18em] text-gold">
+      <p className="mt-[6cqw] text-[3.4cqw] font-extrabold uppercase tracking-eyebrow text-gold">
         Singapore cash rates · Dec 2026
       </p>
       <p className="mt-[4cqw] font-display text-[15.5cqw] font-extrabold leading-none text-ivory">
@@ -436,7 +438,7 @@ function GroupSlide({
       }`}
     >
       <p
-        className={`font-extrabold uppercase leading-tight tracking-[0.18em] text-emerald ${
+        className={`font-extrabold uppercase leading-tight tracking-eyebrow text-emerald-dark ${
           dense ? "text-[3.1cqw]" : "text-[3.3cqw]"
         }`}
       >
@@ -478,13 +480,13 @@ function GroupSlide({
                   href={row.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline underline-offset-2 hover:text-emerald"
+                  className="underline underline-offset-2 hover:text-emerald-dark"
                 >
                   {row.name}
                 </a>
               </p>
               <p
-                className={`shrink-0 font-display font-extrabold leading-none text-emerald ${
+                className={`shrink-0 font-display font-extrabold leading-none text-emerald-dark ${
                   dense
                     ? "text-[4.8cqw]"
                     : row.rate.length > 14
@@ -517,7 +519,7 @@ function GroupSlide({
 function TakeawaySlide({ index }: { index: number }) {
   return (
     <div className="flex h-full flex-col bg-navy p-[7cqw]">
-      <p className="text-[3.3cqw] font-extrabold uppercase tracking-[0.18em] text-gold">
+      <p className="text-[3.3cqw] font-extrabold uppercase tracking-eyebrow text-gold">
         The line that matters
       </p>
       <p className="mt-[5cqw] font-display text-[14.5cqw] font-extrabold leading-none text-ivory">
@@ -684,7 +686,7 @@ export default function CashRateComparison({
             if (e.key === "ArrowRight") goToSlide(active + 1);
             if (e.key === "ArrowLeft") goToSlide(active - 1);
           }}
-          className="flex snap-x snap-mandatory overflow-x-auto rounded-3xl shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory overflow-x-auto rounded-panel shadow-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {CASH_RATE_SLIDES.map((slide, i) => (
             <article
@@ -753,7 +755,7 @@ export default function CashRateComparison({
             type="button"
             onClick={handleShare}
             disabled={busy}
-            className="inline-flex min-h-11 items-center rounded-full bg-emerald px-6 py-3 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85 disabled:opacity-60"
+            className={buttonClasses({ variant: "primary", size: "md", className: "min-h-11" })}
           >
             Share
           </button>
@@ -761,14 +763,14 @@ export default function CashRateComparison({
             type="button"
             onClick={handleDownload}
             disabled={busy}
-            className="inline-flex min-h-11 items-center rounded-full border border-emerald px-6 py-3 font-display text-base font-bold text-emerald transition-colors hover:bg-emerald/10 disabled:opacity-60"
+            className="inline-flex min-h-11 items-center rounded-full border border-emerald px-6 py-3 font-display text-base font-bold text-emerald-dark transition-colors hover:bg-emerald/10 disabled:opacity-60"
           >
             Download slides
           </button>
           <button
             type="button"
             onClick={handleCopyLink}
-            className="inline-flex min-h-11 items-center rounded-full border border-sage px-6 py-3 font-display text-base font-bold text-navy transition-colors hover:border-emerald hover:text-emerald"
+            className="inline-flex min-h-11 items-center rounded-full border border-sage px-6 py-3 font-display text-base font-bold text-navy transition-colors hover:border-emerald-dark hover:text-emerald-dark"
           >
             Copy link
           </button>
@@ -779,7 +781,7 @@ export default function CashRateComparison({
           </p>
         )}
 
-        <details className="mt-5 rounded-2xl border border-sage bg-white px-5 py-4">
+        <details className="mt-5 rounded-card border border-sage bg-white px-5 py-4">
           <summary className="min-h-11 cursor-pointer py-2 font-display text-base font-bold text-navy">
             Read the comparison as a table
           </summary>
@@ -806,12 +808,12 @@ export default function CashRateComparison({
                           href={row.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="underline underline-offset-2 hover:text-emerald"
+                          className="underline underline-offset-2 hover:text-emerald-dark"
                         >
                           {row.name}
                         </a>
                       </th>
-                      <td className="py-2 pr-3 font-bold text-emerald">{row.rate}</td>
+                      <td className="py-2 pr-3 font-bold text-emerald-dark">{row.rate}</td>
                       <td className="py-2 text-slate">{row.detail}</td>
                     </tr>
                   ))}

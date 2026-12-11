@@ -23,7 +23,7 @@ export default function SrsTradeoff() {
           {index < STEPS.length - 1 && (
             <span
               aria-hidden="true"
-              className="py-0.5 font-display text-lg font-extrabold leading-none text-gold sm:px-1 sm:py-0"
+              className="py-0.5 font-display text-lg font-extrabold leading-none text-gold-dark sm:px-1 sm:py-0"
             >
               ↔
             </span>

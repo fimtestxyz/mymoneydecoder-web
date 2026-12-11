@@ -56,11 +56,11 @@ export default function MethodologyBox({
       className={
         plain
           ? ""
-          : "mt-10 rounded-2xl border border-sage bg-white p-6 shadow-sm sm:p-8"
+          : "mt-10 rounded-card border border-sage bg-white p-6 shadow-card sm:p-8"
       }
     >
       {!plain && (
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+        <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
           Methodology
         </p>
       )}
@@ -92,7 +92,7 @@ export default function MethodologyBox({
         <p className="mt-6 text-sm leading-relaxed text-slate">
           <Link
             href={methodologyHref}
-            className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+            className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
           >
             {methodologyLabel}
           </Link>

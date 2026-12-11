@@ -30,7 +30,7 @@ export default function FreedomChecklistVisual() {
   return (
     <figure
       aria-label="Financial independence checklist: five areas to put in place"
-      className="my-8 overflow-hidden rounded-2xl border border-sage bg-white"
+      className="my-8 overflow-hidden rounded-card border border-sage bg-white"
     >
       <figcaption className="border-b border-sage bg-ivory px-6 py-4 font-display text-lg font-extrabold text-navy">
         The financial independence checklist
@@ -40,7 +40,7 @@ export default function FreedomChecklistVisual() {
           <li key={item.title} className="flex gap-4 px-6 py-4">
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-emerald font-display text-sm font-extrabold text-emerald"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-emerald font-display text-sm font-extrabold text-emerald-dark"
             >
               {index + 1}
             </span>

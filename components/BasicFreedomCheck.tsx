@@ -53,9 +53,11 @@ import {
   writeStorage,
 } from "@/lib/blueprint-questionnaire/storage";
 import type { FundingApproach } from "@/lib/blueprint-questionnaire/types";
+import { TOKENS } from "@/lib/tokens";
+import { buttonClasses } from "@/lib/button-classes";
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald focus:outline-none";
+  "w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald-dark focus:outline-none";
 
 /** Labels for the incompleteness summary: the error names the field. */
 const FIELD_LABELS: Record<BasicFreedomCheckField, string> = {
@@ -833,15 +835,15 @@ export default function BasicFreedomCheck() {
       aria-labelledby="basic-freedom-check-heading"
       className="scroll-mt-24 bg-ivory"
     >
-      <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
+      <div className="mx-auto max-w-container-reading px-4 py-section sm:px-6 sm:py-section-lg">
         {/* One quiet card, generous whitespace (Apple-like
             simplification, as in the Full Freedom Score tool): the
             nested sage layer is gone and secondary explanation
             sits in collapsed disclosures below. The content keeps
             its existing indentation to keep this diff small. */}
-        <div className="rounded-[28px] bg-white px-5 py-10 shadow-sm sm:px-10 sm:py-14">
+        <div className="rounded-[28px] bg-white px-5 py-10 shadow-card sm:px-10 sm:py-section">
           <div className="text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
+          <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
             Step 1 of 3 · Basic Freedom Score
           </p>
           <h2
@@ -1096,7 +1098,7 @@ export default function BasicFreedomCheck() {
                 type="submit"
                 disabled={calculating}
                 aria-busy={calculating}
-                className="flex w-full items-center justify-center rounded-full bg-emerald px-7 py-4 font-display text-lg font-bold text-ivory transition-colors hover:bg-emerald/85 disabled:cursor-not-allowed disabled:opacity-70"
+                className={buttonClasses({ variant: "primary", size: "hero", fullWidth: true })}
               >
                 {calculating
                   ? "Calculating…"
@@ -1145,7 +1147,7 @@ export default function BasicFreedomCheck() {
 
           {result !== null && snapshot !== null && (
             <div aria-live="polite" className="mt-14 border-t border-sage/80 pt-12">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+              <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
                 Your results
               </p>
               <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-navy">
@@ -1157,7 +1159,7 @@ export default function BasicFreedomCheck() {
               <div className="mt-10">
                 {result.freedomNumber === null ? (
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+                    <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
                       Your freedom status
                     </p>
                     <p className="mt-1 font-display text-3xl font-extrabold text-navy">
@@ -1202,7 +1204,7 @@ export default function BasicFreedomCheck() {
                             cy="60"
                             r="48"
                             fill="none"
-                            stroke="#DCE9E1"
+                            stroke={TOKENS.sage}
                             strokeWidth="12"
                           />
                           <circle
@@ -1210,7 +1212,7 @@ export default function BasicFreedomCheck() {
                             cy="60"
                             r="48"
                             fill="none"
-                            stroke="#18865B"
+                            stroke={TOKENS.emerald}
                             strokeWidth="12"
                             strokeLinecap="round"
                             strokeDasharray={2 * Math.PI * 48}
@@ -1227,7 +1229,7 @@ export default function BasicFreedomCheck() {
                             x="60"
                             y="58"
                             textAnchor="middle"
-                            fill="#10233E"
+                            fill={TOKENS.navy}
                             fontSize="24"
                             fontWeight="800"
                           >
@@ -1244,14 +1246,14 @@ export default function BasicFreedomCheck() {
                             x="60"
                             y="76"
                             textAnchor="middle"
-                            fill="#334155"
+                            fill={TOKENS.slate}
                             fontSize="10"
                           >
                             of your number
                           </text>
                         </svg>
                         <div>
-                          <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+                          <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
                             Your freedom status
                           </p>
                           <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy">
@@ -1420,7 +1422,7 @@ export default function BasicFreedomCheck() {
                         href="https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                        className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Bengen 1994
                       </a>{" "}
@@ -1429,7 +1431,7 @@ export default function BasicFreedomCheck() {
                         href="https://www.aaii.com/files/pdf/6794_retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable.pdf"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                        className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Trinity 1998
                       </a>{" "}
@@ -1438,7 +1440,7 @@ export default function BasicFreedomCheck() {
                         href="https://www.morningstar.com/content/cs-assets/v3/assets/blt9415ea4cc4157833/bltb73b87c5d0c70ead/The_State_of_Retirement_Income_2025.pdf"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                        className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Morningstar 2025
                       </a>
@@ -1455,7 +1457,7 @@ export default function BasicFreedomCheck() {
                         href="https://www.singstat.gov.sg/find-data/explore-data-themes/economy-prices/consumer-price-index/latest-news-data"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                        className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         SingStat CPI
                       </a>
@@ -1640,7 +1642,7 @@ export default function BasicFreedomCheck() {
                                 selected ? null : option.value,
                               );
                             }}
-                            className={`rounded-2xl border px-5 py-4 text-left transition-colors ${
+                            className={`rounded-card border px-5 py-4 text-left transition-colors ${
                               selected
                                 ? "border-emerald bg-emerald/10 text-navy"
                                 : "border-sage bg-white text-navy hover:border-navy"
@@ -1691,7 +1693,7 @@ export default function BasicFreedomCheck() {
                               }
                               setLifestyle(selected ? null : option.value);
                             }}
-                            className={`rounded-2xl border px-5 py-4 text-left transition-colors ${
+                            className={`rounded-card border px-5 py-4 text-left transition-colors ${
                               selected
                                 ? "border-emerald bg-emerald/10 text-navy"
                                 : "border-sage bg-white text-navy hover:border-navy"
@@ -1723,13 +1725,13 @@ export default function BasicFreedomCheck() {
                       <button
                         type="button"
                         onClick={handleFullFreedomScoreClick}
-                        className="inline-flex items-center rounded-full border border-emerald px-7 py-3.5 font-display text-base font-bold text-emerald transition-colors hover:bg-emerald/10"
+                        className={buttonClasses({ variant: "outline", size: "lg" })}
                       >
                         Take the Full Freedom Score
                       </button>
                       <Link
                         href="/articles"
-                        className="text-base font-semibold text-emerald hover:text-navy"
+                        className="text-base font-semibold text-emerald-dark hover:text-navy"
                       >
                         Read Wealth Insights →
                       </Link>
@@ -1740,7 +1742,7 @@ export default function BasicFreedomCheck() {
                         so they won&apos;t carry forward —{" "}
                         <Link
                           href="/tools/freedom-calculator"
-                          className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                          className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                         >
                           open the Full Freedom Score
                         </Link>{" "}
@@ -1772,7 +1774,7 @@ export default function BasicFreedomCheck() {
                 <button
                   type="button"
                   onClick={handleBlueprintClick}
-                  className="mt-6 rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+                  className={buttonClasses({ variant: "primary", size: "lg", className: "mt-6" })}
                 >
                   Build My Freedom Footprint
                 </button>

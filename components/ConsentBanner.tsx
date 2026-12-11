@@ -8,6 +8,7 @@ import {
   storeConsentChoice,
   type ConsentChoice,
 } from "@/lib/analytics";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * Consent banner (Consent Mode v2, G12).
@@ -79,7 +80,7 @@ export default function ConsentBanner() {
           <button
             type="button"
             onClick={() => choose("granted")}
-            className="rounded-full bg-emerald px-6 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:bg-emerald/85"
+            className={buttonClasses({ variant: "primary", size: "sm" })}
           >
             Accept
           </button>

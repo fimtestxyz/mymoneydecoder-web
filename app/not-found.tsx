@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { CtaLink } from "@/components/Button";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -16,11 +16,11 @@ export const metadata: Metadata = {
  */
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-24">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+    <div className="mx-auto max-w-container-reading px-4 py-16 text-center sm:px-6 sm:py-24">
+      <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
         404 · Page not found
       </p>
-      <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
+      <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-5xl">
         This page took a different path to freedom.
       </h1>
       <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-slate">
@@ -29,24 +29,15 @@ export default function NotFound() {
         still here.
       </p>
       <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <Link
-          href="/#basic-freedom-check"
-          className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
-        >
+        <CtaLink href="/#basic-freedom-check" variant="primary" size="lg" className="min-h-[52px]">
           See my Basic Freedom Score
-        </Link>
-        <Link
-          href="/articles"
-          className="inline-flex min-h-[52px] items-center justify-center rounded-full border border-navy/20 bg-white px-7 py-3.5 font-display text-base font-bold text-navy transition-colors hover:border-emerald hover:text-emerald"
-        >
+        </CtaLink>
+        <CtaLink href="/articles" variant="secondary" size="lg" className="min-h-[52px]">
           Browse Wealth Insights
-        </Link>
-        <Link
-          href="/tools"
-          className="inline-flex min-h-[52px] items-center justify-center rounded-full border border-navy/20 bg-white px-7 py-3.5 font-display text-base font-bold text-navy transition-colors hover:border-emerald hover:text-emerald"
-        >
+        </CtaLink>
+        <CtaLink href="/tools" variant="secondary" size="lg" className="min-h-[52px]">
           Wealth Tools
-        </Link>
+        </CtaLink>
       </div>
     </div>
   );

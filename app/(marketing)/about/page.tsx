@@ -9,6 +9,7 @@ import {
   SlidersHorizontalIcon,
   TrendingUpIcon,
 } from "@/components/icons";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * About v3.0 §4 — the spec's per-pillar long descriptions, page-local
@@ -77,11 +78,11 @@ export default function AboutPage() {
       {/* Section 1 — Hero (About v3.0 §3). The H1 here is the /about
           headline; the homepage hero H1 stays "Decode Money. Design
           Freedom." — see components/Hero.tsx. */}
-      <header className="mx-auto max-w-3xl px-4 pb-16 pt-16 text-center sm:px-6 sm:pt-20">
-        <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
+      <header className="mx-auto max-w-container-reading px-4 pb-16 pt-16 text-center sm:px-6 sm:pt-20">
+        <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
           About MyMoneyDecoder
         </p>
-        <h1 className="mt-4 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
+        <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-5xl">
           Financial freedom is personal. Understanding it shouldn&rsquo;t be
           complicated.
         </h1>
@@ -91,7 +92,7 @@ export default function AboutPage() {
           — so they can make more informed financial decisions and design a
           life with greater freedom.
         </p>
-        <p className="mt-8 font-display text-xl font-extrabold tracking-wide text-emerald">
+        <p className="mt-8 font-display text-xl font-extrabold tracking-wide text-emerald-dark">
           {TAGLINE}
         </p>
       </header>
@@ -101,7 +102,7 @@ export default function AboutPage() {
         aria-labelledby="our-story-heading"
         className="border-t border-sage"
       >
-        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-container-reading px-4 py-section sm:px-6 sm:py-16">
           <h2
             id="our-story-heading"
             className="font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
@@ -147,7 +148,7 @@ export default function AboutPage() {
         aria-labelledby="founder-heading"
         className="border-t border-sage bg-white"
       >
-        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-container-reading px-4 py-section sm:px-6 sm:py-16">
           <h2
             id="founder-heading"
             className="font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
@@ -182,13 +183,13 @@ export default function AboutPage() {
         aria-labelledby="framework-heading"
         className="border-t border-sage"
       >
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-          <p className="text-center text-xs font-bold uppercase tracking-[0.25em] text-emerald">
+        <div className="mx-auto max-w-container-standard px-4 py-section sm:px-6 sm:py-16">
+          <p className="text-center text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
             Our Framework
           </p>
           <h2
             id="framework-heading"
-            className="mx-auto mt-3 max-w-3xl text-center font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
+            className="mx-auto mt-3 max-w-container-reading text-center font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
           >
             A Holistic Framework for Wealth and Freedom
           </h2>
@@ -209,12 +210,12 @@ export default function AboutPage() {
                     className="group flex h-full flex-col rounded-xl border border-sage bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-md"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="font-display text-2xl font-extrabold text-gold">
+                      <p className="font-display text-2xl font-extrabold text-gold-dark">
                         {pillar.number}
                       </p>
-                      <Icon className="h-6 w-6 text-emerald" />
+                      <Icon className="h-6 w-6 text-emerald-dark" />
                     </div>
-                    <h3 className="mt-3 font-display text-xl font-bold text-navy transition-colors group-hover:text-emerald">
+                    <h3 className="mt-3 font-display text-xl font-bold text-navy transition-colors group-hover:text-emerald-dark">
                       {pillar.title}
                     </h3>
                     <p className="mt-2 font-semibold text-navy">
@@ -223,7 +224,7 @@ export default function AboutPage() {
                     <p className="mt-2 flex-1 text-sm leading-relaxed text-slate">
                       {ABOUT_PILLAR_DESCRIPTIONS[pillar.slug]}
                     </p>
-                    <span className="mt-4 text-sm font-semibold text-emerald group-hover:text-navy">
+                    <span className="mt-4 text-sm font-semibold text-emerald-dark group-hover:text-navy">
                       Explore →
                     </span>
                   </Link>
@@ -239,7 +240,7 @@ export default function AboutPage() {
         aria-labelledby="methodology-heading"
         className="border-t border-sage bg-white"
       >
-        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-container-reading px-4 py-section sm:px-6 sm:py-16">
           <h2
             id="methodology-heading"
             className="font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
@@ -345,7 +346,7 @@ export default function AboutPage() {
           <p className="mt-10">
             <Link
               href="/legal/editorial-policy"
-              className="font-semibold text-emerald underline-offset-4 hover:text-navy hover:underline"
+              className="font-semibold text-emerald-dark underline-offset-4 hover:text-navy hover:underline"
             >
               Read Our Editorial Policy →
             </Link>
@@ -358,7 +359,7 @@ export default function AboutPage() {
         aria-labelledby="philosophy-heading"
         className="border-t border-sage"
       >
-        <div className="mx-auto max-w-3xl px-4 py-14 text-center sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-container-reading px-4 py-section text-center sm:px-6 sm:py-16">
           <h2
             id="philosophy-heading"
             className="font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
@@ -377,7 +378,7 @@ export default function AboutPage() {
               want to live.
             </p>
           </div>
-          <p className="mt-8 font-display text-xl font-extrabold tracking-wide text-emerald">
+          <p className="mt-8 font-display text-xl font-extrabold tracking-wide text-emerald-dark">
             {TAGLINE}
           </p>
         </div>
@@ -385,7 +386,7 @@ export default function AboutPage() {
 
       {/* Section 7 — Call to Action */}
       <section aria-labelledby="cta-heading" className="bg-navy text-ivory">
-        <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-container-reading px-4 py-16 text-center sm:px-6 sm:py-section-lg">
           <h2
             id="cta-heading"
             className="font-display text-3xl font-extrabold leading-tight text-ivory sm:text-4xl"
@@ -399,13 +400,13 @@ export default function AboutPage() {
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
               href="/tools/freedom-calculator"
-              className="inline-block rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+              className={buttonClasses({ variant: "primary", size: "lg" })}
             >
               Take the Full Freedom Score
             </Link>
             <Link
               href="/articles"
-              className="inline-block rounded-full border border-ivory/60 px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:border-ivory hover:bg-ivory/10"
+              className={buttonClasses({ variant: "secondaryDark", size: "lg" })}
             >
               Explore Wealth Insights
             </Link>

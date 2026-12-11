@@ -397,8 +397,8 @@ export default function PassiveIncomeCalculator() {
         >
           Your illustrative results
         </h2>
-        <div className="mt-6 rounded-3xl bg-navy px-6 py-10 text-center text-ivory">
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-ivory/70">
+        <div className="mt-6 rounded-panel bg-navy px-6 py-10 text-center text-ivory">
+          <p className="text-xs font-bold uppercase tracking-eyebrow text-ivory/70">
             Your total monthly passive income
           </p>
           <p className="mt-3 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
@@ -426,7 +426,7 @@ export default function PassiveIncomeCalculator() {
         </div>
 
         <dl className="mt-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-3xl bg-white/70 p-5">
+          <div className="rounded-panel bg-white/70 p-5">
             <ResultsBar
               label="Coverage of your needs"
               ratio={coverage}
@@ -439,7 +439,7 @@ export default function PassiveIncomeCalculator() {
               }
             />
           </div>
-          <div className="rounded-3xl bg-white/70 p-5">
+          <div className="rounded-panel bg-white/70 p-5">
             <dt className="text-xs font-bold uppercase tracking-wide text-slate">
               Monthly {gapOrSurplus >= 0 ? "surplus" : "gap"}
             </dt>
@@ -456,7 +456,7 @@ export default function PassiveIncomeCalculator() {
                 : "Your total monthly passive income — enter a monthly need to see the gap or surplus."}
             </dd>
           </div>
-          <div className="rounded-3xl bg-white/70 p-5">
+          <div className="rounded-panel bg-white/70 p-5">
             <dt className="text-xs font-bold uppercase tracking-wide text-slate">
               Years your portfolio could cover your needs
             </dt>
@@ -546,7 +546,7 @@ export default function PassiveIncomeCalculator() {
           <button
             type="button"
             onClick={resetAll}
-            className="font-display text-sm font-bold text-emerald underline underline-offset-2 hover:text-navy"
+            className="font-display text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
           >
             Reset to defaults
           </button>
@@ -554,7 +554,7 @@ export default function PassiveIncomeCalculator() {
             <button
               type="button"
               onClick={deleteSavedEntries}
-              className="font-display text-sm font-bold text-emerald underline underline-offset-2 hover:text-navy"
+              className="font-display text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
             >
               Delete saved entries
             </button>

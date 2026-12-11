@@ -43,7 +43,7 @@ const REPORT_CONTENTS = [
 export default function BlueprintReportOutline() {
   return (
     <div>
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
+      <p className="text-xs font-bold uppercase tracking-eyebrow text-gold-dark">
         Coming later
       </p>
       <h3 className="mt-2 font-display text-xl font-extrabold text-navy">
@@ -69,7 +69,7 @@ export default function BlueprintReportOutline() {
       <p className="mt-4 text-sm leading-relaxed">
         <a
           href="#blueprint-report-notify"
-          className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+          className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
         >
           Notify me when the Footprint Report launches →
         </a>

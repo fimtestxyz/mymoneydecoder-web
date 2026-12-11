@@ -32,7 +32,7 @@ export default function SrsJourneyInfographic() {
   return (
     <section
       aria-labelledby="srs-journey-heading"
-      className="overflow-hidden rounded-2xl bg-navy px-6 py-8 text-center text-ivory sm:px-10"
+      className="overflow-hidden rounded-card bg-navy px-6 py-8 text-center text-ivory sm:px-10"
     >
       <h2
         id="srs-journey-heading"

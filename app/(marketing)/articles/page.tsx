@@ -5,6 +5,8 @@ import ArticlesIndex from "@/components/ArticlesIndex";
 import TrackedLink from "@/components/TrackedLink";
 import { getAllArticleMeta, type ArticleMeta } from "@/lib/mdx";
 import { pageMetadata } from "@/lib/seo";
+import { buttonClasses } from "@/lib/button-classes";
+import { Eyebrow } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
   title: "Singapore Wealth & Financial Freedom Articles",
@@ -90,13 +92,11 @@ export default function ArticlesIndexPage() {
   const maxRead = Math.max(...articles.map((a) => a.readingTimeMinutes));
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-14">
+    <div className="mx-auto max-w-container-standard px-4 pb-16 pt-6 sm:px-6 sm:pt-14">
       <BreadcrumbJsonLd trail={[{ name: "Articles", path: "/articles" }]} />
-      <header className="max-w-3xl">
-        <p className="text-[13px] font-bold uppercase tracking-[0.25em] text-emerald">
-          Resources · All Articles
-        </p>
-        <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.08] sm:mt-3 text-navy sm:text-5xl">
+      <header className="max-w-container-reading">
+        <Eyebrow>Resources · All Articles</Eyebrow>
+        <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-5xl">
           Money, decoded for the life you want.
         </h1>
         <p className="mt-3 text-base leading-relaxed text-slate sm:mt-4 sm:text-lg">
@@ -113,7 +113,7 @@ export default function ArticlesIndexPage() {
           <span aria-hidden="true" className="text-gold">●</span>
           <a
             href="#library"
-            className="inline-flex min-h-11 items-center text-emerald underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center text-emerald-dark underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
           >
             Browse the full library ↓
           </a>
@@ -124,7 +124,7 @@ export default function ArticlesIndexPage() {
         <section aria-labelledby="featured-heading" className="mt-5 sm:mt-10">
           <div className="grid overflow-hidden rounded-[2rem] bg-navy shadow-xl lg:grid-cols-2">
             <div className="flex flex-col justify-center p-6 sm:p-10">
-              <p className="text-[13px] font-bold uppercase tracking-[0.22em] text-gold">
+              <p className="text-[13px] font-bold uppercase tracking-eyebrow text-gold">
                 Lead story · Latest rates
               </p>
               <h2
@@ -149,7 +149,7 @@ export default function ArticlesIndexPage() {
                 <TrackedLink
                   href={`/articles/${featured.slug}`}
                   events={articleClick(featured, "articles-index-featured")}
-                  className="inline-flex min-h-11 items-center rounded-full bg-ivory px-6 py-3 font-bold text-navy transition-colors hover:bg-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
+                  className={buttonClasses({ variant: "ivory", size: "md", className: "min-h-11" })}
                 >
                   Read the comparison · {featured.readingTimeMinutes} min →
                 </TrackedLink>
@@ -207,9 +207,9 @@ export default function ArticlesIndexPage() {
             return (
               <div
                 key={path.title}
-                className="rounded-3xl border border-sage bg-white p-6 shadow-sm"
+                className="rounded-panel border border-sage bg-white p-6 shadow-card"
               >
-                <p className="text-[13px] font-bold uppercase tracking-[0.2em] text-emerald">
+                <p className="text-[13px] font-bold uppercase tracking-eyebrow text-emerald-dark">
                   Path {index + 1}
                 </p>
                 <h3 className="mt-2 font-display text-xl font-bold text-navy">
@@ -224,12 +224,12 @@ export default function ArticlesIndexPage() {
                       <TrackedLink
                         href={`/articles/${article.slug}`}
                         events={articleClick(article, "articles-index-path")}
-                        className="group flex min-h-11 items-center justify-between gap-3 py-2.5 text-[15px] font-semibold leading-snug text-navy hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
+                        className="group flex min-h-11 items-center justify-between gap-3 py-2.5 text-[15px] font-semibold leading-snug text-navy hover:text-emerald-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
                       >
                         <span>{article.cardTitle}</span>
                         <span
                           aria-hidden="true"
-                          className="shrink-0 font-bold text-emerald transition-transform group-hover:translate-x-0.5"
+                          className="shrink-0 font-bold text-emerald-dark transition-transform group-hover:translate-x-0.5"
                         >
                           →
                         </span>

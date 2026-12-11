@@ -5,6 +5,7 @@ import {
   CARRYFORWARD_KEY,
   removeStorage,
 } from "@/lib/blueprint-questionnaire/storage";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * PrivacyControls — the shared privacy control for calculator pages
@@ -95,11 +96,11 @@ export default function PrivacyControls({
       className={
         plain
           ? ""
-          : "mt-10 rounded-2xl border border-sage bg-white p-6 shadow-sm sm:p-8"
+          : "mt-10 rounded-card border border-sage bg-white p-6 shadow-card sm:p-8"
       }
     >
       {!plain && (
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+        <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
           Privacy
         </p>
       )}
@@ -140,7 +141,7 @@ export default function PrivacyControls({
       <button
         type="button"
         onClick={clearMyData}
-        className="mt-4 rounded-full border border-sage bg-white px-7 py-3.5 font-display text-base font-bold text-navy hover:border-navy"
+        className={buttonClasses({ variant: "secondary", size: "lg", className: "mt-4" })}
       >
         Clear my data
       </button>

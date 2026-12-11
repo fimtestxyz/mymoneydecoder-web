@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * Top key callout — sits immediately below the article hero. Wording
@@ -11,9 +12,9 @@ export default function SrsCallout() {
   return (
     <section
       aria-labelledby="srs-callout-heading"
-      className="rounded-2xl bg-navy px-6 py-7 text-ivory sm:px-8"
+      className="rounded-card bg-navy px-6 py-7 text-ivory sm:px-8"
     >
-      <p className="inline-block rounded-full border border-gold/70 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+      <p className="inline-block rounded-full border border-gold/70 px-3 py-1 text-[11px] font-bold uppercase tracking-eyebrow text-gold">
         SRS Season 2026
       </p>
       <h2
@@ -34,7 +35,7 @@ export default function SrsCallout() {
       </p>
       <Link
         href="/tools/freedom-calculator"
-        className="mt-6 inline-block rounded-full bg-gold px-6 py-3 font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
+        className={buttonClasses({ variant: "gold", size: "md", className: "mt-6" })}
       >
         Take the Full Freedom Score →
       </Link>

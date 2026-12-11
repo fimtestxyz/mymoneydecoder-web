@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * Closing section — the article's final message, plus the two calls to
@@ -30,13 +31,13 @@ export default function BuffettClosing() {
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <Link
           href="/tools/freedom-calculator"
-          className="shrink-0 whitespace-nowrap rounded-full bg-gold px-7 py-3.5 text-center font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
+          className={buttonClasses({ variant: "gold", size: "lg", className: "shrink-0 whitespace-nowrap" })}
         >
           Take the Full Freedom Score →
         </Link>
         <Link
           href="/"
-          className="rounded-full border border-navy/30 px-7 py-3.5 text-center font-display text-base font-bold text-navy transition-colors hover:border-navy hover:bg-navy/5"
+          className={buttonClasses({ variant: "secondary", size: "lg" })}
         >
           Explore MyMoneyDecoder →
         </Link>

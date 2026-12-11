@@ -187,7 +187,7 @@ export default function PassiveIncomeChart({
       {hovered !== null && (
         <div
           role="tooltip"
-          className="pointer-events-none absolute right-0 top-0 z-10 rounded-lg border border-sage bg-white px-3 py-2 text-xs shadow-sm"
+          className="pointer-events-none absolute right-0 top-0 z-10 rounded-lg border border-sage bg-white px-3 py-2 text-xs shadow-card"
         >
           <span className="font-bold text-navy">{hoveredLabel}</span>
           <span className="text-slate">

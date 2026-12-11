@@ -289,7 +289,7 @@ export default function CashAllocationPlanner({
                   }
                   onBlur={() => blurPercentageText(category.id)}
                   aria-label={`${category.label} percentage`}
-                  className="h-11 w-16 rounded-lg border border-sage bg-white px-2 py-2 text-center text-base text-navy focus:border-emerald focus:outline-none"
+                  className="h-11 w-16 rounded-lg border border-sage bg-white px-2 py-2 text-center text-base text-navy focus:border-emerald-dark focus:outline-none"
                 />
                 <span aria-hidden="true" className="text-sm font-bold text-navy">
                   %
@@ -300,10 +300,10 @@ export default function CashAllocationPlanner({
               <span className="text-slate">{category.job} · {category.rateNote}</span>
               <label className="flex items-center gap-1 font-bold text-navy">
                 Assumed
-                <input aria-label={`${category.label} assumed annual rate`} type="number" inputMode="decimal" min={0} max={20} step={0.01} value={rateText[category.id]} onChange={e=>changeRateText(category.id,e.target.value)} onBlur={()=>setRateText(prev=>({...prev,[category.id]:String(rates[category.id])}))} className="h-11 w-20 rounded-lg border border-sage bg-white px-2 text-center text-base text-navy focus:border-emerald focus:outline-none" />
+                <input aria-label={`${category.label} assumed annual rate`} type="number" inputMode="decimal" min={0} max={20} step={0.01} value={rateText[category.id]} onChange={e=>changeRateText(category.id,e.target.value)} onBlur={()=>setRateText(prev=>({...prev,[category.id]:String(rates[category.id])}))} className="h-11 w-20 rounded-lg border border-sage bg-white px-2 text-center text-base text-navy focus:border-emerald-dark focus:outline-none" />
                 % p.a.
               </label>
-              <strong className="text-emerald">≈ {fmtSGD(outcome.perCategory[category.id])}/yr</strong>
+              <strong className="text-emerald-dark">≈ {fmtSGD(outcome.perCategory[category.id])}/yr</strong>
             </div>
           </div>
         ))}
@@ -348,7 +348,7 @@ export default function CashAllocationPlanner({
         role="status"
         aria-live="polite"
         className={`mt-4 text-sm font-bold leading-relaxed ${
-          result.ok && result.isComplete ? "text-emerald" : "text-navy"
+          result.ok && result.isComplete ? "text-emerald-dark" : "text-navy"
         }`}
       >
         {validationMessage}
@@ -357,7 +357,7 @@ export default function CashAllocationPlanner({
       <p className="mt-2 text-sm leading-relaxed text-slate">{summary}</p>
 
       {outcome.ok && (
-        <div className="not-prose mt-6 rounded-3xl bg-navy p-5 text-ivory" aria-label="Estimated outcome">
+        <div className="not-prose mt-6 rounded-panel bg-navy p-5 text-ivory" aria-label="Estimated outcome">
           <p className="text-sm font-bold uppercase tracking-wide text-gold">Estimated outcome</p>
           <p className="mt-2 font-display text-4xl font-extrabold">{fmtSGD(outcome.annualInterest)}<span className="text-lg">/yr</span></p>
           <p className="mt-1 text-ivory/85">≈ {fmtSGD(outcome.monthlyInterest)}/month · {outcome.blendedYield.toFixed(2)}% blended yield</p>
@@ -376,7 +376,7 @@ export default function CashAllocationPlanner({
         <button
           type="button"
           onClick={resetAll}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sage bg-white px-4 py-2.5 text-sm font-bold text-navy hover:border-emerald hover:text-emerald focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sage bg-white px-4 py-2.5 text-sm font-bold text-navy hover:border-emerald-dark hover:text-emerald-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
         >
           <ResetIcon />
           Reset to defaults

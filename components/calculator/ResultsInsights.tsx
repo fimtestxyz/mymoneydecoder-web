@@ -53,7 +53,7 @@ export default function ResultsInsights({
 
       <div className="mt-4 space-y-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald">
+          <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
             Your financial strengths
           </p>
           {strongest !== null ? (
@@ -79,7 +79,7 @@ export default function ResultsInsights({
         </div>
 
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald">
+          <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
             Your main financial gap
           </p>
           {weakest !== null ? (
@@ -106,7 +106,7 @@ export default function ResultsInsights({
         </div>
 
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald">
+          <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
             Your next opportunity
           </p>
           {topMove !== null ? (

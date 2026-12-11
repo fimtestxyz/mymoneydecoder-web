@@ -44,6 +44,7 @@ import {
   ExportCard,
   type ExportSpec,
 } from "@/components/CalculatorExport";
+import { buttonClasses } from "@/lib/button-classes";
 
 const DISCLAIMER =
   "This calculator provides illustrative estimates for educational purposes only. It does not constitute financial, investment, tax or legal advice.";
@@ -367,7 +368,7 @@ export default function FireCalculator() {
             <span
               className={`flex h-7 w-7 items-center justify-center rounded-full ${
                 stepNumber >= n
-                  ? "bg-emerald text-ivory"
+                  ? "bg-emerald-dark text-ivory"
                   : "bg-sage/60 text-navy"
               }`}
             >
@@ -383,7 +384,7 @@ export default function FireCalculator() {
           <span
             aria-hidden="true"
             className={`flex h-7 w-7 items-center justify-center rounded-full ${
-              step === "results" ? "bg-emerald text-ivory" : "bg-sage/60 text-navy"
+              step === "results" ? "bg-emerald-dark text-ivory" : "bg-sage/60 text-navy"
             }`}
           >
             ✓
@@ -498,7 +499,7 @@ export default function FireCalculator() {
                 type="button"
                 onClick={() => setLifestyleId(l.id)}
                 aria-pressed={lifestyleId === l.id}
-                className={`rounded-3xl border px-5 py-5 text-left transition-colors ${
+                className={`rounded-panel border px-5 py-5 text-left transition-colors ${
                   lifestyleId === l.id
                     ? "border-emerald bg-emerald/5"
                     : "border-sage/80 bg-white/70 hover:border-emerald/60"
@@ -507,7 +508,7 @@ export default function FireCalculator() {
                 <span className="block font-display text-lg font-bold text-navy">
                   {l.label}
                 </span>
-                <span className="mt-1 block text-base font-bold text-emerald">
+                <span className="mt-1 block text-base font-bold text-emerald-dark">
                   {l.annualSpending !== null
                     ? `${formatSGD(l.annualSpending)} / year`
                     : "Your own figure"}
@@ -585,7 +586,7 @@ export default function FireCalculator() {
                     aria-pressed={!customReturn && expectedReturn === r}
                     className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
                       !customReturn && expectedReturn === r
-                        ? "border-emerald bg-emerald text-ivory"
+                        ? "border-emerald bg-emerald-dark text-ivory"
                         : "border-sage/80 bg-white/70 text-navy hover:border-emerald/60"
                     }`}
                   >
@@ -598,7 +599,7 @@ export default function FireCalculator() {
                   aria-pressed={customReturn}
                   className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
                     customReturn
-                      ? "border-emerald bg-emerald text-ivory"
+                      ? "border-emerald bg-emerald-dark text-ivory"
                       : "border-sage/80 bg-white/70 text-navy hover:border-emerald/60"
                   }`}
                 >
@@ -616,7 +617,7 @@ export default function FireCalculator() {
                     toDisplay={(v) => Number((v * 100).toFixed(1))}
                     fromDisplay={(v) => v / 100}
                     className="relative w-32"
-                    inputClassName="w-32 rounded-lg border border-sage bg-white px-4 py-3 text-lg text-navy focus:border-emerald focus:outline-none"
+                    inputClassName="w-32 rounded-lg border border-sage bg-white px-4 py-3 text-lg text-navy focus:border-emerald-dark focus:outline-none"
                   />
                   <span className="text-navy">% per year</span>
                 </div>
@@ -671,7 +672,7 @@ export default function FireCalculator() {
                     aria-pressed={!customWithdrawal && withdrawalRate === w}
                     className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
                       !customWithdrawal && withdrawalRate === w
-                        ? "border-emerald bg-emerald text-ivory"
+                        ? "border-emerald bg-emerald-dark text-ivory"
                         : "border-sage/80 bg-white/70 text-navy hover:border-emerald/60"
                     }`}
                   >
@@ -684,7 +685,7 @@ export default function FireCalculator() {
                   aria-pressed={customWithdrawal}
                   className={`rounded-full border px-5 py-2.5 font-display text-base font-bold ${
                     customWithdrawal
-                      ? "border-emerald bg-emerald text-ivory"
+                      ? "border-emerald bg-emerald-dark text-ivory"
                       : "border-sage/80 bg-white/70 text-navy hover:border-emerald/60"
                   }`}
                 >
@@ -702,7 +703,7 @@ export default function FireCalculator() {
                     toDisplay={(v) => Number((v * 100).toFixed(1))}
                     fromDisplay={(v) => v / 100}
                     className="relative w-32"
-                    inputClassName="w-32 rounded-lg border border-sage bg-white px-4 py-3 text-lg text-navy focus:border-emerald focus:outline-none"
+                    inputClassName="w-32 rounded-lg border border-sage bg-white px-4 py-3 text-lg text-navy focus:border-emerald-dark focus:outline-none"
                   />
                   <span className="text-navy">% per year</span>
                 </div>
@@ -727,8 +728,8 @@ export default function FireCalculator() {
 
 
           {/* Freedom Number */}
-          <div className="mt-6 rounded-3xl bg-navy px-6 py-10 text-center text-ivory">
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-ivory/70">
+          <div className="mt-6 rounded-panel bg-navy px-6 py-10 text-center text-ivory">
+            <p className="text-xs font-bold uppercase tracking-eyebrow text-ivory/70">
               Your Freedom Number
             </p>
             <p className="mt-3 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
@@ -750,7 +751,7 @@ export default function FireCalculator() {
 
           {/* Key figures */}
           <dl className="mt-5 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-3xl bg-white/70 p-5">
+            <div className="rounded-panel bg-white/70 p-5">
               <dt className="text-xs font-bold uppercase tracking-wide text-slate">
                 Freedom Age
               </dt>
@@ -777,7 +778,7 @@ export default function FireCalculator() {
                   : "Under your current assumptions, the number is not reached by age 100."}
               </dd>
             </div>
-            <div className="rounded-3xl bg-white/70 p-5">
+            <div className="rounded-panel bg-white/70 p-5">
               <dt className="text-xs font-bold uppercase tracking-wide text-slate">
                 Freedom Gap at age {targetFireAge}
               </dt>
@@ -804,7 +805,7 @@ export default function FireCalculator() {
                   : `Your projected portfolio at age ${targetFireAge} is ${formatSGD(portfolioAtTarget)} — ${formatSGD(-results.gap)} above the number.`}
               </dd>
             </div>
-            <div className="rounded-3xl bg-white/70 p-5">
+            <div className="rounded-panel bg-white/70 p-5">
               <ResultsBar
                 label="Funded so far"
                 ratio={results.funded / 100}
@@ -827,7 +828,7 @@ export default function FireCalculator() {
                 Read our{" "}
                 <Link
                   href="/legal/disclaimer"
-                  className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                  className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
                 >
                   Financial Disclaimer
                 </Link>
@@ -888,7 +889,7 @@ export default function FireCalculator() {
                       <td className="py-2.5 pr-3">
                         {s.label}
                         {s.id === lifestyleId && (
-                          <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald">
+                          <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald-dark">
                             Yours
                           </span>
                         )}
@@ -919,7 +920,7 @@ export default function FireCalculator() {
               <div>
                 <label htmlFor="whatif-invest" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
                   <span>Invest an extra {formatSGD(whatIfExtraMonthly)} a month</span>
-                  <span className="text-emerald">
+                  <span className="text-emerald-dark">
                     {ageDeltaText(results.fireAge, results.whatIfExtraAge)}
                   </span>
                 </label>
@@ -942,7 +943,7 @@ export default function FireCalculator() {
               <div>
                 <label htmlFor="whatif-spend" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
                   <span>Spend {formatSGD(whatIfSpendCut)} less a year in retirement</span>
-                  <span className="text-emerald">
+                  <span className="text-emerald-dark">
                     {ageDeltaText(results.fireAge, results.whatIfSpendAge)}
                   </span>
                 </label>
@@ -965,7 +966,7 @@ export default function FireCalculator() {
               <div>
                 <label htmlFor="whatif-later" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
                   <span>Retire {whatIfLaterYears} {whatIfLaterYears === 1 ? "year" : "years"} later</span>
-                  <span className="text-emerald">
+                  <span className="text-emerald-dark">
                     {formatSGD(portfolioAtLater - portfolioAtTarget)} more by age {laterTargetAge}
                   </span>
                 </label>
@@ -1025,14 +1026,14 @@ export default function FireCalculator() {
             <p className="mt-4 text-sm leading-relaxed text-slate">
               <Link
                 href="/fire-and-freedom"
-                className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
               >
                 Read about FIRE &amp; Freedom
               </Link>{" "}
               or{" "}
               <Link
                 href="/articles"
-                className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
               >
                 browse the articles
               </Link>
@@ -1067,7 +1068,7 @@ export default function FireCalculator() {
                   : ((step - 1) as Exclude<Step, "results">),
               )
             }
-            className="rounded-full border border-sage bg-white px-7 py-3.5 font-display text-base font-bold text-navy pressable hover:border-navy"
+            className={buttonClasses({ variant: "secondary", size: "lg", className: "pressable" })}
           >
             <ChevronLeftIcon className="mr-2 inline-block align-[-3px]" />
             Back
@@ -1079,7 +1080,7 @@ export default function FireCalculator() {
             onClick={() =>
               goToStep(step === 4 ? "results" : ((step + 1) as Step))
             }
-            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory pressable hover:bg-emerald/85 sm:ml-auto"
+            className={buttonClasses({ variant: "primary", size: "lg", className: "pressable sm:ml-auto" })}
           >
             {step === 4 ? "See your results" : "Continue"}
             <ChevronRightIcon className="ml-2 inline-block align-[-3px]" />
@@ -1088,7 +1089,7 @@ export default function FireCalculator() {
           <button
             type="button"
             onClick={() => setStep(1)}
-            className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory pressable hover:bg-emerald/85 sm:ml-auto"
+            className={buttonClasses({ variant: "primary", size: "lg", className: "pressable sm:ml-auto" })}
           >
             <ResetIcon className="mr-2 inline-block align-[-3px]" />
             Start again

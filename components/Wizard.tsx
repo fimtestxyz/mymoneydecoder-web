@@ -23,6 +23,7 @@
 
 import type { ReactNode } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
+import { buttonClasses } from "@/lib/button-classes";
 
 export interface WizardProps {
   /** Step labels in order, e.g. ["Profile", "Assets", …]. */
@@ -98,7 +99,7 @@ export default function Wizard({
               <span
                 className={`flex h-7 w-7 items-center justify-center rounded-full ${
                   currentStep >= n
-                    ? "bg-emerald text-ivory"
+                    ? "bg-emerald-dark text-ivory"
                     : "bg-sage/60 text-navy"
                 }`}
               >
@@ -119,7 +120,7 @@ export default function Wizard({
           <li className="flex items-center gap-2">
             <span
               className={`flex h-7 w-7 items-center justify-center rounded-full ${
-                inFinalStep ? "bg-emerald text-ivory" : "bg-sage/60 text-navy"
+                inFinalStep ? "bg-emerald-dark text-ivory" : "bg-sage/60 text-navy"
               }`}
             >
               {totalSteps}
@@ -138,7 +139,7 @@ export default function Wizard({
           <button
             type="button"
             onClick={onBack}
-            className="w-full rounded-full border border-sage bg-white px-7 py-3.5 font-display text-base font-bold text-navy pressable hover:border-navy sm:w-auto"
+            className={buttonClasses({ variant: "secondary", size: "lg", fullWidth: true, className: "pressable sm:w-auto" })}
           >
             <ChevronLeftIcon className="mr-2 inline-block align-[-3px]" />
             Back
@@ -148,7 +149,7 @@ export default function Wizard({
           <button
             type="button"
             onClick={handleNext}
-            className="w-full rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory pressable hover:bg-emerald/85 sm:ml-auto sm:w-auto"
+            className={buttonClasses({ variant: "primary", size: "lg", fullWidth: true, className: "pressable sm:ml-auto sm:w-auto" })}
           >
             {nextLabel}
             <ChevronRightIcon className="ml-2 inline-block align-[-3px]" />

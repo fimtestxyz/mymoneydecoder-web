@@ -18,12 +18,12 @@ export default function ArticleKeyTakeawaysVisual({
 
   return (
     <section
-      className="mt-10 overflow-hidden rounded-3xl border border-sage bg-white shadow-sm"
+      className="mt-10 overflow-hidden rounded-panel border border-sage bg-white shadow-card"
       aria-labelledby="key-takeaways"
     >
       <div className="flex flex-wrap items-end justify-between gap-2 bg-ivory px-5 py-5 sm:px-8">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald">
+          <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
             Key takeaways
           </p>
           <h2
@@ -34,7 +34,7 @@ export default function ArticleKeyTakeawaysVisual({
           </h2>
         </div>
         {visual.accent && (
-          <p className="font-display text-sm font-bold text-emerald">
+          <p className="font-display text-sm font-bold text-emerald-dark">
             {visual.accent}
           </p>
         )}

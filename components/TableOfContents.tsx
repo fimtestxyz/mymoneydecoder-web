@@ -63,12 +63,12 @@ function TocList({ entries }: { entries: TocEntry[] }) {
     <ol className="mt-3 space-y-2 text-sm leading-snug">
       {entries.map((entry, index) => (
         <li key={entry.id} className="flex gap-2.5">
-          <span className="font-display font-bold text-gold">
+          <span className="font-display font-bold text-gold-dark">
             {String(index + 1).padStart(2, "0")}
           </span>
           <a
             href={`#${entry.id}`}
-            className="text-slate hover:text-emerald"
+            className="text-slate hover:text-emerald-dark"
           >
             {entry.text}
           </a>
@@ -104,7 +104,7 @@ export default function TableOfContents({
         aria-label="In this article"
         className="hidden lg:block"
       >
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+        <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
           In this article
         </p>
         <TocList entries={entries} />
@@ -118,7 +118,7 @@ export default function TableOfContents({
         In this article
         <span
           aria-hidden="true"
-          className="text-emerald transition-transform group-open:rotate-180"
+          className="text-emerald-dark transition-transform group-open:rotate-180"
         >
           ↓
         </span>

@@ -11,7 +11,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-navy text-ivory">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-container-standard px-4 py-12 sm:px-6">
         <div className="flex flex-col gap-10 md:flex-row md:justify-between">
           <div className="max-w-sm">
             {/* Yumi's original logo, on a white card because the artwork

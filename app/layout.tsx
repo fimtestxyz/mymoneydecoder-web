@@ -9,6 +9,7 @@ import ConsentBanner from "@/components/ConsentBanner";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, TAGLINE } from "@/content/site";
 import "./globals.css";
+import { TOKENS } from "@/lib/tokens";
 
 const manrope = Manrope({
   variable: "--font-display",
@@ -52,7 +53,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#10233E",
+  themeColor: TOKENS.navy,
 };
 
 export default function RootLayout({

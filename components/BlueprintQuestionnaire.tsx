@@ -68,6 +68,7 @@ import BlueprintMoneyField from "@/components/BlueprintMoneyField";
 import BlueprintReportOutline from "@/components/BlueprintReportOutline";
 import Reveal from "@/components/Reveal";
 import Disclosure from "@/components/calculator/Disclosure";
+import { buttonClasses } from "@/lib/button-classes";
 
 export const STEP_LABELS = [
   "Profile",
@@ -92,7 +93,7 @@ function formatPct(value: number): string {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald focus:outline-none";
+  "w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald-dark focus:outline-none";
 const labelClass = "font-display text-base font-bold text-navy";
 const hintClass = "mt-1 text-sm text-slate";
 const sectionClass = "mt-6 space-y-8";
@@ -173,8 +174,8 @@ function NumberField({
           aria-describedby={error ? `${id}-error` : undefined}
           className={`w-full rounded-lg border bg-white px-4 py-3.5 text-lg text-navy focus:outline-none ${
             error
-              ? "border-red-700 focus:border-red-700"
-              : "border-sage focus:border-emerald"
+              ? "border-error focus:border-error"
+              : "border-sage focus:border-emerald-dark"
           }`}
         />
         {suffix ? (
@@ -184,7 +185,7 @@ function NumberField({
         ) : null}
       </div>
       {error ? (
-        <p id={`${id}-error`} role="alert" className="mt-2 text-sm font-bold text-red-700">
+        <p id={`${id}-error`} role="alert" className="mt-2 text-sm font-bold text-error">
           {error}
         </p>
       ) : null}
@@ -222,8 +223,8 @@ function SelectField({
         aria-invalid={error ? true : undefined}
         className={`mt-3 w-full rounded-lg border bg-white px-4 py-3.5 text-lg text-navy focus:outline-none ${
           error
-            ? "border-red-700 focus:border-red-700"
-            : "border-sage focus:border-emerald"
+            ? "border-error focus:border-error"
+            : "border-sage focus:border-emerald-dark"
         }`}
       >
         {options.map((option) =>
@@ -239,7 +240,7 @@ function SelectField({
         )}
       </select>
       {error ? (
-        <p role="alert" className="mt-2 text-sm font-bold text-red-700">
+        <p role="alert" className="mt-2 text-sm font-bold text-error">
           {error}
         </p>
       ) : null}
@@ -582,7 +583,7 @@ export default function BlueprintQuestionnaire() {
           <button
             type="button"
             onClick={startFresh}
-            className="mt-3 rounded-full border border-navy bg-white px-5 py-2.5 text-sm font-bold text-navy pressable hover:border-emerald"
+            className="mt-3 rounded-full border border-navy bg-white px-5 py-2.5 text-sm font-bold text-navy pressable hover:border-emerald-dark"
           >
             Start fresh instead
           </button>
@@ -707,7 +708,7 @@ export default function BlueprintQuestionnaire() {
                     such as a score or broad range, for analytics. See our{" "}
                     <Link
                       href="/legal/privacy"
-                      className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+                      className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
                       Privacy Policy
                     </Link>
@@ -716,7 +717,7 @@ export default function BlueprintQuestionnaire() {
                   </span>
                 </label>
                 {errorFor("consentGiven") ? (
-                  <p id="consent-error" role="alert" className="mt-2 text-sm font-bold text-red-700">
+                  <p id="consent-error" role="alert" className="mt-2 text-sm font-bold text-error">
                     {errorFor("consentGiven")}
                   </p>
                 ) : null}
@@ -1358,7 +1359,7 @@ export default function BlueprintQuestionnaire() {
                 </p>
               </div>
               {errorFor("expenses") ? (
-                <p role="alert" className="text-sm font-bold text-red-700">
+                <p role="alert" className="text-sm font-bold text-error">
                   {errorFor("expenses")}
                 </p>
               ) : null}
@@ -1448,7 +1449,7 @@ export default function BlueprintQuestionnaire() {
                             ),
                           }))
                         }
-                        className="rounded-full border border-sage bg-white px-5 py-3 text-sm font-bold text-navy pressable hover:border-red-700 hover:text-red-700"
+                        className="rounded-full border border-sage bg-white px-5 py-3 text-sm font-bold text-navy pressable hover:border-error hover:text-error"
                       >
                         Remove
                       </button>
@@ -1466,7 +1467,7 @@ export default function BlueprintQuestionnaire() {
                       ],
                     }))
                   }
-                  className="mt-4 rounded-full border border-emerald bg-white px-5 py-3 text-sm font-bold text-emerald pressable hover:bg-emerald/10"
+                  className={buttonClasses({ variant: "outline", size: "sm", className: "mt-4 pressable" })}
                 >
                   + Add a lump sum
                 </button>
@@ -1583,7 +1584,7 @@ export default function BlueprintQuestionnaire() {
                                 ),
                             }))
                           }
-                          className="rounded-full border border-sage bg-white px-5 py-3 text-sm font-bold text-navy pressable hover:border-red-700 hover:text-red-700"
+                          className="rounded-full border border-sage bg-white px-5 py-3 text-sm font-bold text-navy pressable hover:border-error hover:text-error"
                         >
                           Remove
                         </button>
@@ -1609,7 +1610,7 @@ export default function BlueprintQuestionnaire() {
                       ],
                     }))
                   }
-                  className="mt-4 rounded-full border border-emerald bg-white px-5 py-3 text-sm font-bold text-emerald pressable hover:bg-emerald/10"
+                  className={buttonClasses({ variant: "outline", size: "sm", className: "mt-4 pressable" })}
                 >
                   + Add a future income change
                 </button>
@@ -1943,7 +1944,7 @@ export default function BlueprintQuestionnaire() {
                   Preparing your plan…
                 </p>
               ) : !review.ok ? (
-                <div className="rounded-2xl border border-red-700/40 bg-red-50 px-5 py-5">
+                <div className="rounded-card border border-error/40 bg-error-tint px-5 py-5">
                   <h3 className="font-display text-lg font-extrabold text-navy">
                     A few things still need attention
                   </h3>
@@ -1957,7 +1958,7 @@ export default function BlueprintQuestionnaire() {
                         <button
                           type="button"
                           onClick={() => goToStep(e.step)}
-                          className="shrink-0 rounded-full border border-navy bg-white px-4 py-2 text-sm font-bold text-navy pressable hover:border-emerald"
+                          className="shrink-0 rounded-full border border-navy bg-white px-4 py-2 text-sm font-bold text-navy pressable hover:border-emerald-dark"
                         >
                           Go to step {e.step}
                         </button>
@@ -2022,7 +2023,7 @@ export default function BlueprintQuestionnaire() {
                           >
                             <span className="text-slate">
                               {component.label}{" "}
-                              <span className="text-slate/70">
+                              <span className="text-slate/80">
                                 ({Math.round(component.weight * 100)}%)
                               </span>
                             </span>
@@ -2175,7 +2176,7 @@ export default function BlueprintQuestionnaire() {
         <button
           type="button"
           onClick={startFresh}
-          className="rounded-full border border-sage bg-white px-5 py-2.5 text-sm font-bold text-navy pressable hover:border-red-700 hover:text-red-700"
+          className="rounded-full border border-sage bg-white px-5 py-2.5 text-sm font-bold text-navy pressable hover:border-error hover:text-error"
         >
           Delete my draft
         </button>
@@ -2350,7 +2351,7 @@ function ReviewInputs({
             <button
               type="button"
               onClick={() => goToStep(section.step)}
-              className="shrink-0 rounded-full border border-sage bg-white px-4 py-2 text-sm font-bold text-navy pressable hover:border-emerald"
+              className="shrink-0 rounded-full border border-sage bg-white px-4 py-2 text-sm font-bold text-navy pressable hover:border-emerald-dark"
             >
               Edit
             </button>

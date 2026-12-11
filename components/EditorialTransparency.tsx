@@ -16,7 +16,7 @@ export default function EditorialTransparency() {
             How this article was produced and reviewed
           </span>
         </span>
-        <span aria-hidden="true" className="text-xl font-bold text-emerald">
+        <span aria-hidden="true" className="text-xl font-bold text-emerald-dark">
           +
         </span>
       </summary>

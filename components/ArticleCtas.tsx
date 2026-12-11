@@ -6,6 +6,7 @@ import {
   trackFreedomCalculatorClick,
   trackFullFreedomScoreClick,
 } from "@/lib/analytics";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * Article CTAs (Specification §7) — one subtle conversion block near
@@ -29,7 +30,7 @@ export default function ArticleCtas({
   return (
     <aside
       aria-labelledby="freedom-journey-cta"
-      className="my-10 rounded-2xl border border-sage bg-ivory px-6 py-8 text-center sm:px-10"
+      className="my-10 rounded-card border border-sage bg-ivory px-6 py-8 text-center sm:px-10"
     >
       <p
         id="freedom-journey-cta"
@@ -55,7 +56,7 @@ export default function ArticleCtas({
             // its existing freedom_calculator_click + cta_click).
             trackFullFreedomScoreClick({ location: "article-cta" });
           }}
-          className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+          className={buttonClasses({ variant: "primary", size: "lg" })}
         >
           Take the Full Freedom Score
         </Link>
@@ -68,7 +69,7 @@ export default function ArticleCtas({
               cta_placement: placement,
             })
           }
-          className="rounded-full border border-navy/20 bg-white px-7 py-3.5 font-display text-base font-bold text-navy transition-colors hover:border-emerald hover:text-emerald"
+          className={buttonClasses({ variant: "secondary", size: "lg" })}
         >
           Explore the Freedom Footprint
         </Link>

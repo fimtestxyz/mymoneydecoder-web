@@ -9,6 +9,7 @@ import TrackedLink, {
   type TrackedClickEvent,
 } from "@/components/TrackedLink";
 import type { JSX } from "react";
+import { cardHoverClasses } from "@/components/Card";
 
 /**
  * Homepage featured tools (Homepage Final Requirements §5) — exactly
@@ -55,9 +56,9 @@ const TOOL_VISUALS: Record<
 > = {
   "/tools/freedom-calculator": {
     icon: GaugeIcon,
-    tile: "bg-emerald/10 text-emerald",
+    tile: "bg-emerald/10 text-emerald-dark",
   },
-  "/tools/fire": { icon: TargetIcon, tile: "bg-gold/15 text-gold" },
+  "/tools/fire": { icon: TargetIcon, tile: "bg-gold/15 text-gold-dark" },
   "/tools/passive-income": {
     icon: IncomeBarsIcon,
     tile: "bg-navy/10 text-navy",
@@ -71,13 +72,13 @@ const TOOL_VISUALS: Record<
 export default function Tools() {
   return (
     <section aria-labelledby="tools-heading" className="bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-        <p className="text-center text-xs font-bold uppercase tracking-[0.25em] text-emerald">
+      <div className="mx-auto max-w-container-standard px-4 py-section sm:px-6 sm:py-16">
+        <p className="text-center text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
           Wealth tools
         </p>
         <h2
           id="tools-heading"
-          className="mx-auto mt-3 max-w-3xl text-center font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
+          className="mx-auto mt-3 max-w-container-reading text-center font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
         >
           What are you trying to decide?
         </h2>
@@ -123,15 +124,15 @@ export default function Tools() {
             return (
               <article
                 key={tool.href}
-                className={`flex flex-col rounded-2xl border bg-ivory p-4 transition hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${
+                className={`flex flex-col rounded-card border bg-ivory p-4 shadow-card ${cardHoverClasses} sm:p-5 ${
                   isNextStep
-                    ? "border-emerald/70 shadow-sm"
+                    ? "border-emerald/70 shadow-card"
                     : "border-sage"
                 }`}
               >
                 {isNextStep && (
                   <p className="mb-3">
-                    <span className="inline-flex rounded-full bg-emerald/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-emerald">
+                    <span className="inline-flex rounded-full bg-emerald/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-eyebrow text-emerald-dark">
                       Next step
                     </span>
                   </p>
@@ -139,19 +140,19 @@ export default function Tools() {
                 {VisualIcon && (
                   <div
                     aria-hidden="true"
-                    className={`flex h-11 w-11 items-center justify-center rounded-2xl sm:h-14 sm:w-14 ${visual.tile}`}
+                    className={`flex h-11 w-11 items-center justify-center rounded-card sm:h-14 sm:w-14 ${visual.tile}`}
                   >
                     <VisualIcon className="h-6 w-6 sm:h-7 sm:w-7" />
                   </div>
                 )}
-                <p className="mt-3 font-display text-xs font-bold text-gold sm:mt-4 sm:text-sm">
+                <p className="mt-3 font-display text-xs font-bold text-gold-dark sm:mt-4 sm:text-sm">
                   {pillar}
                 </p>
                 <h3 className="mt-2 font-display text-base font-bold text-navy sm:mt-3 sm:text-xl">
                   <TrackedLink
                     href={tool.href}
                     events={events}
-                    className="hover:text-emerald"
+                    className="hover:text-emerald-dark"
                   >
                     {tool.title}
                   </TrackedLink>
@@ -165,7 +166,7 @@ export default function Tools() {
                 <TrackedLink
                   href={tool.href}
                   events={events}
-                  className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-emerald hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald"
+                  className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-emerald-dark hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald"
                   ariaLabel={cardCta.includes(tool.title) ? cardCta : `${cardCta} — ${tool.title}`}
                 >
                   {cardCta} →

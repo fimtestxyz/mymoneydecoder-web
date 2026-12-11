@@ -138,7 +138,7 @@ export default function Tooltip({
             setOpen(false);
           }
         }}
-        className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full border border-emerald align-middle font-display text-xs font-extrabold text-emerald hover:bg-emerald hover:text-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald"
+        className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full border border-emerald align-middle font-display text-xs font-extrabold text-emerald-dark hover:bg-emerald-dark hover:text-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald"
       >
         <span aria-hidden="true">?</span>
         <span className="sr-only">What is {term}?</span>

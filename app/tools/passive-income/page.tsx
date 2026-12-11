@@ -9,6 +9,7 @@ import RelatedReading from "@/components/calculator/RelatedReading";
 import { PASSIVE_INCOME_DRAFT_KEY } from "@/components/PassiveIncomeCalculator";
 import { pageMetadata, webApplicationJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/content/site";
+import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
   title: "Passive Income Calculator — Singapore",
@@ -40,17 +41,14 @@ export default function PassiveIncomeCalculatorPage() {
           ),
         }}
       />
-      <header className="mx-auto max-w-3xl text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
-          Tools · Passive Income
-        </p>
-        <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-6xl">
-          Can your investments cover your income needs?
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-slate">
-          See how much monthly income your portfolio could produce — and how
-          much of your needs it covers.
-        </p>
+      <PageHeader
+        variant="tool" large
+        className="mx-auto max-w-container-reading"
+        eyebrow="Tools · Passive Income"
+        title="Can your investments cover your income needs?"
+        lede="See how much monthly income your portfolio could produce — and how
+          much of your needs it covers."
+      >
         <div
           aria-label="What you will get"
           className="mx-auto mt-8 grid max-w-2xl grid-cols-3 divide-x divide-sage/80"
@@ -69,9 +67,9 @@ export default function PassiveIncomeCalculatorPage() {
         <p className="mt-6 text-sm text-slate">
           Private · Educational, not advice
         </p>
-      </header>
+      </PageHeader>
 
-      <div className="mx-auto mt-10 max-w-3xl sm:mt-14">
+      <div className="mx-auto mt-10 max-w-container-reading sm:mt-14">
         <PassiveIncomeCalculator />
       </div>
 

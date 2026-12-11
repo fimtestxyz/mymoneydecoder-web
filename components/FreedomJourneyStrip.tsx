@@ -62,8 +62,8 @@ export default function FreedomJourneyStrip({
       aria-labelledby="freedom-journey-heading"
       className="scroll-mt-24"
     >
-      <div className={embedded ? "" : "mx-auto max-w-3xl px-4 py-12 sm:px-6"}>
-        <div className="rounded-[28px] border border-sage/80 bg-white px-5 py-10 shadow-sm sm:px-10">
+      <div className={embedded ? "" : "mx-auto max-w-container-reading px-4 py-12 sm:px-6"}>
+        <div className="rounded-[28px] border border-sage/80 bg-white px-5 py-10 shadow-card sm:px-10">
           <h2
             id="freedom-journey-heading"
             className="text-center font-display text-3xl font-extrabold tracking-tight text-navy"
@@ -81,7 +81,7 @@ export default function FreedomJourneyStrip({
                 currentStep !== undefined && index + 1 === currentStep;
               return (
                 <li key={step.title}>
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+                  <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
                     {step.step} · {step.time}
                   </p>
                   <h3 className="mt-2 font-display text-xl font-extrabold leading-tight text-navy">
@@ -91,13 +91,13 @@ export default function FreedomJourneyStrip({
                     {step.description}
                   </p>
                   {isCurrent ? (
-                    <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
+                    <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-dark">
                       <span aria-hidden="true">●</span> You are here
                     </p>
                   ) : (
                     <Link
                       href={step.href}
-                      className="mt-3 inline-block text-sm font-semibold text-emerald hover:text-navy"
+                      className="mt-3 inline-block text-sm font-semibold text-emerald-dark hover:text-navy"
                     >
                       {step.cta}
                     </Link>

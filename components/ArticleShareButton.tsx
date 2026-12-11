@@ -123,7 +123,7 @@ export default function ArticleShareButton({
   return (
     <div ref={containerRef} className="article-share-fab fixed bottom-6 right-6 z-40">
       {open && (
-        <div className="absolute bottom-16 right-0 w-60 rounded-2xl border border-sage bg-ivory p-2 shadow-xl">
+        <div className="absolute bottom-16 right-0 w-60 rounded-card border border-sage bg-ivory p-2 shadow-xl">
           <a
             href={linkedinShareUrl(url)}
             target="_blank"

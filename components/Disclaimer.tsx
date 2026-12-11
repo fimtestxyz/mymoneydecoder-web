@@ -31,14 +31,14 @@ export default function Disclaimer({
         Read our{" "}
         <Link
           href="/legal/editorial-policy"
-          className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+          className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
         >
           Editorial Policy
         </Link>{" "}
         and{" "}
         <Link
           href="/legal/disclaimer"
-          className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+          className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
         >
           Financial Disclaimer
         </Link>

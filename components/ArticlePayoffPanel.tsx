@@ -1,4 +1,5 @@
 import type { ArticleMeta } from "@/lib/mdx";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * ArticlePayoffPanel — first-viewport tension -> payoff panel on
@@ -14,8 +15,8 @@ export default function ArticlePayoffPanel({
 }) {
   const { headline, detail, ctas } = article.payoff;
   return (
-    <div className="mt-8 rounded-3xl bg-navy p-6 text-ivory sm:p-8">
-      <p className="text-xs font-bold uppercase tracking-[0.25em] text-gold">
+    <div className="mt-8 rounded-panel bg-navy p-6 text-ivory sm:p-8">
+      <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
         The payoff, in one line
       </p>
       <p className="mt-3 font-display text-2xl font-extrabold leading-snug sm:text-3xl">
@@ -29,7 +30,7 @@ export default function ArticlePayoffPanel({
             href={cta.href}
             className={
               index === 0
-                ? "inline-flex min-h-11 items-center rounded-full bg-emerald px-5 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:bg-emerald/85"
+                ? buttonClasses({ variant: "primary", size: "sm", className: "min-h-11" })
                 : "inline-flex min-h-11 items-center rounded-full border border-ivory/40 px-5 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:border-gold hover:text-gold"
             }
           >

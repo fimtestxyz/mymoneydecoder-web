@@ -175,8 +175,8 @@ export default function BlueprintMoneyField({
             aria-describedby={describedBy || undefined}
             className={`w-full rounded-lg border bg-white px-4 py-3.5 pr-11 text-lg text-navy focus:outline-none ${
               error
-                ? "border-red-700 focus:border-red-700"
-                : "border-sage focus:border-emerald"
+                ? "border-error focus:border-error"
+                : "border-sage focus:border-emerald-dark"
             }`}
           />
           {text !== "" && (
@@ -198,7 +198,7 @@ export default function BlueprintMoneyField({
         ) : null}
       </div>
       {error ? (
-        <p id={errorId} role="alert" className="mt-2 text-sm font-bold text-red-700">
+        <p id={errorId} role="alert" className="mt-2 text-sm font-bold text-error">
           {error}
         </p>
       ) : null}

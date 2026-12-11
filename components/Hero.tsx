@@ -1,6 +1,7 @@
 import { getImageProps } from "next/image";
 import TrackedCtaLink from "@/components/TrackedCtaLink";
 import TrackedLink from "@/components/TrackedLink";
+import { buttonClasses } from "@/lib/button-classes";
 
 const FREEDOM_CHECK_HREF = "#basic-freedom-check";
 
@@ -85,11 +86,11 @@ export default function Hero() {
         />
       </div>
 
-      <div className="relative mx-auto max-w-6xl px-5 pb-10 pt-5 sm:px-6 sm:pb-16 sm:pt-8 lg:py-28">
+      <div className="relative mx-auto max-w-container-standard px-5 pb-10 pt-5 sm:px-6 sm:pb-16 sm:pt-8 lg:py-28">
         <div className="grid gap-8 lg:min-h-[560px] lg:grid-cols-[1.15fr_1fr] lg:gap-24">
           <div className="self-center">
             <div aria-hidden="true" className="h-px w-12 bg-gold" />
-            <p className="mt-4 text-[13px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.3em] text-gold">
+            <p className="mt-4 text-[13px] font-semibold uppercase tracking-eyebrow sm:tracking-eyebrow text-gold">
               MyMoneyDecoder · Singapore
             </p>
             <h1 className="mt-3 font-display text-lg font-medium tracking-tight text-ivory/80 sm:mt-4 sm:text-2xl">
@@ -107,7 +108,7 @@ export default function Hero() {
                 ctaId="hero_freedom_check"
                 ctaLabel="See my Basic Freedom Score"
                 location="hero"
-                className="inline-flex min-h-[52px] w-full items-center justify-center rounded-sm bg-ivory px-8 py-3.5 font-display text-base font-semibold tracking-wide text-navy shadow-[0_12px_36px_rgba(16,35,62,0.45)] transition-colors hover:bg-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:w-auto"
+                className={buttonClasses({ variant: "premium", size: "xl", fullWidth: true, className: "min-h-[52px] shadow-premium sm:w-auto" })}
               >
                 See my Basic Freedom Score
               </TrackedCtaLink>
@@ -137,7 +138,7 @@ export default function Hero() {
             aria-label="Illustrative Freedom Number example"
             className="self-end border-t border-gold/60 bg-navy/45 px-5 py-6 backdrop-blur-[3px] sm:px-6 lg:mb-2"
           >
-            <p className="text-[13px] font-semibold uppercase tracking-[0.25em] text-ivory/70">
+            <p className="text-[13px] font-semibold uppercase tracking-eyebrow text-ivory/70">
               Illustrative
             </p>
             <p className="mt-5 text-base leading-relaxed text-ivory/85">

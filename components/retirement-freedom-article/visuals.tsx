@@ -8,16 +8,17 @@ import {
   freedomGap,
   incomeCoveragePercent,
 } from "@/lib/retirement-freedom-article";
+import { TOKENS } from "@/lib/tokens";
 
 const panelClass =
-  "my-8 overflow-hidden rounded-3xl border border-sage bg-white shadow-sm";
+  "my-8 overflow-hidden rounded-panel border border-sage bg-white shadow-card";
 const eyebrowClass =
-  "text-xs font-bold uppercase tracking-[0.18em] text-emerald";
+  "text-xs font-bold uppercase tracking-eyebrow text-emerald-dark";
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs font-semibold uppercase tracking-wide text-slate/70">
+      <dt className="text-xs font-semibold uppercase tracking-wide text-slate/80">
         {label}
       </dt>
       <dd className="mt-1 font-display text-xl font-extrabold text-navy sm:text-2xl">
@@ -50,7 +51,7 @@ export function RetirementOpeningComparison() {
   return (
     <figure className={panelClass} aria-labelledby="opening-comparison-title">
       <div className="bg-navy px-5 py-6 text-ivory sm:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
+        <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
           The S$3 million question
         </p>
         <p
@@ -143,7 +144,7 @@ export function WealthFreedomConcepts() {
             key={concept.title}
             className={`px-5 py-6 sm:px-6 ${index === 2 ? "bg-navy text-ivory" : "bg-white"}`}
           >
-            <p className={`font-display text-sm font-extrabold ${index === 2 ? "text-gold" : "text-emerald"}`}>
+            <p className={`font-display text-sm font-extrabold ${index === 2 ? "text-gold" : "text-emerald-dark"}`}>
               {concept.number}
             </p>
             <p className={`mt-3 font-display text-xl font-extrabold ${index === 2 ? "text-ivory" : "text-navy"}`}>
@@ -183,7 +184,7 @@ export function HousingBalanceSheet() {
           ].map(([title, text], index) => (
             <div
               key={title}
-              className={`rounded-2xl px-4 py-4 ${index === 1 ? "bg-sage" : index === 2 ? "bg-gold/20" : "bg-ivory"}`}
+              className={`rounded-card px-4 py-4 ${index === 1 ? "bg-sage" : index === 2 ? "bg-gold/20" : "bg-ivory"}`}
             >
               <p className="font-display font-extrabold text-navy">{title}</p>
               <p className="mt-1 text-sm leading-relaxed text-slate">{text}</p>
@@ -262,7 +263,7 @@ export function CpfLifeTimeline() {
             </li>
           ))}
         </ol>
-        <div className="mt-7 rounded-3xl bg-ivory px-4 py-5 sm:px-6">
+        <div className="mt-7 rounded-panel bg-ivory px-4 py-5 sm:px-6">
           <p className="font-display text-lg font-extrabold text-navy">
             CPF payout ladder — turning 55 in 2026
           </p>
@@ -286,7 +287,7 @@ export function CpfLifeTimeline() {
             <a href="https://www.cpf.gov.sg/member/infohub/educational-resources/what-is-the-cpf-retirement-sum" target="_blank" rel="noopener noreferrer">CPF Retirement Sum guide</a>.
           </p>
         </div>
-        <div className="mt-5 rounded-3xl bg-navy px-4 py-5 text-ivory sm:px-6" role="img" aria-label="Longevity horizon: a resident aged 65 is expected to live to 86.6, another 21.6 years, based on preliminary 2025 SingStat data.">
+        <div className="mt-5 rounded-panel bg-navy px-4 py-5 text-ivory sm:px-6" role="img" aria-label="Longevity horizon: a resident aged 65 is expected to live to 86.6, another 21.6 years, based on preliminary 2025 SingStat data.">
           <div className="flex items-center justify-between gap-3 font-display font-extrabold">
             <span>Age 65</span><span className="text-gold">+21.6 years</span><span>86.6</span>
           </div>
@@ -315,9 +316,9 @@ export function FreedomGapVisual() {
   const coverage = incomeCoveragePercent(spending, income);
 
   return (
-    <figure className="my-8 overflow-hidden rounded-3xl bg-navy text-ivory shadow-sm" aria-labelledby="freedom-gap-title">
+    <figure className="my-8 overflow-hidden rounded-panel bg-navy text-ivory shadow-card" aria-labelledby="freedom-gap-title">
       <div className="px-5 py-7 sm:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
+        <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
           The signature concept
         </p>
         <p id="freedom-gap-title" className="mt-3 font-display text-2xl font-extrabold leading-snug sm:text-3xl">
@@ -343,7 +344,7 @@ export function FreedomGapVisual() {
           role="img"
           aria-label={`${coverage}% of monthly spending is covered by non-employment income; ${100 - coverage}% remains as the Freedom Gap.`}
         >
-          <div className="flex items-center justify-center bg-emerald px-2 text-sm font-bold text-ivory" style={{ width: `${coverage}%` }}>
+          <div className="flex items-center justify-center bg-emerald-dark px-2 text-sm font-bold text-ivory" style={{ width: `${coverage}%` }}>
             {coverage}% covered
           </div>
           <div className="flex items-center justify-center bg-gold px-1 text-xs font-bold text-navy" style={{ width: `${100 - coverage}%` }}>
@@ -383,7 +384,7 @@ function SingaporeSkylineIllustration() {
       <circle cx="552" cy="42" r="24" fill="var(--color-gold)" />
       {[28, 92, 156].map((x, building) => (
         <g key={x}>
-          <rect x={x} y={52 + building * 8} width="52" height={104 - building * 8} rx="5" fill={building === 1 ? "#ffffff" : "var(--color-ivory)"} stroke="var(--color-navy)" strokeWidth="2" />
+          <rect x={x} y={52 + building * 8} width="52" height={104 - building * 8} rx="5" fill={building === 1 ? TOKENS.white : "var(--color-ivory)"} stroke="var(--color-navy)" strokeWidth="2" />
           {[0, 1, 2, 3].map((row) =>
             [0, 1].map((col) => (
               <rect key={`${row}-${col}`} x={x + 10 + col * 22} y={66 + building * 8 + row * 20} width="12" height="10" rx="2" fill={row === building ? "var(--color-gold)" : "var(--color-sage)"} />
@@ -400,7 +401,7 @@ function SingaporeSkylineIllustration() {
       <path d="M356 156v-58m0 0c-24 0-34-14-34-30m34 30c24 0 34-14 34-30" stroke="var(--color-emerald)" strokeWidth="7" strokeLinecap="round" fill="none" />
       <circle cx="322" cy="58" r="24" fill="var(--color-emerald)" opacity="0.82" />
       <circle cx="390" cy="58" r="24" fill="var(--color-emerald)" opacity="0.65" />
-      <rect x="430" y="104" width="168" height="38" rx="18" fill="#ffffff" stroke="var(--color-navy)" strokeWidth="2" />
+      <rect x="430" y="104" width="168" height="38" rx="18" fill={TOKENS.white} stroke="var(--color-navy)" strokeWidth="2" />
       <path d="M430 124h168" stroke="var(--color-emerald)" strokeWidth="7" />
       {[452, 492, 532].map((x) => (
         <rect key={x} x={x} y="112" width="28" height="14" rx="4" fill="var(--color-sage)" />
@@ -460,8 +461,8 @@ export function SingaporeBenchmarks() {
           </div>
         </div>
 
-        <div className="mt-7 rounded-2xl bg-ivory px-4 py-4">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald">Your monthly life basket</p>
+        <div className="mt-7 rounded-card bg-ivory px-4 py-4">
+          <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">Your monthly life basket</p>
           <ul className="mt-3 flex flex-wrap gap-2" style={{ listStyle: "none", paddingLeft: 0 }}>
             {basket.map((item) => (
               <li key={item} className="rounded-full border border-sage bg-white px-3 py-1.5 text-sm font-semibold text-navy" style={{ marginBottom: 0 }}>{item}</li>

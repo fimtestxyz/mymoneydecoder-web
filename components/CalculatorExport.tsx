@@ -12,6 +12,8 @@ import {
   trackFileDownload,
   type CalculatorType,
 } from "@/lib/analytics";
+import { TOKENS } from "@/lib/tokens";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * Shared export helpers + ExportCard for the native calculators.
@@ -65,16 +67,16 @@ function escapeHtml(value: string): string {
 // Inline CSS for the HTML export — deliberately small, print-friendly,
 // and byte-identical to the plain-HTML calculators' copy in app.js.
 const EXPORT_HTML_CSS = `*{box-sizing:border-box}
-body{margin:0;background:#F7F6F1;color:#10233E;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
-header{background:#10233E;color:#fff;padding:28px 0}
+body{margin:0;background:${TOKENS.ivory};color:${TOKENS.navy};font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+header{background:${TOKENS.navy};color:#fff;padding:28px 0}
 .brand{font-size:26px;font-weight:800}
 .tagline{font-size:15px;margin-top:2px;opacity:.92}
-.site{font-size:13px;margin-top:6px;color:#C5A66A}
+.site{font-size:13px;margin-top:6px;color:${TOKENS.gold}}
 .wrap{max-width:680px;margin:0 auto;padding-left:20px;padding-right:20px}
 main.wrap{padding-top:28px;padding-bottom:40px}
 h1{font-size:26px;line-height:1.25;margin:0 0 4px}
-.date{color:#334155;font-size:14px;margin:0 0 20px}
-.card{background:#fff;border-left:4px solid #C5A66A;border-radius:8px;padding:8px 20px;margin:0 0 24px}
+.date{color:${TOKENS.slate};font-size:14px;margin:0 0 20px}
+.card{background:#fff;border-left:4px solid ${TOKENS.gold};border-radius:8px;padding:8px 20px;margin:0 0 24px}
 .card p{margin:10px 0}
 .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #E8E4DA}
 .row:last-child{border-bottom:0}
@@ -83,7 +85,7 @@ h1{font-size:26px;line-height:1.25;margin:0 0 4px}
 h2{font-size:18px;margin:28px 0 8px}
 ul{margin:0 0 8px;padding-left:20px}
 li{margin:6px 0}
-footer{margin-top:32px;padding-top:16px;border-top:1px solid #DCE9E1;font-size:13px;color:#334155}
+footer{margin-top:32px;padding-top:16px;border-top:1px solid ${TOKENS.sage};font-size:13px;color:${TOKENS.slate}}
 footer p{margin:0 0 8px}
 @media print{body{background:#fff}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
 
@@ -233,13 +235,13 @@ export const PNG_EXPORT_SCALE = 2;
 
 const PNG_FONT_FAMILY =
   '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-const PNG_NAVY = "#10233E";
-const PNG_IVORY = "#F7F6F1";
-const PNG_GOLD = "#C5A66A";
-const PNG_SLATE = "#334155";
-const PNG_WHITE = "#FFFFFF";
+const PNG_NAVY = TOKENS.navy;
+const PNG_IVORY = TOKENS.ivory;
+const PNG_GOLD = TOKENS.gold;
+const PNG_SLATE = TOKENS.slate;
+const PNG_WHITE = TOKENS.white;
 const PNG_SEPARATOR = "#E8E4DA";
-const PNG_FOOTER_LINE = "#DCE9E1";
+const PNG_FOOTER_LINE = TOKENS.sage;
 const PNG_PAD_X = 48;
 const PNG_CONTENT_W = 864;
 const PNG_CONTENT_RIGHT = PNG_PAD_X + PNG_CONTENT_W;
@@ -941,7 +943,7 @@ export function ExportCard({
         <button
           type="button"
           onClick={handleDownload}
-          className="rounded-full bg-gold px-7 py-3 font-display text-base font-bold text-navy pressable hover:bg-gold/85"
+          className={buttonClasses({ variant: "gold", size: "md", className: "pressable" })}
         >
           <DownloadIcon className="mr-2 inline-block align-[-3px]" />
           Download summary
@@ -949,7 +951,7 @@ export function ExportCard({
         <button
           type="button"
           onClick={handleCopy}
-          className="rounded-full border border-sage bg-white px-7 py-3 font-display text-base font-bold text-navy pressable hover:border-navy"
+          className={buttonClasses({ variant: "secondary", size: "md", className: "pressable" })}
         >
           <CopyIcon className="mr-2 inline-block align-[-3px]" />
           Copy summary
@@ -957,7 +959,7 @@ export function ExportCard({
         <button
           type="button"
           onClick={handleDownloadPng}
-          className="rounded-full border border-sage bg-white px-7 py-3 font-display text-base font-bold text-navy pressable hover:border-navy"
+          className={buttonClasses({ variant: "secondary", size: "md", className: "pressable" })}
         >
           <ImageIcon className="mr-2 inline-block align-[-3px]" />
           Download PNG
@@ -974,7 +976,7 @@ export function ExportCard({
         <span
           role="status"
           aria-live="polite"
-          className={`text-sm font-bold ${noteError ? "text-navy" : "text-emerald"}`}
+          className={`text-sm font-bold ${noteError ? "text-navy" : "text-emerald-dark"}`}
         >
           {note}
         </span>
@@ -985,7 +987,7 @@ export function ExportCard({
         range, for analytics. See our{" "}
         <Link
           href="/legal/privacy"
-          className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+          className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
         >
           Privacy Policy
         </Link>

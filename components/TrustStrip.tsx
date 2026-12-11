@@ -31,7 +31,7 @@ export default function TrustStrip() {
       aria-label="Why you can trust MyMoneyDecoder"
       className="border-b border-sage/60 bg-white"
     >
-      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+      <div className="mx-auto max-w-container-standard px-4 py-4 sm:px-6">
         <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-center sm:gap-x-6 lg:grid-cols-4">
           {ITEMS.map((item) => (
             <li

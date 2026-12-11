@@ -21,7 +21,7 @@ export default function SrsDecisionTree() {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="rounded-xl border border-emerald/60 bg-emerald/5 px-5 py-5">
-        <h3 className="font-display text-lg font-extrabold text-emerald">
+        <h3 className="font-display text-lg font-extrabold text-emerald-dark">
           SRS may make sense
         </h3>
         <p className="mt-1 text-sm text-slate">
@@ -33,7 +33,7 @@ export default function SrsDecisionTree() {
               key={item}
               className="flex items-start gap-2 text-sm leading-relaxed text-slate"
             >
-              <span aria-hidden="true" className="font-bold text-emerald">
+              <span aria-hidden="true" className="font-bold text-emerald-dark">
                 ✔
               </span>
               {item}
@@ -52,7 +52,7 @@ export default function SrsDecisionTree() {
               key={item}
               className="flex items-start gap-2 text-sm leading-relaxed text-slate"
             >
-              <span aria-hidden="true" className="font-bold text-gold">
+              <span aria-hidden="true" className="font-bold text-gold-dark">
                 ✔
               </span>
               {item}

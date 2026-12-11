@@ -12,7 +12,7 @@ export default function SixPillarsVisual() {
   return (
     <figure
       aria-label="The six MyMoneyDecoder pillars"
-      className="my-8 overflow-hidden rounded-2xl border border-sage bg-white"
+      className="my-8 overflow-hidden rounded-card border border-sage bg-white"
     >
       <figcaption className="border-b border-sage bg-ivory px-6 py-4 font-display text-lg font-extrabold text-navy">
         Six pillars. One framework for wealth and freedom.
@@ -23,13 +23,13 @@ export default function SixPillarsVisual() {
             key={pillar.slug}
             className="rounded-xl border border-sage bg-ivory p-5"
           >
-            <p className="font-display text-xl font-extrabold text-gold">
+            <p className="font-display text-xl font-extrabold text-gold-dark">
               {pillar.number}
             </p>
             <p className="mt-2 font-display font-bold leading-snug text-navy">
               <Link
                 href={pillar.href}
-                className="hover:text-emerald"
+                className="hover:text-emerald-dark"
               >
                 {pillar.title}
               </Link>

@@ -2,6 +2,7 @@ import ArticleCard from "./ArticleCard";
 import FeaturedSectionViewTracker from "./FeaturedSectionViewTracker";
 import TrackedLink from "./TrackedLink";
 import { getArticleBySlug } from "@/lib/mdx";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * Curiosity article rail (conversion redesign, 2026-12-10): the three
@@ -33,8 +34,8 @@ export default function FeaturedArticles() {
   return (
     <section aria-labelledby="featured-heading" className="bg-sage/40">
       <FeaturedSectionViewTracker />
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-        <p className="text-[13px] font-bold uppercase tracking-[0.25em] text-emerald">
+      <div className="mx-auto max-w-container-standard px-4 py-section sm:px-6 sm:py-16">
+        <p className="text-[13px] font-bold uppercase tracking-eyebrow text-emerald-dark">
           Start with a question
         </p>
         <h2
@@ -61,7 +62,7 @@ export default function FeaturedArticles() {
           <TrackedLink
             href="/articles"
             events={[{ event: "explore_all_articles_click" }]}
-            className="inline-flex min-h-[48px] items-center rounded-full bg-navy px-7 py-3 font-display text-base font-bold text-ivory transition-colors hover:bg-navy/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
+            className={buttonClasses({ variant: "navy", size: "md", className: "min-h-[48px]" })}
           >
             Explore all articles →
           </TrackedLink>

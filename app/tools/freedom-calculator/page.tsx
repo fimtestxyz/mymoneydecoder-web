@@ -12,6 +12,7 @@ import { SITE_URL } from "@/content/site";
 import { CALCULATOR_FAQS } from "@/lib/freedom-faqs";
 import { faqPageJsonLd, pageMetadata, webApplicationJsonLd } from "@/lib/seo";
 import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
   title: "Full Freedom Score — Singapore",
@@ -56,25 +57,24 @@ export default function FreedomCalculatorPage() {
           ),
         }}
       />
-      <header className="mx-auto max-w-3xl text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
-          Tools · Full Freedom Score
-        </p>
-        <p className="mt-3 text-sm text-slate">
+      <PageHeader
+        variant="tool" large
+        className="mx-auto max-w-container-reading"
+        eyebrow="Tools · Full Freedom Score"
+        beforeTitle={(
+          <p className="mt-3 text-sm text-slate">
           Step 2 of 3 — Full Freedom Score ·{" "}
           <Link
             href="/#freedom-journey"
-            className="font-semibold text-emerald hover:text-navy"
+            className="font-semibold text-emerald-dark hover:text-navy"
           >
             Back to the three steps →
           </Link>
         </p>
-        <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-6xl">
-          How financially free are you?
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-slate">
-          See how close you are to work becoming optional.
-        </p>
+        )}
+        title="How financially free are you?"
+        lede="See how close you are to work becoming optional."
+      >
         <div
           aria-label="What you will get"
           className="mx-auto mt-8 grid max-w-2xl grid-cols-3 divide-x divide-sage/80"
@@ -94,13 +94,13 @@ export default function FreedomCalculatorPage() {
           About 10 minutes with your figures to hand · Leave anything
           blank · Private · Educational, not advice
         </p>
-      </header>
+      </PageHeader>
 
       <div className="mt-10 sm:mt-14">
         <FreedomCalculator />
       </div>
 
-      <div className="mx-auto mt-16 max-w-3xl">
+      <div className="mx-auto mt-16 max-w-container-reading">
         <FreedomJourneyStrip currentStep={2} embedded />
       </div>
 

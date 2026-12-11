@@ -13,10 +13,23 @@
 :root {
   --color-navy: #10233E;
   --color-emerald: #18865B;
+  --color-emerald-dark: #14724D;
+  --color-emerald-deep: #0E5037;
+  --color-emerald-light: #1DA470;
   --color-ivory: #F7F6F1;
   --color-sage: #DCE9E1;
   --color-gold: #C5A66A;
+  --color-gold-dark: #785F2F;
+  --color-white: #FFFFFF;
+  --color-error: #B91C1C;
   --color-slate: #334155;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
 }
 
 body {
@@ -101,7 +114,7 @@ body {
   height: 28px;
   border-radius: 50%;
   background: var(--color-emerald);
-  border: 3px solid #ffffff;
+  border: 3px solid var(--color-white);
   box-shadow: 0 1px 4px rgba(16, 35, 62, 0.25);
   cursor: pointer;
 }
@@ -111,7 +124,7 @@ body {
   height: 28px;
   border-radius: 50%;
   background: var(--color-emerald);
-  border: 3px solid #ffffff;
+  border: 3px solid var(--color-white);
   box-shadow: 0 1px 4px rgba(16, 35, 62, 0.25);
   cursor: pointer;
 }
@@ -185,7 +198,7 @@ body {
 }
 
 .mdx-content a {
-  color: var(--color-emerald);
+  color: var(--color-emerald-dark);
   /* Underline that draws in on hover (300ms) instead of snapping:
      a 1px current-colour gradient grown left to right. */
   text-decoration: none;
@@ -204,7 +217,7 @@ body {
 /* Same draw-in underline for in-content links outside MDX
    (e.g. the pillar hub's "Resources" link). Not for nav or buttons. */
 .content-link {
-  color: var(--color-emerald);
+  color: var(--color-emerald-dark);
   text-decoration: none;
   background-image: linear-gradient(currentColor, currentColor);
   background-size: 0% 1px;

@@ -129,7 +129,7 @@ describe("FreedomScoreSection", () => {
     // Freedom Score".
     expect(html).toContain('href="/tools/freedom-calculator"');
     expect(html).toContain('href="/freedom-score-methodology"');
-    expect(html.match(/bg-emerald px-7 py-3\.5/g)?.length).toBe(2);
+    expect(html.match(/bg-emerald-dark[^"]*px-7 py-3\.5/g)?.length).toBe(2);
 
     // NO live-score copy from the removed hero mini-calculator.
     expect(html).not.toContain("Provisional");

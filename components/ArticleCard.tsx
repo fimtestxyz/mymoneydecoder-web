@@ -3,6 +3,7 @@ import TrackedLink, {
   type TrackedClickEvent,
 } from "@/components/TrackedLink";
 import type { ArticleMeta } from "@/lib/mdx";
+import { cardMediaClasses, interactiveCardClasses } from "@/components/Card";
 
 function formatDate(isoDate: string): string {
   return new Date(`${isoDate}T00:00:00+08:00`).toLocaleDateString("en-SG", {
@@ -96,6 +97,7 @@ export default function ArticleCard({
         ];
   const hero = (
     <ArticleHeroImage
+      inCard
       article={article}
       altOverride={display?.imageAlt}
       imageClassName={
@@ -106,7 +108,7 @@ export default function ArticleCard({
     />
   );
   const card = (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-sage bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+    <article className={`flex h-full flex-col overflow-hidden ${interactiveCardClasses}`}>
       {wholeCardClickable ? (
         hero
       ) : (
@@ -114,23 +116,23 @@ export default function ArticleCard({
           href={`/articles/${article.slug}`}
           events={events}
           ariaLabel={title}
-          className="block rounded-t-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-inset"
+          className={`${cardMediaClasses} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-dark focus-visible:ring-inset`}
         >
           {hero}
         </TrackedLink>
       )}
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-[13px] font-bold uppercase tracking-widest text-emerald">
+        <p className="text-[13px] font-bold uppercase tracking-widest text-emerald-dark">
           {article.pillar.replaceAll("-", " ")}
         </p>
         <h3 className="mt-2 font-display text-lg font-bold leading-snug text-navy">
           {wholeCardClickable ? (
-            <span className="group-hover:text-emerald">{title}</span>
+            <span className="group-hover:text-emerald-dark">{title}</span>
           ) : (
             <TrackedLink
               href={`/articles/${article.slug}`}
               events={events}
-              className="rounded-sm hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
+              className="rounded-sm hover:text-emerald-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
             >
               {title}
             </TrackedLink>
@@ -147,7 +149,7 @@ export default function ArticleCard({
             {" · "}
             {article.readingTimeMinutes} min read
           </span>
-          <span aria-hidden="true" className="font-bold text-emerald">
+          <span aria-hidden="true" className="font-bold text-emerald-dark">
             Read →
           </span>
         </p>

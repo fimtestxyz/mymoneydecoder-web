@@ -8,6 +8,7 @@ import TrackedLink, {
 } from "@/components/TrackedLink";
 import { PILLARS, TOOLS } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
+import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
   title: "Singapore Wealth Tools & Calculators",
@@ -28,22 +29,18 @@ export const metadata = pageMetadata({
  */
 export default function ToolsPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
+    <div className="mx-auto max-w-container-reading px-4 py-10 sm:px-6 sm:py-16">
       <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }]} />
-      <header className="text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
-          Tools &amp; Calculators
-        </p>
-        <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-5xl">
-          Your wealth. Your numbers. Your freedom.
-        </h1>
-        <p className="mt-4 text-lg leading-relaxed text-slate">
-          Five tools are live today.
-        </p>
+      <PageHeader
+        variant="tool"
+        eyebrow="Tools &amp; Calculators"
+        title="Your wealth. Your numbers. Your freedom."
+        lede="Five tools are live today."
+      >
         <p className="mt-3 text-sm text-slate">
           Free · Private · Educational, not advice
         </p>
-      </header>
+      </PageHeader>
 
       <div className="mt-12">
         <FreedomJourneyStrip embedded />
@@ -71,14 +68,14 @@ export default function ToolsPage() {
           }
           return (
             <article key={tool.href} className="py-6 sm:py-7">
-              <p className="text-xs font-bold uppercase tracking-[0.15em] text-gold">
+              <p className="text-xs font-bold uppercase tracking-eyebrow text-gold-dark">
                 {pillar}
               </p>
               <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight text-navy">
                 <TrackedLink
                   href={tool.href}
                   events={events}
-                  className="hover:text-emerald"
+                  className="hover:text-emerald-dark"
                 >
                   {tool.title}
                 </TrackedLink>
@@ -89,7 +86,7 @@ export default function ToolsPage() {
               <TrackedLink
                 href={tool.href}
                 events={events}
-                className="mt-3 inline-block text-sm font-semibold text-emerald hover:text-navy"
+                className="mt-3 inline-block text-sm font-semibold text-emerald-dark hover:text-navy"
                 ariaLabel={`Open ${tool.title}`}
               >
                 Open →
@@ -110,7 +107,7 @@ export default function ToolsPage() {
           range, for analytics. See our{" "}
           <Link
             href="/legal/privacy"
-            className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
+            className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
           >
             Privacy Policy
           </Link>

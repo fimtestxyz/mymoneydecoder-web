@@ -16,7 +16,7 @@ export default function SrsDecisionFlow() {
   return (
     <section
       aria-labelledby="srs-flow-heading"
-      className="rounded-2xl border border-sage bg-ivory px-6 py-8 text-center sm:px-10"
+      className="rounded-card border border-sage bg-ivory px-6 py-8 text-center sm:px-10"
     >
       <h2
         id="srs-flow-heading"
@@ -34,7 +34,7 @@ export default function SrsDecisionFlow() {
             </div>
             <span
               aria-hidden="true"
-              className="py-1 font-display text-xl font-extrabold leading-none text-emerald"
+              className="py-1 font-display text-xl font-extrabold leading-none text-emerald-dark"
             >
               ↓
             </span>

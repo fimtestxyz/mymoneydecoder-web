@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { trackArticleFeedback } from "@/lib/analytics";
+import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * "Was this article helpful?" (Specification §6C).
@@ -56,7 +57,7 @@ export default function ArticleFeedback({
   return (
     <section
       aria-labelledby="article-feedback-heading"
-      className="mt-12 rounded-2xl border border-sage bg-white px-6 py-6 text-center"
+      className="mt-12 rounded-card border border-sage bg-white px-6 py-6 text-center"
     >
       <h2
         id="article-feedback-heading"
@@ -69,14 +70,14 @@ export default function ArticleFeedback({
           <button
             type="button"
             onClick={() => answer(true)}
-            className="rounded-full bg-emerald px-6 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:bg-emerald/85"
+            className={buttonClasses({ variant: "primary", size: "sm" })}
           >
             Yes, helpful
           </button>
           <button
             type="button"
             onClick={() => answer(false)}
-            className="rounded-full border border-sage bg-white px-6 py-2.5 font-display text-sm font-bold text-navy transition-colors hover:border-emerald"
+            className={buttonClasses({ variant: "secondary", size: "sm" })}
           >
             Not really
           </button>

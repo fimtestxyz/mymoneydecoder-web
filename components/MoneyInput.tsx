@@ -53,7 +53,7 @@ function numbersEqual(a: number, b: number): boolean {
 }
 
 const DEFAULT_INPUT_CLASS =
-  "w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald focus:outline-none";
+  "w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald-dark focus:outline-none";
 
 type MoneyInputProps = {
   id?: string;

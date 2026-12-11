@@ -85,14 +85,14 @@ function Motif({ kind }: { kind: (typeof BIASES)[number]["motif"] }) {
           fill="none"
           stroke="currentColor"
           strokeWidth="2.5"
-          className="text-emerald"
+          className="text-emerald-dark"
         />
         <path
           d="M34 8 L34 30 M30 26 L34 30 L38 26"
           fill="none"
           stroke="currentColor"
           strokeWidth="2.5"
-          className="text-gold"
+          className="text-gold-dark"
         />
       </svg>
     );
@@ -144,7 +144,7 @@ export default function BiasesVisual() {
   return (
     <figure
       aria-label="Four biases that spend your money first: present bias, loss aversion, status quo bias and anchoring — what each looks like, what it costs, and the fix"
-      className="my-8 overflow-hidden rounded-2xl border border-sage bg-white"
+      className="my-8 overflow-hidden rounded-card border border-sage bg-white"
     >
       <figcaption className="border-b border-sage bg-ivory px-6 py-4 font-display text-lg font-extrabold text-navy">
         Four ways our own minds spend the money first

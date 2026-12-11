@@ -77,8 +77,8 @@ export default function ScoreRing({
           strokeDashoffset={mounted ? targetOffset : SCORE_RING_CIRCUMFERENCE}
           className={
             reduceMotion
-              ? "text-emerald"
-              : "text-emerald transition-[stroke-dashoffset] duration-700 ease-out"
+              ? "text-emerald-dark"
+              : "text-emerald-dark transition-[stroke-dashoffset] duration-700 ease-out"
           }
         />
       </svg>

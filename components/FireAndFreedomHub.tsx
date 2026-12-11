@@ -17,6 +17,8 @@ import {
 } from "@/content/site";
 import { getArticlesByPillar } from "@/lib/mdx";
 import { breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
+import { buttonClasses } from "@/lib/button-classes";
+import { interactiveCardClasses } from "@/components/Card";
 
 /**
  * FireAndFreedomHub — bespoke pillar page for /fire-and-freedom.
@@ -91,10 +93,10 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
       {/* 1 — Premium hero: navy panel, question-led, same treatment as
           the homepage hero (navy ground, ivory + gold headline). */}
       <section className="relative isolate overflow-hidden bg-navy text-ivory">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-          <div className="max-w-3xl">
+        <div className="mx-auto max-w-container-standard px-4 py-section sm:px-6 sm:py-section-lg">
+          <div className="max-w-container-reading">
             <div aria-hidden="true" className="h-px w-12 bg-gold" />
-            <p className="mt-4 text-[13px] font-semibold uppercase tracking-[0.22em] text-gold sm:tracking-[0.3em]">
+            <p className="mt-4 text-[13px] font-semibold uppercase tracking-eyebrow text-gold sm:tracking-eyebrow">
               Pillar {pillar.number} · {pillar.title}
             </p>
             <h1 className="mt-4 font-display text-4xl font-normal leading-[1.08] tracking-tight text-ivory sm:mt-6 sm:text-6xl">
@@ -108,7 +110,7 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href="/#basic-freedom-check"
-                className="inline-flex min-h-[52px] items-center justify-center rounded-sm bg-ivory px-8 py-3.5 font-display text-base font-semibold tracking-wide text-navy shadow-[0_12px_36px_rgba(16,35,62,0.45)] transition-colors hover:bg-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
+                className={buttonClasses({ variant: "premium", size: "xl", className: "min-h-[52px] shadow-premium" })}
               >
                 Find your Freedom Number
               </Link>
@@ -126,7 +128,7 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <div className="mx-auto max-w-container-standard px-4 py-section sm:px-6">
         {/* 2 — The journey: the shared strip, so the copy can
             never diverge from the homepage / tools version. */}
         <FreedomJourneyStrip embedded />
@@ -153,7 +155,7 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
             </p>
           </Reveal>
           <Reveal delay={80}>
-            <article className="group mt-6 grid overflow-hidden rounded-2xl border border-sage bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-lg md:grid-cols-2">
+            <article className={`group mt-6 grid overflow-hidden md:grid-cols-2 ${interactiveCardClasses}`}>
               <TrackedLink
                 href={`/articles/${featured.slug}`}
                 events={[
@@ -173,7 +175,7 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
                 />
               </TrackedLink>
               <div className="flex flex-col p-6 sm:p-8">
-                <p className="text-[13px] font-bold uppercase tracking-widest text-emerald">
+                <p className="text-[13px] font-bold uppercase tracking-widest text-emerald-dark">
                   Start here
                 </p>
                 <h3 className="mt-2 font-display text-2xl font-bold leading-snug text-navy">
@@ -187,7 +189,7 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
                         location: "article-card",
                       },
                     ]}
-                    className="rounded-sm hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
+                    className="rounded-sm hover:text-emerald-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
                   >
                     {featured.cardTitle ?? featured.title}
                   </TrackedLink>
@@ -203,7 +205,7 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
                     {" · "}
                     {featured.readingTimeMinutes} min read
                   </span>
-                  <span aria-hidden="true" className="font-bold text-emerald">
+                  <span aria-hidden="true" className="font-bold text-emerald-dark">
                     Read →
                   </span>
                 </p>
@@ -237,17 +239,17 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
               <article className="mt-6">
                 <Link
                   href={planner.href}
-                  className="group flex flex-col gap-2 rounded-2xl border border-sage bg-white p-6 transition-colors hover:border-emerald sm:flex-row sm:items-center sm:justify-between"
+                  className={`group flex flex-col gap-2 p-6 sm:flex-row sm:items-center sm:justify-between ${interactiveCardClasses}`}
                 >
                   <span>
-                    <span className="block font-display text-xl font-bold text-navy transition-colors group-hover:text-emerald">
+                    <span className="block font-display text-xl font-bold text-navy transition-colors group-hover:text-emerald-dark">
                       {planner.title}
                     </span>
                     <span className="mt-1 block text-sm leading-relaxed text-slate">
                       {planner.description}
                     </span>
                   </span>
-                  <span className="shrink-0 text-sm font-semibold text-emerald group-hover:text-navy">
+                  <span className="shrink-0 text-sm font-semibold text-emerald-dark group-hover:text-navy">
                     Use the tool →
                   </span>
                 </Link>
@@ -279,12 +281,12 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
                       location: "pillar-hub-related-pillars",
                     },
                   ]}
-                  className="group rounded-2xl border border-sage bg-white p-5 transition-colors hover:border-emerald"
+                  className={`group block p-5 ${interactiveCardClasses}`}
                 >
-                  <p className="font-display text-sm font-bold text-emerald">
+                  <p className="font-display text-sm font-bold text-emerald-dark">
                     {other.number}
                   </p>
-                  <p className="mt-1 font-display text-lg font-bold leading-snug text-navy group-hover:text-emerald">
+                  <p className="mt-1 font-display text-lg font-bold leading-snug text-navy group-hover:text-emerald-dark">
                     {other.title}
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
@@ -297,7 +299,7 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
         </section>
 
         {/* 7 — FAQ (same questions and answers as PillarHub). */}
-        <section aria-labelledby="faq-heading" className="mt-16 max-w-3xl">
+        <section aria-labelledby="faq-heading" className="mt-16 max-w-container-reading">
           <Reveal variant="wipe">
             <h2
               id="faq-heading"
@@ -322,7 +324,7 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
           </Reveal>
         </section>
 
-        <div className="mt-6 max-w-3xl">
+        <div className="mt-6 max-w-container-reading">
           <NextSteps
             location="pillar-next-steps"
             links={[

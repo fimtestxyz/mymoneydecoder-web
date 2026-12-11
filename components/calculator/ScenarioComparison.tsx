@@ -49,7 +49,7 @@ function formatCoverage(ratio: number | null | undefined): string {
 }
 
 const cardInputClass =
-  "w-full rounded-lg border border-sage bg-white px-3 py-2.5 text-base text-navy focus:border-emerald focus:outline-none";
+  "w-full rounded-lg border border-sage bg-white px-3 py-2.5 text-base text-navy focus:border-emerald-dark focus:outline-none";
 
 function clampHint(kind: ScenarioAdjustmentKind): string {
   return kind === "real-return"
