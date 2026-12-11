@@ -101,7 +101,6 @@ export type ArticleFrontmatter = {
   };
   /** Mid-article continue-reading target + framing. */
   continueReading: { slug: string; eyebrow: string; heading: string };
-  disclaimer: boolean;
 };
 
 export type ArticleMeta = ArticleFrontmatter & {
@@ -135,7 +134,6 @@ const REQUIRED_FIELDS: (keyof ArticleFrontmatter)[] = [
   "thumbnailNote",
   "payoff",
   "continueReading",
-  "disclaimer",
 ];
 
 /**

@@ -257,35 +257,6 @@ function BasketChips({ items, label }: { items: string[]; label: string }) {
   );
 }
 
-/** Standalone illustration + optional life-basket chips. */
-export function ArticleScene({
-  scene = "skyline",
-  caption,
-  chips,
-  chipsLabel = "In the picture",
-}: {
-  scene?: string;
-  caption?: string;
-  /** JSON array of short chip labels, e.g. '["Home","Kopi & food"]'. */
-  chips?: string;
-  chipsLabel?: string;
-}) {
-  const parsed = chips ? parseData<string[]>(chips) : null;
-  return (
-    <figure className="my-8">
-      <SceneArt scene={scene} />
-      {caption && (
-        <figcaption className="mt-2 text-sm leading-relaxed text-slate/85">
-          {caption}
-        </figcaption>
-      )}
-      {Array.isArray(parsed) && (
-        <BasketChips items={parsed} label={chipsLabel} />
-      )}
-    </figure>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* Benchmark / comparison visuals                                      */
 /* ------------------------------------------------------------------ */

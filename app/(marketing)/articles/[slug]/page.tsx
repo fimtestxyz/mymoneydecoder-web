@@ -6,7 +6,6 @@ import BarChart from "@/components/BarChart";
 import CashAllocationPlanner from "@/components/CashAllocationPlanner";
 import CashRateComparison from "@/components/CashRateComparison";
 import RtsLifestyleCalculator from "@/components/RtsLifestyleCalculator";
-import BuffettClosing from "@/components/BuffettClosing";
 import Disclaimer from "@/components/Disclaimer";
 import EditorialTransparency from "@/components/EditorialTransparency";
 import FaqSection from "@/components/FaqSection";
@@ -14,10 +13,8 @@ import ArticlePayoffPanel from "@/components/ArticlePayoffPanel";
 import ArticleShareButton from "@/components/ArticleShareButton";
 import ArticleAnalytics from "@/components/ArticleAnalytics";
 import ArticleKeyTakeawaysVisual from "@/components/ArticleKeyTakeawaysVisual";
-import ArticleCtas from "@/components/ArticleCtas";
 import {
   ArticleDetail,
-  ArticleScene,
   BlueprintPathwayCta,
   SgBars,
   SgCompare,
@@ -26,24 +23,13 @@ import {
 } from "@/components/article-standard/ArticleStandard";
 import ArticleDiscussion from "@/components/ArticleDiscussion";
 import ArticleFeedback from "@/components/ArticleFeedback";
-import FreedomChecklistVisual from "@/components/FreedomChecklistVisual";
 import SalaryVsIncomeVisual from "@/components/SalaryVsIncomeVisual";
-import BiasesVisual from "@/components/BiasesVisual";
 import ShareButtons from "@/components/ShareButtons";
-import SixPillarsVisual from "@/components/SixPillarsVisual";
 import ArticleCard from "@/components/ArticleCard";
 import ContinueReading from "@/components/ContinueReading";
 import ReadingProgress from "@/components/ReadingProgress";
 import Reveal, { RevealGroup } from "@/components/Reveal";
 import SrsCalculator from "@/components/SrsCalculator";
-import SrsCallout from "@/components/SrsCallout";
-import SrsClosing from "@/components/SrsClosing";
-import SrsDecisionFlow from "@/components/SrsDecisionFlow";
-import SrsDecisionTree from "@/components/SrsDecisionTree";
-import SrsFramework from "@/components/SrsFramework";
-import SrsJourneyInfographic from "@/components/SrsJourneyInfographic";
-import SrsPersonas from "@/components/SrsPersonas";
-import SrsTradeoff from "@/components/SrsTradeoff";
 import TableOfContents from "@/components/TableOfContents";
 import {
   CpfLifeTimeline,
@@ -100,10 +86,8 @@ function formatDate(isoDate: string): string {
 }
 
 const mdxComponents = {
-  ArticleCtas,
   ContinueReading,
   ArticleDetail,
-  ArticleScene,
   BlueprintPathwayCta,
   SgBars,
   SgCompare,
@@ -125,20 +109,8 @@ const mdxComponents = {
   CashAllocationPlanner,
   CashRateComparison,
   RtsLifestyleCalculator,
-  BuffettClosing,
-  FreedomChecklistVisual,
   SalaryVsIncomeVisual,
-  BiasesVisual,
-  SixPillarsVisual,
   SrsCalculator,
-  SrsCallout,
-  SrsClosing,
-  SrsDecisionFlow,
-  SrsDecisionTree,
-  SrsFramework,
-  SrsJourneyInfographic,
-  SrsPersonas,
-  SrsTradeoff,
   a: ({ href, children }: { href?: string; children?: React.ReactNode }) => {
     const isExternal = href?.startsWith("http");
     return (
@@ -170,7 +142,7 @@ export default async function ArticlePage({
 
   // Related articles: an explicit frontmatter priority list shows
   // three (named articles first, only ones that exist); otherwise
-  // the standard same-pillar-first two.
+  // the standard same-pillar-first three.
   const relatedArticles =
     article.relatedSlugs && article.relatedSlugs.length > 0
       ? relatedWithPriority(slug, article.relatedSlugs, 3)
@@ -363,17 +335,6 @@ export default async function ArticlePage({
           </ul>
         </details>
       )}
-
-      {/* Tool CTA — rendered automatically by the template on every
-          article, so authors no longer embed <ArticleCtas /> in MDX. */}
-      {!article.content.includes("BlueprintPathwayCta") &&
-        article.slug !== "do-you-really-need-3-million-to-retire-singapore" && (
-          <ArticleCtas
-            slug={article.slug}
-            title={article.title}
-            category={article.pillar}
-          />
-        )}
 
       {/* Disclaimer — collapsed by default (article standard); the
           short educational cue stays visible in the summary. */}
