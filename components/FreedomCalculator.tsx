@@ -1154,7 +1154,7 @@ export default function FreedomCalculator() {
       (c) => form.categories[c.id] ?? null,
     );
     if (values.every((v) => v === null)) return null;
-    return values.reduce((sum, v) => sum + (v ?? 0), 0);
+    return values.reduce<number>((sum, v) => sum + (v ?? 0), 0);
   }, [form.categories]);
   // Current spending, annual. Null = the visitor has not entered
   // any spending figure yet — never the S$8,000 example. The
@@ -2590,7 +2590,8 @@ export default function FreedomCalculator() {
               passiveIncomeCoverage={
                 passiveIncomeCoverage !== null &&
                 results !== null &&
-                results.passiveIncome.sustainablePassiveIncome !== null
+                results.passiveIncome.sustainablePassiveIncome !== null &&
+                annualCurrentExpenses !== null
                   ? {
                       ratio: passiveIncomeCoverage,
                       sustainableAnnual:
@@ -2601,7 +2602,8 @@ export default function FreedomCalculator() {
               }
               essentialShare={
                 essentialShare !== null &&
-                form.annualEssentialExpenses !== null
+                form.annualEssentialExpenses !== null &&
+                annualCurrentExpenses !== null
                   ? {
                       share: essentialShare,
                       essentialAnnual: form.annualEssentialExpenses,
