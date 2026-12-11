@@ -72,9 +72,9 @@ export const PILLARS: Pillar[] = [
 
 /**
  * Main navigation (Website Enhancement spec §2.1) — five labels, each
- * to an existing route, verified: Discover Your Freedom → the Freedom
- * Score calculator; Wealth Insights → the articles index; Wealth
- * Tools → the tools index; Design Your Freedom → the FIRE & Freedom
+ * to an existing route, verified: Discover Your Freedom → the Full
+ * Freedom Score calculator; Wealth Insights → the articles index; Wealth
+ * Tools → the tools index; FIRE & Freedom → the FIRE & Freedom
  * pillar hub; About → /about. No dropdowns: the five flat links keep
  * the nav (and the mobile menu) clean. The six pillars and every
  * calculator stay out of the main nav as separate links; the logo
@@ -85,19 +85,19 @@ export const NAV_LINKS = [
   { label: "Discover Your Freedom", href: "/tools/freedom-calculator" },
   { label: "Wealth Insights", href: "/articles" },
   { label: "Wealth Tools", href: "/tools" },
-  { label: "Design Your Freedom", href: "/fire-and-freedom" },
+  { label: "FIRE & Freedom", href: "/fire-and-freedom" },
   { label: "About MyMoneyDecoder", href: "/about" },
 ] as const;
 
 /**
  * Distinct navigation CTA (Website Enhancement spec §2.1): "Start
- * Your Free Freedom Check". The href is the homepage anchor — the
+ * Your Basic Freedom Score". The href is the homepage anchor — the
  * nav renders it as "#basic-freedom-check" on the homepage itself
  * (smooth scroll, no redirect) and "/#basic-freedom-check" from
  * other pages (see components/Nav.tsx).
  */
 export const NAV_CTA = {
-  label: "Start Your Free Freedom Check",
+  label: "Start Your Basic Freedom Score",
   href: "/#basic-freedom-check",
 } as const;
 
@@ -124,8 +124,8 @@ export const TOOLS: Tool[] = [
     pillar: "wealth-foundations",
   },
   {
-    title: "Freedom Calculator",
-    description: "Your Freedom Score, Number and Age.",
+    title: "Full Freedom Score",
+    description: "Your Freedom Score, Number and Age — five checks, about ten minutes.",
     href: "/tools/freedom-calculator",
     pillar: "fire-and-freedom",
   },
@@ -142,9 +142,9 @@ export const TOOLS: Tool[] = [
     pillar: "wealth-optimisation",
   },
   {
-    title: "Freedom Blueprint",
+    title: "Freedom Footprint",
     description:
-      "An 8-step questionnaire that turns your Freedom Score into a plan, with a full review of your inputs and assumptions. Free, illustrative and educational. Not financial advice.",
+      "An 8-step questionnaire that turns your Full Freedom Score into a plan with a date on it, with a full review of your inputs and assumptions. Free, illustrative and educational. Not financial advice.",
     href: "/tools/freedom-blueprint",
     pillar: "life-and-money",
   },
@@ -152,23 +152,24 @@ export const TOOLS: Tool[] = [
 
 /**
  * The four featured tools on the homepage (Homepage Final Requirements
- * §5) — exactly these four, all live. "Freedom Number" is the FIRE &
- * Freedom Planner and "Wealth Projection" is the Freedom Blueprint,
- * per the user's confirmation 2026-12-06; the card labels are the
- * spec's names and the links are the live tools. Net Worth Decoder
- * left this featured set — it stays live on the /tools index (TOOLS
- * above) and on its own page. Descriptions are one-line summaries.
+ * §5) — exactly these four, all live. "FIRE & Freedom Planner" is the
+ * FIRE & Freedom Planner and "Freedom Footprint" is the plan tool,
+ * per the freedom framework (Basic → Full → Footprint, 2026-12-11);
+ * the card labels are the framework names and the links are the live
+ * tools. Net Worth Decoder left this featured set — it stays live on
+ * the /tools index (TOOLS above) and on its own page. Descriptions
+ * are one-line summaries.
  */
 export const FEATURED_TOOLS: Tool[] = [
   {
-    title: "Freedom Score",
+    title: "Full Freedom Score",
     description:
-      "Understand your financial freedom readiness across five dimensions.",
+      "Understand your financial freedom readiness across five dimensions. About 10 minutes.",
     href: "/tools/freedom-calculator",
     pillar: "fire-and-freedom",
   },
   {
-    title: "Freedom Number",
+    title: "FIRE & Freedom Planner",
     description: "Estimate your Freedom Number and the timeline to reach it.",
     href: "/tools/fire",
     pillar: "fire-and-freedom",
@@ -181,9 +182,9 @@ export const FEATURED_TOOLS: Tool[] = [
     pillar: "wealth-optimisation",
   },
   {
-    title: "Wealth Projection",
+    title: "Freedom Footprint",
     description:
-      "Turn your Freedom Score into a plan and project your wealth to your Freedom Date.",
+      "Turn your Freedom Score into a plan and project your wealth to your Freedom Age.",
     href: "/tools/freedom-blueprint",
     pillar: "life-and-money",
   },

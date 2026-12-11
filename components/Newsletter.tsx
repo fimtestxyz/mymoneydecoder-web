@@ -17,14 +17,14 @@ type Status =
  * default (the full section used on the homepage only), compact
  * (the footer: same form and behaviour, smaller copy on the navy
  * background), article (the article template: compact copy on a
- * light card), and blueprint (the Blueprint page notify-me box: same
- * light card as article, with Blueprint Report copy). Article pages
+ * light card), and blueprint (the Footprint page notify-me box: same
+ * light card as article, with Footprint Report copy). Article pages
  * mount the article variant AND the footer variant, so each variant's
  * element ids are suffixed by variant and never collide on the same
  * page.
  *
  * The blueprint variant takes an optional `onSubmitClick`, fired when
- * the form is submitted — the Blueprint page uses it for the
+ * the form is submitted — the Footprint page uses it for the
  * `blueprint_interest_click` event (interest in the future report).
  * `source: "blueprint"` is not yet in the /api/newsletter allowlist,
  * so the signup is recorded on the same Kit form without a
@@ -172,11 +172,11 @@ export default function Newsletter({
           id="blueprint-newsletter-heading"
           className="font-display text-2xl font-extrabold leading-tight text-navy"
         >
-          Be first to know when the Blueprint Report launches.
+          Be first to know when the Footprint Report launches.
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
           Leave your email and we will let you know when the downloadable
-          Blueprint Report is ready. The report is not available yet — this
+          Footprint Report is ready. The report is not available yet — this
           only puts you on the list to hear about it.
         </p>
         {status.kind === "success" ? (
@@ -272,7 +272,7 @@ export default function Newsletter({
           id="newsletter-heading"
           className="font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
         >
-          Make Smarter Money Decisions. Design More Freedom.
+          Make Smarter Money Decisions. Discover More Freedom.
         </h2>
         <p className="mx-auto mt-4 max-w-xl leading-relaxed text-slate">
           Get practical wealth insights, financial independence ideas and

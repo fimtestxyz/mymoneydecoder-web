@@ -8,9 +8,9 @@ import { METHODOLOGY_FAQS } from "@/lib/freedom-faqs";
 import { breadcrumbJsonLd, faqPageJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "How We Calculate Your Freedom Score",
+  title: "How We Calculate Your Full Freedom Score",
   description:
-    "How the Freedom Score is calculated: five dimensions and weights, the Freedom Number, CPF and property treatment, assumptions and limitations. Not financial advice.",
+    "How the Full Freedom Score is calculated: five dimensions and weights, the Freedom Number, CPF and property treatment, assumptions and limitations. Not financial advice.",
   path: "/freedom-score-methodology",
 });
 
@@ -37,7 +37,7 @@ export default function FreedomScoreMethodologyPage() {
             breadcrumbJsonLd([
               { name: "Home", url: SITE_URL },
               {
-                name: "How We Calculate Your Freedom Score",
+                name: "How We Calculate Your Full Freedom Score",
                 url: `${SITE_URL}/freedom-score-methodology`,
               },
             ]),
@@ -45,11 +45,20 @@ export default function FreedomScoreMethodologyPage() {
         }}
       />
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
-        Tools · Freedom Score
+        Tools · Full Freedom Score
       </p>
       <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
-        How We Calculate Your MyMoneyDecoder Freedom Score
+        How We Calculate Your MyMoneyDecoder Full Freedom Score
       </h1>
+      <p className="mt-4 max-w-2xl text-sm font-semibold text-emerald">
+        This is the maths behind Step 2, the Full Freedom Score.{" "}
+        <Link
+          href="/#freedom-journey"
+          className="underline underline-offset-2 hover:text-navy"
+        >
+          Back to the three steps →
+        </Link>
+      </p>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate">
         The Freedom Score is one number, 0–100, that describes your
         financial position today under the assumptions you enter. This

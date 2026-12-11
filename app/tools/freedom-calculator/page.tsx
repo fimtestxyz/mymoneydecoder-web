@@ -10,11 +10,12 @@ import Tooltip from "@/components/calculator/Tooltip";
 import { SITE_URL } from "@/content/site";
 import { CALCULATOR_FAQS } from "@/lib/freedom-faqs";
 import { faqPageJsonLd, pageMetadata, webApplicationJsonLd } from "@/lib/seo";
+import Link from "next/link";
 
 export const metadata = pageMetadata({
-  title: "Freedom Score Calculator — Singapore",
+  title: "Full Freedom Score — Singapore",
   description:
-    "How financially free are you in Singapore? Get your Freedom Score, Freedom Number and Freedom Age — illustrative and educational. Not financial advice.",
+    "How financially free are you in Singapore? Get your Full Freedom Score, Freedom Number and Freedom Age — illustrative and educational. Not financial advice.",
   path: "/tools/freedom-calculator",
 });
 
@@ -27,14 +28,14 @@ const inputTitleClass = "font-display text-base font-bold text-navy";
 const inputTextClass = "mt-1 text-sm leading-relaxed text-slate";
 
 /**
- * Freedom Calculator page. The calculator is the first action: a compact
+ * Full Freedom Score page. The calculator is the first action: a compact
  * editorial hero states the promise and three outputs, then the wizard
  * starts immediately. The detailed input guide follows the calculator.
  */
 export default function FreedomCalculatorPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
-      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Freedom Calculator", path: "/tools/freedom-calculator" }]} />
+      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Full Freedom Score", path: "/tools/freedom-calculator" }]} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -46,17 +47,26 @@ export default function FreedomCalculatorPage() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
             webApplicationJsonLd({
-              name: "Freedom Calculator",
+              name: "Full Freedom Score",
               url: `${SITE_URL}/tools/freedom-calculator`,
               description:
-                "How financially free are you in Singapore? Get your Freedom Score, Freedom Number and Freedom Age — illustrative and educational. Not financial advice.",
+                "How financially free are you in Singapore? Get your Full Freedom Score, Freedom Number and Freedom Age — illustrative and educational. Not financial advice.",
             }),
           ),
         }}
       />
       <header className="mx-auto max-w-3xl text-center">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
-          Tools · Freedom Score
+          Tools · Full Freedom Score
+        </p>
+        <p className="mt-3 text-sm text-slate">
+          Step 2 of 3 — Full Freedom Score ·{" "}
+          <Link
+            href="/#freedom-journey"
+            className="font-semibold text-emerald hover:text-navy"
+          >
+            Back to the three steps →
+          </Link>
         </p>
         <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-6xl">
           How financially free are you?

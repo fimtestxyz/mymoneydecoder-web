@@ -1,8 +1,8 @@
 /**
- * BlueprintNotifyMe — notify-me capture for the future Blueprint Report.
+ * BlueprintNotifyMe — notify-me capture for the future Footprint Report.
  *
  * A thin client wrapper around the shared Newsletter form (Kit via
- * /api/newsletter): the Blueprint page is a server component, so it
+ * /api/newsletter): the Footprint page is a server component, so it
  * cannot pass the interest-click callback itself. Submitting the form
  * fires `blueprint_interest_click` — interest in the future report,
  * never a purchase: there is no price, no checkout and no paid

@@ -1,6 +1,6 @@
 /**
  * Analytics — thin wrapper over the GTM dataLayer installed in
- * app/layout.tsx (container GTM-MFWKD462, GA4 G-ST8N6D4NQ6). Safe to
+ * app/layout.tsx (container GTM-K3JZBXHX, GA4 G-NJZRTKCXQ8). Safe to
  * call during render or in effects: it no-ops on the server and when
  * GTM has not loaded yet. No second GTM/gtag snippet is added
  * anywhere — this file only pushes to the existing dataLayer.
@@ -626,7 +626,7 @@ export function trackFreedomReportPreview(): void {
 }
 
 /**
- * Freedom Blueprint questionnaire events (Phase 2). Same pattern as
+ * Freedom Footprint questionnaire events (Phase 2). Same pattern as
  * the free-calculator helpers above: thin dataLayer pushes, no
  * financial inputs in any event — only step numbers and computed
  * results (freedom_date_label, score_total). These are NEW GA4 event
@@ -1023,7 +1023,7 @@ export function trackBasicFreedomCheckBlueprintClick(params: {
   trackEvent("freedom_blueprint_click", params);
   trackCtaClick({
     cta_id: "freedom-blueprint-basic-freedom-check",
-    cta_label: "Explore My Freedom Blueprint",
+    cta_label: "Build My Freedom Footprint",
     destination: "/tools/freedom-blueprint",
     location: params.location,
   });

@@ -70,7 +70,7 @@ function ageDeltaText(base: number | null, next: number | null): string {
     const d = base - next;
     if (d > 0) return `${d} ${d === 1 ? "year" : "years"} earlier`;
     if (d < 0) return `${-d} ${-d === 1 ? "year" : "years"} later`;
-    return "No change to the projected FIRE age";
+    return "No change to your Freedom Age";
   }
   if (base === null && next !== null) {
     return `Reaches the number at age ${next}`;
@@ -298,7 +298,7 @@ export default function FireCalculator() {
   function buildFireExport(): ExportSpec {
     const lines: string[] = [
       `Your Freedom Number: ${formatSGD(results.number)}`,
-      `Projected FIRE age: ${
+      `Freedom Age: ${
         results.fireAge !== null
           ? `Age ${results.fireAge}${fireYear !== null ? ` · ${fireYear}` : ""}`
           : "Not reached by 100"
@@ -314,7 +314,7 @@ export default function FireCalculator() {
       // notes, which restate those same inputs; same bullets and
       // values as before, regrouped.
       "Step 1 — Your ages:",
-      `- Age now: ${currentAge}; target FIRE age: ${targetFireAge}`,
+      `- Age now: ${currentAge}; target Freedom Age: ${targetFireAge}`,
       "",
       "Step 2 — Your assets:",
       `- Investable assets: ${formatSGD(investableAssets)}`,
@@ -419,7 +419,7 @@ export default function FireCalculator() {
             </div>
             <div>
               <label htmlFor="target-age" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
-                <span>Target FIRE age</span>
+                <span>Target Freedom Age</span>
                 <span className="text-2xl">{targetFireAge}</span>
               </label>
               <input
@@ -752,7 +752,7 @@ export default function FireCalculator() {
           <dl className="mt-5 grid gap-3 sm:grid-cols-3">
             <div className="rounded-3xl bg-white/70 p-5">
               <dt className="text-xs font-bold uppercase tracking-wide text-slate">
-                Projected FIRE age
+                Freedom Age
               </dt>
               <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
                 {results.fireAge !== null ? (
@@ -874,7 +874,7 @@ export default function FireCalculator() {
                     <th scope="col" className="py-2 pr-3 font-bold">Lifestyle</th>
                     <th scope="col" className="py-2 pr-3 font-bold">Spending / year</th>
                     <th scope="col" className="py-2 pr-3 font-bold">Freedom Number</th>
-                    <th scope="col" className="py-2 font-bold">Projected FIRE age</th>
+                    <th scope="col" className="py-2 font-bold">Freedom Age</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -912,7 +912,7 @@ export default function FireCalculator() {
           >
             <h3 className="sr-only">What if you change one thing?</h3>
             <p className="mt-1 text-sm text-slate">
-              Move a slider — the effect on your projected FIRE age updates
+              Move a slider — the effect on your Freedom Age updates
               right away.
             </p>
             <div className="mt-5 space-y-7">
@@ -935,7 +935,7 @@ export default function FireCalculator() {
                 />
                 <p className="mt-2 text-sm text-slate">
                   {results.whatIfExtraAge !== null
-                    ? `Projected FIRE age becomes ${results.whatIfExtraAge}.`
+                    ? `Freedom Age becomes ${results.whatIfExtraAge}.`
                     : "The number is still not reached by age 100."}
                 </p>
               </div>
@@ -958,7 +958,7 @@ export default function FireCalculator() {
                 />
                 <p className="mt-2 text-sm text-slate">
                   {results.whatIfSpendAge !== null
-                    ? `Projected FIRE age becomes ${results.whatIfSpendAge}, with a Freedom Number of ${formatSGD(freedomNumber(Math.max(0, annualSpending - whatIfSpendCut), withdrawalRate))}.`
+                    ? `Freedom Age becomes ${results.whatIfSpendAge}, with a Freedom Number of ${formatSGD(freedomNumber(Math.max(0, annualSpending - whatIfSpendCut), withdrawalRate))}.`
                     : "The number is still not reached by age 100."}
                 </p>
               </div>

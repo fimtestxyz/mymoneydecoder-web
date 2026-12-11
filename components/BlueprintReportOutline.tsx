@@ -1,10 +1,10 @@
 /**
- * BlueprintReportOutline — "Inside the future Blueprint Report".
+ * BlueprintReportOutline — "Inside the future Footprint Report".
  *
- * A static outline of what the paid Blueprint Report PDF will contain
+ * A static outline of what the Footprint Report PDF will contain
  * when it launches. It is deliberately NOT a product page: the report
  * does not exist yet, there is no price, no checkout and no payment.
- * Shared by the Blueprint page tier panel and the end of the
+ * Shared by the Footprint page tier panel and the end of the
  * questionnaire review screen, so the two never drift apart.
  *
  * Copy rules: educational only, no personalised advice, no specific
@@ -26,12 +26,12 @@ const REPORT_CONTENTS = [
   {
     title: "Sensitivity analysis",
     description:
-      "How your Freedom Date moves when returns, inflation or spending change.",
+      "How your Freedom Age moves when returns, inflation or spending change.",
   },
   {
     title: "Checklist",
     description:
-      "The actions that move your Freedom Date earliest, in order, so you know what to do first.",
+      "The actions that move your Freedom Age earliest, in order, so you know what to do first.",
   },
   {
     title: "Methodology",
@@ -47,10 +47,10 @@ export default function BlueprintReportOutline() {
         Coming later
       </p>
       <h3 className="mt-2 font-display text-xl font-extrabold text-navy">
-        Inside the future Blueprint Report
+        Inside the future Footprint Report
       </h3>
       <p className="mt-2 text-sm leading-relaxed text-slate">
-        The downloadable Blueprint Report is not available yet. When it
+        The downloadable Footprint Report is not available yet. When it
         launches, it will contain:
       </p>
       <ul className="mt-4 space-y-3">
@@ -71,7 +71,7 @@ export default function BlueprintReportOutline() {
           href="#blueprint-report-notify"
           className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
         >
-          Notify me when the Blueprint Report launches →
+          Notify me when the Footprint Report launches →
         </a>
       </p>
     </div>

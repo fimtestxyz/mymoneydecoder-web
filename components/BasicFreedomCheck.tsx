@@ -835,20 +835,20 @@ export default function BasicFreedomCheck() {
     >
       <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
         {/* One quiet card, generous whitespace (Apple-like
-            simplification, as in the Freedom Calculator): the
+            simplification, as in the Full Freedom Score tool): the
             nested sage layer is gone and secondary explanation
             sits in collapsed disclosures below. The content keeps
             its existing indentation to keep this diff small. */}
         <div className="rounded-[28px] bg-white px-5 py-10 shadow-sm sm:px-10 sm:py-14">
           <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald">
-            The Freedom Check
+            Step 1 of 3 · Basic Freedom Score
           </p>
           <h2
             id="basic-freedom-check-heading"
             className="mt-4 font-display text-4xl font-normal leading-tight tracking-tight text-navy sm:text-5xl"
           >
-            What is your Freedom Number?
+            What is your Basic Freedom Score?
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate">
             Four figures estimate your Freedom Number and the gap to
@@ -1123,9 +1123,10 @@ export default function BasicFreedomCheck() {
               <div className="space-y-4 text-sm leading-relaxed text-slate">
                 <p>
                   This is a simplified first look — your Basic Freedom
-                  Number. It estimates one indicative number from four
-                  inputs and three assumptions; the full Freedom Score
-                  assesses your position across five dimensions.
+                  Score. It estimates one indicative number — your
+                  Freedom Number — from four inputs and three
+                  assumptions; the Full Freedom Score assesses your
+                  position across five dimensions.
                 </p>
                 <p>
                   All four are required. Your figures are saved only on
@@ -1530,10 +1531,10 @@ export default function BasicFreedomCheck() {
                 detail="A portfolio-funded retirement framework"
               >
                 <h3 className="sr-only">
-                  What Does Your Basic Freedom Number Measure?
+                  What Does Your Basic Freedom Score Measure?
                 </h3>
                 <p className="leading-relaxed text-slate">
-                  Your Basic Freedom Number provides an initial
+                  Your Basic Freedom Score provides an initial
                   assessment of your financial independence position
                   using our standard financial planning framework. It
                   is primarily a portfolio-funded retirement
@@ -1611,7 +1612,7 @@ export default function BasicFreedomCheck() {
                     <p className="mt-3 leading-relaxed text-slate">
                       Pick the approach that feels closest — this is an
                       educational preference, not a calculation input,
-                      and it does not change your Basic Freedom Number or
+                      and it does not change your Freedom Number or
                       any figure above.
                     </p>
                     <div
@@ -1664,7 +1665,7 @@ export default function BasicFreedomCheck() {
                     <p className="mt-3 leading-relaxed text-slate">
                       Your lifestyle is a personal choice — it shapes the
                       freedom target that is right for you. Choosing one
-                      here does not change your Basic Freedom Number or
+                      here does not change your Freedom Number or
                       its projections.
                     </p>
                     <div
@@ -1710,75 +1711,76 @@ export default function BasicFreedomCheck() {
 
                   </Disclosure>
 
-                  <div className="mt-12 rounded-[28px] bg-navy px-6 py-10 text-center text-ivory sm:px-10 sm:py-12">
-                    <h3 className="font-display text-3xl font-extrabold tracking-tight text-ivory">
-                      Ready to Build Your Financial Freedom Plan?
+                  <div className="mt-12 border-t border-sage/80 pt-10">
+                    <h3 className="font-display text-2xl font-extrabold tracking-tight text-navy">
+                      Want a more complete picture of your financial freedom?
                     </h3>
-                    <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
-                      Go beyond your basic Freedom Score. Explore your
-                      financial position, projected financial independence
-                      timeline, passive income sustainability and
-                      opportunities to accelerate your journey.
+                    <p className="mt-3 leading-relaxed text-slate">
+                      Explore your full Freedom Score to understand your wealth
+                      position across five dimensions.
                     </p>
-                    <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
-                      Your age, investable assets and assumptions carry
-                      forward, along with any funding or lifestyle choice
-                      above — so you don&apos;t re-enter them. Your
-                      monthly surplus is not carried: the Blueprint asks
-                      for your savings directly.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleBlueprintClick}
-                      className="mt-6 rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
-                    >
-                      Explore My Freedom Blueprint
-                    </button>
-                    {blueprintNoteShown && (
-                      <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
-                        We couldn&apos;t save your answers on this device,
-                        so they won&apos;t carry forward — you can still
-                        start the Blueprint and enter them there.
+                    <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                      <button
+                        type="button"
+                        onClick={handleFullFreedomScoreClick}
+                        className="inline-flex items-center rounded-full border border-emerald px-7 py-3.5 font-display text-base font-bold text-emerald transition-colors hover:bg-emerald/10"
+                      >
+                        Discover My Full Freedom Score
+                      </button>
+                      <Link
+                        href="/articles"
+                        className="text-base font-semibold text-emerald hover:text-navy"
+                      >
+                        Read Wealth Insights →
+                      </Link>
+                    </div>
+                    {fullScoreNoteShown && (
+                      <p className="mt-4 rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
+                        We couldn&apos;t save your figures on this device,
+                        so they won&apos;t carry forward —{" "}
+                        <Link
+                          href="/tools/freedom-calculator"
+                          className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                        >
+                          open the Full Freedom Score
+                        </Link>{" "}
+                        and enter them there, or try again.
                       </p>
                     )}
                   </div>
                 </>
               )}
 
-              <div className="mt-12 border-t border-sage/80 pt-10">
-                <h3 className="font-display text-2xl font-extrabold tracking-tight text-navy">
-                  Want a more complete picture of your financial freedom?
+              <div className="mt-12 rounded-[28px] bg-navy px-6 py-10 text-center text-ivory sm:px-10 sm:py-12">
+                <h3 className="font-display text-3xl font-extrabold tracking-tight text-ivory">
+                  Ready to Build Your Financial Freedom Plan?
                 </h3>
-                <p className="mt-3 leading-relaxed text-slate">
-                  Explore your full Freedom Score to understand your wealth
-                  position across five dimensions.
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
+                  Your quick check is done. Here&apos;s the fuller
+                  picture. Explore your financial position, projected
+                  financial independence timeline, passive income
+                  sustainability and opportunities to accelerate your
+                  journey.
                 </p>
-                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-                  <button
-                    type="button"
-                    onClick={handleFullFreedomScoreClick}
-                    className="inline-flex items-center rounded-full border border-emerald px-7 py-3.5 font-display text-base font-bold text-emerald transition-colors hover:bg-emerald/10"
-                  >
-                    Discover My Full Freedom Score
-                  </button>
-                  <Link
-                    href="/articles"
-                    className="text-base font-semibold text-emerald hover:text-navy"
-                  >
-                    Read Wealth Insights →
-                  </Link>
-                </div>
-                {fullScoreNoteShown && (
-                  <p className="mt-4 rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
-                    We couldn&apos;t save your figures on this device,
-                    so they won&apos;t carry forward —{" "}
-                    <Link
-                      href="/tools/freedom-calculator"
-                      className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
-                    >
-                      open the full calculator
-                    </Link>{" "}
-                    and enter them there, or try again.
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
+                  Your age, investable assets and assumptions carry
+                  forward, along with any funding or lifestyle choice
+                  above — so you don&apos;t re-enter them. Your
+                  monthly surplus is not carried: the Footprint asks
+                  for your savings directly.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleBlueprintClick}
+                  className="mt-6 rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
+                >
+                  Build My Freedom Footprint
+                </button>
+                {blueprintNoteShown && (
+                  <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
+                    We couldn&apos;t save your answers on this device,
+                    so they won&apos;t carry forward — you can still
+                    start the Footprint and enter them there.
                   </p>
                 )}
               </div>

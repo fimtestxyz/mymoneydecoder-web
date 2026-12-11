@@ -18,7 +18,7 @@ export const metadata = pageMetadata({
 
 const OUTPUTS = [
   { value: "S$ amount", label: "Freedom Number" },
-  { value: "Age", label: "Projected FIRE age" },
+  { value: "Age", label: "Freedom Age" },
   { value: "%", label: "Funded so far" },
 ] as const;
 
@@ -170,7 +170,7 @@ export default function FireCalculatorPage() {
           </p>
           <p className="mt-4 text-sm leading-relaxed text-slate">
             A note on comparing tools: this planner projects year by
-            year in today&apos;s dollars, while the Basic Freedom Check
+            year in today&apos;s dollars, while the Basic Freedom Score
             on the homepage compounds monthly and projects in nominal
             dollars to age 65 — so the same inputs can give different
             projected ages. That is the models differing, not a mistake.

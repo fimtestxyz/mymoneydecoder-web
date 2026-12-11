@@ -2,6 +2,7 @@ import Link from "next/link";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
+import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
 import TrackedLink, {
   type TrackedClickEvent,
 } from "@/components/TrackedLink";
@@ -11,7 +12,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Singapore Wealth Tools & Calculators",
   description:
-    "Five free Singapore wealth tools: Freedom Score, FIRE planning, net worth, passive income and a Freedom Blueprint. Educational — not financial advice.",
+    "Five free Singapore wealth tools: Full Freedom Score, FIRE planning, net worth, passive income and a Freedom Footprint. Educational — not financial advice.",
   path: "/tools",
 });
 
@@ -44,12 +45,14 @@ export default function ToolsPage() {
         </p>
       </header>
 
+      <FreedomJourneyStrip />
+
       <div className="mt-12 divide-y divide-sage/80 border-y border-sage/80">
         {TOOLS.map((tool) => {
           const pillar =
             PILLARS.find((p) => p.slug === tool.pillar)?.title ?? "";
           // Every tool link click fires wealth_tool_click; the
-          // Freedom Calculator link also fires
+          // Full Freedom Score link also fires
           // full_freedom_score_click (§6.4).
           const events: TrackedClickEvent[] = [
             {

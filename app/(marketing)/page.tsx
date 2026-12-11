@@ -1,6 +1,7 @@
 import Hero from "@/components/Hero";
 import HomepageViewTracker from "@/components/HomepageViewTracker";
 import BasicFreedomCheck from "@/components/BasicFreedomCheck";
+import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
 import Pillars from "@/components/Pillars";
 import Tools from "@/components/Tools";
 import FeaturedArticles from "@/components/FeaturedArticles";
@@ -38,7 +39,7 @@ export const metadata = pageMetadata({
  *   experience: a simplified four-input indicative calculator, not a
  *   score. The full Freedom Score — wizard, engine
  *   (lib/freedom-score-v2.ts) and methodology page — is UNTOUCHED
- *   and remains linked from the check's results ("Explore My Full
+ *   and remains linked from the check's results ("Discover My Full
  *   Freedom Score"). FreedomScoreSection.tsx and
  *   FreedomNumberExplorer.tsx are retained (with their tests) for
  *   possible reuse; they are simply no longer rendered here.
@@ -72,6 +73,7 @@ export default function HomePage() {
       />
       <Hero />
       <BasicFreedomCheck />
+      <FreedomJourneyStrip />
       <FeaturedArticles />
       <Tools />
       <Pillars />

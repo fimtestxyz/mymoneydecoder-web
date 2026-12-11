@@ -1,5 +1,5 @@
 /**
- * BlueprintQuestionnaire — the 8-step Freedom Blueprint questionnaire
+ * BlueprintQuestionnaire — the 8-step Freedom Footprint questionnaire
  * (PRD §3) plus the review screen (step 9).
  *
  * Route: /tools/freedom-blueprint (app/tools/freedom-blueprint/page.tsx).
@@ -12,9 +12,9 @@
  * read once on entry) → draft persistence (`mmd-blueprint-draft-v1`,
  * saved on every change) → validation-gated steps → review screen
  * that computes from the SAME result object the PDF will later use
- * (calculateBlueprint on the mapped inputs). The Blueprint is free:
+ * (calculateBlueprint on the mapped inputs). The Footprint is free:
  * the review screen ends the flow with a free note and an outline
- * of the future Blueprint Report — no payment, no checkout.
+ * of the future Footprint Report — no payment, no checkout.
  *
  * Copy rules: no "you should" directives, no buy/sell/hold
  * recommendations anywhere. All figures are illustrative projections
@@ -597,7 +597,7 @@ export default function BlueprintQuestionnaire() {
           {draft.freeResults.projectedFreedomAge !== null
             ? `, with a projected Freedom Age of ${draft.freeResults.projectedFreedomAge}`
             : ", with no projected Freedom Age yet"}
-          . The Blueprint builds on those answers.
+          . The Footprint builds on those answers.
         </p>
       )}
       {/* Basic Freedom Check continuity (redesign Phase 4): the check
@@ -617,7 +617,7 @@ export default function BlueprintQuestionnaire() {
             : ", with no projected Freedom Age yet"}
           {draft.fundingApproach !== null &&
             `. Your preferred funding approach is ${FUNDING_APPROACH_LABELS[draft.fundingApproach].toLowerCase()}`}
-          . The Blueprint builds on those answers.
+          . The Footprint builds on those answers.
         </p>
       )}
 
@@ -1996,12 +1996,12 @@ export default function BlueprintQuestionnaire() {
                           label="FI progress — desired"
                           value={`${Math.round(review.result.fiProgressDesired * 100)}%`}
                         />
-                        <ReviewRow label="Freedom Date" value={review.result.freedomDateLabel} />
+                        <ReviewRow label="Freedom Age" value={review.result.freedomDateLabel} />
                       </dl>
                       <p className="mt-4 text-sm leading-relaxed text-slate">
                         {review.result.decumulation.survivesToLongevity
                           ? "On these assumptions, the plan lasts to the plan-until age."
-                          : "On these assumptions, the plan does not last to the plan-until age — see the Freedom Date above."}{" "}
+                          : "On these assumptions, the plan does not last to the plan-until age — see the Freedom Age above."}{" "}
                         Methodology version {review.result.methodologyVersion}.
                       </p>
                     </div>
@@ -2145,7 +2145,7 @@ export default function BlueprintQuestionnaire() {
                     </div>
                   </Disclosure>
 
-                  <Disclosure title="Your Blueprint is free" detail="What's free today — and what's coming later">
+                  <Disclosure title="Your Footprint is free" detail="What's free today — and what's coming later">
                     <p className="mt-2 text-sm leading-relaxed text-slate">
                       There is nothing to pay and no checkout. Your answers
                       are saved on this device, so you can come back and
