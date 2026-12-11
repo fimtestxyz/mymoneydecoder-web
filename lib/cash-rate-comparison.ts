@@ -5,9 +5,7 @@
  * pages where possible. HL Bank's 6-month rate (2.35%) was confirmed
  * via rate trackers reading HL Bank's own page on 10 Dec 2026 — the
  * official page's rate table is not exposed in text — so it is
- * labelled as a secondary-source figure wherever it appears. The
- * GXS promo end date and account cap are likewise secondary-source
- * (†): GXS publishes no end date and shows its cap only in-app.
+ * labelled as a secondary-source figure wherever it appears.
  *
  * Products are grouped like-for-like by access and term. Groups are
  * NOT ranked against each other: an instant-access conditional rate,
@@ -107,9 +105,9 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
       },
       {
         name: "Maybank SaveUp",
-        rate: "1.17% EIR",
+        rate: "1.00% bonus",
         detail:
-          "First S$50k · Salary + S$500 card spend (2 of 9 products). 3.08% on S$75k needs 3+ products. Base tiers 0.19–0.31%.",
+          "First S$50k · Salary + S$500 card spend (2 of 9 products) · bonus 1.00%, ≈S$623/yr incl. base (≈1.25% all-in). 3+ products: 3.08% bonus EIR on S$75k ≈ S$2,514/yr incl. base (≈3.35% all-in). Base tiers 0.19–0.31%.",
         href: "https://sslsecure.maybank.com.sg/scripts/mbb_rates_savings.jsp",
       },
     ],
@@ -121,8 +119,8 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
     rows: [
       {
         name: "GXS Saving Pockets",
-        rate: "1.20% promo",
-        detail: "No lock-in or monthly tasks · limited-time promo; no end date published (31 Jan 2027 reported)† · cap in app (S$95k reported)†. Main 0.88%.",
+        rate: "1.08%",
+        detail: "No lock-in or monthly tasks · Main 0.88%.",
         href: "https://www.gxs.com.sg/savings-account",
       },
       {
@@ -288,7 +286,7 @@ export const CASH_RATES_CAVEAT =
   "Educational snapshot, not a recommendation. Rates change — check current terms, caps and conditions before moving money.";
 
 export const CASH_RATES_SOURCE_LINE =
-  "Sources: official provider, MAS and SDIC pages checked 10 Dec 2026 (†HL Bank and GXS promo end/cap via secondary trackers checked 10 Dec 2026).";
+  "Sources: official provider, MAS and SDIC pages checked 10 Dec 2026 (†HL Bank via secondary trackers checked 10 Dec 2026).";
 
 /**
  * Instagram carousel model: the same snapshot as ten 4:5 portrait
