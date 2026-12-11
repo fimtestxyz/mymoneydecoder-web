@@ -32,9 +32,19 @@ export default function ArticleCard({
   featuredPosition,
   relatedFrom,
   relatedSection = "keep-reading",
+  variant = "standard",
 }: {
   article: ArticleMeta;
   display?: ArticleCardDisplay;
+  /**
+   * "wide" is the horizontal featured treatment (image left, text
+   * right, same shape as the FIRE hub's hand-built featured card)
+   * for a pillar hub with a single article, where the standard card
+   * would sit alone in a 3-column grid. Same copy, links and
+   * article_click event as the standard card — layout only. Not
+   * combined with wholeCardClickable / featuredPosition.
+   */
+  variant?: "standard" | "wide";
   /**
    * Homepage featured cards only: the whole card is a single link.
    * Pillar hubs and Related Reading render without it and keep the
@@ -101,12 +111,57 @@ export default function ArticleCard({
       article={article}
       altOverride={display?.imageAlt}
       imageClassName={
-        wholeCardClickable
+        wholeCardClickable || variant === "wide"
           ? "transition-transform duration-300 group-hover:scale-105"
           : undefined
       }
     />
   );
+  if (variant === "wide") {
+    return (
+      <article
+        className={`group grid overflow-hidden md:grid-cols-2 ${interactiveCardClasses}`}
+      >
+        <TrackedLink
+          href={`/articles/${article.slug}`}
+          events={events}
+          ariaLabel={title}
+          className="block p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-dark focus-visible:ring-inset md:p-4"
+        >
+          {hero}
+        </TrackedLink>
+        <div className="flex flex-col p-6 sm:p-8">
+          <p className="text-[13px] font-bold uppercase tracking-widest text-emerald-dark">
+            {article.pillar.replaceAll("-", " ")}
+          </p>
+          <h3 className="mt-2 font-display text-2xl font-bold leading-snug text-navy">
+            <TrackedLink
+              href={`/articles/${article.slug}`}
+              events={events}
+              className="rounded-sm hover:text-emerald-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
+            >
+              {title}
+            </TrackedLink>
+          </h3>
+          <p className="mt-3 flex-1 leading-relaxed text-slate">
+            {description}
+          </p>
+          <p className="mt-4 flex items-center justify-between text-[13px] text-slate">
+            <span>
+              <time dateTime={article.publishedAt}>
+                {formatDate(article.publishedAt)}
+              </time>
+              {" · "}
+              {article.readingTimeMinutes} min read
+            </span>
+            <span aria-hidden="true" className="font-bold text-emerald-dark">
+              Read →
+            </span>
+          </p>
+        </div>
+      </article>
+    );
+  }
   const card = (
     <article className={`flex h-full flex-col overflow-hidden ${interactiveCardClasses}`}>
       {wholeCardClickable ? (

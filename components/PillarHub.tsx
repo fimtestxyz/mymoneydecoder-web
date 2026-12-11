@@ -88,11 +88,19 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
       {articles.length > 0 ? (
         <Reveal className="mt-12">
           <h2 className="sr-only">Articles in {intro.title}</h2>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {articles.map((article) => (
-              <ArticleCard key={article.slug} article={article} />
-            ))}
-          </div>
+          {articles.length === 1 ? (
+            // A lone standard card would occupy one column of the
+            // 3-column grid and leave the rest empty; the wide
+            // featured treatment fills the row instead. Layout only —
+            // same copy, links and tracking as the standard card.
+            <ArticleCard article={articles[0]} variant="wide" />
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {articles.map((article) => (
+                <ArticleCard key={article.slug} article={article} />
+              ))}
+            </div>
+          )}
         </Reveal>
       ) : (
         <p className="mt-12 rounded-xl border border-sage bg-white p-6 text-slate">
@@ -118,7 +126,29 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
           </h2>
         </Reveal>
         <Reveal delay={80}>
-          {tools.length > 0 ? (
+          {tools.length === 1 ? (
+            // Same lone-card problem as a single article: use the
+            // wide tool row the FIRE hub uses for its planner.
+            // Layout only — same copy and link.
+            <article className="mt-6">
+              <Link
+                href={tools[0].href}
+                className="group flex flex-col gap-2 rounded-2xl border border-sage bg-white p-6 transition-colors hover:border-emerald sm:flex-row sm:items-center sm:justify-between"
+              >
+                <span>
+                  <h3 className="font-display text-xl font-bold text-navy transition-colors group-hover:text-emerald">
+                    {tools[0].title}
+                  </h3>
+                  <span className="mt-1 block text-sm leading-relaxed text-slate">
+                    {tools[0].description}
+                  </span>
+                </span>
+                <span className="shrink-0 text-sm font-semibold text-emerald group-hover:text-navy">
+                  Use the tool →
+                </span>
+              </Link>
+            </article>
+          ) : tools.length > 0 ? (
             <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {tools.map((tool) => (
                 <article key={tool.href} className="h-full">
