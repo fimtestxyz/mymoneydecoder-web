@@ -4,6 +4,59 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  async headers() {
+    return [
+      {
+        // Security headers on every path, including /api/*.
+        // CSP is deliberately pragmatic, not strict: the site runs
+        // inline GTM/consent snippets ('unsafe-inline' is required —
+        // a nonce-based CSP would need middleware, which the site
+        // does not have), Google Fonts are self-hosted by next/font
+        // (font-src 'self' only), and the only third-party hosts the
+        // site loads are Google Tag Manager / Analytics and Vercel
+        // Analytics. The CSP still forbids framing by other origins,
+        // plugins, base-tag hijacking and off-site form posts.
+        // X-Frame-Options SAMEORIGIN matches CSP frame-ancestors
+        // 'self'; the only iframe in the codebase is the GTM noscript
+        // fallback (cross-origin), so nothing on the site frames
+        // itself. HSTS gains includeSubDomains; preload is NOT set —
+        // preload-list submission is global and hard to undo.
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://va.vercel-scripts.com",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com",
+              "font-src 'self'",
+              "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://va.vercel-scripts.com",
+              "frame-src https://www.googletagmanager.com",
+              "object-src 'none'",
+              "base-uri 'self'",
+              "form-action 'self'",
+              "frame-ancestors 'self'",
+            ].join("; "),
+          },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       // Canonical host is the apex (SITE_URL in content/site.ts);

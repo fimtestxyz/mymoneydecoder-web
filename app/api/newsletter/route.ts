@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp, isRateLimited } from "@/lib/rate-limit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const KIT_API_BASE = "https://api.kit.com/v4";
@@ -28,31 +29,10 @@ const KIT_API_BASE = "https://api.kit.com/v4";
  * message. The API key is read from the environment only. It is never
  * logged, never returned in a response, and never hard-coded.
  *
- * Rate limiting is an in-memory per-IP window. On Vercel's serverless
- * runtime each instance keeps its own counters, so this is a best-effort
- * abuse brake, not a global quota.
+ * Rate limiting is an in-memory per-IP window — see lib/rate-limit.ts
+ * (5 per 10 minutes per IP; per-instance on serverless, a best-effort
+ * abuse brake, not a global quota).
  */
-
-// --- per-IP rate limit: 5 submissions per rolling 10 minutes ---
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX = 5;
-const attemptsByIp = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const attempts = (attemptsByIp.get(ip) ?? []).filter(
-    (t) => now - t < RATE_LIMIT_WINDOW_MS,
-  );
-  attempts.push(now);
-  attemptsByIp.set(ip, attempts);
-  return attempts.length > RATE_LIMIT_MAX;
-}
-
-function clientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
-  return request.headers.get("x-real-ip")?.trim() || "unknown";
-}
 
 // --- Kit v4 helpers ---
 
@@ -115,7 +95,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (isRateLimited(clientIp(request))) {
+  if (isRateLimited(`newsletter:${clientIp(request)}`)) {
     return NextResponse.json(
       { error: "Too many attempts. Please try again later." },
       { status: 429 },

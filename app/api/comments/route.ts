@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { list, put } from "@vercel/blob";
+import { clientIp, isRateLimited } from "@/lib/rate-limit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -33,30 +34,10 @@ const URL_RE = /https?:\/\/|www\./gi;
  * in the pending blob for a possible moderator reply — it is never
  * copied to the approved blob and never returned by GET.
  *
- * Rate limiting is an in-memory per-IP window (same caveat as
- * /api/newsletter: per-instance on serverless, a best-effort brake).
+ * Rate limiting is an in-memory per-IP window — see lib/rate-limit.ts
+ * (5 per 10 minutes per IP; same per-instance caveat as
+ * /api/newsletter: a best-effort brake, not a global quota).
  */
-
-// --- per-IP rate limit: 5 submissions per rolling 10 minutes ---
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX = 5;
-const attemptsByIp = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const attempts = (attemptsByIp.get(ip) ?? []).filter(
-    (t) => now - t < RATE_LIMIT_WINDOW_MS,
-  );
-  attempts.push(now);
-  attemptsByIp.set(ip, attempts);
-  return attempts.length > RATE_LIMIT_MAX;
-}
-
-function clientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
-  return request.headers.get("x-real-ip")?.trim() || "unknown";
-}
 
 function blobConfigured(): boolean {
   return Boolean(
@@ -221,7 +202,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (isRateLimited(clientIp(request))) {
+  if (isRateLimited(`comments:${clientIp(request)}`)) {
     return NextResponse.json(
       { error: "Too many attempts. Please try again later." },
       { status: 429 },

@@ -1,7 +1,9 @@
 import { ImageResponse } from "next/og";
+import { NextResponse } from "next/server";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { TOKENS } from "@/lib/tokens";
+import { clientIp, isRateLimited } from "@/lib/rate-limit";
 
 /**
  * GET /api/og?title=...&category=...&author=... — dynamic Open Graph image.
@@ -20,6 +22,10 @@ import { TOKENS } from "@/lib/tokens";
  *
  * No `runtime` export here: this project enables Next.js Cache Components,
  * which requires the Node.js runtime.
+ *
+ * Rate limited like the other public APIs (5 renders per 10 minutes per
+ * IP — see lib/rate-limit.ts), so the image renderer cannot be farmed
+ * to mint branded images at scale.
  */
 
 const fontCache = new Map<string, Promise<ArrayBuffer | null>>();
@@ -55,6 +61,13 @@ async function loadMark(): Promise<string | null> {
 }
 
 export async function GET(request: Request) {
+  if (isRateLimited(`og:${clientIp(request)}`)) {
+    return NextResponse.json(
+      { error: "Too many attempts. Please try again later." },
+      { status: 429 },
+    );
+  }
+
   const { searchParams } = new URL(request.url);
   const title =
     searchParams.get("title")?.slice(0, 110) ?? "Decode Money. Design Freedom.";
