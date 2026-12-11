@@ -3,7 +3,7 @@
 Living specification for [mymoneydecoder.com](https://mymoneydecoder.com).
 Stack: Next.js App Router + TypeScript + Tailwind, MDX articles in
 `/content/articles`, Vercel hosting, Kit newsletter via one API route,
-Vercel Analytics (cookieless) + Google Tag Manager (GTM-MFWKD462) loading GA4 (G-ST8N6D4NQ6). Repo: `fimtestxyz/mymoneydecoder-web`
+Vercel Analytics (cookieless) + Google Tag Manager (GTM-K3JZBXHX) loading GA4 (G-NJZRTKCXQ8). Repo: `fimtestxyz/mymoneydecoder-web`
 (private). Live site: https://mymoneydecoder-web.vercel.app (production
 alias) and https://mymoneydecoder.com (custom domain).
 
