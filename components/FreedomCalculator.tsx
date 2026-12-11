@@ -13,10 +13,11 @@
  * auto-zeroed — the engine marks the dimensions that need it as
  * provisional instead. The only fields with illustrative starting
  * values are the required ones (ages, withdrawal rate, nominal return,
- * inflation, longevity) and current spending, which keeps the v1
- * starting value (S$8,000 a month, editable) so the spending step
- * shows a figure to react to. Retirement and essential spending start
- * empty, with a "Use current spending" quick-fill.
+ * inflation, longevity). Current spending starts empty like every
+ * other figure, with an example (S$8,000 a month) shown on the field
+ * itself; the "Use current spending" quick-fill only appears once
+ * the user has entered their own spending. Retirement and essential
+ * spending start empty, with a "Use current spending" quick-fill.
  *
  * Real return: the wizard collects a NOMINAL return and an INFLATION
  * assumption (the pair users recognise) and converts to the real
@@ -97,7 +98,6 @@ import {
   type ScenarioAdjustment,
 } from "@/lib/freedom-score-scenarios";
 import {
-  isValidFreedomResult,
   trackFreedomCalculatorCompleted,
   trackFreedomCalculatorOpened,
   trackFreedomCalculatorResultViewed,
@@ -129,6 +129,7 @@ import ScenarioComparison from "@/components/calculator/ScenarioComparison";
 import ScoreRing from "@/components/calculator/ScoreRing";
 import FiProfileSection from "@/components/calculator/FiProfileSection";
 import ResultsInsights from "@/components/calculator/ResultsInsights";
+import FreedomScoreShare from "@/components/FreedomScoreShare";
 import {
   humanizeMissing,
   keyFactorsFor,
@@ -160,6 +161,9 @@ import {
 } from "@/lib/freedom-score-carryforward";
 import {
   CARRYFORWARD_KEY,
+  parseStoredJson,
+  readStorage,
+  removeStorage,
   writeStorage,
 } from "@/lib/blueprint-questionnaire/storage";
 
@@ -173,10 +177,19 @@ export function realReturnFromNominal(
 
 /**
  * The withdrawal-rate option nearest to a carried rate. The
- * calculator only offers 3%, 3.5%, 4% and 4.5%; a homepage rate
+ * calculator only offers 2.5%, 3%, 3.5% and 4%; a homepage rate
  * between options (e.g. a user-edited 3.2%) is matched to the
  * nearest one and the original is kept for the Step 7 note.
  */
+/** Sum of the provided values, or null when none were provided. */
+function sumOrNull(values: (number | null | undefined)[]): number | null {
+  let total: number | null = null;
+  for (const v of values) {
+    if (v !== null && v !== undefined) total = (total ?? 0) + v;
+  }
+  return total;
+}
+
 /** Display label for an aspiration id (UI-only; never an engine input). */
 function aspirationLabel(id: FreedomAspirationId): string {
   return FREEDOM_ASPIRATIONS.find((a) => a.id === id)?.label ?? id;
@@ -453,6 +466,12 @@ interface FormState {
   primaryAspiration: FreedomAspirationId | null;
   /** Optional second aspiration; null = none chosen. */
   secondaryAspiration: FreedomAspirationId | null;
+  /**
+   * The visitor chose "Not sure yet — skip for now" on Step 1.
+   * The aspiration stays null, but the Continue gate is open.
+   * Cleared the moment an aspiration is picked.
+   */
+  aspirationSkipped: boolean;
   // Step 3 — Personal (ages are required; the rest is context)
   currentAge: number;
   targetFreedomAge: number;
@@ -481,8 +500,19 @@ interface FormState {
   annualRetirementExpenses: number | null;
   annualEssentialExpenses: number | null;
   expenseMode: "known" | "estimate";
-  knownMonthly: number;
-  categories: Record<string, number>;
+  /**
+   * Current monthly spending. Null = not provided — it starts
+   * blank like every other figure (the S$8,000 example is shown
+   * on the field, never prefilled). The engine treats a missing
+   * figure as "not assessed", never as zero.
+   */
+  knownMonthly: number | null;
+  /**
+   * Estimate-mode categories. Null per category = not provided;
+   * all null means no spending figure at all (the S$8,000 example
+   * total is shown on the step, never prefilled).
+   */
+  categories: Record<string, number | null>;
   // Step 6 — Assets, CPF, property, other balance-sheet items
   cash: number | null;
   savings: number | null;
@@ -538,6 +568,7 @@ function initialForm(): FormState {
   return {
     primaryAspiration: null,
     secondaryAspiration: null,
+    aspirationSkipped: false,
     currentAge: FREEDOM_DEFAULTS.currentAge,
     targetFreedomAge: FREEDOM_DEFAULTS.targetFreedomAge,
     longevityAge: FREEDOM_DEFAULTS.longevityAge,
@@ -559,9 +590,9 @@ function initialForm(): FormState {
     annualRetirementExpenses: null,
     annualEssentialExpenses: null,
     expenseMode: "known",
-    knownMonthly: FREEDOM_DEFAULTS.monthlyCurrentSpending,
+    knownMonthly: null,
     categories: Object.fromEntries(
-      EXPENSE_CATEGORIES.map((c) => [c.id, c.defaultMonthly]),
+      EXPENSE_CATEGORIES.map((c) => [c.id, null as number | null]),
     ),
     cash: null,
     savings: null,
@@ -710,6 +741,74 @@ const DIMENSION_FORMULAS: Record<string, string> = {
     "(Sustainable passive income + expected recurring income under your selected scenario) ÷ annual retirement expenses × 100, capped at 100. This is a coverage ratio, never a probability of success.",
 };
 
+/**
+ * Plain-language meaning of each dimension's weight — one line,
+ * tied to what the dimension measures, not to the formula.
+ * Shown under the weight in the score breakdown.
+ */
+const DIMENSION_WEIGHT_PLAIN: Record<string, string> = {
+  "financial-progress":
+    "Counts most, because it measures how close your savings are to the amount you'd need.",
+  "passive-income":
+    "Counts next, because income that arrives without working is what makes freedom last.",
+  resilience:
+    "Counts because a cash cushion keeps one bad year from forcing you back to work.",
+  accumulation:
+    "Your savings rate — how much of each dollar you keep. It matters, but it is only one part of the picture.",
+  flexibility:
+    "Counts because being able to earn in different ways gives you more paths to freedom.",
+};
+
+/**
+ * Saved draft (localStorage) for the Freedom Score form, so
+ * closing the tab mid-way does not lose everything. The stored
+ * payload is untrusted input: a corrupt or wrong-shaped draft
+ * reads as null, never a crash. Validated fields are merged over
+ * the blank form, so a draft from an older shape still loads.
+ */
+const FREEDOM_DRAFT_KEY = "mmd-freedom-calculator-draft-v1";
+
+function parseFreedomDraft(raw: string | null): {
+  form: Partial<FormState>;
+  step: Step;
+} | null {
+  const parsed = parseStoredJson(raw);
+  if (parsed === null || typeof parsed !== "object") return null;
+  const obj = parsed as Record<string, unknown>;
+  if (obj.version !== 1) return null;
+  const formRaw = obj.form;
+  if (formRaw === null || typeof formRaw !== "object") return null;
+  const f = formRaw as Record<string, unknown>;
+  const num = (v: unknown): number | null =>
+    typeof v === "number" && Number.isFinite(v) ? v : null;
+  // Ages must be sane numbers, or the draft is not trusted at all.
+  if (
+    num(f.currentAge) === null ||
+    num(f.targetFreedomAge) === null ||
+    num(f.longevityAge) === null
+  )
+    return null;
+  if (!Array.isArray(f.properties)) return null;
+  if (
+    f.categories !== undefined &&
+    (f.categories === null || typeof f.categories !== "object")
+  )
+    return null;
+  if (
+    f.scenarioIncomes !== undefined &&
+    (f.scenarioIncomes === null || typeof f.scenarioIncomes !== "object")
+  )
+    return null;
+  const stepRaw = obj.step;
+  const step: Step =
+    stepRaw === "results"
+      ? "results"
+      : typeof stepRaw === "number" && stepRaw >= 1 && stepRaw <= 7
+        ? (stepRaw as Step)
+        : 1;
+  return { form: f as unknown as Partial<FormState>, step };
+}
+
 export default function FreedomCalculator() {
   const router = useRouter();
   const [step, setStep] = useState<Step>(1);
@@ -721,6 +820,10 @@ export default function FreedomCalculator() {
   const startedTracked = useRef(false);
   const resultViewTracked = useRef(false);
   const demoApplied = useRef(false);
+  // The draft-save effect skips its first run on mount, so it never
+  // overwrites a stored draft with the blank form before the
+  // restore effect below has read it.
+  const draftSaveSkipped = useRef(false);
   const nextPropertyId = useRef(2);
   const [currentYear, setCurrentYear] = useState<number | null>(null);
   const [calcDate, setCalcDate] = useState<string | null>(null);
@@ -759,7 +862,7 @@ export default function FreedomCalculator() {
   // `carriedBasicResults` is the homepage check's own display-only
   // results, shown in the Step 2 banner. The carried withdrawal
   // rate is snapped to the nearest withdrawal-rate option (the
-  // calculator only offers 3%, 3.5%, 4%, 4.5%); the raw carried
+  // calculator only offers 2.5%, 3%, 3.5% and 4%); the raw carried
   // value is kept so the Step 7 note can say so.
   const [carried, setCarried] = useState<Set<string>>(new Set());
   const [carriedBasicResults, setCarriedBasicResults] = useState<
@@ -833,10 +936,45 @@ export default function FreedomCalculator() {
     setCarriedWithdrawalRateRaw(null);
   }
 
+  // One tap back to the calculator's own defaults (4% withdrawal,
+  // 6% return a year, 3% inflation) — for anyone who changed an
+  // assumption and wants the starting point back.
+  function useDefaultAssumptions() {
+    setForm((f) => ({
+      ...f,
+      withdrawalRate: DEFAULT_WITHDRAWAL_RATE,
+      nominalReturn: FREEDOM_DEFAULTS.returnBefore,
+      inflation: FREEDOM_DEFAULTS.inflation,
+    }));
+    setCarried((prev) => {
+      const next = new Set(prev);
+      next.delete("withdrawalRate");
+      next.delete("nominalReturn");
+      next.delete("inflation");
+      return next;
+    });
+    setCarriedWithdrawalRateRaw(null);
+  }
+
   // The carried "not yet split" holding is dismissed once the user
   // has split it across the Step 6 sub-fields.
   function dismissUnallocated() {
     setForm((f) => ({ ...f, unallocatedAssets: null }));
+    clearCarried("unallocatedAssets");
+  }
+
+  // Count the carried homepage lump sum as one investment figure
+  // instead of splitting it by hand: it moves into "Other
+  // marketable securities", so the engine counts it as accessible
+  // investable assets. The visitor can split it across the fields
+  // below later if they like.
+  function countUnallocatedAsInvestments() {
+    setForm((f) => ({
+      ...f,
+      otherMarketableSecurities:
+        (f.otherMarketableSecurities ?? 0) + (f.unallocatedAssets ?? 0),
+      unallocatedAssets: null,
+    }));
     clearCarried("unallocatedAssets");
   }
 
@@ -867,6 +1005,56 @@ export default function FreedomCalculator() {
       setStep("results");
     }
   }, []);
+
+  // Draft restore: pick up where the visitor left off. Runs after
+  // the demo effect (a ?demo= visit never restores a draft) and
+  // before the carry-forward effect (a fresh homepage payload
+  // applies on top of the restored draft). Property rows are
+  // normalised so a draft from an older shape still renders.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("demo") !== null) return;
+    const draft = parseFreedomDraft(readStorage(FREEDOM_DRAFT_KEY));
+    if (draft === null) return;
+    setForm((f) => {
+      const next = { ...initialForm(), ...draft.form };
+      const savedProperties = Array.isArray(draft.form.properties)
+        ? draft.form.properties
+        : [];
+      next.properties =
+        savedProperties.length > 0
+          ? savedProperties.map((p, i) => ({
+              ...emptyProperty(
+                typeof (p as PropertyForm | null)?.id === "number"
+                  ? (p as PropertyForm).id
+                  : i + 1,
+              ),
+              ...((p ?? {}) as Partial<PropertyForm>),
+            }))
+          : f.properties;
+      return next;
+    });
+    setStep(draft.step);
+  }, []);
+
+  // Draft save: every change to the form or step is written to
+  // localStorage (debounced), so closing the tab mid-way does not
+  // lose everything. Figures stay in this browser only — nothing
+  // is sent anywhere. Cleared by "Clear all" (resetAll).
+  useEffect(() => {
+    if (!draftSaveSkipped.current) {
+      draftSaveSkipped.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      writeStorage(
+        FREEDOM_DRAFT_KEY,
+        JSON.stringify({ version: 1, form, step }),
+      );
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [form, step]);
 
   // Freedom Score 2.0 Phase 2 carry-forward: read the homepage
   // payload once on mount and clear the key (one-shot — a stale
@@ -959,18 +1147,26 @@ export default function FreedomCalculator() {
     trackFreedomCalculatorOpened();
   }, []);
 
-  const estimatedMonthly = useMemo(
-    () =>
-      EXPENSE_CATEGORIES.reduce(
-        (sum, c) => sum + (form.categories[c.id] ?? 0),
-        0,
-      ),
-    [form.categories],
-  );
-  const annualCurrentExpenses =
+  // Estimate-mode total: null when no category has a figure yet
+  // (all blank), otherwise the sum of the entered categories.
+  const estimatedMonthly: number | null = useMemo(() => {
+    const values = EXPENSE_CATEGORIES.map(
+      (c) => form.categories[c.id] ?? null,
+    );
+    if (values.every((v) => v === null)) return null;
+    return values.reduce((sum, v) => sum + (v ?? 0), 0);
+  }, [form.categories]);
+  // Current spending, annual. Null = the visitor has not entered
+  // any spending figure yet — never the S$8,000 example. The
+  // engine treats a missing figure as "not assessed".
+  const annualCurrentExpenses: number | null =
     form.expenseMode === "known"
-      ? form.knownMonthly * 12
-      : estimatedMonthly * 12;
+      ? form.knownMonthly === null
+        ? null
+        : form.knownMonthly * 12
+      : estimatedMonthly === null
+        ? null
+        : estimatedMonthly * 12;
   const realReturn = realReturnFromNominal(
     form.nominalReturn,
     form.inflation,
@@ -992,6 +1188,33 @@ export default function FreedomCalculator() {
     (form.bonds ?? 0) +
     (form.unitTrusts ?? 0) +
     (form.otherMarketableSecurities ?? 0);
+
+  // Step 6 group totals for progressive disclosure: the sum of the
+  // figures entered in each group, or null when nothing in the
+  // group has a figure yet. A total is never zero-filled.
+  const liquidTotal = sumOrNull([
+    form.cash,
+    form.savings,
+    form.fixedDeposits,
+    form.otherLiquidDeposits,
+  ]);
+  const investmentsTotal = sumOrNull([
+    form.sgStocks,
+    form.overseasStocks,
+    form.etfs,
+    form.reits,
+    form.bonds,
+    form.unitTrusts,
+    form.otherMarketableSecurities,
+  ]);
+  const cpfTotal = sumOrNull([form.cpfOa, form.cpfSa, form.cpfRa, form.cpfMa]);
+  const propertyEquityTotal = sumOrNull(
+    form.properties.map((p) =>
+      p.marketValue !== null && p.mortgageOutstanding !== null
+        ? p.marketValue - p.mortgageOutstanding
+        : null,
+    ),
+  );
 
   // Summary line for the Step 7 carried-assumptions note (Decisions
   // 3/4): only the assumptions actually carried are named.
@@ -1151,14 +1374,14 @@ export default function FreedomCalculator() {
   // expenses, while the in-step indicator is coverage of *current
   // monthly* spending.
   const passiveIncomeCoverage =
-    results !== null
+    results !== null && annualCurrentExpenses !== null
       ? passiveIncomeCoverageRatio(
           results.passiveIncome.sustainablePassiveIncome,
           annualCurrentExpenses,
         )
       : null;
   const essentialShare =
-    results !== null
+    results !== null && annualCurrentExpenses !== null
       ? essentialSpendingShare(
           form.annualEssentialExpenses,
           annualCurrentExpenses,
@@ -1199,13 +1422,23 @@ export default function FreedomCalculator() {
     if (results === null) return;
     const params = {
       freedom_score: results.score.total,
-      // The completion gate in lib/analytics.ts buckets this before
-      // sending; a missing Freedom Number (null) must never count as
-      // a completion, so it is passed as NaN and the gate drops it.
+      // A missing Freedom Number (null) is passed as NaN.
+      // trackFreedomCalculatorCompleted fires freedom_score_complete
+      // either way when the score itself is valid — with
+      // completion_status "completed" when the number exists and
+      // "completed_without_number" when it does not — and fires
+      // nothing when the score itself is invalid.
       freedom_number: results.freedomNumber.value ?? NaN,
       freedom_age: results.projectedFreedomAge.age,
     };
-    if (!isValidFreedomResult(params)) return;
+    // Only mark tracked when the score itself is valid, so an
+    // invalid result never blocks a later valid completion.
+    if (
+      !Number.isFinite(params.freedom_score) ||
+      params.freedom_score < 0 ||
+      params.freedom_score > 100
+    )
+      return;
     completedTracked.current = true;
     trackFreedomCalculatorCompleted(params);
   }, [step, results]);
@@ -1294,6 +1527,10 @@ export default function FreedomCalculator() {
     setDemoNoteShown(false);
     setPlanNoteShown(false);
     clearAllCarried();
+    // The saved draft goes too, and the visitor lands back at the
+    // start — never on a results page scored from default figures.
+    removeStorage(FREEDOM_DRAFT_KEY);
+    setStep(1);
   }
 
   function fillTypicalScenarios() {
@@ -1539,13 +1776,17 @@ export default function FreedomCalculator() {
         (form.otherRecurringPassiveIncome ?? 0) / 12,
       ),
       expenseMode: form.expenseMode,
-      knownMonthly: form.knownMonthly,
-      categories: form.categories,
+      knownMonthly: form.knownMonthly ?? 0,
+      categories: Object.fromEntries(
+        Object.entries(form.categories).map(([k, v]) => [k, v ?? 0]),
+      ),
       desiredMonthly: Math.round(
-        (form.annualRetirementExpenses ?? annualCurrentExpenses) / 12,
+        ((form.annualRetirementExpenses ?? annualCurrentExpenses) ?? 0) /
+          12,
       ),
       essentialMonthly: Math.round(
-        (form.annualEssentialExpenses ?? annualCurrentExpenses) / 12,
+        ((form.annualEssentialExpenses ?? annualCurrentExpenses) ?? 0) /
+          12,
       ),
       cash: form.cash ?? 0,
       investments: listedTotal,
@@ -1614,6 +1855,32 @@ export default function FreedomCalculator() {
         </div>
       </div>
 
+      {/* Provisional score so far (steps 5–7): an early value moment
+          before the heaviest step, labelled as provisional — it can
+          only rise as more is entered. */}
+      {typeof step === "number" &&
+        step >= 5 &&
+        results !== null && (
+          <div className="mt-4 rounded-xl border border-emerald/40 bg-emerald/5 px-5 py-4">
+            <p className="text-sm leading-relaxed text-navy">
+              Your score so far:{" "}
+              <strong>
+                {results.score.total} / 100
+                {results.score.provisional ? " (provisional)" : ""}
+              </strong>
+              {results.score.provisional &&
+                " — it can only rise as you add more."}{" "}
+              <button
+                type="button"
+                onClick={() => goTo("results")}
+                className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+              >
+                See your results so far →
+              </button>
+            </p>
+          </div>
+        )}
+
       {/* Step 1 — Define Your Freedom */}
       {step === 1 && (
         <section aria-labelledby="step-1-heading" className="mt-7">
@@ -1628,10 +1895,11 @@ export default function FreedomCalculator() {
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate">
             Pick the version of freedom you are working towards. It frames
             your journey and is shown with your results — it never changes
-            your score or any figure.
+            your score or any figure. Not sure yet? Skip it — you can
+            always come back and add it later.
           </p>
 
-          {/* Primary aspiration — required to continue */}
+          {/* Primary aspiration — optional; skipping is fine */}
           <fieldset className="mt-6">
             <legend className={labelClass}>Your main aspiration</legend>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -1650,6 +1918,7 @@ export default function FreedomCalculator() {
                           f.secondaryAspiration === a.id
                             ? null
                             : f.secondaryAspiration,
+                        aspirationSkipped: false,
                       }));
                     }}
                     className={`min-h-20 rounded-3xl border px-5 py-4 text-left pressable ${
@@ -1668,10 +1937,26 @@ export default function FreedomCalculator() {
                 );
               })}
             </div>
+            <button
+              type="button"
+              onClick={() =>
+                setForm((f) => ({
+                  ...f,
+                  primaryAspiration: null,
+                  secondaryAspiration: null,
+                  aspirationSkipped: true,
+                }))
+              }
+              className="mt-3 rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald"
+            >
+              Not sure yet — skip for now
+            </button>
           </fieldset>
 
-          {/* Secondary aspiration — optional */}
-          <fieldset className="mt-8">
+          {/* Secondary aspiration — optional; only once a main
+              one is picked, so a second choice never stands alone. */}
+          {form.primaryAspiration !== null && (
+            <fieldset className="mt-8">
             <legend className={labelClass}>
               A second aspiration{" "}
               <span className="font-normal text-slate">(optional)</span>
@@ -1725,12 +2010,14 @@ export default function FreedomCalculator() {
                 );
               })}
             </div>
-          </fieldset>
-          {form.primaryAspiration === null && (
-            <p role="status" className="mt-4 rounded-xl border border-gold/70 bg-sage/40 px-4 py-3 text-sm font-bold text-navy">
-              Choose one to continue.
-            </p>
+            </fieldset>
           )}
+          {form.primaryAspiration === null &&
+            !form.aspirationSkipped && (
+              <p role="status" className="mt-4 rounded-xl border border-gold/70 bg-sage/40 px-4 py-3 text-sm font-bold text-navy">
+                Choose one to continue — or skip for now.
+              </p>
+            )}
         </section>
       )}
 
@@ -1759,9 +2046,9 @@ export default function FreedomCalculator() {
                 homepage check” — change any of them.{" "}
                 {carried.has("unallocatedAssets") &&
                   "Your investable assets are waiting on Step 6 for you to split across the asset fields. "}
-                These figures are saved only on this device while this
-                tab is open, and are not recovered after closing the
-                browser.
+                These figures are saved only in this browser, so you
+                can pick up where you left off — clear them any time
+                with “Clear all” on the results page.
               </p>
               {carriedBasicResults !== null && (
                 <p className="mt-2 text-sm leading-relaxed text-slate">
@@ -1793,7 +2080,8 @@ export default function FreedomCalculator() {
           )}
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate">
             Leave anything blank if you do not have it. Blank never means
-            zero, and your figures stay in this browser.{" "}
+            zero, and your figures stay in this browser — they are saved
+            here so you can come back later.{" "}
             <Link
               href="/freedom-score-methodology"
               className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
@@ -2162,27 +2450,25 @@ export default function FreedomCalculator() {
           <div className={sectionClass}>
             {form.expenseMode === "known" ? (
               <div>
-                <CalculatorField
+                <NullableMoneyField
                   id="known-monthly-spending"
                   label="Exact monthly spending"
-                  description="Type your exact monthly spending."
-                >
-                  <MoneyInput
-                    value={form.knownMonthly}
-                    onChange={(v) => set("knownMonthly", v)}
-                    ariaLabel="Current monthly household spending, S$"
-                    ariaDescribedBy="known-monthly-spending-description"
-                    prefix="S$"
-                  />
-                </CalculatorField>
+                  value={form.knownMonthly}
+                  onChange={(v) => set("knownMonthly", v)}
+                  hint="Example: S$8,000 a month — change it to yours. Leave blank if you don't know it yet."
+                />
                 <SliderField
                   id="monthly-spending"
                   label="Adjust with the slider"
-                  display={formatSGD(form.knownMonthly)}
+                  display={
+                    form.knownMonthly === null
+                      ? "Not set yet"
+                      : formatSGD(form.knownMonthly)
+                  }
                   min={0}
                   max={30000}
                   step={100}
-                  value={Math.min(form.knownMonthly, 30000)}
+                  value={Math.min(form.knownMonthly ?? 0, 30000)}
                   onChange={(v) => set("knownMonthly", v)}
                   hint="Optional — drag to adjust the figure above. The slider goes up to S$30,000 a month; type a larger figure above if needed."
                 />
@@ -2191,6 +2477,11 @@ export default function FreedomCalculator() {
               <div>
                 <p className={labelClass}>
                   Estimate your spending by category (S$ / month)
+                </p>
+                <p className={hintClass}>
+                  For example, a typical household might spend about
+                  S$8,000 a month across these — change every figure to
+                  yours, or leave a category blank.
                 </p>
                 <div className="mt-4 grid gap-5 sm:grid-cols-2">
                   {EXPENSE_CATEGORIES.map((c) => (
@@ -2210,8 +2501,14 @@ export default function FreedomCalculator() {
                 </div>
                 <p className="mt-4 rounded-lg bg-sage/50 px-4 py-3 text-sm text-navy">
                   Estimated total:{" "}
-                  <strong>{formatSGD(estimatedMonthly)} a month</strong> (
-                  {formatSGD(estimatedMonthly * 12)} a year).
+                  {estimatedMonthly === null ? (
+                    <strong>not set yet</strong>
+                  ) : (
+                    <>
+                      <strong>{formatSGD(estimatedMonthly)} a month</strong>{" "}
+                      ({formatSGD(estimatedMonthly * 12)} a year).
+                    </>
+                  )}
                 </p>
               </div>
             )}
@@ -2232,19 +2529,23 @@ export default function FreedomCalculator() {
                     : undefined
                 }
               />
-              {form.annualRetirementExpenses === null && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    set("annualRetirementExpenses", annualCurrentExpenses);
-                    clearCarried("annualRetirementExpenses");
-                  }}
-                  className="mt-2 text-sm font-bold text-emerald underline underline-offset-2 hover:text-navy"
-                >
-                  Use current spending ({formatSGD(annualCurrentExpenses)} a
-                  year)
-                </button>
-              )}
+              {/* Only offered once the visitor has entered their
+                  own current spending — never a copy of the
+                  S$8,000 example. */}
+              {form.annualRetirementExpenses === null &&
+                annualCurrentExpenses !== null && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      set("annualRetirementExpenses", annualCurrentExpenses);
+                      clearCarried("annualRetirementExpenses");
+                    }}
+                    className="mt-2 text-sm font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                  >
+                    Use current spending (
+                    {formatSGD(annualCurrentExpenses)} a year)
+                  </button>
+                )}
             </div>
             <div>
               <NullableMoneyField
@@ -2256,20 +2557,22 @@ export default function FreedomCalculator() {
                 }
                 hint="The must-pay part of your spending — housing, food, insurance and the like. Used to work out how many months your cash would cover, and what your passive income must cover first."
               />
-              {form.annualEssentialExpenses === null && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    set("annualEssentialExpenses", annualCurrentExpenses)
-                  }
-                  className="mt-2 text-sm font-bold text-emerald underline underline-offset-2 hover:text-navy"
-                >
-                  Use current spending ({formatSGD(annualCurrentExpenses)} a
-                  year)
-                </button>
-              )}
+              {form.annualEssentialExpenses === null &&
+                annualCurrentExpenses !== null && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      set("annualEssentialExpenses", annualCurrentExpenses)
+                    }
+                    className="mt-2 text-sm font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                  >
+                    Use current spending (
+                    {formatSGD(annualCurrentExpenses)} a year)
+                  </button>
+                )}
             </div>
             {form.annualIncomeAfterTax !== null &&
+              annualCurrentExpenses !== null &&
               annualCurrentExpenses >
                 form.annualIncomeAfterTax +
                   (form.bankInterest ?? 0) +
@@ -2354,8 +2657,17 @@ export default function FreedomCalculator() {
                     Your homepage check gave one total for investable
                     assets. Split it across the fields below — only the
                     amounts in those fields count toward your results.
-                    Money still sitting here isn&apos;t counted yet.
+                    Money still sitting here isn&apos;t counted yet. Or
+                    count it as one figure instead: it goes into Other
+                    investments, and you can split it later if you like.
                   </p>
+                  <button
+                    type="button"
+                    onClick={countUnallocatedAsInvestments}
+                    className="mt-3 rounded-full border border-emerald bg-emerald px-5 py-2.5 font-display text-sm font-bold text-ivory pressable hover:bg-emerald/85"
+                  >
+                    Count it as one investment figure
+                  </button>
                   <p className="mt-2 text-sm text-navy">
                     Allocated so far:{" "}
                     <strong>{formatSGD(allocatedAssets)}</strong> · Still
@@ -2386,8 +2698,14 @@ export default function FreedomCalculator() {
                   )}
                 </div>
               )}
-            <div>
-              <p className={labelClass}>Liquid assets</p>
+            <Disclosure
+              title="Liquid assets"
+              detail={
+                liquidTotal === null
+                  ? "Not set yet — expand to add"
+                  : `${formatSGD(liquidTotal)} total`
+              }
+            >
               <p className={hintClass}>
                 Cash you could spend within days. Liquid assets alone fund
                 your emergency reserve.
@@ -2418,9 +2736,15 @@ export default function FreedomCalculator() {
                   onChange={(v) => set("otherLiquidDeposits", v)}
                 />
               </div>
-            </div>
-            <div>
-              <p className={labelClass}>Listed investments</p>
+            </Disclosure>
+            <Disclosure
+              title="Listed investments"
+              detail={
+                investmentsTotal === null
+                  ? "Not set yet — expand to add"
+                  : `${formatSGD(investmentsTotal)} total`
+              }
+            >
               <p className={hintClass}>
                 At current market value. Together with liquid assets, these
                 are your accessible investable assets.
@@ -2469,9 +2793,15 @@ export default function FreedomCalculator() {
                   onChange={(v) => set("otherMarketableSecurities", v)}
                 />
               </div>
-            </div>
-            <div>
-              <p className={labelClass}>CPF</p>
+            </Disclosure>
+            <Disclosure
+              title="CPF"
+              detail={
+                cpfTotal === null
+                  ? "Not set yet — expand to add"
+                  : `${formatSGD(cpfTotal)} total`
+              }
+            >
               <p className={hintClass}>
                 CPF is never counted as accessible capital — it counts
                 toward net worth only. CPF LIFE is a future income stream
@@ -2549,9 +2879,15 @@ export default function FreedomCalculator() {
                   />
                 </CalculatorField>
               </div>
-            </div>
-            <div>
-              <p className={labelClass}>Property</p>
+            </Disclosure>
+            <Disclosure
+              title="Property"
+              detail={
+                propertyEquityTotal === null
+                  ? "Not set yet — expand to add"
+                  : `${formatSGD(propertyEquityTotal)} equity`
+              }
+            >
               <p className={hintClass}>
                 Your home is not counted toward your Freedom Number — you
                 cannot spend it — but its equity counts toward net worth.
@@ -2765,7 +3101,7 @@ export default function FreedomCalculator() {
                   + Add another property
                 </button>
               </div>
-            </div>
+            </Disclosure>
             <div>
               <p className={labelClass}>Other assets & liabilities</p>
               <div className="mt-4 grid gap-5 sm:grid-cols-2">
@@ -2836,6 +3172,23 @@ export default function FreedomCalculator() {
             Freedom Number, and different rates produce different results.
           </p>
           <div className={sectionClass}>
+            <div className="rounded-xl border border-emerald/40 bg-emerald/5 px-5 py-4">
+              <p className="font-display text-base font-bold text-navy">
+                Not sure what to pick? Use the defaults.
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-slate">
+                4% withdrawal, 6% return a year and 3% inflation — the
+                same starting point the calculator uses. You can change
+                any of them afterwards.
+              </p>
+              <button
+                type="button"
+                onClick={useDefaultAssumptions}
+                className="mt-3 rounded-full border border-emerald bg-emerald px-5 py-2.5 font-display text-sm font-bold text-ivory pressable hover:bg-emerald/85"
+              >
+                Use the defaults
+              </button>
+            </div>
             <div>
               <p className={labelClass}>
                 Withdrawal rate (required)
@@ -2844,7 +3197,8 @@ export default function FreedomCalculator() {
               <p className={hintClass}>
                 The share of your Freedom Number you would draw each year.
                 Your Freedom Number is annual retirement spending divided
-                by this rate.
+                by this rate. For example, 4% means S$40,000 a year from
+                every S$1m.
               </p>
               <div
                 className="mt-3 flex flex-wrap gap-2"
@@ -2885,7 +3239,7 @@ export default function FreedomCalculator() {
                 set("nominalReturn", v);
                 clearCarried("nominalReturn");
               }}
-              hint="The return before adjusting for inflation."
+              hint="The return before adjusting for inflation. For example, 6% a year means S$60,000 of growth on S$1m before prices rise."
               tooltipTerm="Nominal return"
               tooltip="The return before adjusting for inflation. The projection converts it to a real return using your inflation assumption."
               badge={carried.has("nominalReturn") ? carriedBadge : undefined}
@@ -2933,6 +3287,7 @@ export default function FreedomCalculator() {
                 set("inflation", v);
                 clearCarried("inflation");
               }}
+              hint="For example, 3% a year means prices roughly double in about 24 years."
               tooltipTerm="Inflation"
               tooltip="How much prices rise each year. The projection works in today's dollars, so inflation lowers the real return your money earns."
               badge={carried.has("inflation") ? carriedBadge : undefined}
@@ -3098,6 +3453,19 @@ export default function FreedomCalculator() {
               </button>
             </p>
           )}
+          {form.primaryAspiration === null && form.aspirationSkipped && (
+            <p className="mt-3 text-sm leading-relaxed text-slate">
+              You skipped the “what does freedom mean to you” question —
+              it doesn&apos;t change your score.{" "}
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+              >
+                Add it now
+              </button>
+            </p>
+          )}
           {demoNoteShown && (
             <p className="mt-3 rounded-lg border border-gold bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
               These results use the <strong>example figures</strong> — an
@@ -3156,6 +3524,34 @@ export default function FreedomCalculator() {
                 <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
                   {results.score.band.description}
                 </p>
+                {results.freedomNumber.value !== null &&
+                results.accessibleInvestableAssets !== null &&
+                assetsRatio !== null ? (
+                  <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
+                    Your assets would cover about{" "}
+                    <strong className="text-ivory">
+                      {formatCoverage(assetsRatio)}
+                    </strong>{" "}
+                    of the{" "}
+                    <strong className="text-ivory">
+                      {formatSGD(results.freedomNumber.value)}
+                    </strong>{" "}
+                    you&apos;d need.
+                  </p>
+                ) : (
+                  <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
+                    Add your retirement spending in Step 5 to see the
+                    amount you&apos;d need — and how much of it your
+                    assets already cover.{" "}
+                    <button
+                      type="button"
+                      onClick={() => setStep(5)}
+                      className="font-bold text-ivory underline underline-offset-2 hover:text-gold"
+                    >
+                      Go to Step 5 →
+                    </button>
+                  </p>
+                )}
                 {results.score.provisional && (
                   <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
                     <strong>Provisional score.</strong> Some information is
@@ -3196,11 +3592,26 @@ export default function FreedomCalculator() {
                     Freedom Number
                   </p>
                   <p className="mt-1 font-display text-lg font-extrabold leading-tight text-navy sm:text-2xl">
-                    {formatSGDOrDash(results.freedomNumber.value)}
+                    {results.freedomNumber.value !== null
+                      ? formatSGDOrDash(results.freedomNumber.value)
+                      : "Not set yet"}
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-slate">
-                    At {formatPct(results.freedomNumber.withdrawalRate)}{" "}
-                    withdrawal rate
+                    {results.freedomNumber.value !== null ? (
+                      <>
+                        At{" "}
+                        {formatPct(results.freedomNumber.withdrawalRate)}{" "}
+                        withdrawal rate
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setStep(5)}
+                        className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                      >
+                        Add retirement spending in Step 5 →
+                      </button>
+                    )}
                   </p>
                 </div>
                 <div className="rounded-3xl bg-white/70 p-4">
@@ -3226,10 +3637,30 @@ export default function FreedomCalculator() {
                     FI progress
                   </p>
                   <p className="mt-1 font-display text-xl font-extrabold text-navy sm:text-2xl">
-                    {formatCoverage(results.fiStatus.freedomRatio)}
+                    {results.fiStatus.freedomRatio !== null
+                      ? formatCoverage(results.fiStatus.freedomRatio)
+                      : "Not set yet"}
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-slate">
-                    Accessible assets vs Freedom Number
+                    {results.fiStatus.freedomRatio !== null ? (
+                      "Accessible assets vs Freedom Number"
+                    ) : form.annualRetirementExpenses === null ? (
+                      <button
+                        type="button"
+                        onClick={() => setStep(5)}
+                        className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                      >
+                        Add retirement spending in Step 5 →
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setStep(6)}
+                        className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                      >
+                        Add your assets in Step 6 →
+                      </button>
+                    )}
                   </p>
                 </div>
                 <div className="rounded-3xl bg-sage/50 p-4">
@@ -3247,7 +3678,26 @@ export default function FreedomCalculator() {
                       : "Not calculable yet"}
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-slate">
-                    Freedom Number minus accessible assets
+                    {results.freedomNumber.value !== null &&
+                    results.accessibleInvestableAssets !== null ? (
+                      "Freedom Number minus accessible assets"
+                    ) : form.annualRetirementExpenses === null ? (
+                      <button
+                        type="button"
+                        onClick={() => setStep(5)}
+                        className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                      >
+                        Add retirement spending in Step 5 →
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setStep(6)}
+                        className="font-bold text-emerald underline underline-offset-2 hover:text-navy"
+                      >
+                        Add your assets in Step 6 →
+                      </button>
+                    )}
                   </p>
                 </div>
               </div>
@@ -3419,6 +3869,11 @@ export default function FreedomCalculator() {
                             : `${Math.round(d.score)} / 100 · ${(d.score * d.weight).toFixed(1)} pts`}
                         </span>
                       </div>
+                      {DIMENSION_WEIGHT_PLAIN[d.id] !== undefined && (
+                        <p className="mt-1 text-sm leading-relaxed text-slate">
+                          {DIMENSION_WEIGHT_PLAIN[d.id]}
+                        </p>
+                      )}
                       <div
                         className="mt-2 h-2.5 overflow-hidden rounded-full bg-sage/60"
                         role="progressbar"
@@ -3663,6 +4118,7 @@ export default function FreedomCalculator() {
                     ? `Biggest opportunity: ${results.score.weakest.label}`
                     : "Strengths, gaps and completeness"
                 }
+                defaultOpen
               >
               {/* E — What your score is saying (strengths / gap / opportunity) */}
               <ResultsInsights
@@ -4725,6 +5181,12 @@ export default function FreedomCalculator() {
                 detail="Download, copy or clear your figures"
                 className="mt-6"
               >
+              {/* Shareable result photo, then the text export card */}
+              <FreedomScoreShare
+                result={results}
+                nominalReturn={form.nominalReturn}
+                inflation={form.inflation}
+              />
               {/* Take your plan with you — export card */}
               <ExportCard
                 plain
@@ -4756,7 +5218,6 @@ export default function FreedomCalculator() {
             onClick={() =>
               goTo(step === 7 ? "results" : ((step + 1) as Step))
             }
-            disabled={step === 1 && form.primaryAspiration === null}
             className="min-h-12 flex-1 rounded-full bg-emerald px-5 py-3 font-display text-base font-bold text-ivory pressable hover:bg-emerald/85 disabled:cursor-not-allowed disabled:opacity-50 sm:ml-auto sm:flex-none sm:px-7 sm:py-3.5"
           >
             {step === 2
@@ -4773,7 +5234,7 @@ export default function FreedomCalculator() {
             className="min-h-12 flex-1 rounded-full bg-emerald px-5 py-3 font-display text-base font-bold text-ivory pressable hover:bg-emerald/85 sm:ml-auto sm:flex-none sm:px-7 sm:py-3.5"
           >
             <ResetIcon className="mr-2 inline-block align-[-3px]" />
-            Start again
+            Edit your answers
           </button>
         )}
       </div>

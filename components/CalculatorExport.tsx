@@ -830,10 +830,17 @@ export function ExportCard({
   const [note, setNote] = useState("");
   const [noteError, setNoteError] = useState(false);
   const timer = useRef<number | null>(null);
+  // Clear all is two-tap: the first tap arms it, the second (within
+  // a few seconds) clears. A stray tap never wipes the visitor's
+  // figures.
+  const [confirmClear, setConfirmClear] = useState(false);
+  const clearTimer = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
       if (timer.current !== null) window.clearTimeout(timer.current);
+      if (clearTimer.current !== null)
+        window.clearTimeout(clearTimer.current);
     };
   }, []);
 
@@ -895,6 +902,19 @@ export function ExportCard({
   }
 
   function handleClearAll() {
+    if (!confirmClear) {
+      setConfirmClear(true);
+      showNote("Tap Clear all again to confirm — this erases all your figures.");
+      if (clearTimer.current !== null)
+        window.clearTimeout(clearTimer.current);
+      clearTimer.current = window.setTimeout(
+        () => setConfirmClear(false),
+        5000,
+      );
+      return;
+    }
+    if (clearTimer.current !== null) window.clearTimeout(clearTimer.current);
+    setConfirmClear(false);
     onClearAll();
     showNote("Cleared ✓");
   }
@@ -949,7 +969,7 @@ export function ExportCard({
           className="rounded-full border border-sage/60 bg-transparent px-7 py-3 font-display text-base font-bold text-slate pressable hover:border-slate hover:text-navy"
         >
           <ResetIcon className="mr-2 inline-block align-[-3px]" />
-          Clear all
+          {confirmClear ? "Tap again to clear" : "Clear all"}
         </button>
         <span
           role="status"

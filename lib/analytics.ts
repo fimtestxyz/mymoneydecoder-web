@@ -293,7 +293,8 @@ export const NET_WORTH_CALCULATOR_VERSION = "1.0";
 export type CalculatorCompletionStatus =
   | "started"
   | "in_progress"
-  | "completed";
+  | "completed"
+  | "completed_without_number";
 
 /** Coarse bucket for a computed dollar amount — never the exact amount. */
 export type CalculatorAmountRange =
@@ -537,6 +538,14 @@ export function isValidFreedomResult(params: {
  * isValidFreedomResult): an invalid / non-finite result fires
  * nothing, legacy events included.
  *
+ * A valid score with no Freedom Number (retirement spending was
+ * left blank) still counts as a completion, but with
+ * `completion_status: "completed_without_number"` and no
+ * `calculator_amount_range` — there is no number to bucket, and
+ * sending the NaN through the bucketer would wrongly land in
+ * "under-100k". The "completed" status still requires a finite
+ * Freedom Number, exactly as before.
+ *
  * PRIVACY: the exact values are bucketed BEFORE sending — the
  * legacy param names `freedom_number` / `freedom_age` are NOT sent
  * any more (they carried exact rounded S$ / exact ages before this
@@ -547,16 +556,36 @@ export function trackFreedomCalculatorCompleted(params: {
   freedom_number: number;
   freedom_age: number | null;
 }): void {
-  // Strict success-only gate: an invalid / non-finite result (a
-  // calculation that did not actually complete) must never count as
-  // a completion — in GA4 or in the legacy events either.
-  if (!isValidFreedomResult(params)) return;
+  // A valid score with no Freedom Number is a real completion
+  // (the score itself is valid) — it fires with the
+  // "completed_without_number" status and no amount bucket. An
+  // invalid score or age fires nothing at all.
+  const scoreValid =
+    Number.isFinite(params.freedom_score) &&
+    params.freedom_score >= 0 &&
+    params.freedom_score <= 100;
+  const ageValid =
+    params.freedom_age === null ||
+    (Number.isFinite(params.freedom_age) &&
+      params.freedom_age >= 18 &&
+      params.freedom_age <= 100);
+  if (!scoreValid || !ageValid) return;
+  const withoutNumber = !isValidFreedomResult(params);
   const bucketed = {
     calculator_type: FREEDOM_CALCULATOR_TYPE,
     calculator_version: FREEDOM_CALCULATOR_VERSION,
-    completion_status: "completed" satisfies CalculatorCompletionStatus,
+    completion_status: (withoutNumber
+      ? "completed_without_number"
+      : "completed") satisfies CalculatorCompletionStatus,
     freedom_score: params.freedom_score,
-    calculator_amount_range: calculatorAmountRange(params.freedom_number),
+    // No amount bucket when there is no Freedom Number to bucket.
+    ...(withoutNumber
+      ? {}
+      : {
+          calculator_amount_range: calculatorAmountRange(
+            params.freedom_number,
+          ),
+        }),
     freedom_age_decade: projectedAgeDecade(params.freedom_age),
   };
   trackEvent("calculator_complete", bucketed);

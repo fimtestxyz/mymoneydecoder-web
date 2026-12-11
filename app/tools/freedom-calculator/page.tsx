@@ -80,7 +80,8 @@ export default function FreedomCalculatorPage() {
           ))}
         </div>
         <p className="mt-6 text-sm text-slate">
-          About 3–5 minutes · Private · Educational, not advice
+          About 10 minutes with your figures to hand · Leave anything
+          blank · Private · Educational, not advice
         </p>
       </header>
 
