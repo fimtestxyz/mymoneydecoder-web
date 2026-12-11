@@ -1,4 +1,4 @@
-import PillarHub from "@/components/PillarHub";
+import FireAndFreedomHub from "@/components/FireAndFreedomHub";
 import { PILLARS } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 
@@ -12,5 +12,5 @@ export const metadata = pageMetadata({
 });
 
 export default function FireAndFreedomPage() {
-  return <PillarHub pillar={pillar} />;
+  return <FireAndFreedomHub pillar={pillar} />;
 }
