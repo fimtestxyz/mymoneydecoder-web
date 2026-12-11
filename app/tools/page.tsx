@@ -70,7 +70,7 @@ export default function ToolsPage() {
           return (
             <article key={tool.href} className="py-6 sm:py-7">
               <p className="text-xs font-bold uppercase tracking-[0.15em] text-gold">
-                Live · {pillar}
+                {pillar}
               </p>
               <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight text-navy">
                 <TrackedLink

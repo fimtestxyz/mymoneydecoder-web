@@ -145,7 +145,7 @@ export default function Tools() {
                   </div>
                 )}
                 <p className="mt-3 font-display text-xs font-bold text-gold sm:mt-4 sm:text-sm">
-                  Live · {pillar}
+                  {pillar}
                 </p>
                 <h3 className="mt-2 font-display text-base font-bold text-navy sm:mt-3 sm:text-xl">
                   <TrackedLink
