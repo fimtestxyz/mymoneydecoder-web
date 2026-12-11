@@ -13,11 +13,20 @@ const FREEDOM_CHECK_HREF = "#basic-freedom-check";
  * minimal number treatment instead of a SaaS card. The H1 stays
  * the standing brand line "Decode Money. Design Freedom." but
  * is visually subordinate to the question. The illustrative
- * example is at HNW scale (S$15,000/mo at a 4% withdrawal rate
- * implies S$4,500,000) and labelled illustrative; the benchmark
+ * example uses the site's canonical figure (S$5,000/mo at a 4%
+ * withdrawal rate implies S$1,500,000 — the same example as the
+ * FIRE page visuals) and is labelled illustrative; the benchmark
  * line reuses the SingStat HES 2023 retiree-household figure
  * already sourced across the articles. No "free / 30 seconds"
  * lead-gen language — discretion is the reassurance.
+ *
+ * Homepage redesign (2026-12-11): the CTA now names the tool
+ * ("See my Basic Freedom Score") and the reassurance line pairs
+ * it with its output (the Freedom Number), per the freedom
+ * framework rule; a quiet 3-step mini-indicator under the CTA
+ * orients the visitor without duplicating the journey strip
+ * below; the reading link at the foot is muted so it stops
+ * competing with the primary CTA.
  */
 export default function Hero() {
   const common = {
@@ -96,15 +105,31 @@ export default function Hero() {
               <TrackedCtaLink
                 href={FREEDOM_CHECK_HREF}
                 ctaId="hero_freedom_check"
-                ctaLabel="Calculate My Freedom Number"
+                ctaLabel="See my Basic Freedom Score"
                 location="hero"
                 className="inline-flex min-h-[52px] w-full items-center justify-center rounded-sm bg-ivory px-8 py-3.5 font-display text-base font-semibold tracking-wide text-navy shadow-[0_12px_36px_rgba(16,35,62,0.45)] transition-colors hover:bg-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:w-auto"
               >
-                See my Freedom Number
+                See my Basic Freedom Score
               </TrackedCtaLink>
             </div>
             <p className="mt-4 text-sm text-ivory/75">
-              Private by design — inputs stay on your device.
+              Your Freedom Number in about 2 minutes — inputs stay on
+              your device.
+            </p>
+            {/* Quiet journey orientation — Step 1 is where the
+                visitor is; the full strip follows below the check. */}
+            <p
+              aria-label="Your freedom journey: step 1 of 3, your number — you are here"
+              className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ivory/70"
+            >
+              <span className="font-semibold text-gold">
+                1 · Your number
+              </span>
+              <span className="text-ivory/50">(you are here)</span>
+              <span aria-hidden="true">→</span>
+              <span>2 · Your score</span>
+              <span aria-hidden="true">→</span>
+              <span>3 · Your plan</span>
             </p>
           </div>
 
@@ -117,11 +142,11 @@ export default function Hero() {
             </p>
             <p className="mt-5 text-base leading-relaxed text-ivory/85">
               A month costing{" "}
-              <span className="text-ivory">S$15,000</span>, at a 4%
+              <span className="text-ivory">S$5,000</span>, at a 4%
               withdrawal rate, implies
             </p>
             <p className="mt-3 whitespace-nowrap font-display text-5xl font-normal tracking-tight text-ivory sm:text-6xl">
-              S$4,500,000
+              S$1,500,000
             </p>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/75">
               Yet the average retiree household spent S$2,349 a month
@@ -130,7 +155,7 @@ export default function Hero() {
             </p>
           </div>
         </div>
-        <p className="mt-10 border-t border-ivory/25 pt-5 text-base text-ivory/85 lg:mt-14">
+        <p className="mt-10 border-t border-ivory/25 pt-5 text-sm text-ivory/60 lg:mt-14">
           <span className="text-ivory/60">Reading&nbsp;·&nbsp;</span>
           <TrackedLink
             href="/articles/how-to-optimise-500k-cash-singapore"
@@ -143,7 +168,7 @@ export default function Hero() {
                 location: "homepage-hero",
               },
             ]}
-            className="inline-flex min-h-[44px] items-center font-medium text-ivory underline decoration-gold/70 underline-offset-4 transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            className="inline-flex min-h-[44px] items-center text-sm font-medium text-ivory/70 transition-colors hover:text-gold hover:underline hover:decoration-gold/70 hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
           >
             S$500,000 cash: latest rates, compared fairly
           </TrackedLink>

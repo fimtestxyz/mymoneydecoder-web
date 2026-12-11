@@ -39,8 +39,18 @@ const STEPS = [
  * so nothing is typed twice. Rendered on the homepage directly under
  * the Basic Freedom Check and at the top of the /tools index; the
  * tool pages link back here with a "Step N of 3" marker.
+ *
+ * `currentStep` (homepage redesign, 2026-12-11): the step the
+ * visitor is already on renders as a "You are here" marker instead
+ * of a link. The homepage passes 1 — the strip sits directly below
+ * the check, so linking back up would be a loop. The /tools index
+ * passes nothing, so all three steps keep their links there.
  */
-export default function FreedomJourneyStrip() {
+export default function FreedomJourneyStrip({
+  currentStep,
+}: {
+  currentStep?: 1 | 2 | 3;
+}) {
   return (
     <section
       id="freedom-journey"
@@ -61,25 +71,35 @@ export default function FreedomJourneyStrip() {
             numbers twice.
           </p>
           <ol className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-6">
-            {STEPS.map((step) => (
-              <li key={step.title}>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
-                  {step.step} · {step.time}
-                </p>
-                <h3 className="mt-2 font-display text-xl font-extrabold leading-tight text-navy">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate">
-                  {step.description}
-                </p>
-                <Link
-                  href={step.href}
-                  className="mt-3 inline-block text-sm font-semibold text-emerald hover:text-navy"
-                >
-                  {step.cta}
-                </Link>
-              </li>
-            ))}
+            {STEPS.map((step, index) => {
+              const isCurrent =
+                currentStep !== undefined && index + 1 === currentStep;
+              return (
+                <li key={step.title}>
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
+                    {step.step} · {step.time}
+                  </p>
+                  <h3 className="mt-2 font-display text-xl font-extrabold leading-tight text-navy">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate">
+                    {step.description}
+                  </p>
+                  {isCurrent ? (
+                    <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
+                      <span aria-hidden="true">●</span> You are here
+                    </p>
+                  ) : (
+                    <Link
+                      href={step.href}
+                      className="mt-3 inline-block text-sm font-semibold text-emerald hover:text-navy"
+                    >
+                      {step.cta}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
           </ol>
           <p className="mx-auto mt-10 max-w-xl text-center text-sm leading-relaxed text-slate">
             <em>

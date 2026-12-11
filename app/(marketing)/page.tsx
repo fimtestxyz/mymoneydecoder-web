@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero";
+import TrustStrip from "@/components/TrustStrip";
 import HomepageViewTracker from "@/components/HomepageViewTracker";
 import BasicFreedomCheck from "@/components/BasicFreedomCheck";
 import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
@@ -6,6 +7,7 @@ import Pillars from "@/components/Pillars";
 import Tools from "@/components/Tools";
 import FeaturedArticles from "@/components/FeaturedArticles";
 import BrandIntro from "@/components/BrandIntro";
+import MobileCheckBar from "@/components/MobileCheckBar";
 import Newsletter from "@/components/Newsletter";
 import { SHOW_NEWSLETTER_ON_HOMEPAGE } from "@/config/site";
 import { organisationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
@@ -27,12 +29,24 @@ export const metadata = pageMetadata({
 });
 
 /**
- * Homepage — Website Enhancement spec §3.1 order (Phase 1 of the
- * coordinated release): Hero / Basic Freedom Check / Six Pillars /
- * Featured Wealth Tools (four) / Featured Wealth Insights / BrandIntro /
- * Newsletter / Footer (the footer is rendered by the root layout).
+ * Homepage — order (homepage redesign, 2026-12-11): Hero /
+ * TrustStrip / Basic Freedom Check / Freedom Journey / Featured
+ * Wealth Tools (four) / Featured Wealth Insights / Six Pillars /
+ * BrandIntro / Newsletter / Footer (the footer is rendered by the
+ * root layout).
  *
- * What left the homepage in this PR, and why:
+ * The journey runs uninterrupted now: the check (Step 1), the
+ * journey map, then the tools — which hold Steps 2 and 3 — directly
+ * after it. Featured Articles and the Pillars stay as exploration,
+ * after the tools. Before this change the articles rail sat between
+ * the journey map and the tools, breaking the momentum the map had
+ * just built.
+ *
+ * The MobileCheckBar is the persistent CTA on phones (the sticky
+ * nav CTA is desktop-only); the spacer below it mirrors the bar's
+ * height so it never covers footer content. Nav.tsx is untouched.
+ *
+ * What left the homepage in an earlier PR, and why:
  * - The Freedom Score sample dashboard and the Freedom Number
  *   Explorer (components/FreedomScoreSection) are gone from the
  *   homepage. The Basic Freedom Check replaces them as the homepage
@@ -72,13 +86,18 @@ export default function HomePage() {
         }}
       />
       <Hero />
+      <TrustStrip />
       <BasicFreedomCheck />
-      <FreedomJourneyStrip />
-      <FeaturedArticles />
+      <FreedomJourneyStrip currentStep={1} />
       <Tools />
+      <FeaturedArticles />
       <Pillars />
       <BrandIntro />
       {SHOW_NEWSLETTER_ON_HOMEPAGE && <Newsletter source="homepage" />}
+      {/* Spacer mirroring the MobileCheckBar height (bar + safe
+          area) so the bar never covers footer content on phones. */}
+      <div aria-hidden="true" className="h-[calc(5rem+env(safe-area-inset-bottom))] md:hidden" />
+      <MobileCheckBar />
     </>
   );
 }

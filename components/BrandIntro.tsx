@@ -13,6 +13,11 @@ import { Emblem } from "@/components/Logo";
  * because the featured section directly above this one now carries
  * "Beyond Building Wealth" as its H2. The credibility statement uses
  * the same domain list as the About page (§3) with no years figure.
+ *
+ * Homepage redesign (2026-12-11): the headline and primary CTA now
+ * advance the journey instead of repeating Step 1 — "Your number is
+ * only the start." with the CTA to the Full Freedom Score (Step 2).
+ * The body paragraphs and the secondary link are unchanged.
  */
 export default function BrandIntro() {
   return (
@@ -27,7 +32,7 @@ export default function BrandIntro() {
             id="brand-intro-heading"
             className="mt-4 font-display text-4xl font-normal leading-tight text-ivory sm:text-5xl"
           >
-            Your number is waiting.
+            Your number is only the start.
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-ivory/85">
             MyMoneyDecoder brings together financial insights, practical
@@ -40,13 +45,13 @@ export default function BrandIntro() {
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <TrackedCtaLink
-              href="#basic-freedom-check"
-              ctaId="final_freedom_check"
-              ctaLabel="Calculate My Freedom Number"
+              href="/tools/freedom-calculator"
+              ctaId="final_full_freedom_score"
+              ctaLabel="Take the Full Freedom Score"
               location="brand-intro"
               className="inline-flex min-h-[52px] items-center rounded-sm bg-ivory px-8 py-3.5 font-display text-base font-semibold tracking-wide text-navy transition-colors hover:bg-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
             >
-              See my Freedom Number
+              Take the Full Freedom Score
             </TrackedCtaLink>
             <Link
               href="/articles"

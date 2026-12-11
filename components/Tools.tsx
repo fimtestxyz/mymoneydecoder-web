@@ -31,6 +31,18 @@ const TOOL_QUESTIONS: Record<string, string> = {
 };
 
 /**
+ * Per-tool card verbs (homepage redesign, 2026-12-11): each card
+ * carries the question forward instead of a generic "Open".
+ * Kept short for the 2-column mobile grid.
+ */
+const TOOL_CTAS: Record<string, string> = {
+  "/tools/freedom-calculator": "Take the full score",
+  "/tools/fire": "See your date",
+  "/tools/passive-income": "Check your income",
+  "/tools/freedom-blueprint": "Build your plan",
+};
+
+/**
  * One visual per calculator (2026-12-10): a line icon in a tinted
  * tile at the top of each card, so the four calculators read as
  * visuals first instead of four blocks of text. Tints use the chart
@@ -102,11 +114,28 @@ export default function Tools() {
             }
             const visual = TOOL_VISUALS[tool.href];
             const VisualIcon = visual?.icon;
+            // The Full Freedom Score is Step 2 of the journey — the
+            // next step after the homepage check — so its card is
+            // marked and given a stronger border instead of reading
+            // as one of four equals (homepage redesign, 2026-12-11).
+            const isNextStep = tool.href === "/tools/freedom-calculator";
+            const cardCta = TOOL_CTAS[tool.href] ?? "Open";
             return (
               <article
                 key={tool.href}
-                className="flex flex-col rounded-2xl border border-sage bg-ivory p-4 transition hover:-translate-y-0.5 hover:shadow-md sm:p-5"
+                className={`flex flex-col rounded-2xl border bg-ivory p-4 transition hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${
+                  isNextStep
+                    ? "border-emerald/70 shadow-sm"
+                    : "border-sage"
+                }`}
               >
+                {isNextStep && (
+                  <p className="mb-3">
+                    <span className="inline-flex rounded-full bg-emerald/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-emerald">
+                      Next step
+                    </span>
+                  </p>
+                )}
                 {VisualIcon && (
                   <div
                     aria-hidden="true"
@@ -137,9 +166,9 @@ export default function Tools() {
                   href={tool.href}
                   events={events}
                   className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-emerald hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald"
-                  ariaLabel={`Open ${tool.title}`}
+                  ariaLabel={`${cardCta} — ${tool.title}`}
                 >
-                  Open →
+                  {cardCta} →
                 </TrackedLink>
               </article>
             );
