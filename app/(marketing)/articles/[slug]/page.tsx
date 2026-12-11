@@ -222,8 +222,12 @@ export default async function ArticlePage({
             set at the user's direction). "Updated" appears only when
             the article has a real substantive update (updatedAt
             differs from publishedAt); "Last verified" appears
-            whenever `lastReviewed` is set in frontmatter (spec
-            format "DD MMM YYYY"). A `correctionNote` in frontmatter,
+            only when frontmatter sets BOTH `verified: true` and
+            `lastReviewed` — i.e. the figures/links were actually
+            re-checked on that date (standing rule in lib/mdx.ts;
+            format-only edits never refresh it). Every other
+            article shows "Updated" only, with no verification
+            claim. A `correctionNote` in frontmatter,
             when present, is shown as its own line under the byline. */}
         <p className="mt-5 text-sm text-slate/80">
           {article.bylineAuthor ? (
@@ -243,7 +247,7 @@ export default async function ArticlePage({
               </time>
             </>
           )}
-          {article.lastReviewed && (
+          {article.verified === true && article.lastReviewed && (
             <>
               {" · Last verified "}
               <time dateTime={article.lastReviewed}>

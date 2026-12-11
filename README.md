@@ -48,14 +48,16 @@ description: "160-char meta description, written for humans."
 slug: "article-slug"
 pillar: "wealth-intelligence"   # wealth-foundations | wealth-intelligence | fire-and-freedom | wealth-optimisation | wealth-preservation | life-and-money
 tags: ["fat-fire", "singapore"]
-publishedAt: "2026-01-15"
-updatedAt: "2026-01-15"
+publishedAt: "YYYY-MM-DD"   # the real first-publication date — never copy an example date
+updatedAt: "YYYY-MM-DD"     # last substantive content update
 author: "yumi"
 heroImage: "/images/articles/article-slug.jpg"
 ogImage: ""                     # empty → dynamic OG route
 disclaimer: true
 ---
 ```
+
+**Dates rule (standing, 2026-12-11):** `publishedAt` is the real first-publication date and `updatedAt` the last substantive content update. The byline's "Last verified" claim renders only when frontmatter sets **both** `verified: true` and `lastReviewed: "YYYY-MM-DD"`, and that pair may be set **only after the article's figures and source links were actually re-checked on that date**. Format-only edits (frontmatter reorder, component moves, thumbnail/copy standardisation) must never set `verified`, refresh `lastReviewed`, or bump `updatedAt` in a way that implies verification that did not happen — the build rejects a lone `lastReviewed`. Articles without the pair show "Updated" only, which is the honest default.
 
 2. Open with a 2–4 sentence **direct answer** to the title question, before any narrative (GEO — LLMs quote openings).
 3. Use tables and bullet lists for facts. Name sources (MAS, CPF, SRS, specific indices) with links.

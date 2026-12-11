@@ -28,8 +28,25 @@ export type ArticleFrontmatter = {
   tags: string[];
   publishedAt: string;
   updatedAt: string;
-  /** Date the article's facts were last checked (CPF articles). Shown on the page when present. */
+  /**
+   * Date the article's figures and source links were last actually
+   * re-checked against their sources. Only meaningful together with
+   * `verified: true` (see below); the build rejects a `lastReviewed`
+   * without it, so a batch/format edit can never manufacture a
+   * "Last verified" claim.
+   */
   lastReviewed?: string;
+  /**
+   * Standing dates rule (2026-12-11): set `verified: true` and
+   * `lastReviewed` ONLY after a real per-article verification of the
+   * figures/links on that date. Format-only edits (frontmatter
+   * reorder, component moves, thumbnail/copy standardisation) must
+   * never set `verified`, refresh `lastReviewed`, or bump
+   * `updatedAt` to imply verification that did not happen;
+   * `updatedAt` moves only for a substantive content update.
+   * Absent/false = the byline shows "Updated <updatedAt>" only.
+   */
+  verified?: boolean;
   /**
    * Source links for the article, shown in a "Sources" section at the
    * end of the article body. Optional; seeded on the time-sensitive
@@ -220,6 +237,26 @@ function parseArticleFile(filePath: string): Article {
   }
 
   const frontmatter = data as unknown as ArticleFrontmatter;
+  // Dates honesty: "Last verified" is a per-article claim. It may
+  // only exist as the pair verified:true + lastReviewed, set after
+  // an actual figure/link re-check (see ArticleFrontmatter). A lone
+  // lastReviewed (e.g. from a batch standardisation pass) fails the
+  // build instead of silently rendering as verification.
+  if (frontmatter.verified !== undefined && typeof frontmatter.verified !== "boolean") {
+    throw new Error(
+      `Article ${path.basename(filePath)} has non-boolean verified frontmatter`,
+    );
+  }
+  if (frontmatter.verified === true && !frontmatter.lastReviewed) {
+    throw new Error(
+      `Article ${path.basename(filePath)} sets verified: true without lastReviewed (the date figures/links were actually re-checked)`,
+    );
+  }
+  if (frontmatter.lastReviewed && frontmatter.verified !== true) {
+    throw new Error(
+      `Article ${path.basename(filePath)} sets lastReviewed without verified: true — remove lastReviewed, or verify the figures/links and set both`,
+    );
+  }
   frontmatter.takeawayVisual = validateTakeawayVisual(
     data.takeawayVisual,
     path.basename(filePath),
