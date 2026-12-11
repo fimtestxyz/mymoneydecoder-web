@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ArticleCard from "@/components/ArticleCard";
 import ArticleHeroImage from "@/components/ArticleHeroImage";
+import SeeTheMaths from "@/components/FireVisuals";
 import ReadingProgress from "@/components/ReadingProgress";
 import Reveal from "@/components/Reveal";
 import TrackedLink from "@/components/TrackedLink";
@@ -22,13 +23,15 @@ import { breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
  * The other five pillars keep the shared PillarHub template; this one
  * is its own page because FIRE & Freedom is the home of the freedom
  * journey. Structure: premium navy hero (question-led) → the three
- * journey steps → Start here featured article + the rest of the
- * reading → the FIRE & Freedom Planner → related pillars → FAQ →
- * next steps. Copy rules: the hero question is the site's standing
- * hook; the journey step copy mirrors components/FreedomJourneyStrip
- * (same words, same order) so the journey reads the same everywhere;
- * the pillar intro and FAQs are the PILLAR_INTROS / PILLAR_FAQS data,
- * unchanged.
+ * journey steps → "See the maths" visuals (the 25× rule drawn out,
+ * Lean vs Fat priced — figures verified in
+ * components/FireVisuals.tsx) → Start here featured article + the
+ * rest of the reading → the FIRE & Freedom Planner → related pillars
+ * → FAQ → next steps. Copy rules: the hero question is the site's
+ * standing hook; the journey step copy mirrors
+ * components/FreedomJourneyStrip (same words, same order) so the
+ * journey reads the same everywhere; the pillar intro and FAQs are
+ * the PILLAR_INTROS / PILLAR_FAQS data, unchanged.
  */
 
 /** The article that continues the hero question — it challenges the 25× rule. */
@@ -129,8 +132,8 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
               <span className="text-gold">Freedom Number</span>?
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ivory/85">
-              {intro.intro} Start with the number, then the score, then
-              the plan.
+              {intro.intro} It&apos;s not about quitting work. It&apos;s
+              about a Tuesday where work is a choice.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
@@ -205,7 +208,12 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
           </div>
         </section>
 
-        {/* 3 — Reading: one article first, then the rest. The featured
+        {/* 3 — See the maths: the 25× rule drawn out, then Lean vs
+            Fat priced. Show, don't just tell — every figure is
+            verified in components/FireVisuals.tsx. */}
+        <SeeTheMaths />
+
+        {/* 4 — Reading: one article first, then the rest. The featured
             article continues the hero question — it challenges the
             25× rule the number is usually built on. */}
         <section aria-labelledby="reading-heading" className="mt-16">
@@ -216,6 +224,10 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
             >
               Start here
             </h2>
+            <p className="mt-3 max-w-2xl text-lg leading-relaxed text-slate">
+              Six pieces, written for Singapore — start with the one
+              that questions the number itself.
+            </p>
           </Reveal>
           <Reveal delay={80}>
             <article className="group mt-6 grid overflow-hidden rounded-2xl border border-sage bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-lg md:grid-cols-2">
@@ -286,7 +298,7 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
           )}
         </section>
 
-        {/* 4 — Supporting tools: the planner is the one pillar tool
+        {/* 5 — Supporting tools: the planner is the one pillar tool
             that is not a journey step. */}
         {planner && (
           <section aria-labelledby="supporting-tools-heading" className="mt-16">
@@ -321,7 +333,7 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
           </section>
         )}
 
-        {/* 5 — Related pillars (same as PillarHub). */}
+        {/* 6 — Related pillars (same as PillarHub). */}
         <section aria-labelledby="related-pillars-heading" className="mt-16">
           <Reveal variant="wipe">
             <h2
@@ -361,7 +373,7 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
           </Reveal>
         </section>
 
-        {/* 6 — FAQ (same questions and answers as PillarHub). */}
+        {/* 7 — FAQ (same questions and answers as PillarHub). */}
         <section aria-labelledby="faq-heading" className="mt-16 max-w-3xl">
           <Reveal variant="wipe">
             <h2
