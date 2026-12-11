@@ -107,7 +107,9 @@ export type ArticleFrontmatter = {
   cardTitle: string;
   cardDescription: string;
   /** Thumbnail artwork copy (1600x900 graphic, legible at card size). */
+  thumbnailEyebrow: string;
   thumbnailHook: string;
+  thumbnailSubline: string;
   thumbnailPill: string;
   thumbnailNote: string;
   /** First-viewport payoff panel: tension -> payoff, 1-2 anchors. */
@@ -146,7 +148,9 @@ const REQUIRED_FIELDS: (keyof ArticleFrontmatter)[] = [
   "ogImage",
   "cardTitle",
   "cardDescription",
+  "thumbnailEyebrow",
   "thumbnailHook",
+  "thumbnailSubline",
   "thumbnailPill",
   "thumbnailNote",
   "payoff",
