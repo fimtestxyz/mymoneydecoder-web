@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_NAME, SITE_URL } from "@/content/site";
+import { PILLARS, SITE_NAME, SITE_URL } from "@/content/site";
 import { configuredSocials } from "@/components/SocialIcons";
 import type { ArticleMeta } from "./mdx";
 
@@ -107,6 +107,9 @@ export function articleMetadata(article: ArticleMeta): Metadata {
         ? { modifiedTime: article.updatedAt }
         : {}),
       authors: [article.bylineAuthor ?? "MyMoneyDecoder Editorial"],
+      section:
+        PILLARS.find((pillar) => pillar.slug === article.pillar)?.title ??
+        article.pillar,
       tags: article.tags,
       images: isGenerated
         ? [{ url: ogImage, width: 1200, height: 630, alt: article.title }]
@@ -170,6 +173,10 @@ export function articleJsonLd(article: ArticleMeta) {
     },
     datePublished: article.publishedAt,
     dateModified: article.updatedAt,
+    articleSection:
+      PILLARS.find((pillar) => pillar.slug === article.pillar)?.title ??
+      article.pillar,
+    keywords: article.tags.join(", "),
     image: articleOgImage(article),
     mainEntityOfPage: {
       "@type": "WebPage",
