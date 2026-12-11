@@ -36,7 +36,7 @@ const TOOL_QUESTIONS: Record<string, string> = {
  * Kept short for the 2-column mobile grid.
  */
 const TOOL_CTAS: Record<string, string> = {
-  "/tools/freedom-calculator": "Take the full score",
+  "/tools/freedom-calculator": "Take the Full Freedom Score",
   "/tools/fire": "See your date",
   "/tools/passive-income": "Check your income",
   "/tools/freedom-blueprint": "Build your plan",
@@ -166,7 +166,7 @@ export default function Tools() {
                   href={tool.href}
                   events={events}
                   className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-emerald hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald"
-                  ariaLabel={`${cardCta} — ${tool.title}`}
+                  ariaLabel={cardCta.includes(tool.title) ? cardCta : `${cardCta} — ${tool.title}`}
                 >
                   {cardCta} →
                 </TrackedLink>

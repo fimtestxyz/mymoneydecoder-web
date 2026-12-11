@@ -12,8 +12,8 @@ import {
  * the end of the article. Trust-building, not a sales banner: a
  * question, a line, and two links. No pop-ups, no interruption.
  *
- * Both CTAs exist as real pages: the free Freedom Calculator at
- * /tools/freedom-calculator and the Freedom Blueprint questionnaire
+ * Both CTAs exist as real pages: the free Full Freedom Score at
+ * /tools/freedom-calculator and the Freedom Footprint questionnaire
  * at /tools/freedom-blueprint.
  */
 export default function ArticleCtas({
@@ -57,7 +57,7 @@ export default function ArticleCtas({
           }}
           className="rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
         >
-          Calculate Your Freedom Score
+          Take the Full Freedom Score
         </Link>
         <Link
           href="/tools/freedom-blueprint"
@@ -70,12 +70,12 @@ export default function ArticleCtas({
           }
           className="rounded-full border border-navy/20 bg-white px-7 py-3.5 font-display text-base font-bold text-navy transition-colors hover:border-emerald hover:text-emerald"
         >
-          Explore the Freedom Blueprint
+          Explore the Freedom Footprint
         </Link>
       </div>
       <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-slate/80">
         Want a more comprehensive understanding of your financial
-        independence position? Explore the Freedom Blueprint.
+        independence position? Explore the Freedom Footprint.
       </p>
     </aside>
   );

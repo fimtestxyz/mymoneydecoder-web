@@ -76,7 +76,7 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={!message.trim()}
-        className="mt-5 inline-flex rounded-full bg-gold px-6 py-3 text-sm font-bold text-navy transition hover:bg-gold-dark hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-5 inline-flex rounded-full bg-gold px-6 py-3 text-sm font-bold text-navy transition hover:bg-navy hover:text-ivory disabled:cursor-not-allowed disabled:opacity-50"
       >
         Send email
       </button>

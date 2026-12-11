@@ -619,7 +619,7 @@ export function trackFreedomReportPreview(): void {
   });
   trackCtaClick({
     cta_id: "build-freedom-plan",
-    cta_label: "Continue to your Blueprint",
+    cta_label: "Continue to your Footprint",
     destination: "/tools/freedom-calculator",
     location: "freedom-calculator-results",
   });
@@ -768,7 +768,7 @@ export function trackFreedomCalculatorClick(params: {
   trackEvent("freedom_calculator_click", params);
   trackCtaClick({
     cta_id: "freedom-calculator-article",
-    cta_label: "Calculate Your Freedom Score",
+    cta_label: "Take the Full Freedom Score",
     destination: "/tools/freedom-calculator",
     location: params.cta_placement,
   });
@@ -782,7 +782,7 @@ export function trackFreedomBlueprintClick(params: {
   trackEvent("freedom_blueprint_click", params);
   trackCtaClick({
     cta_id: "freedom-blueprint-article",
-    cta_label: "Explore the Freedom Blueprint",
+    cta_label: "Explore the Freedom Footprint",
     destination: "/tools/freedom-blueprint",
     location: params.cta_placement,
   });
@@ -862,11 +862,11 @@ export function trackHomepageFreedomScoreSectionView(): void {
   });
 }
 
-/** Primary CTA "Calculate My Freedom Score" — dual-fires cta_click. */
+/** Primary CTA "Take the Full Freedom Score" — dual-fires cta_click. */
 export function trackHomepageFreedomScoreCtaClick(): void {
   trackCtaClick({
     cta_id: "homepage-freedom-score-calculate",
-    cta_label: "Calculate My Freedom Score",
+    cta_label: "Take the Full Freedom Score",
     destination: "/tools/freedom-calculator",
     location: "homepage-freedom-score-section",
   });

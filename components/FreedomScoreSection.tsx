@@ -198,7 +198,7 @@ export default function FreedomScoreSection() {
               Explore My Financial Freedom
             </TrackedCtaLink>
             <p className="mt-3 text-sm leading-relaxed text-slate">
-              Ready for the full picture? Calculate your Freedom Score from
+              Ready for the full picture? Take the Full Freedom Score from
               your own numbers.
             </p>
           </div>
@@ -228,7 +228,7 @@ export default function FreedomScoreSection() {
                   onClick={trackHomepageFreedomScoreCtaClick}
                   className="inline-flex items-center rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
                 >
-                  Calculate My Freedom Score
+                  Take the Full Freedom Score
                 </Link>
                 <Link
                   href={METHODOLOGY_HREF}

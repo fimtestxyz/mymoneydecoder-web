@@ -607,14 +607,14 @@ export function ToolCta({
 
 /**
  * End-of-article monetisation pathway: free tool now, deeper
- * personalised Freedom Blueprint later. Replaces the generic
+ * personalised Freedom Footprint later. Replaces the generic
  * template CTA on articles that embed it.
  */
 export function BlueprintPathwayCta({
   slug,
   articleTitle,
   heading = "Want the fuller picture behind your number?",
-  toolLabel = "Freedom Score",
+  toolLabel = "Full Freedom Score",
   toolHref = "/tools/freedom-calculator",
   toolNote = "A free first read on where you stand.",
 }: {
@@ -638,8 +638,8 @@ export function BlueprintPathwayCta({
       </p>
       <p className="mt-3 max-w-2xl leading-relaxed text-ivory/85">
         Start free. When you want a deeper, personalised view of your
-        Freedom Date, CPF, housing and monthly gap, explore the Freedom
-        Blueprint questionnaire and report outline.
+        Freedom Date, CPF, housing and monthly gap, build your Freedom
+        Footprint — eight short steps to a dated plan.
       </p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl bg-ivory/10 px-4 py-4">
@@ -665,15 +665,15 @@ export function BlueprintPathwayCta({
           </Link>
         </div>
         <div className="rounded-2xl bg-ivory/10 px-4 py-4">
-          <p className="font-display font-extrabold">2 · Freedom Blueprint</p>
+          <p className="font-display font-extrabold">2 · Freedom Footprint</p>
           <p className="mt-1 text-sm leading-relaxed text-ivory/80">
-            A deeper personalised report pathway, with launch notification
-            on the Blueprint page.
+            Eight short steps that turn your score into a plan with a
+            date on it. Free to use.
           </p>
         </div>
       </div>
       <Link
-        href="/tools/freedom-blueprint#blueprint-report-notify"
+        href="/tools/freedom-blueprint"
         onClick={() =>
           trackFreedomBlueprintClick({
             article_slug: slug,
@@ -684,7 +684,7 @@ export function BlueprintPathwayCta({
         className="mt-6 flex min-h-14 w-full items-center justify-center rounded-full bg-gold px-7 py-4 text-center font-display text-lg font-extrabold text-navy transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-80"
         style={{ backgroundImage: "none" }}
       >
-        Explore the Freedom Blueprint
+        Explore the Freedom Footprint
       </Link>
       <p className="mt-4 text-sm leading-relaxed text-ivory/70">
         Educational planning only — not personalised financial advice.

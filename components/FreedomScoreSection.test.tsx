@@ -79,7 +79,7 @@ describe("FreedomScoreSection", () => {
     expect(html).toContain(
       "Your financial position is more than just your net worth.",
     );
-    expect(html).toContain("Calculate My Freedom Score");
+    expect(html).toContain("Take the Full Freedom Score");
     expect(html).toContain("Understand How It Works");
     expect(html).toContain("Explore the Methodology");
     expect(html).toContain("Financial Progress");

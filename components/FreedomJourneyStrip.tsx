@@ -16,7 +16,7 @@ const STEPS = [
     title: "Full Freedom Score",
     description:
       "One score from 0 to 100, your Freedom Number, and the age you could get there — plus what's still missing.",
-    cta: "Get your full score →",
+    cta: "Take the Full Freedom Score →",
     href: "/tools/freedom-calculator",
   },
   {
@@ -48,8 +48,13 @@ const STEPS = [
  */
 export default function FreedomJourneyStrip({
   currentStep,
+  embedded = false,
 }: {
   currentStep?: 1 | 2 | 3;
+  /** Render without the outer page container, for pages that already
+   * provide one (tools index, pillar hubs, Step 2/3 tool pages) —
+   * avoids double-nested containers narrowing the card. */
+  embedded?: boolean;
 }) {
   return (
     <section
@@ -57,7 +62,7 @@ export default function FreedomJourneyStrip({
       aria-labelledby="freedom-journey-heading"
       className="scroll-mt-24"
     >
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <div className={embedded ? "" : "mx-auto max-w-3xl px-4 py-12 sm:px-6"}>
         <div className="rounded-[28px] border border-sage/80 bg-white px-5 py-10 shadow-sm sm:px-10">
           <h2
             id="freedom-journey-heading"

@@ -1,4 +1,5 @@
 import FreedomCalculator from "@/components/FreedomCalculator";
+import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
@@ -97,6 +98,10 @@ export default function FreedomCalculatorPage() {
 
       <div className="mt-10 sm:mt-14">
         <FreedomCalculator />
+      </div>
+
+      <div className="mx-auto mt-16 max-w-3xl">
+        <FreedomJourneyStrip currentStep={2} embedded />
       </div>
 
       <Disclosure

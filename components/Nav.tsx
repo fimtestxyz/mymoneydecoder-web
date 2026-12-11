@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
-import { NAV_CTA, NAV_LINKS } from "@/content/site";
+import { NAV_CTA, NAV_LINKS, PILLARS } from "@/content/site";
 
 function linkClassName(active: boolean) {
   return `text-sm font-medium transition-colors hover:text-emerald ${
@@ -46,7 +46,21 @@ export default function Nav() {
       );
     }
     if (href === "/articles") {
-      return pathname === "/articles" || pathname.startsWith("/articles/");
+      // Wealth Insights also covers the pillar hubs and /pillars —
+      // they are the reading side of the site.
+      return (
+        pathname === "/articles" ||
+        pathname.startsWith("/articles/") ||
+        pathname === "/pillars" ||
+        PILLARS.some((pillar) => pathname === pillar.href)
+      );
+    }
+    if (href === "/about") {
+      return (
+        pathname === "/about" ||
+        pathname === "/contact" ||
+        pathname.startsWith("/legal/")
+      );
     }
     return pathname === href;
   };

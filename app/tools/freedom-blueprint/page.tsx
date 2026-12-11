@@ -3,6 +3,7 @@ import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import BlueprintNotifyMe from "@/components/BlueprintNotifyMe";
 import BlueprintQuestionnaire from "@/components/BlueprintQuestionnaire";
 import BlueprintReportOutline from "@/components/BlueprintReportOutline";
+import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
 import { pageMetadata, webApplicationJsonLd } from "@/lib/seo";
@@ -65,6 +66,10 @@ export default function FreedomBlueprintPage() {
 
       <div className="mt-10 sm:mt-12">
         <BlueprintQuestionnaire />
+      </div>
+
+      <div className="mt-16">
+        <FreedomJourneyStrip currentStep={3} embedded />
       </div>
 
       <div className="mt-16">

@@ -4,6 +4,7 @@ import ReadingProgress from "@/components/ReadingProgress";
 import Reveal from "@/components/Reveal";
 import TrackedLink from "@/components/TrackedLink";
 import NextSteps from "@/components/calculator/NextSteps";
+import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
 import {
   FlagIcon,
   HeartIcon,
@@ -44,8 +45,8 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
   const relatedPillars = PILLARS.filter((other) => other.slug !== pillar.slug);
   const Icon = PILLAR_ICONS[pillar.slug as PillarSlug];
   // The pillar's most relevant tool for the next-action section — the
-  // Freedom Calculator itself is the second link, so for
-  // fire-and-freedom this picks the FIRE Planner instead.
+  // Full Freedom Score itself is the second link, so for
+  // fire-and-freedom this picks the FIRE & Freedom Planner instead.
   const nextTool =
     tools.find((tool) => tool.href !== "/tools/freedom-calculator") ??
     tools[0];
@@ -216,6 +217,10 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
         </Reveal>
       </section>
 
+      <div className="mt-16 max-w-3xl">
+        <FreedomJourneyStrip embedded />
+      </div>
+
       <div className="mt-6 max-w-3xl">
         <NextSteps
           location="pillar-next-steps"
@@ -230,11 +235,11 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
                   href: "/tools",
                   title: "Browse all calculators",
                   description:
-                    "Net Worth Decoder, FIRE Planner, Passive Income Calculator and more.",
+                    "Net Worth Decoder, FIRE & Freedom Planner, Passive Income Calculator and more.",
                 },
             {
               href: "/tools/freedom-calculator",
-              title: "Check your Freedom Score",
+              title: "Take the Full Freedom Score",
               description:
                 "See your score across five dimensions — and what is still missing.",
             },

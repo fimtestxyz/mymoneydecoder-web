@@ -45,7 +45,9 @@ export default function ToolsPage() {
         </p>
       </header>
 
-      <FreedomJourneyStrip />
+      <div className="mt-12">
+        <FreedomJourneyStrip embedded />
+      </div>
 
       <div className="mt-12 divide-y divide-sage/80 border-y border-sage/80">
         {TOOLS.map((tool) => {

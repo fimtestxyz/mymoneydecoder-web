@@ -18,7 +18,7 @@ import {
  * analytics — so there is no "Remember my inputs" toggle to offer,
  * because there is nothing to opt into. The one thing this calculator
  * ever saves on your device is the Blueprint carry-forward, written
- * only when you tap "Continue to your Blueprint" on the results page
+ * only when you tap "Continue to your Footprint" on the results page
  * (key `mmd-blueprint-carryforward-v1`). This control shows whether
  * that is stored and deletes it — "Clear my data" — alongside the
  * calculator's own Start again reset. Financial inputs are never put
@@ -124,7 +124,7 @@ export default function PrivacyControls({
           : " They are not saved on this device."}
         {blueprintCarryforward &&
           draftKeys.length === 0 &&
-          " The only thing this calculator ever saves is your answers for the Freedom Blueprint — and only when you tap “Continue to your Blueprint” on the results page."}
+          " The only thing this calculator ever saves is your answers for the Freedom Footprint — and only when you tap “Continue to your Footprint” on the results page."}
       </p>
       <p className="mt-3 text-sm leading-relaxed text-slate sm:text-base">
         {stored === null || draftStored === null

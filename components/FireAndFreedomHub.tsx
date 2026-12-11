@@ -6,6 +6,7 @@ import ReadingProgress from "@/components/ReadingProgress";
 import Reveal from "@/components/Reveal";
 import TrackedLink from "@/components/TrackedLink";
 import NextSteps from "@/components/calculator/NextSteps";
+import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
 import type { Pillar, PillarSlug } from "@/content/site";
 import {
   PILLAR_FAQS,
@@ -28,45 +29,14 @@ import { breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
  * components/FireVisuals.tsx) → Start here featured article + the
  * rest of the reading → the FIRE & Freedom Planner → related pillars
  * → FAQ → next steps. Copy rules: the hero question is the site's
- * standing hook; the journey step copy mirrors
- * components/FreedomJourneyStrip (same words, same order) so the
- * journey reads the same everywhere; the pillar intro and FAQs are
+ * standing hook; the journey section renders the shared
+ * FreedomJourneyStrip so the journey reads the same everywhere;
+ * the pillar intro and FAQs are
  * the PILLAR_INTROS / PILLAR_FAQS data, unchanged.
  */
 
 /** The article that continues the hero question — it challenges the 25× rule. */
 const FEATURED_SLUG = "problem-with-chasing-a-number-financial-freedom";
-
-/** Journey steps — same copy as FreedomJourneyStrip (do not diverge). */
-const JOURNEY_STEPS = [
-  {
-    step: "Step 1 of 3",
-    time: "2 minutes · 4 figures",
-    title: "Basic Freedom Score",
-    description:
-      "Your Freedom Number: the lump sum that could cover your spending, and how much of it you already have.",
-    cta: "Start with the quick check →",
-    href: "/#basic-freedom-check",
-  },
-  {
-    step: "Step 2 of 3",
-    time: "About 10 minutes · 5 checks",
-    title: "Full Freedom Score",
-    description:
-      "One score from 0 to 100, your Freedom Number, and the age you could get there — plus what's still missing.",
-    cta: "Get your full score →",
-    href: "/tools/freedom-calculator",
-  },
-  {
-    step: "Step 3 of 3",
-    time: "8 short steps",
-    title: "Freedom Footprint",
-    description:
-      "Your score becomes a plan with a date on it: what to do first, and what changes if life does.",
-    cta: "Build your footprint →",
-    href: "/tools/freedom-blueprint",
-  },
-] as const;
 
 function formatDate(isoDate: string): string {
   return new Date(`${isoDate}T00:00:00+08:00`).toLocaleDateString("en-SG", {
@@ -84,8 +54,8 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
   const tools = TOOLS.filter((tool) => tool.pillar === pillar.slug);
   const relatedPillars = PILLARS.filter((other) => other.slug !== pillar.slug);
   // The pillar's most relevant tool for the next-action section — the
-  // Freedom Calculator itself is the second link, so this picks the
-  // FIRE Planner instead (same rule as PillarHub).
+  // Full Freedom Score itself is the second link, so this picks the
+  // FIRE & Freedom Planner instead (same rule as PillarHub).
   const nextTool =
     tools.find((tool) => tool.href !== "/tools/freedom-calculator") ??
     tools[0];
@@ -157,56 +127,9 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
       </section>
 
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        {/* 2 — The journey: the three steps, same copy as the
-            FreedomJourneyStrip. This section IS the journey — the
-            strip itself is not rendered here. */}
-        <section aria-labelledby="freedom-journey-heading">
-          <div className="rounded-[28px] border border-sage/80 bg-white px-5 py-10 shadow-sm sm:px-10">
-            <h2
-              id="freedom-journey-heading"
-              className="text-center font-display text-3xl font-extrabold tracking-tight text-navy"
-            >
-              Your freedom, in three steps
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-slate">
-              Start with a number. Then a score. Then a plan. Each step
-              carries your figures forward — you never type the same
-              numbers twice.
-            </p>
-            <ol className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-6">
-              {JOURNEY_STEPS.map((step) => (
-                <li key={step.title}>
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald">
-                    {step.step} · {step.time}
-                  </p>
-                  <h3 className="mt-2 font-display text-xl font-extrabold leading-tight text-navy">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate">
-                    {step.description}
-                  </p>
-                  <Link
-                    href={step.href}
-                    className="mt-3 inline-block text-sm font-semibold text-emerald hover:text-navy"
-                  >
-                    {step.cta}
-                  </Link>
-                </li>
-              ))}
-            </ol>
-            <p className="mx-auto mt-10 max-w-xl text-center text-sm leading-relaxed text-slate">
-              <em>
-                FIRE just means work becomes a choice, not a must. You
-                don&apos;t need to know the jargon to use any of this.
-              </em>
-            </p>
-            <p className="mx-auto mt-2 max-w-xl text-center text-xs leading-relaxed text-slate/80">
-              Everything stays on your device. These are estimates for
-              learning, not advice — change any figure and the answers
-              change with it.
-            </p>
-          </div>
-        </section>
+        {/* 2 — The journey: the shared strip, so the copy can
+            never diverge from the homepage / tools version. */}
+        <FreedomJourneyStrip embedded />
 
         {/* 3 — See the maths: the 25× rule drawn out, then Lean vs
             Fat priced. Show, don't just tell — every figure is
@@ -413,7 +336,7 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
                     href: "/tools",
                     title: "Browse all calculators",
                     description:
-                      "Net Worth Decoder, FIRE Planner, Passive Income Calculator and more.",
+                      "Net Worth Decoder, FIRE & Freedom Planner, Passive Income Calculator and more.",
                   },
               {
                 href: "/tools/freedom-calculator",

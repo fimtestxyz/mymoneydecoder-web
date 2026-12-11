@@ -1102,7 +1102,7 @@ export default function BasicFreedomCheck() {
                   ? "Calculating…"
                   : calculated
                     ? "Recalculate"
-                    : "Calculate My Freedom Score"}
+                    : "See my Basic Freedom Score"}
               </button>
               <p className="mt-1 text-center text-sm leading-relaxed text-slate">
                 Saved only on this device — never sent anywhere.
@@ -1716,7 +1716,7 @@ export default function BasicFreedomCheck() {
                       Want a more complete picture of your financial freedom?
                     </h3>
                     <p className="mt-3 leading-relaxed text-slate">
-                      Explore your full Freedom Score to understand your wealth
+                      Take the Full Freedom Score to understand your wealth
                       position across five dimensions.
                     </p>
                     <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -1725,7 +1725,7 @@ export default function BasicFreedomCheck() {
                         onClick={handleFullFreedomScoreClick}
                         className="inline-flex items-center rounded-full border border-emerald px-7 py-3.5 font-display text-base font-bold text-emerald transition-colors hover:bg-emerald/10"
                       >
-                        Discover My Full Freedom Score
+                        Take the Full Freedom Score
                       </button>
                       <Link
                         href="/articles"

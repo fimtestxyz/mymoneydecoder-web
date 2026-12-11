@@ -192,7 +192,7 @@ describe("Free Basic Freedom Score redesign Phase 5 events", () => {
       {
         event: "cta_click",
         cta_id: "freedom-blueprint-basic-freedom-check",
-        cta_label: "Explore My Freedom Blueprint",
+        cta_label: "Build My Freedom Footprint",
         destination: "/tools/freedom-blueprint",
         location: "basic-freedom-check-pathway",
       },
@@ -252,7 +252,7 @@ describe("interactive retirement article events", () => {
       {
         event: "cta_click",
         cta_id: "freedom-calculator-article",
-        cta_label: "Calculate Your Freedom Score",
+        cta_label: "Take the Full Freedom Score",
         destination: "/tools/freedom-calculator",
         location: "freedom-gap-cta",
       },

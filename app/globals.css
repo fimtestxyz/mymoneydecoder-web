@@ -423,3 +423,16 @@ html {
     scroll-behavior: auto;
   }
 }
+
+/* Share FAB vs consent banner: while the banner is on screen (first
+   visit, before a choice), lift the article share button above it so
+   the two never collide bottom-right. The banner unmounts once a
+   choice is stored, and the button settles back to bottom-6. */
+body:has([aria-label="Cookie consent"]) .article-share-fab {
+  bottom: 11rem;
+}
+@media (min-width: 640px) {
+  body:has([aria-label="Cookie consent"]) .article-share-fab {
+    bottom: 7.5rem;
+  }
+}

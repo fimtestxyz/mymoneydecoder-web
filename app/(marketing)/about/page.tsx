@@ -43,11 +43,11 @@ const PILLAR_ICONS: Record<
 };
 
 export const metadata = pageMetadata({
-  title: "About MyMoneyDecoder | Wealth Intelligence & Financial Freedom",
+  title: "About MyMoneyDecoder — Wealth Intelligence & Financial Freedom",
   // Absolute: the title already carries the brand, so the layout
   // template must not append "— MyMoneyDecoder" a second time.
   absoluteTitle:
-    "About MyMoneyDecoder | Wealth Intelligence & Financial Freedom",
+    "About MyMoneyDecoder — Wealth Intelligence & Financial Freedom",
   description:
     "Discover MyMoneyDecoder, a Singapore wealth intelligence platform covering wealth building, FIRE, optimisation and preservation, with practical insights and tools.",
   path: "/about",
@@ -394,14 +394,14 @@ export default function AboutPage() {
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-ivory/85">
             Take the first step towards understanding your financial position
-            with the MyMoneyDecoder Freedom Score.
+            with the Full Freedom Score.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
               href="/tools/freedom-calculator"
               className="inline-block rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
             >
-              Explore Your Freedom Score
+              Take the Full Freedom Score
             </Link>
             <Link
               href="/articles"

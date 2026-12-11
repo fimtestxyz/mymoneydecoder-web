@@ -5,9 +5,9 @@ import Newsletter from "./Newsletter";
 
 /**
  * The footer's compact newsletter — on every page EXCEPT the
- * homepage, which carries the full Newsletter section above the
- * footer. End state: exactly one signup form per page (the large
- * block on the homepage, the compact footer block everywhere else).
+ * homepage (full Newsletter section above the footer) and the
+ * Freedom Footprint page (its own notify-me form). End state:
+ * exactly one signup form per page.
  *
  * A client component because usePathname is client-only (see
  * node_modules/next/dist/docs/01-app/03-api-reference/04-functions/use-pathname.md);
@@ -21,7 +21,8 @@ import Newsletter from "./Newsletter";
  */
 export default function FooterNewsletter() {
   const pathname = usePathname();
-  if (pathname === "/") return null;
+  if (pathname === "/" || pathname === "/tools/freedom-blueprint")
+    return null;
   return (
     <div className="mt-12 border-t border-ivory/15 pt-10">
       <Newsletter source="footer" variant="compact" />

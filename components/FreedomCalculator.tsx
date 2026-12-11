@@ -5139,10 +5139,10 @@ export default function FreedomCalculator() {
               {/* Lead-gen CTA */}
               <div className="mt-4 rounded-2xl bg-navy px-6 py-8 text-center text-ivory">
                 <h3 className="font-display text-xl font-extrabold text-ivory">
-                  Want to turn your Freedom Score into a plan?
+                  Want to turn your Full Freedom Score into a plan?
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
-                  The Freedom Blueprint builds on this score — your answers
+                  The Freedom Footprint builds on this score — your answers
                   carry forward, so you don&apos;t re-enter them.
                 </p>
                 <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ivory/80">
@@ -5167,7 +5167,7 @@ export default function FreedomCalculator() {
                   }}
                   className="mt-5 rounded-full bg-emerald px-7 py-3.5 font-display text-base font-bold text-ivory transition-colors hover:bg-emerald/85"
                 >
-                  Continue to your Blueprint
+                  Continue to your Footprint
                 </button>
                 {planNoteShown && (
                   <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">

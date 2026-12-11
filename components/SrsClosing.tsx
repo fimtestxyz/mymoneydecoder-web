@@ -31,7 +31,7 @@ export default function SrsClosing() {
           href="/tools/freedom-calculator"
           className="shrink-0 whitespace-nowrap rounded-full bg-gold px-7 py-3.5 text-center font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
         >
-          Calculate My Freedom Score →
+          Take the Full Freedom Score →
         </Link>
         <Link
           href="/"

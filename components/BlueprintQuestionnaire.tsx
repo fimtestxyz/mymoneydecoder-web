@@ -127,7 +127,7 @@ function CarriedTag({ fieldKey, carried }: { fieldKey: string; carried: Set<stri
   if (!carried.has(fieldKey)) return null;
   return (
     <span className="ml-2 inline-block rounded-full bg-gold/20 px-2.5 py-0.5 align-middle text-xs font-bold text-navy">
-      Carried forward from your Freedom Score
+      Carried forward from your Full Freedom Score
     </span>
   );
 }
@@ -556,7 +556,7 @@ export default function BlueprintQuestionnaire() {
           <p className="text-sm font-bold text-navy">
             {draft.carrySource === "basic-freedom-check"
               ? "Carried forward from your Basic Freedom Score"
-              : "Carried forward from your Freedom Score"}
+              : "Carried forward from your Full Freedom Score"}
           </p>
           <Disclosure title="What was carried forward" className="mt-2 border-t-0">
           <p className="text-sm leading-relaxed text-slate">
@@ -590,7 +590,7 @@ export default function BlueprintQuestionnaire() {
       )}
       {draft.freeResults && step === 1 && (
         <p className="mt-4 text-sm leading-relaxed text-slate">
-          Your Freedom Score was{" "}
+          Your Full Freedom Score was{" "}
           <strong className="text-navy">
             {draft.freeResults.freedomScore} / 100
           </strong>
@@ -874,7 +874,7 @@ export default function BlueprintQuestionnaire() {
               {draft.carriedCpfLump !== null && (
                 <div className="border-l-2 border-gold pl-4">
                   <p className="text-sm font-bold text-navy">
-                    Your Freedom Score recorded {formatSGD(draft.carriedCpfLump)} total CPF
+                    Your Full Freedom Score recorded {formatSGD(draft.carriedCpfLump)} total CPF
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
                     The free calculator kept CPF as one lump. Split it into
@@ -937,7 +937,7 @@ export default function BlueprintQuestionnaire() {
                     }
                     hint={
                       row.kind === "stocks-etfs"
-                        ? "Carried as one lump from your Freedom Score — split it across Stocks and ETFs, Bonds, Unit trusts and REITs if it spans several kinds."
+                        ? "Carried as one lump from your Full Freedom Score — split it across Stocks and ETFs, Bonds, Unit trusts and REITs if it spans several kinds."
                         : row.kind === "primary-residence"
                           ? "Counts towards net worth, but not towards investable assets — the plan does not treat your home as spendable unless you sell it."
                           : row.kind === "other"
@@ -1281,7 +1281,7 @@ export default function BlueprintQuestionnaire() {
               {draft.carriedExpenseTotals && (
                 <div className="border-l-2 border-gold pl-4">
                   <p className="text-sm leading-relaxed text-slate">
-                    Your Freedom Score totals were essential{" "}
+                    Your Full Freedom Score totals were essential{" "}
                     <strong className="text-navy">
                       {formatSGD(draft.carriedExpenseTotals.essential)}
                     </strong>{" "}
@@ -2008,7 +2008,7 @@ export default function BlueprintQuestionnaire() {
                   </Reveal>
 
                   <Disclosure
-                    title={`Freedom Score — ${review.result.score.total} / 100`}
+                    title={`Full Freedom Score — ${review.result.score.total} / 100`}
                     detail={`Lowest-scoring area: ${review.result.score.weakest.label}`}
                   >
                       <p className="mt-1 text-sm leading-relaxed text-slate">

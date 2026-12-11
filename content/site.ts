@@ -125,7 +125,7 @@ export const TOOLS: Tool[] = [
   },
   {
     title: "Full Freedom Score",
-    description: "Your Freedom Score, Number and Age — five checks, about ten minutes.",
+    description: "Your Full Freedom Score, Freedom Number and Freedom Age — five checks, about ten minutes.",
     href: "/tools/freedom-calculator",
     pillar: "fire-and-freedom",
   },
@@ -184,7 +184,7 @@ export const FEATURED_TOOLS: Tool[] = [
   {
     title: "Freedom Footprint",
     description:
-      "Turn your Freedom Score into a plan and project your wealth to your Freedom Age.",
+      "Turn your Full Freedom Score into a plan and project your wealth to your Freedom Age.",
     href: "/tools/freedom-blueprint",
     pillar: "life-and-money",
   },
@@ -195,10 +195,21 @@ export const FOOTER_COLUMNS = [
     heading: "Publication",
     links: [
       { label: "Tools & Calculators", href: "/tools" },
+      { label: "Wealth Insights", href: "/articles" },
       { label: "About MyMoneyDecoder", href: "/about" },
       { label: "Our Framework", href: "/pillars" },
-      { label: "Wealth Building", href: "/wealth-building" },
       { label: "Contact", href: "/contact" },
+    ],
+  },
+  {
+    heading: "Pillars",
+    links: [
+      { label: "Wealth Foundations", href: "/wealth-foundations" },
+      { label: "Wealth Building", href: "/wealth-building" },
+      { label: "FIRE & Freedom", href: "/fire-and-freedom" },
+      { label: "Wealth Optimisation", href: "/wealth-optimisation" },
+      { label: "Wealth Preservation", href: "/wealth-preservation" },
+      { label: "Life & Money", href: "/life-and-money" },
     ],
   },
   {

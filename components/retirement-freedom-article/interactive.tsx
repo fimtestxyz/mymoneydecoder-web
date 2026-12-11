@@ -440,7 +440,7 @@ export function FreedomScoreArticleCta() {
         className="mt-7 flex min-h-14 w-full items-center justify-center rounded-full bg-navy px-7 py-4 font-display text-lg font-extrabold shadow-sm transition-transform hover:-translate-y-0.5 sm:mx-auto sm:w-auto sm:min-w-80"
         style={{ color: "#F7F6F1", backgroundImage: "none" }}
       >
-        Calculate My Freedom Score
+        Take the Full Freedom Score
       </Link>
     </aside>
   );
@@ -679,7 +679,7 @@ export function BenchmarkScoreCta() {
     <aside className="my-8 rounded-3xl border border-sage bg-ivory px-5 py-6 text-center sm:px-8" aria-labelledby="benchmark-score-cta-title">
       <p id="benchmark-score-cta-title" className="font-display text-2xl font-extrabold text-navy">Where do you sit?</p>
       <p className="mx-auto mt-2 max-w-xl leading-relaxed text-slate">
-        Benchmarks describe Singapore. Your Freedom Score starts with your home, spending and income.
+        Benchmarks describe Singapore. Your Full Freedom Score starts with your home, spending and income.
       </p>
       <Link
         href="/tools/freedom-calculator"
@@ -687,7 +687,7 @@ export function BenchmarkScoreCta() {
         className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-emerald px-6 py-3 font-display font-extrabold text-ivory transition-colors hover:bg-navy sm:mx-auto sm:w-auto sm:min-w-72"
         style={{ color: "#F7F6F1", backgroundImage: "none" }}
       >
-        Check My Freedom Score — Free
+        Take the Full Freedom Score
       </Link>
     </aside>
   );
@@ -701,16 +701,16 @@ export function FreedomBlueprintArticleCta() {
         Want the fuller picture behind your number?
       </p>
       <p className="mt-3 max-w-2xl leading-relaxed text-ivory/85">
-        Start with the free Freedom Score. When you want a deeper, personalised view of your Freedom Date, CPF, housing and monthly gap, explore the Freedom Blueprint questionnaire and report outline.
+        Start with the free Full Freedom Score. When you want a deeper, personalised view of your Freedom Date, CPF, housing and monthly gap, build your Freedom Footprint — eight short steps to a dated plan.
       </p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl bg-ivory/10 px-4 py-4">
-          <p className="font-display font-extrabold">1 · Freedom Score</p>
+          <p className="font-display font-extrabold">1 · Full Freedom Score</p>
           <p className="mt-1 text-sm leading-relaxed text-ivory/80">A free first read on where you stand.</p>
         </div>
         <div className="rounded-2xl bg-ivory/10 px-4 py-4">
-          <p className="font-display font-extrabold">2 · Freedom Blueprint</p>
-          <p className="mt-1 text-sm leading-relaxed text-ivory/80">A deeper personalised report pathway, with launch notification on the Blueprint page.</p>
+          <p className="font-display font-extrabold">2 · Freedom Footprint</p>
+          <p className="mt-1 text-sm leading-relaxed text-ivory/80">Eight short steps that turn your score into a plan with a date on it. Free to use.</p>
         </div>
       </div>
       <Link
@@ -719,7 +719,7 @@ export function FreedomBlueprintArticleCta() {
         className="mt-6 flex min-h-14 w-full items-center justify-center rounded-full bg-gold px-7 py-4 text-center font-display text-lg font-extrabold text-navy transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-80"
         style={{ backgroundImage: "none" }}
       >
-        Explore the Freedom Blueprint
+        Explore the Freedom Footprint
       </Link>
       <p className="mt-4 text-sm leading-relaxed text-ivory/70">
         Educational planning only — not personalised financial advice.

@@ -60,7 +60,7 @@ export default function FreedomScoreMethodologyPage() {
         </Link>
       </p>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate">
-        The Freedom Score is one number, 0–100, that describes your
+        The Full Freedom Score is one number, 0–100, that describes your
         financial position today under the assumptions you enter. This
         page shows every formula, assumption and limitation behind it,
         so you can check the arithmetic yourself.
@@ -634,7 +634,7 @@ export default function FreedomScoreMethodologyPage() {
             href="/tools/freedom-calculator"
             className="font-medium text-emerald underline underline-offset-2 hover:text-navy"
           >
-            Calculate your Freedom Score →
+            Take the Full Freedom Score →
           </Link>
         </p>
       </section>

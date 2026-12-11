@@ -36,7 +36,7 @@ export default function SrsCallout() {
         href="/tools/freedom-calculator"
         className="mt-6 inline-block rounded-full bg-gold px-6 py-3 font-display text-base font-bold text-navy transition-colors hover:bg-gold/85"
       >
-        Check My Freedom Score →
+        Take the Full Freedom Score →
       </Link>
     </section>
   );

@@ -33,7 +33,7 @@ export default function Footer() {
             <SocialIcons />
           </div>
 
-          <nav aria-label="Footer navigation" className="flex gap-16">
+          <nav aria-label="Footer navigation" className="flex flex-wrap gap-10 sm:gap-16">
             {FOOTER_COLUMNS.map((column) => (
               <div key={column.heading}>
                 <h2 className="font-display text-sm font-bold uppercase tracking-wider text-gold">

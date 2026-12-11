@@ -20,9 +20,9 @@ export const metadata = pageMetadata({
   // title carries the terms the publication ranks for — Singapore,
   // wealth intelligence, financial freedom — using the SEO title
   // wording approved in the V2 spec.
-  title: "MyMoneyDecoder Singapore | Wealth Intelligence & Financial Freedom",
+  title: "MyMoneyDecoder Singapore — Wealth Intelligence & Financial Freedom",
   absoluteTitle:
-    "MyMoneyDecoder Singapore | Wealth Intelligence & Financial Freedom",
+    "MyMoneyDecoder Singapore — Wealth Intelligence & Financial Freedom",
   description: SITE_DESCRIPTION,
   path: "/",
   ogImage: "/og/home.png",

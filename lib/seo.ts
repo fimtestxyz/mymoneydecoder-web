@@ -246,7 +246,7 @@ export function aboutPageJsonLd() {
         "@type": "AboutPage",
         "@id": `${SITE_URL}/about`,
         url: `${SITE_URL}/about`,
-        name: "About MyMoneyDecoder | Wealth Intelligence & Financial Freedom",
+        name: "About MyMoneyDecoder — Wealth Intelligence & Financial Freedom",
         description,
         inLanguage: "en-SG",
         about: { "@id": `${SITE_URL}/#organization` },

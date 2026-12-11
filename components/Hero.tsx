@@ -92,10 +92,10 @@ export default function Hero() {
             <p className="mt-4 text-[13px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.3em] text-gold">
               MyMoneyDecoder · Singapore
             </p>
-            <h1 className="mt-3 font-display text-lg sm:mt-4 sm:text-xl font-medium tracking-tight text-ivory/80 sm:text-2xl">
+            <h1 className="mt-3 font-display text-lg font-medium tracking-tight text-ivory/80 sm:mt-4 sm:text-2xl">
               Decode Money. Design Freedom.
             </h1>
-            <p className="mt-4 max-w-xl font-display text-[2.05rem] sm:mt-5 sm:text-[2.2rem] font-normal leading-[1.08] tracking-tight text-ivory [text-shadow:0_2px_24px_rgba(16,35,62,0.55)] sm:mt-8 sm:text-6xl lg:mt-10 lg:text-7xl">
+            <p className="mt-4 max-w-xl font-display text-[2.05rem] font-normal leading-[1.08] tracking-tight text-ivory [text-shadow:0_2px_24px_rgba(16,35,62,0.55)] sm:mt-8 sm:text-6xl lg:mt-10 lg:text-7xl">
               How much is enough for work to become optional?
             </p>
             <p className="mt-4 max-w-md text-lg leading-relaxed text-ivory/85 sm:mt-6 lg:mt-7">

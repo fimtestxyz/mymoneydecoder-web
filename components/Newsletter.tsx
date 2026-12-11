@@ -13,15 +13,12 @@ type Status =
   | { kind: "coming-soon" };
 
 /**
- * Newsletter signup — posts to /api/newsletter (Kit). Four variants:
+ * Newsletter signup — posts to /api/newsletter (Kit). Three variants:
  * default (the full section used on the homepage only), compact
  * (the footer: same form and behaviour, smaller copy on the navy
- * background), article (the article template: compact copy on a
- * light card), and blueprint (the Footprint page notify-me box: same
- * light card as article, with Footprint Report copy). Article pages
- * mount the article variant AND the footer variant, so each variant's
- * element ids are suffixed by variant and never collide on the same
- * page.
+ * background), and blueprint (the Footprint page notify-me box: a
+ * light card with Footprint Report copy). Exactly one variant renders
+ * per page; element ids are suffixed by variant regardless.
  *
  * The blueprint variant takes an optional `onSubmitClick`, fired when
  * the form is submitted — the Footprint page uses it for the
@@ -39,7 +36,7 @@ export default function Newsletter({
   onSubmitClick,
 }: {
   source?: Source;
-  variant?: "default" | "compact" | "article" | "blueprint";
+  variant?: "default" | "compact" | "blueprint";
   /** Fired once when the form is submitted (after the consent guard). */
   onSubmitClick?: () => void;
 }) {
@@ -94,10 +91,8 @@ export default function Newsletter({
 
   const canSubmit = consent && email.trim().length > 0;
 
-  // IDs are suffixed by variant: the footer (compact), a page
-  // section (default) and the article template (article) can render
-  // on the same page, and duplicate ids would break the label
-  // associations.
+  // IDs are suffixed by variant so label associations can never
+  // collide if variants ever share a page.
   const emailId = `newsletter-email-${variant}`;
   const consentId = `newsletter-consent-${variant}`;
 
@@ -178,40 +173,6 @@ export default function Newsletter({
           Leave your email and we will let you know when the downloadable
           Footprint Report is ready. The report is not available yet — this
           only puts you on the list to hear about it.
-        </p>
-        {status.kind === "success" ? (
-          successNote
-        ) : (
-          <>
-            {form}
-            {status.kind === "error" && (
-              <p role="alert" className="mt-4 text-sm font-medium text-navy">
-                {status.message}
-              </p>
-            )}
-            {status.kind === "coming-soon" && (
-              <p role="status" className="mt-4 text-sm font-medium text-navy">
-                The newsletter is coming soon — please check back.
-              </p>
-            )}
-          </>
-        )}
-      </div>
-    );
-  }
-
-  if (variant === "article") {
-    return (
-      <div className="mx-auto max-w-3xl rounded-2xl border border-sage bg-ivory px-6 py-8 text-center sm:px-10">
-        <h2
-          id="article-newsletter-heading"
-          className="font-display text-2xl font-extrabold leading-tight text-navy"
-        >
-          Get one email a week.
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
-          Practical wealth insights and educational perspectives. No noise,
-          no hype. Unsubscribe anytime.
         </p>
         {status.kind === "success" ? (
           successNote
