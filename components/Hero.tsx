@@ -99,8 +99,9 @@ export default function Hero() {
               How much is enough for work to become optional?
             </p>
             <p className="mt-4 max-w-md text-lg leading-relaxed text-ivory/85 sm:mt-6 lg:mt-7">
-              The maths of enough for Singapore households past the
-              basics — independent, with no product commissions.
+              We help Singapore households past the basics work out
+              how much is enough — so work becomes a choice, not a
+              must. No product commissions.
             </p>
             <div className="mt-6 sm:mt-8 lg:mt-9">
               <TrackedCtaLink
@@ -114,22 +115,8 @@ export default function Hero() {
               </TrackedCtaLink>
             </div>
             <p className="mt-4 text-sm text-ivory/75">
-              Free, no sign-up. Your Freedom Number in about 2 minutes
-              — inputs stay on your device.
-            </p>
-            {/* The page's one arc — Discover is where the visitor
-                is; each stage below carries one action. */}
-            <p
-              aria-label="Discover, understand, plan, improve — you are at discover"
-              className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ivory/70"
-            >
-              <span className="font-semibold text-gold">Discover</span>
-              <span aria-hidden="true">→</span>
-              <span>Understand</span>
-              <span aria-hidden="true">→</span>
-              <span>Plan</span>
-              <span aria-hidden="true">→</span>
-              <span>Improve</span>
+              Free, no sign-up, about 2 minutes. Your figures never
+              leave your device.
             </p>
           </div>
 
@@ -141,17 +128,17 @@ export default function Hero() {
               Illustrative
             </p>
             <p className="mt-5 text-base leading-relaxed text-ivory/85">
-              A month costing{" "}
-              <span className="text-ivory">S$5,000</span>, at a 4%
-              withdrawal rate, implies
+              If your month costs{" "}
+              <span className="text-ivory">S$5,000</span>, then at a
+              4% withdrawal rate you would need about
             </p>
             <p className="mt-3 whitespace-nowrap font-display text-5xl font-normal tracking-tight text-ivory sm:text-6xl">
               S$1,500,000
             </p>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/75">
               Yet the average retiree household spent S$2,349 a month
-              in 2023. Headline numbers mean little without the month
-              behind them.
+              in 2023. Your right number starts with your month, not
+              a headline.
             </p>
           </div>
         </div>

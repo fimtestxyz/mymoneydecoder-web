@@ -32,7 +32,7 @@ export default function FeaturedArticles() {
   });
 
   return (
-    <section aria-labelledby="featured-heading" className="bg-sage/40">
+    <section id="understand" aria-labelledby="featured-heading" className="scroll-mt-24 bg-sage/40">
       <FeaturedSectionViewTracker />
       <div className="mx-auto max-w-container-standard px-4 py-section sm:px-6 sm:py-16">
         <p className="text-[13px] font-bold uppercase tracking-eyebrow text-emerald-dark">
@@ -42,11 +42,12 @@ export default function FeaturedArticles() {
           id="featured-heading"
           className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl"
         >
-          What sits behind the number
+          Why your number is what it is
         </h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-slate">
-          Idle cash, a S$3 million headline, and an SRS cap — figures
-          linked to their sources.
+          Start with the three big ones: cash sitting idle, the
+          S$3 million headline, and whether SRS is worth it. Every
+          figure links to its source.
         </p>
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {featured.map((article, index) => (
@@ -73,7 +74,7 @@ export default function FeaturedArticles() {
           aria-label="The six pillars"
           className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-slate"
         >
-          <span className="font-semibold text-navy">Six pillars:</span>
+          <span className="font-semibold text-navy">Or browse by topic:</span>
           {PILLARS.map((pillar, index) => (
             <span key={pillar.slug} className="flex items-center gap-x-2">
               {index > 0 && <span aria-hidden="true">·</span>}

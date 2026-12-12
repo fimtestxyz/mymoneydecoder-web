@@ -850,11 +850,11 @@ export default function BasicFreedomCheck() {
             id="basic-freedom-check-heading"
             className="mt-4 font-display text-4xl font-normal leading-tight tracking-tight text-navy sm:text-5xl"
           >
-            What is your Basic Freedom Score?
+            How close are you already?
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate">
-            Four figures estimate your Freedom Number and the gap to
-            the life you want.
+            Four rough figures — that is all it takes to see your
+            Freedom Number, and how far you are from it.
           </p>
           <p className="mt-4 text-sm text-slate">
             Inputs stay on your device; results are measured in bands,

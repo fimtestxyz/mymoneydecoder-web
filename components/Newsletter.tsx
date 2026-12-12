@@ -261,8 +261,9 @@ export default function Newsletter({
           One email a week.
         </h2>
         <p className="mx-auto mt-4 max-w-xl leading-relaxed text-slate">
-          Practical wealth insights for households past the basics. No
-          noise, no hype.
+          One short email each week for households past the basics —
+          what changed, what it means for your number, and what to do
+          about it. No noise, no hype.
         </p>
 
         {status.kind === "success" ? (

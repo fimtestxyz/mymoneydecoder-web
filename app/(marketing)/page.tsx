@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero";
+import HomepageStepsBanner from "@/components/HomepageStepsBanner";
 import HomepageViewTracker from "@/components/HomepageViewTracker";
 import BasicFreedomCheck from "@/components/BasicFreedomCheck";
 import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
@@ -64,6 +65,7 @@ export default function HomePage() {
           pillar card grid left the homepage as competing
           messages; their claims/links are folded into the stages. */}
       <Hero />
+      <HomepageStepsBanner />
       <BasicFreedomCheck />
       <FeaturedArticles />
       <FreedomJourneyStrip currentStep={1} />

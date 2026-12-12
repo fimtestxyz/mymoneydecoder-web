@@ -83,8 +83,9 @@ export default function FreedomJourneyStrip({
             Turn your number into a plan
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-slate">
-            Step 1 gave you a number. Steps 2 and 3 score it and date
-            it — your figures carry forward.
+            You have a number. Now score it, put a date on it, and
+            see what to do first. Your figures carry over — no typing
+            twice.
           </p>
           <ol className="mx-auto mt-10 grid max-w-2xl gap-8 sm:grid-cols-2 sm:gap-6">
             {planSteps.map((step) => (
@@ -144,7 +145,7 @@ export default function FreedomJourneyStrip({
             </p>
           </div>
           <p className="mt-6 text-center text-sm text-slate">
-            Also:{" "}
+            Prefer to explore?{" "}
             <TrackedLink
               href="/tools/fire"
               events={[

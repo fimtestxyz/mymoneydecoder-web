@@ -19,7 +19,7 @@ import { Emblem } from "@/components/Logo";
  */
 export default function BrandIntro() {
   return (
-    <section aria-labelledby="brand-intro-heading" className="bg-navy text-ivory">
+    <section id="improve" aria-labelledby="brand-intro-heading" className="scroll-mt-24 bg-navy text-ivory">
       <div className="mx-auto max-w-container-standard px-4 py-section sm:px-6 sm:py-16">
         <div className="mx-auto max-w-container-reading text-center">
           <Emblem light className="mx-auto mb-6 h-12 w-auto" />
@@ -30,17 +30,18 @@ export default function BrandIntro() {
             id="brand-intro-heading"
             className="mt-4 font-display text-4xl font-normal leading-tight text-ivory sm:text-5xl"
           >
-            Keep improving, one week at a time.
+            Small steps, every week.
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-ivory/85">
-            I built MyMoneyDecoder for Singapore households past the
-            basics — people with a surplus to optimise, asking how much
-            is enough for work to become a choice.
+            I built MyMoneyDecoder for people like us: Singapore
+            households past the basics, with money left over each
+            month, wondering how much is enough before work becomes a
+            choice.
           </p>
           <p className="mt-4 text-base leading-relaxed text-ivory/70">
-            My background spans 20 years across banking, digital
-            banking, wealth management analytics and financial data.
-            No product commissions — the maths has to stand on its own.
+            I have spent 20 years in banking, digital banking, wealth
+            analytics and financial data. I do not earn product
+            commissions, so the maths here has to stand on its own.
           </p>
         </div>
       </div>
