@@ -10,6 +10,8 @@
  * Inputs never leave the device: no analytics, no storage.
  */
 
+import { clampMoneyInput } from "./money-limits";
+
 export const FIRST_MILLION_TARGET = 1_000_000;
 
 export interface FirstMillionInputs {
@@ -78,8 +80,10 @@ export function firstMillionOutcome(
   raw: FirstMillionInputs,
 ): FirstMillionResult {
   const age = clampFinite(raw.age, 16, 90);
-  const startingAmount = clampFinite(raw.startingAmount, 0, 5_000_000);
-  const monthlyInvesting = clampFinite(raw.monthlyInvesting, 0, 50_000);
+  // Money fields have no household-level cap: only the shared
+  // S$1bn-per-field sanity limit that keeps arithmetic finite.
+  const startingAmount = clampMoneyInput(raw.startingAmount);
+  const monthlyInvesting = clampMoneyInput(raw.monthlyInvesting);
   const annualReturn = clampFinite(raw.annualReturn, 0, 0.15);
 
   const months = monthsToTarget(

@@ -26,6 +26,26 @@ describe("FirstMillionCalculator", () => {
     expect(screen.getAllByText(/11\.8 years/).length).toBeGreaterThan(0);
   });
 
+  it("monthly has no low cap: typing S$50,000/mo works", () => {
+    render(<FirstMillionCalculator />);
+    fireEvent.change(
+      screen.getByLabelText("Money you save and invest each month (number)"),
+      { target: { value: "50000" } },
+    );
+    expect(screen.getByText(/S\$50,000\/mo/)).toBeTruthy();
+    expect(screen.getAllByText(/1\.6 years/).length).toBeGreaterThan(0);
+  });
+
+  it("huge monthly shows months, not fractional years", () => {
+    render(<FirstMillionCalculator />);
+    fireEvent.change(
+      screen.getByLabelText("Money you save and invest each month (number)"),
+      { target: { value: "500000" } },
+    );
+    expect(screen.getByText(/S\$500,000\/mo/)).toBeTruthy();
+    expect(screen.getAllByText(/about 2 months/).length).toBeGreaterThan(0);
+  });
+
   it("zero monthly and zero return honestly shows no arrival", () => {
     render(<FirstMillionCalculator />);
     fireEvent.change(

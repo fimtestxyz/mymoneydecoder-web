@@ -118,6 +118,60 @@ describe("firstMillionOutcome", () => {
     expect(from100k.years!).toBeLessThan(fromZero.years!);
   });
 
+  it("no low monthly cap: S$50,000/mo arrives in about 1.6 years", () => {
+    const r = firstMillionOutcome({
+      age: 32,
+      startingAmount: 0,
+      monthlyInvesting: 50_000,
+      annualReturn: 0.05,
+    });
+    expect(r.years!).toBeGreaterThan(1.5);
+    expect(r.years!).toBeLessThan(1.7);
+    expect(r.contributions + r.growth).toBeCloseTo(1_000_000, 0);
+  });
+
+  it("huge monthly: S$500,000/mo arrives in about 2 months, all finite", () => {
+    const r = firstMillionOutcome({
+      age: 32,
+      startingAmount: 0,
+      monthlyInvesting: 500_000,
+      annualReturn: 0.05,
+    });
+    expect(r.years!).toBeGreaterThan(0.1);
+    expect(r.years!).toBeLessThan(0.25);
+    expect(Number.isFinite(r.contributions)).toBe(true);
+    expect(Number.isFinite(r.growth)).toBe(true);
+    expect(r.milestones.every((m) => m.years !== null && m.years >= 0)).toBe(
+      true,
+    );
+    if (r.leverYearsEarlier !== null) {
+      expect(Number.isFinite(r.leverYearsEarlier)).toBe(true);
+      expect(r.leverYearsEarlier).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it("monthly above the S$1bn sanity cap clamps, never Infinity", () => {
+    const r = firstMillionOutcome({
+      age: 32,
+      startingAmount: 0,
+      monthlyInvesting: 2_000_000_000,
+      annualReturn: 0.05,
+    });
+    expect(r.years).not.toBeNull();
+    expect(Number.isFinite(r.years!)).toBe(true);
+    expect(r.years!).toBeGreaterThan(0);
+  });
+
+  it("negative monthly is treated as zero", () => {
+    const r = firstMillionOutcome({
+      age: 32,
+      startingAmount: 20000,
+      monthlyInvesting: -5000,
+      annualReturn: 0,
+    });
+    expect(r.years).toBeNull();
+  });
+
   it("sanitises non-finite inputs", () => {
     const r = firstMillionOutcome({
       age: Number.NaN,

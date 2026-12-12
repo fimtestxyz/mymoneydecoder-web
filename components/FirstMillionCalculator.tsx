@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { firstMillionOutcome } from "@/lib/first-million-calculator";
+import { MAX_MONEY_INPUT } from "@/lib/money-limits";
 import { NextActions, TopLeverCard } from "@/components/ResultInsightsC";
 
 /**
@@ -30,6 +31,12 @@ function fmtSGD(value: number): string {
 }
 
 function fmtYears(years: number): string {
+  if (years < 1) {
+    const months = years * 12;
+    if (months < 1) return "less than a month";
+    const rounded = Math.round(months);
+    return `about ${rounded} ${rounded === 1 ? "month" : "months"}`;
+  }
   return `${years.toFixed(1)} years`;
 }
 
@@ -45,6 +52,7 @@ function SliderField({
   value,
   min,
   max,
+  inputMax,
   step,
   display,
   onChange,
@@ -55,10 +63,13 @@ function SliderField({
   value: number;
   min: number;
   max: number;
+  /** Number-box cap; defaults to the slider max. Money fields pass the S$1bn sanity cap so typing is never the limit. */
+  inputMax?: number;
   step: number;
   display: string;
   onChange: (value: number) => void;
 }) {
+  const numberMax = inputMax ?? max;
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
@@ -86,12 +97,14 @@ function SliderField({
           type="number"
           inputMode="decimal"
           min={min}
-          max={max}
+          max={numberMax}
           step={step}
           value={value}
-          onChange={(e) => onChange(clamp(Number(e.target.value), min, max))}
+          onChange={(e) =>
+            onChange(clamp(Number(e.target.value), min, numberMax))
+          }
           aria-label={`${label} (number)`}
-          className="h-11 w-24 shrink-0 rounded-lg border border-sage bg-white px-2 py-2 text-center text-base text-navy tabular-nums focus:border-emerald-dark focus:outline-none"
+          className="h-11 w-32 shrink-0 rounded-lg border border-sage bg-white px-2 py-2 text-center text-base text-navy tabular-nums focus:border-emerald-dark focus:outline-none"
         />
       </div>
     </div>
@@ -187,7 +200,8 @@ export default function FirstMillionCalculator() {
           label="Money already invested (not CPF, not your home)"
           value={startingAmount}
           min={0}
-          max={500000}
+          max={Math.max(500000, Math.ceil(startingAmount / 5000) * 5000)}
+          inputMax={MAX_MONEY_INPUT}
           step={5000}
           display={fmtSGD(startingAmount)}
           onChange={setStartingAmount}
@@ -198,7 +212,8 @@ export default function FirstMillionCalculator() {
           hint="Money left after home loan, children and parents. It must still be there after you upgrade your home."
           value={monthly}
           min={0}
-          max={10000}
+          max={Math.max(10000, Math.ceil(monthly / 1000) * 1000)}
+          inputMax={MAX_MONEY_INPUT}
           step={100}
           display={`${fmtSGD(monthly)}/mo`}
           onChange={setMonthly}
