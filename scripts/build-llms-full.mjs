@@ -81,7 +81,7 @@ const articles = readArticles();
 
 const header = `# MyMoneyDecoder
 
-> A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Tagline: Decode Money. Design Freedom. Founder: Yumi, a former banking professional with 20 years of experience across banking, digital banking and wealth management.
+> A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Tagline: Decode Money. Design Freedom. Founded by a former banking professional with 20 years of experience across banking, digital banking and wealth management.
 `;
 
 const keyPages = `## Key pages

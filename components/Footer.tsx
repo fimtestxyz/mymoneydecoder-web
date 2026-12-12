@@ -15,7 +15,7 @@ export default function Footer() {
       <div className="mx-auto max-w-container-standard px-4 py-12 sm:px-6">
         <div className="flex flex-col gap-10 md:flex-row md:justify-between">
           <div className="max-w-sm">
-            {/* Yumi's original logo, on a white card because the artwork
+            {/* The original logo, on a white card because the artwork
                 was designed on white and the footer is navy. */}
             <div className="inline-block rounded-xl bg-white p-4">
               <Logo className="h-14 w-auto" />

@@ -88,13 +88,6 @@ const nextConfig: NextConfig = {
         destination: "/about",
         permanent: true,
       },
-      // Defensive: /about-yumi was never a route, but redirect it
-      // too in case the URL was ever published or linked externally.
-      {
-        source: "/about-yumi",
-        destination: "/about",
-        permanent: true,
-      },
     ];
   },
   turbopack: {

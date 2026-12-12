@@ -60,7 +60,7 @@ export type ArticleFrontmatter = {
   author: string;
   /**
    * Display name shown as the byline and in Article JSON-LD.
-   * Defaults to "Yumi" when absent.
+   * Defaults to "MyMoneyDecoder Editorial" when absent.
    */
   authorName?: string;
   /**

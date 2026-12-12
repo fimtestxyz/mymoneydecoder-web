@@ -9,7 +9,7 @@ import { clientIp, isRateLimited } from "@/lib/rate-limit";
  * GET /api/og?title=...&category=...&author=... — dynamic Open Graph image.
  *
  * Design (1200×630): navy background, ivory Manrope Bold headline,
- * emerald accent bar, category label top-left (Inter Medium), Yumi's
+ * emerald accent bar, category label top-left (Inter Medium), the
  * original MD logo mark (light version) bottom-right, tagline +
  * mymoneydecoder.com bottom-left, author name when supplied.
  *
@@ -48,7 +48,7 @@ function loadFont(fileName: string): Promise<ArrayBuffer | null> {
   return promise;
 }
 
-/** Yumi's original logo mark, light version, as a data URI for Satori. */
+/** The original logo mark, light version, as a data URI for Satori. */
 async function loadMark(): Promise<string | null> {
   try {
     const buffer = await readFile(
@@ -177,7 +177,7 @@ export async function GET(request: Request) {
             </div>
           </div>
 
-          {/* Yumi's original logo mark (light version for the navy card);
+          {/* The original logo mark (light version for the navy card);
               the bars are the fallback if the file cannot be read. */}
           {mark ? (
             // eslint-disable-next-line @next/next/no-img-element

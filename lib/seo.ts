@@ -26,7 +26,7 @@ export function articleOgImage(article: ArticleMeta): string {
   const params = new URLSearchParams({
     title: article.title,
     category: article.pillar.replaceAll("-", " "),
-    author: "Yumi",
+    author: "MyMoneyDecoder Editorial",
   });
   return `${SITE_URL}/api/og?${params.toString()}`;
 }
@@ -196,11 +196,6 @@ export function organisationJsonLd() {
     logo: `${SITE_URL}/logo-horizontal.png`,
     description:
       "A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore.",
-    founder: {
-      "@type": "Person",
-      name: "Yumi",
-      url: `${SITE_URL}/about`,
-    },
   };
 }
 

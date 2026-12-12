@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 /**
- * Yumi's original logo, embedded as image assets (public/logo-*.png).
+ * The original logo, embedded as image assets (public/logo-*.png).
  * The artwork is untouched — the PNGs are crops of the original file only,
  * with the white background made transparent where the logo sits on a
  * light surface. No redraw and no recolour, except logo-mark-light.png,
