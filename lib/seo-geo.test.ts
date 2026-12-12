@@ -214,8 +214,8 @@ import robots from "../app/robots";
 describe("article SEO metadata (all articles)", () => {
   const articles = getAllArticleMeta();
 
-  it("covers all 19 articles with unique titles and meta descriptions", () => {
-    expect(articles).toHaveLength(19);
+  it("covers all 18 articles with unique titles and meta descriptions", () => {
+    expect(articles).toHaveLength(18);
     const titles = articles.map((a) => a.seoTitle?.trim() || a.title);
     const descriptions = articles.map(
       (a) => a.seoDescription?.trim() || a.description,
@@ -254,7 +254,7 @@ describe("article SEO metadata (all articles)", () => {
     const entries = sitemap().filter((e) =>
       e.url.startsWith("https://mymoneydecoder.com/articles/"),
     );
-    expect(entries).toHaveLength(19);
+    expect(entries).toHaveLength(18);
     for (const entry of entries) {
       expect(entry.images?.[0]).toMatch(
         /^https:\/\/mymoneydecoder\.com\/images\/articles\/.+\.png$/,

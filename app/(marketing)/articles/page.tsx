@@ -38,7 +38,7 @@ const READING_PATHS: {
     slugs: [
       "wealth-foundations-five-numbers",
       "emergency-fund-size-singapore",
-      "diversified-portfolio-long-term-wealth",
+      "multi-asset-portfolio-construction",
     ],
   },
   {
@@ -54,7 +54,7 @@ const READING_PATHS: {
     title: "Optimise cash, tax and portfolios",
     outcome: "Make each dollar do a defined job — access, tax or growth.",
     slugs: [
-      "multi-asset-portfolio-construction",
+      "srs-singapore-2026",
       "fat-fire-vs-lean-fire",
       "when-you-have-enough-money-what-are-you-optimising-for",
     ],

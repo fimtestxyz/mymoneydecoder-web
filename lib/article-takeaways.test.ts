@@ -4,7 +4,7 @@ import { getAllArticles, validateTakeawayVisual } from "./mdx";
 describe("visual key takeaways standard", () => {
   it("every published article carries exactly four visual tiles", () => {
     const articles = getAllArticles();
-    expect(articles).toHaveLength(19);
+    expect(articles).toHaveLength(18);
     for (const article of articles) {
       expect(article.takeawayVisual.title.trim()).not.toBe("");
       expect(article.takeawayVisual.items).toHaveLength(4);

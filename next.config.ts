@@ -88,6 +88,14 @@ const nextConfig: NextConfig = {
         destination: "/about",
         permanent: true,
       },
+      // Portfolio pair merged 2026-12-12: the diversified-portfolio
+      // article was folded into multi-asset construction — 301 the
+      // old URL to the survivor.
+      {
+        source: "/articles/diversified-portfolio-long-term-wealth",
+        destination: "/articles/multi-asset-portfolio-construction",
+        permanent: true,
+      },
     ];
   },
   turbopack: {
