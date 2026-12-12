@@ -19,6 +19,13 @@ import {
   trackFreedomNumberExplorerChange,
   trackFreedomNumberExplorerUsed,
 } from "@/lib/analytics";
+import { explorerInsights, explorerScenario } from "@/lib/result-insights-b";
+import {
+  NextActions,
+  TopLeverPanel,
+  WhatIfPanel,
+  WhatIfSlider,
+} from "@/components/ResultInsightsB";
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
@@ -43,6 +50,12 @@ export default function FreedomNumberExplorer() {
     FREEDOM_NUMBER_EXAMPLE_MONTHLY_EXPENSES,
   );
   const [withdrawalRate, setWithdrawalRate] = useState<WithdrawalRate>(
+    FREEDOM_NUMBER_EXAMPLE_WITHDRAWAL_RATE,
+  );
+  // What-if deltas start at zero / the selected rate, so the
+  // scenario starts exactly at the headline result.
+  const [whatIfSpendDelta, setWhatIfSpendDelta] = useState(0);
+  const [whatIfRate, setWhatIfRate] = useState<number>(
     FREEDOM_NUMBER_EXAMPLE_WITHDRAWAL_RATE,
   );
   const usedTracked = useRef(false);
@@ -71,6 +84,15 @@ export default function FreedomNumberExplorer() {
   };
 
   const result = freedomNumber(monthlyExpenses, withdrawalRate);
+  const insights = explorerInsights(monthlyExpenses, withdrawalRate);
+  const scenario = explorerScenario(
+    monthlyExpenses,
+    withdrawalRate,
+    whatIfSpendDelta,
+    whatIfRate,
+  );
+  const whatIfModified =
+    whatIfSpendDelta !== 0 || whatIfRate !== withdrawalRate;
 
   return (
     <div className="rounded-card border border-sage bg-white p-6 shadow-card sm:p-8">
@@ -179,6 +201,84 @@ export default function FreedomNumberExplorer() {
           level would need at this withdrawal rate.
         </p>
       </div>
+
+      <TopLeverPanel
+        title={`Every S$100 a month of spending is ${formatSgd(insights.perHundredMonthly)} of Freedom Number`}
+      >
+        <p>
+          At a {formatWithdrawalRate(withdrawalRate)} withdrawal rate,
+          spending S$500 a month less lowers the number by{" "}
+          <strong className="tabular-nums text-navy">
+            {formatSgd(insights.spendCut500Saving)}
+          </strong>
+          . The rate matters too: at a more conservative{" "}
+          {formatWithdrawalRate(insights.conservativeRate)} the same{" "}
+          {formatSgd(monthlyExpenses)} a month would need{" "}
+          {formatSgd(insights.conservativeNumber)} —{" "}
+          {formatSgd(insights.conservativeExtra)} more. The rate is an
+          illustrative assumption, not a guaranteed sustainable rate.
+        </p>
+      </TopLeverPanel>
+
+      <WhatIfPanel
+        headlineLabel={`Scenario Freedom Number${whatIfModified ? "" : " (same as above)"}`}
+        headlineValue={formatSgd(scenario)}
+        headlineDetail={`${formatSgd(Math.max(0, monthlyExpenses + whatIfSpendDelta))} a month at a ${formatWithdrawalRate(whatIfRate)} withdrawal rate — ${
+          scenario === result
+            ? "unchanged from your headline number"
+            : `${formatSgd(Math.abs(scenario - result))} ${scenario > result ? "higher" : "lower"} than your headline number`
+        }.`}
+        isModified={whatIfModified}
+        onReset={() => {
+          setWhatIfSpendDelta(0);
+          setWhatIfRate(withdrawalRate);
+        }}
+      >
+        <WhatIfSlider
+          id="explorer-whatif-spend"
+          label="Change monthly spending"
+          valueDisplay={`${whatIfSpendDelta > 0 ? "+" : whatIfSpendDelta < 0 ? "−" : ""}${formatSgd(Math.abs(whatIfSpendDelta))}/mo`}
+          min={-2000}
+          max={2000}
+          step={250}
+          value={whatIfSpendDelta}
+          onChange={setWhatIfSpendDelta}
+        />
+        <WhatIfSlider
+          id="explorer-whatif-rate"
+          label="Compare a withdrawal rate"
+          valueDisplay={formatWithdrawalRate(whatIfRate)}
+          min={0.025}
+          max={0.04}
+          step={0.005}
+          value={whatIfRate}
+          onChange={setWhatIfRate}
+          hint="A lower rate is the more conservative assumption — it needs more assets for the same spending."
+        />
+      </WhatIfPanel>
+
+      <NextActions
+        actions={[
+          {
+            title: `Test the lifestyle, not just the number: S$500/mo less is ${formatSgd(insights.spendCut500Saving)} less to save`,
+            detail: `Your ${formatSgd(result)} assumes ${formatSgd(monthlyExpenses)} a month forever. Which parts of that spending actually buy freedom is the decision underneath the arithmetic.`,
+            href: "/articles/fat-fire-vs-lean-fire",
+            linkLabel: "Fat FIRE vs Lean FIRE: what each lifestyle costs",
+          },
+          {
+            title: `Check the conservative case: ${formatSgd(insights.conservativeNumber)} at ${formatWithdrawalRate(insights.conservativeRate)}`,
+            detail: `That is ${formatSgd(insights.conservativeExtra)} more than your headline number for identical spending. Planning to the conservative figure is a choice about margin, not a prediction.`,
+            href: "/articles/do-you-really-need-3-million-to-retire-singapore",
+            linkLabel: "Do you really need S$3 million to retire in Singapore?",
+          },
+          {
+            title: `Turn ${formatSgd(result)} into a timeline`,
+            detail: `This explorer sizes the target. The FIRE & Freedom Planner adds your assets, saving and age to estimate when you could reach it.`,
+            href: "/tools/fire",
+            linkLabel: "Open the FIRE & Freedom Planner",
+          },
+        ]}
+      />
     </div>
   );
 }

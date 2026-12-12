@@ -21,6 +21,13 @@ import MoneyInput from "@/components/MoneyInput";
 import CalculatorField from "@/components/calculator/CalculatorField";
 import Disclosure from "@/components/calculator/Disclosure";
 import { buttonClasses } from "@/lib/button-classes";
+import { netWorthInsights, netWorthScenario } from "@/lib/result-insights-b";
+import {
+  NextActions,
+  TopLeverPanel,
+  WhatIfPanel,
+  WhatIfSlider,
+} from "@/components/ResultInsightsB";
 
 const DISCLAIMER =
   "This calculator provides illustrative estimates for educational purposes only, based on the figures and assumptions you entered. It does not constitute financial, investment, tax or legal advice.";
@@ -129,6 +136,11 @@ export default function NetWorthCalculator() {
     NET_WORTH_DEFAULTS.creditCardDebt,
   );
   const [showResults, setShowResults] = useState(false);
+  // What-if deltas start at zero (scenario = base result), are not
+  // saved in the draft, and reset with Clear all.
+  const [whatIfSavedMonthly, setWhatIfSavedMonthly] = useState(0);
+  const [whatIfPaydown, setWhatIfPaydown] = useState(0);
+  const [whatIfPropertyPct, setWhatIfPropertyPct] = useState(0);
   // Draft saving is opt-in and off by default. Nothing is stored
   // until the reader ticks the box.
   const [saveDraft, setSaveDraft] = useState(false);
@@ -273,6 +285,9 @@ export default function NetWorthCalculator() {
     setOtherLoans(NET_WORTH_DEFAULTS.otherLoans);
     setCreditCardDebt(NET_WORTH_DEFAULTS.creditCardDebt);
     setShowResults(false);
+    setWhatIfSavedMonthly(0);
+    setWhatIfPaydown(0);
+    setWhatIfPropertyPct(0);
     // A fresh run after clearing can complete again.
     completedTracked.current = false;
     resultViewTracked.current = false;
@@ -302,6 +317,21 @@ export default function NetWorthCalculator() {
     setSaveDraft(false);
     setDraftExists(false);
   }
+
+  const insights = netWorthInsights(engineInputs);
+  const scenario = netWorthScenario(engineInputs, {
+    extraSavedMonthly: whatIfSavedMonthly,
+    debtPaydownFromCash: whatIfPaydown,
+    propertyChangePct: whatIfPropertyPct / 100,
+  });
+  const whatIfModified =
+    whatIfSavedMonthly !== 0 ||
+    whatIfPaydown !== 0 ||
+    whatIfPropertyPct !== 0;
+  const paydownMax = Math.min(
+    results.inputs.cashSavings,
+    insights.nonMortgageDebt,
+  );
 
   const assetRows: { label: string; value: number }[] = [
     { label: "Cash & savings", value: results.inputs.cashSavings },
@@ -554,6 +584,131 @@ export default function NetWorthCalculator() {
               </dd>
             </div>
           </dl>
+
+
+          <TopLeverPanel
+            title={
+              insights.largestAsset
+                ? `${insights.largestAsset.label} is ${insights.largestAsset.sharePct.toFixed(0)}% of everything you own`
+                : "Your balance sheet, in one line"
+            }
+          >
+            <p>
+              {insights.lockedSharePct !== null && (
+                <>
+                  Property and CPF together are{" "}
+                  <strong className="tabular-nums text-navy">
+                    {insights.lockedSharePct.toFixed(0)}%
+                  </strong>{" "}
+                  of your {formatSGD(results.totalAssets)} in assets — wealth
+                  you cannot spend freely.{" "}
+                </>
+              )}
+              {insights.investableSharePct !== null && (
+                <>
+                  Investable wealth is {formatSGD(results.investableWealth)}{" "}
+                  ({insights.investableSharePct.toFixed(0)}% of assets)
+                  {results.debtRatio !== null
+                    ? `, and liabilities are ${(results.debtRatio * 100).toFixed(0)}% of assets`
+                    : ""}
+                  .{" "}
+                </>
+              )}
+              {insights.nonMortgageDebt > 0
+                ? `Outside the home loan you owe ${formatSGD(insights.nonMortgageDebt)}; your liquid wealth after clearing card debt would be ${formatSGD(insights.liquidAfterCardDebt)}.`
+                : "You have no non-mortgage debt in these figures — every extra dollar saved goes straight to net worth."}
+            </p>
+            <p>
+              One counter-intuitive lever: repaying debt from cash does not
+              change net worth — assets and liabilities fall together. It
+              changes what you can reach quickly and what you owe. Try it
+              below.
+            </p>
+          </TopLeverPanel>
+
+          <WhatIfPanel
+            headlineLabel={`Scenario net worth${whatIfModified ? "" : " (your current figures)"}`}
+            headlineValue={formatSGD(scenario.netWorth)}
+            headlineDetail={`Investable ${formatSGD(scenario.investableWealth)} · liquid ${formatSGD(scenario.liquidWealth)} · liabilities ${formatSGD(scenario.totalLiabilities)}${
+              scenario.debtRatio !== null
+                ? ` (${(scenario.debtRatio * 100).toFixed(0)}% of assets)`
+                : ""
+            }.`}
+            isModified={whatIfModified}
+            onReset={() => {
+              setWhatIfSavedMonthly(0);
+              setWhatIfPaydown(0);
+              setWhatIfPropertyPct(0);
+            }}
+          >
+            <WhatIfSlider
+              id="whatif-save"
+              label="Save extra each month for a year"
+              valueDisplay={`${formatSGD(whatIfSavedMonthly)}/mo`}
+              min={0}
+              max={5000}
+              step={250}
+              value={whatIfSavedMonthly}
+              onChange={setWhatIfSavedMonthly}
+              hint={`Adds ${formatSGD(whatIfSavedMonthly * 12)} to investments over 12 months, before any market movement.`}
+            />
+            <WhatIfSlider
+              id="whatif-paydown"
+              label="Repay card / other debt from cash"
+              valueDisplay={formatSGD(Math.min(whatIfPaydown, paydownMax))}
+              min={0}
+              max={Math.max(0, Math.ceil(paydownMax / 500) * 500)}
+              step={500}
+              value={Math.min(whatIfPaydown, paydownMax)}
+              onChange={setWhatIfPaydown}
+              hint={
+                paydownMax > 0
+                  ? "Net worth stays the same; liquid wealth and liabilities fall together."
+                  : "No cash-and-debt combination to repay from in your current figures."
+              }
+            />
+            <WhatIfSlider
+              id="whatif-property"
+              label="Property value changes by"
+              valueDisplay={`${whatIfPropertyPct > 0 ? "+" : ""}${whatIfPropertyPct}%`}
+              min={-20}
+              max={20}
+              step={5}
+              value={whatIfPropertyPct}
+              onChange={setWhatIfPropertyPct}
+              hint="A sensitivity check on your biggest, least liquid asset — not a forecast."
+            />
+          </WhatIfPanel>
+
+          <NextActions
+            actions={[
+              results.inputs.creditCardDebt > 0
+                ? {
+                    title: `Clear the ${formatSGD(results.inputs.creditCardDebt)} card balance and liquid wealth becomes ${formatSGD(insights.liquidAfterCardDebt)}`,
+                    detail: `Net worth would not move — cash and debt fall together — but the most expensive debt to carry would be gone. Check the buffer that leaves behind before deciding.`,
+                    href: "/articles/emergency-fund-size-singapore",
+                    linkLabel: "How big should your emergency fund be?",
+                  }
+                : {
+                    title: `Liquid wealth is ${formatSGD(results.liquidWealth)} — is that the right buffer?`,
+                    detail: `That is cash and other assets you could reach within days, against ${formatSGD(results.totalLiabilities)} of liabilities. Sizing the buffer is a decision, not a rule.`,
+                    href: "/articles/emergency-fund-size-singapore",
+                    linkLabel: "How big should your emergency fund be?",
+                  },
+              {
+                title: `See what your ${formatSGD(results.investableWealth)} of investable wealth could earn`,
+                detail: `Property and CPF do not pay monthly income. The Passive Income Calculator tests your investable wealth against a monthly need at a yield you choose.`,
+                href: "/tools/passive-income",
+                linkLabel: "See what your wealth could earn",
+              },
+              {
+                title: `Put the ${formatSGD(results.netWorth)} on a timeline`,
+                detail: `Net worth is a snapshot. The FIRE & Freedom Planner uses investable assets and saving to estimate a Freedom Number and the age you could reach it.`,
+                href: "/tools/fire",
+                linkLabel: "Plan your path to freedom",
+              },
+            ]}
+          />
 
           <p className="mt-5 text-center text-sm text-slate">
             Educational estimate — not financial advice.

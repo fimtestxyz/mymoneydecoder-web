@@ -9,6 +9,13 @@ import {
   trackCalculatorStart,
   trackCalculatorView,
 } from "@/lib/analytics";
+import { srsInsights } from "@/lib/result-insights-c";
+import {
+  NextActions,
+  TopLeverCard,
+  WhatIfShell,
+  WhatIfSlider,
+} from "@/components/ResultInsightsC";
 import {
   SRS_LIMITS,
   SRS_PRESCRIBED_AGE,
@@ -120,6 +127,9 @@ export default function SrsCalculator() {
   const [targetFireAge, setTargetFireAge] = useState(50);
   const [monthlyExpenses, setMonthlyExpenses] = useState(5_000);
   const [investableAssets, setInvestableAssets] = useState(300_000);
+  // What-if scenario, separate from the inputs above; no analytics.
+  const [scenarioContribution, setScenarioContribution] = useState(10_000);
+  const [scenarioChargeableDelta, setScenarioChargeableDelta] = useState(0);
   const startedTracked = useRef(false);
   const firstInputRun = useRef(true);
 
@@ -203,6 +213,39 @@ export default function SrsCalculator() {
       investableAssets,
     ],
   );
+
+  const srsInputs = {
+    age,
+    status,
+    annualIncome,
+    chargeableIncome,
+    existingReliefs,
+    contribution,
+    targetFireAge,
+    monthlyExpenses,
+    investableAssets,
+  };
+  const insights = useMemo(() => srsInsights(srsInputs), [
+    age, status, annualIncome, chargeableIncome, existingReliefs,
+    contribution, targetFireAge, monthlyExpenses, investableAssets,
+  ]); // eslint-disable-line react-hooks/exhaustive-deps
+  const scenario = useMemo(
+    () =>
+      srsDecision({
+        ...srsInputs,
+        contribution: Math.min(scenarioContribution, statusCap),
+        chargeableIncome: Math.max(
+          0,
+          chargeableIncome + scenarioChargeableDelta,
+        ),
+      }),
+    // srsInputs is rebuilt each render; its fields are the real deps.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [age, status, annualIncome, chargeableIncome, existingReliefs,
+     targetFireAge, monthlyExpenses, investableAssets,
+     scenarioContribution, scenarioChargeableDelta, statusCap],
+  );
+  const scenarioDelta = scenario.taxSaving - result.taxSaving;
 
   const verdict = VERDICTS[result.verdict];
   const fireLocked = targetFireAge < SRS_PRESCRIBED_AGE;
@@ -395,7 +438,7 @@ export default function SrsCalculator() {
               estimated tax saving
             </span>
           </p>
-          <Disclosure title="More detail" detail="Rates, liquidity, value at 64 and FIRE impact" className="order-3 mt-6">
+          <Disclosure title="More detail" detail="Rates, liquidity, value at 64 and FIRE impact" className="order-4 mt-6">
           <p className="text-sm leading-relaxed text-slate">
             Your numbers, run through the YA 2027 resident tax rates — with
             the S$80,000 relief cap and the lock-in to age 64 accounted for.
@@ -472,7 +515,143 @@ export default function SrsCalculator() {
             </ul>
           </div>
 
-          <Disclosure title="Important information" className="order-4 mt-8">
+
+          <div className="order-3">
+          <TopLeverCard
+            title={
+              insights.topLeverId === "trim-wasted"
+                ? `${fmtSgd(insights.cashFreedAtSameSaving)} of this contribution earns no relief`
+                : insights.topLeverId === "top-up"
+                  ? `Topping up by ${fmtSgd(insights.topUpAmount)} saves an estimated ${fmtSgd(insights.topUpExtraSaving)} more tax`
+                  : insights.topLeverId === "no-benefit"
+                    ? "Contributing more still saves an estimated S$0"
+                    : `Timing is the lever: five years' delay costs about ${fmtSgd(insights.delayFiveYearsCost)} at 64`
+            }
+          >
+            {insights.topLeverId === "trim-wasted" && (
+              <p>
+                Only {fmtSgd(result.taxBenefitingContribution)} of the{" "}
+                {fmtSgd(result.contributedAmount)} reduces income that is
+                actually taxed — the rest is clipped by the S$80,000
+                relief cap or wasted against the S$20,000 zero-rate
+                floor. Contributing about{" "}
+                {fmtSgd(result.taxBenefitingContribution)} instead keeps
+                the same estimated {fmtSgd(result.taxSaving)} saving and
+                leaves {fmtSgd(insights.cashFreedAtSameSaving)} accessible.
+                Estimated on YA 2027 resident rates; not tax advice.
+              </p>
+            )}
+            {insights.topLeverId === "top-up" && (
+              <p>
+                The largest amount that still earns relief above 0% on
+                your inputs is {fmtSgd(insights.maxUsefulContribution)} —
+                the next S$1,000 alone saves an estimated{" "}
+                {fmtSgd(insights.nextThousandSaving)}. Relief lands in
+                YA 2027 for 2026 contributions, and the money is locked
+                to the prescribed age of 64 (early withdrawal: 100%
+                taxable plus a 5% penalty), so weigh the saving against
+                liquidity. Education only, not tax advice.
+              </p>
+            )}
+            {insights.topLeverId === "no-benefit" && (
+              <p>
+                Even the largest amount that could earn relief (
+                {fmtSgd(insights.maxUsefulContribution)}) saves an
+                estimated {fmtSgd(insights.savingAtMaxUseful)} at this
+                chargeable income — relief only saves tax above the
+                S$20,000 zero-rate floor and within the S$80,000 relief
+                cap. SRS money cannot be refunded, so there is no tax
+                case for locking cash away this year; revisit it in a
+                higher-income year.
+              </p>
+            )}
+            {insights.topLeverId === "timing" && (
+              <p>
+                You are already at the largest amount earning relief (
+                {fmtSgd(insights.maxUsefulContribution)}), so amount is
+                not the lever — timing is. The same contribution made
+                five years later would be worth about{" "}
+                {fmtSgd(insights.delayFiveYearsCost)} less at 64 at an
+                illustrative 5% a year (growth on your own money, not a
+                forecast and not a tax saving), and each year&apos;s
+                relief belongs to the following YA. Education only, not
+                tax advice.
+              </p>
+            )}
+          </TopLeverCard>
+
+          <WhatIfShell
+            title="Try a different amount or income year"
+            intro="Scenario only — your verdict above does not move. Estimated on YA 2027 resident rates; not tax advice."
+            headline={`${fmtSgd(scenario.taxSaving)} estimated tax saving`}
+            headlineNote={`${scenarioDelta >= 0 ? "+" : "−"}${fmtSgd(Math.abs(scenarioDelta))} vs your numbers above · scenario verdict: ${VERDICTS[scenario.verdict].label} · ${fmtSgd(scenario.contributedAmount)} locked to 64.`}
+            resetLabel="Back to your numbers"
+            onReset={() => {
+              setScenarioContribution(contribution);
+              setScenarioChargeableDelta(0);
+            }}
+          >
+            <WhatIfSlider
+              id="srs-whatif-contribution"
+              label="Scenario contribution"
+              value={Math.min(scenarioContribution, statusCap)}
+              min={0}
+              max={statusCap}
+              step={100}
+              display={fmtSgd(Math.min(scenarioContribution, statusCap))}
+              onChange={setScenarioContribution}
+            />
+            <WhatIfSlider
+              id="srs-whatif-chargeable"
+              label="Chargeable income vs your figure above"
+              hint="A higher-income year is when SRS relief is worth most — relief only saves tax above the S$20,000 floor."
+              value={scenarioChargeableDelta}
+              min={-50_000}
+              max={50_000}
+              step={5_000}
+              display={`${scenarioChargeableDelta >= 0 ? "+" : "−"}${fmtSgd(Math.abs(scenarioChargeableDelta))}`}
+              onChange={setScenarioChargeableDelta}
+            />
+          </WhatIfShell>
+
+          <NextActions
+            actions={[
+              {
+                title:
+                  insights.topLeverId === "trim-wasted"
+                    ? `Keep ${fmtSgd(insights.cashFreedAtSameSaving)} accessible at the same saving`
+                    : insights.topLeverId === "top-up"
+                      ? `Decide on the extra ${fmtSgd(insights.topUpAmount)} before the year ends`
+                      : insights.topLeverId === "no-benefit"
+                        ? "Park SRS until a higher-income year"
+                        : "Contribute in the year the relief is worth most",
+                detail:
+                  insights.topLeverId === "no-benefit"
+                    ? `Estimated saving stays ${fmtSgd(insights.savingAtMaxUseful)} even at ${fmtSgd(insights.maxUsefulContribution)} contributed. Accessible cash and a funded bridge are worth more this year.`
+                    : `Estimated saving ${fmtSgd(result.taxSaving)} on ${fmtSgd(result.contributedAmount)} locked to 64 — check the lock-in against your early-retirement bridge before committing.`,
+                href: "/tools/fire",
+                linkLabel: "FIRE calculator",
+              },
+              {
+                title: "Check the bridge to 64 stays funded",
+                detail:
+                  result.bridgeYears > 0
+                    ? `Stopping work at ${targetFireAge} needs about ${fmtSgd(result.bridgeCost)} of accessible money for ${result.bridgeYears} years; after this contribution ${fmtSgd(Math.max(0, result.remainingInvestable))} stays accessible.`
+                    : `Your target age is at or after 64, so no bridge is needed — ${fmtSgd(Math.max(0, result.remainingInvestable))} stays accessible after this contribution.`,
+                href: "/tools/net-worth",
+                linkLabel: "Net worth calculator",
+              },
+              {
+                title: "Understand what SRS money can be invested in",
+                detail: `At an illustrative 5% a year this contribution could be about ${fmtSgd(result.futureValueAt64)} at 64 — not a forecast. The investment choice inside SRS is yours; learn the building blocks first, no product pick needed.`,
+                href: "/articles/multi-asset-portfolio-construction",
+                linkLabel: "Multi-asset portfolio basics",
+              },
+            ]}
+          />
+          </div>
+
+          <Disclosure title="Important information" className="order-5 mt-8">
           <p className="text-xs leading-relaxed text-slate/80">
             Illustrative only, based on the YA 2027 resident tax rates, no
             rebate assumed, and a prescribed retirement age of 64 for a new

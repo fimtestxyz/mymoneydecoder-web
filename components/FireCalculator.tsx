@@ -8,7 +8,6 @@ import {
   LIFESTYLES,
   PROJECTION_HORIZON_AGE,
   RETURN_PRESETS,
-  WHAT_IFS,
   WITHDRAWAL_PRESETS,
   type LifestyleId,
 } from "@/config/fire-assumptions";
@@ -47,6 +46,13 @@ import {
   type ExportSpec,
 } from "@/components/CalculatorExport";
 import { buttonClasses } from "@/lib/button-classes";
+import { fireInsights, fireScenario } from "@/lib/result-insights-b";
+import {
+  NextActions,
+  TopLeverPanel,
+  WhatIfPanel,
+  WhatIfSlider,
+} from "@/components/ResultInsightsB";
 
 const DISCLAIMER =
   "This calculator provides illustrative estimates for educational purposes only. It does not constitute financial, investment, tax or legal advice.";
@@ -111,16 +117,11 @@ export default function FireCalculator() {
   );
   const [customReturn, setCustomReturn] = useState(false);
   const [customWithdrawal, setCustomWithdrawal] = useState(false);
-  // What-if sliders (defaults from config).
-  const [whatIfExtraMonthly, setWhatIfExtraMonthly] = useState<number>(
-    WHAT_IFS.extraMonthlyInvestment,
-  );
-  const [whatIfSpendCut, setWhatIfSpendCut] = useState<number>(
-    WHAT_IFS.spendingReduction,
-  );
-  const [whatIfLaterYears, setWhatIfLaterYears] = useState<number>(
-    WHAT_IFS.retireLaterYears,
-  );
+  // What-if sliders start at zero delta, so the scenario headline
+  // starts exactly at the base result; Reset returns them here.
+  const [whatIfExtraMonthly, setWhatIfExtraMonthly] = useState(0);
+  const [whatIfSpendCutMonthly, setWhatIfSpendCutMonthly] = useState(0);
+  const [whatIfLaterYears, setWhatIfLaterYears] = useState(0);
 
   const completedTracked = useRef(false);
   const startedTracked = useRef(false);
@@ -182,21 +183,6 @@ export default function FireCalculator() {
           ),
         }),
       ),
-      whatIfExtraAge: projectedFireAge(
-        {
-          ...engineInputs,
-          annualInvestment:
-            annualInvestment + whatIfExtraMonthly * 12,
-        },
-        PROJECTION_HORIZON_AGE,
-      ),
-      whatIfSpendAge: projectedFireAge(
-        {
-          ...engineInputs,
-          annualSpending: Math.max(0, annualSpending - whatIfSpendCut),
-        },
-        PROJECTION_HORIZON_AGE,
-      ),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -204,8 +190,6 @@ export default function FireCalculator() {
     withdrawalRate,
     targetFireAge,
     annualInvestment,
-    whatIfExtraMonthly,
-    whatIfSpendCut,
     currentAge,
     investableAssets,
     expectedReturn,
@@ -294,9 +278,9 @@ export default function FireCalculator() {
     setWithdrawalRate(FIRE_DEFAULTS.withdrawalRate);
     setCustomReturn(false);
     setCustomWithdrawal(false);
-    setWhatIfExtraMonthly(WHAT_IFS.extraMonthlyInvestment);
-    setWhatIfSpendCut(WHAT_IFS.spendingReduction);
-    setWhatIfLaterYears(WHAT_IFS.retireLaterYears);
+    setWhatIfExtraMonthly(0);
+    setWhatIfSpendCutMonthly(0);
+    setWhatIfLaterYears(0);
   }
 
   // Export (built fresh on every click, so it always reflects the numbers
@@ -355,11 +339,25 @@ export default function FireCalculator() {
     results.fireAge !== null && currentYear !== null
       ? currentYear + (results.fireAge - currentAge)
       : null;
-  const laterTargetAge = Math.min(80, targetFireAge + whatIfLaterYears);
   const portfolioAtTarget = portfolioAtAge(engineInputs, targetFireAge);
-  const portfolioAtLater = portfolioAtAge(engineInputs, laterTargetAge);
-  const reachedByLater =
-    projectedFireAge(engineInputs, laterTargetAge) !== null;
+  // Top-lever + what-if arithmetic: the same engine re-run with
+  // modified inputs (lib/result-insights-b.ts).
+  const insights = fireInsights(engineInputs);
+  const scenario = fireScenario(engineInputs, {
+    extraMonthly: whatIfExtraMonthly,
+    spendCutMonthly: whatIfSpendCutMonthly,
+    extraYears: whatIfLaterYears,
+  });
+  const whatIfModified =
+    whatIfExtraMonthly !== 0 ||
+    whatIfSpendCutMonthly !== 0 ||
+    whatIfLaterYears !== 0;
+  const otherLever = insights.levers.find(
+    (l) => l.id !== insights.topLever.id && l.id !== "work-longer",
+  );
+  const longerLever = insights.levers.find((l) => l.id === "work-longer");
+  const perHundredMonthly =
+    withdrawalRate > 0 ? (100 * 12) / withdrawalRate : null;
 
   const stepNumber = step === "results" ? 5 : step;
 
@@ -821,6 +819,132 @@ export default function FireCalculator() {
             </div>
           </dl>
 
+
+          {/* Biggest lever + what-if + ranked actions */}
+          <TopLeverPanel
+            title={
+              results.gap > 0
+                ? `${insights.topLever.label} closes ${formatSGD(insights.topLever.gapClosed)} of your ${formatSGD(results.gap)} gap`
+                : "Your number is covered by your target age — spending is still your biggest lever"
+            }
+          >
+            <p>
+              Compared at the same S$500 a month:{" "}
+              {insights.topLever.label.toLowerCase()} closes{" "}
+              <strong className="tabular-nums text-navy">
+                {formatSGD(insights.topLever.gapClosed)}
+              </strong>{" "}
+              of the gap by age {targetFireAge}
+              {otherLever
+                ? `, while ${otherLever.label.toLowerCase()} closes ${formatSGD(otherLever.gapClosed)}`
+                : ""}
+              . Every S$100 a month of retirement spending needs about{" "}
+              <strong className="tabular-nums text-navy">
+                {perHundredMonthly !== null ? formatSGD(perHundredMonthly) : "—"}
+              </strong>{" "}
+              of Freedom Number at a {formatPct(withdrawalRate)} withdrawal
+              rate — which is why the spending side usually moves the
+              answer most.
+            </p>
+            {longerLever && results.gap > 0 && (
+              <p>
+                For scale, giving it 2 more years closes{" "}
+                {formatSGD(longerLever.gapClosed)} of the gap — time is
+                powerful too, but it is not the same effort as S$500 a
+                month, so it is not ranked against them.
+              </p>
+            )}
+          </TopLeverPanel>
+
+          <WhatIfPanel
+            headlineLabel={`Scenario Freedom Age${whatIfModified ? "" : " (your current plan)"}`}
+            headlineValue={
+              scenario.fireAge !== null
+                ? `Age ${scenario.fireAge}`
+                : "Not reached by 100"
+            }
+            headlineDetail={`Freedom Number ${formatSGD(scenario.number)} · ${
+              scenario.gap > 0
+                ? `${formatSGD(scenario.gap)} short at age ${scenario.measuredAtAge}`
+                : `covered by age ${scenario.measuredAtAge}`
+            } · ${ageDeltaText(results.fireAge, scenario.fireAge)}.`}
+            isModified={whatIfModified}
+            onReset={() => {
+              setWhatIfExtraMonthly(0);
+              setWhatIfSpendCutMonthly(0);
+              setWhatIfLaterYears(0);
+            }}
+          >
+            <WhatIfSlider
+              id="whatif-invest"
+              label="Invest extra each month"
+              valueDisplay={`${formatSGD(whatIfExtraMonthly)}/mo`}
+              min={0}
+              max={2000}
+              step={100}
+              value={whatIfExtraMonthly}
+              onChange={setWhatIfExtraMonthly}
+            />
+            <WhatIfSlider
+              id="whatif-spend"
+              label="Spend less each month in retirement"
+              valueDisplay={`${formatSGD(whatIfSpendCutMonthly)}/mo`}
+              min={0}
+              max={2000}
+              step={100}
+              value={whatIfSpendCutMonthly}
+              onChange={setWhatIfSpendCutMonthly}
+            />
+            <WhatIfSlider
+              id="whatif-later"
+              label="Measure the gap later"
+              valueDisplay={`${whatIfLaterYears} ${whatIfLaterYears === 1 ? "year" : "years"}`}
+              min={0}
+              max={5}
+              step={1}
+              value={whatIfLaterYears}
+              onChange={setWhatIfLaterYears}
+              hint={`Gap is measured at age ${scenario.measuredAtAge} instead of ${targetFireAge}.`}
+            />
+          </WhatIfPanel>
+
+          <NextActions
+            actions={[
+              results.gap > 0 && insights.extraMonthlyToCloseGap !== null
+                ? {
+                    title: `Close the gap by age ${targetFireAge}: invest about ${formatSGD(insights.extraMonthlyToCloseGap)} more a month`,
+                    detail: `On top of your current ${formatSGD(annualInvestment)} a year, that is what the projection needs to reach ${formatSGD(results.number)} by age ${targetFireAge} at your assumed ${formatPct(expectedReturn)} return. Try it on the slider above to see the Freedom Age move.`,
+                    href: "/articles/how-much-wealth-retire-singapore",
+                    linkLabel: "How much wealth do you need to retire in Singapore?",
+                  }
+                : {
+                    title: `You are ${formatFundedPercent(results.funded)} funded — protect the plan, not just the number`,
+                    detail: `Your projected portfolio at age ${targetFireAge} is ${formatSGD(portfolioAtTarget)} against a Freedom Number of ${formatSGD(results.number)}. The question shifts from reaching the number to what the money is for.`,
+                    href: "/articles/when-you-have-enough-money-what-are-you-optimising-for",
+                    linkLabel: "When you have enough money, what are you optimising for?",
+                  },
+              results.gap > 0
+                ? {
+                    title: `Or trim the target: spending ${formatSGD(insights.spendCutMonthlyToCloseGap)} less a month in retirement closes the same gap`,
+                    detail: `That brings the Freedom Number down to your projected ${formatSGD(portfolioAtTarget)} at age ${targetFireAge}, with no extra investing. Which lifestyle that buys is the real decision.`,
+                    href: "/articles/fat-fire-vs-lean-fire",
+                    linkLabel: "Fat FIRE vs Lean FIRE: what each lifestyle costs",
+                  }
+                : {
+                    title: `Stress-test the spending side: every S$100/mo needs ${perHundredMonthly !== null ? formatSGD(perHundredMonthly) : "—"} more`,
+                    detail: `At a ${formatPct(withdrawalRate)} withdrawal rate, small lifestyle changes move the Freedom Number a lot. Use the spending slider above to see how much cushion you really have.`,
+                    href: "/articles/fat-fire-vs-lean-fire",
+                    linkLabel: "Fat FIRE vs Lean FIRE: what each lifestyle costs",
+                  },
+              {
+                title: `See the full picture: you are ${formatFundedPercent(results.funded)} funded so far`,
+                detail: `${formatSGD(investableAssets)} of ${formatSGD(results.number)}. The Full Freedom Score checks the other dimensions this planner does not — protection, liquidity and more.`,
+                href: "/tools/freedom-calculator",
+                linkLabel: "Take the Full Freedom Score",
+              },
+            ]}
+          />
+
           <p className="mt-5 text-center text-sm text-slate">
             Educational estimate — not financial advice.
           </p>
@@ -910,91 +1034,6 @@ export default function FireCalculator() {
                   ))}
                 </tbody>
               </table>
-            </div>
-          </Disclosure>
-
-          {/* What-ifs */}
-          <Disclosure
-            title="What if you change one thing?"
-            detail="Extra investing, lower spending or retiring later"
-          >
-            <h3 className="sr-only">What if you change one thing?</h3>
-            <p className="mt-1 text-sm text-slate">
-              Move a slider — the effect on your Freedom Age updates
-              right away.
-            </p>
-            <div className="mt-5 space-y-7">
-              <div>
-                <label htmlFor="whatif-invest" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
-                  <span>Invest an extra {formatSGD(whatIfExtraMonthly)} a month</span>
-                  <span className="text-emerald-dark">
-                    {ageDeltaText(results.fireAge, results.whatIfExtraAge)}
-                  </span>
-                </label>
-                <input
-                  id="whatif-invest"
-                  type="range"
-                  min={0}
-                  max={2000}
-                  step={100}
-                  value={whatIfExtraMonthly}
-                  onChange={(e) => setWhatIfExtraMonthly(Number(e.target.value))}
-                  className="fire-slider mt-3 w-full"
-                />
-                <p className="mt-2 text-sm text-slate">
-                  {results.whatIfExtraAge !== null
-                    ? `Freedom Age becomes ${results.whatIfExtraAge}.`
-                    : "The number is still not reached by age 100."}
-                </p>
-              </div>
-              <div>
-                <label htmlFor="whatif-spend" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
-                  <span>Spend {formatSGD(whatIfSpendCut)} less a year in retirement</span>
-                  <span className="text-emerald-dark">
-                    {ageDeltaText(results.fireAge, results.whatIfSpendAge)}
-                  </span>
-                </label>
-                <input
-                  id="whatif-spend"
-                  type="range"
-                  min={0}
-                  max={50_000}
-                  step={5000}
-                  value={whatIfSpendCut}
-                  onChange={(e) => setWhatIfSpendCut(Number(e.target.value))}
-                  className="fire-slider mt-3 w-full"
-                />
-                <p className="mt-2 text-sm text-slate">
-                  {results.whatIfSpendAge !== null
-                    ? `Freedom Age becomes ${results.whatIfSpendAge}, with a Freedom Number of ${formatSGD(freedomNumber(Math.max(0, annualSpending - whatIfSpendCut), withdrawalRate))}.`
-                    : "The number is still not reached by age 100."}
-                </p>
-              </div>
-              <div>
-                <label htmlFor="whatif-later" className="flex items-baseline justify-between font-display text-base font-bold text-navy">
-                  <span>Retire {whatIfLaterYears} {whatIfLaterYears === 1 ? "year" : "years"} later</span>
-                  <span className="text-emerald-dark">
-                    {formatSGD(portfolioAtLater - portfolioAtTarget)} more by age {laterTargetAge}
-                  </span>
-                </label>
-                <input
-                  id="whatif-later"
-                  type="range"
-                  min={0}
-                  max={5}
-                  step={1}
-                  value={whatIfLaterYears}
-                  onChange={(e) => setWhatIfLaterYears(Number(e.target.value))}
-                  className="fire-slider mt-3 w-full"
-                />
-                <p className="mt-2 text-sm text-slate">
-                  Portfolio at age {laterTargetAge}: {formatSGD(portfolioAtLater)}
-                  , against {formatSGD(portfolioAtTarget)} at age {targetFireAge}.
-                  {reachedByLater
-                    ? ` The number is reached by age ${laterTargetAge}.`
-                    : " The number is still not reached by that age."}
-                </p>
-              </div>
             </div>
           </Disclosure>
 

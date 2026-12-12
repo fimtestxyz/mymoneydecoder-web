@@ -70,6 +70,7 @@ import type { AsOf } from "@/lib/blueprint-engine/types";
 import Wizard from "@/components/Wizard";
 import BlueprintMoneyField from "@/components/BlueprintMoneyField";
 import BlueprintReportOutline from "@/components/BlueprintReportOutline";
+import { BlueprintResultInsightsA } from "@/components/ResultInsightsA";
 import Reveal from "@/components/Reveal";
 import Disclosure from "@/components/calculator/Disclosure";
 import { buttonClasses } from "@/lib/button-classes";
@@ -2067,6 +2068,17 @@ export default function BlueprintQuestionnaire() {
                       </p>
                     </div>
                   </Reveal>
+
+                  {/* Group A insights: biggest controllable lever
+                      (via the existing Accelerator), what-if sliders
+                      and ranked next actions, below the plan-at-a-
+                      glance verdict. Keyed on the mapped inputs so
+                      editing answers/assumptions resets the sliders. */}
+                  <BlueprintResultInsightsA
+                    key={JSON.stringify(review.inputs)}
+                    inputs={review.inputs}
+                    result={review.result}
+                  />
 
                   <Disclosure
                     title={`Footprint score — ${review.result.score.total} / 100`}

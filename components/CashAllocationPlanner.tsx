@@ -28,6 +28,16 @@ import {
   trackCashAllocationReset,
   trackCashAllocationStarted,
 } from "@/lib/analytics";
+import {
+  cashInsights,
+  cashShiftScenario,
+} from "@/lib/result-insights-c";
+import {
+  NextActions,
+  TopLeverCard,
+  WhatIfShell,
+  WhatIfSlider,
+} from "@/components/ResultInsightsC";
 import MoneyInput from "@/components/MoneyInput";
 import Disclosure from "@/components/calculator/Disclosure";
 import { ResetIcon } from "@/components/icons";
@@ -84,6 +94,9 @@ export default function CashAllocationPlanner({
   const [rates, setRates] = useState(DEFAULT_RATES);
   const [rateText, setRateText] = useState<Record<CashCategoryId,string>>(
     Object.fromEntries(CASH_ALLOCATION_CATEGORIES.map(c=>[c.id,String(c.defaultRate)])) as Record<CashCategoryId,string>);
+  // What-if scenario, separate from the split above; no analytics.
+  const [shiftPoints, setShiftPoints] = useState(10);
+  const [rateShiftPp, setRateShiftPp] = useState(0);
   const startedTracked = useRef(false);
   const completedTracked = useRef(false);
 
@@ -186,6 +199,16 @@ export default function CashAllocationPlanner({
   }
 
   const outcome = cashOutcome(result, rates);
+  const insights = cashInsights(totalAmount, percentages, rates);
+  const scenario = cashShiftScenario(
+    totalAmount,
+    percentages,
+    rates,
+    shiftPoints,
+    rateShiftPp,
+  );
+  const categoryLabel = (id: CashCategoryId | null) =>
+    CASH_ALLOCATION_CATEGORIES.find((c) => c.id === id)?.label ?? "";
   const dragCategory = outcome.largestDrag ? CASH_ALLOCATION_CATEGORIES.find(c=>c.id===outcome.largestDrag?.id) : undefined;
   const unallocated = unallocatedDollars(result);
   const overallocated = overallocatedDollars(result);
@@ -385,6 +408,120 @@ export default function CashAllocationPlanner({
           {outcome.bankDeposits > 100000 && <p className="mt-4 text-sm text-ivory/85">SDIC check: {fmtSGD(outcome.bankDeposits)} sits in bank-deposit buckets. Cover is S$100,000 per depositor per bank, so check how this is split across banks.</p>}
           {dragCategory && outcome.largestDrag && <p className="mt-3 text-sm text-ivory/85">Rate gap check: {dragCategory.label} is the largest rate drag — about {fmtSGD(outcome.largestDrag.annualDrag)}/yr below your highest assumed cash rate ({outcome.largestDrag.benchmarkRate.toFixed(2)}%). Liquidity and caps may justify it; check the job before chasing yield.</p>}
         </div>
+      )}
+
+
+      {outcome.ok && outcome.isComplete && (
+        <>
+          <TopLeverCard
+            title={
+              insights.dragId
+                ? `${categoryLabel(insights.dragId)} drags by about ${fmtSGD(insights.dragAnnual)}/yr`
+                : `One percentage point on ${fmtSGD(result.totalAmount)} is ${fmtSGD(insights.onePointOnTotal)}/yr`
+            }
+          >
+            {insights.dragId ? (
+              <p>
+                That bucket earns {rates[insights.dragId].toFixed(2)}% on
+                your assumed rates while your highest assumed cash rate is{" "}
+                {insights.benchmarkRate.toFixed(2)}% — a gap worth about{" "}
+                {fmtSGD(insights.dragAnnual)}/yr on the money sitting
+                there. Shifting 10 points ({fmtSGD(result.totalAmount / 10)})
+                toward the higher assumed rate would add about{" "}
+                {fmtSGD(insights.shiftTenPointsDelta)}/yr and leave{" "}
+                {fmtSGD(insights.accessibleAfterShift)} accessible or
+                near-access. Assumed rates are dated examples — caps and
+                conditions apply, and liquidity may justify the gap. Check
+                the bucket&apos;s job before chasing yield; this is not a
+                recommendation.
+              </p>
+            ) : (
+              <p>
+                No bucket drags against your highest assumed cash rate, so
+                the lever is the rate itself: every 1 percentage point on
+                the whole {fmtSGD(result.totalAmount)} is about{" "}
+                {fmtSGD(insights.onePointOnTotal)}/yr. Assumed rates are
+                dated examples — caps and conditions apply.
+              </p>
+            )}
+          </TopLeverCard>
+
+          <WhatIfShell
+            title="Shift the split, move the rates"
+            intro="Scenario only — your split above does not move. On your assumed rates (dated examples; caps and conditions apply, not modelled here)."
+            headline={`${fmtSGD(scenario.outcome.annualInterest)}/yr estimated`}
+            headlineNote={`${formatSignedSGD(scenario.deltaAnnual)}/yr vs your split above · ${fmtSGD(scenario.outcome.accessibleNow)} accessible or near-access in this scenario.`}
+            resetLabel="Clear scenario"
+            onReset={() => {
+              setShiftPoints(0);
+              setRateShiftPp(0);
+            }}
+          >
+            <WhatIfSlider
+              id="cash-whatif-shift"
+              label={
+                scenario.fromId && scenario.toId
+                  ? `Shift points: ${categoryLabel(scenario.fromId)} → ${categoryLabel(scenario.toId)}`
+                  : "Shift points out of the lowest-rate cash bucket"
+              }
+              hint="Moving money changes its job — locked or dated money is not reachable like instant-access cash."
+              value={shiftPoints}
+              min={0}
+              max={20}
+              step={1}
+              display={`${scenario.shiftedPoints} points (${fmtSGD((result.totalAmount * scenario.shiftedPoints) / 100)})`}
+              onChange={setShiftPoints}
+            />
+            <WhatIfSlider
+              id="cash-whatif-rates"
+              label="All assumed cash rates move by"
+              hint="Rates fall as well as rise — see what a 1-point fall does to the year."
+              value={rateShiftPp}
+              min={-1}
+              max={1}
+              step={0.25}
+              display={`${rateShiftPp >= 0 ? "+" : "−"}${Math.abs(rateShiftPp).toFixed(2)} points`}
+              onChange={setRateShiftPp}
+            />
+          </WhatIfShell>
+
+          <NextActions
+            actions={[
+              insights.dragId
+                ? {
+                    title: `Decide if the ${fmtSGD(insights.dragAnnual)}/yr drag is buying liquidity you need`,
+                    detail: `A 10-point shift adds about ${fmtSGD(insights.shiftTenPointsDelta)}/yr on assumed rates and leaves ${fmtSGD(insights.accessibleAfterShift)} accessible. If that still covers your emergency months, the drag is a choice, not a necessity.`,
+                    href: "/articles/emergency-fund-size-singapore",
+                    linkLabel: "Emergency fund sizing",
+                  }
+                : {
+                    title: "Keep the accessible bucket sized to its job",
+                    detail: `${fmtSGD(outcome.accessibleNow)} is accessible or near-access now. Size it against your monthly expenses before optimising the rest.`,
+                    href: "/articles/emergency-fund-size-singapore",
+                    linkLabel: "Emergency fund sizing",
+                  },
+              insights.sdicExcess > 0
+                ? {
+                    title: `Check the ${fmtSGD(insights.sdicExcess)} above per-bank SDIC cover`,
+                    detail: `${fmtSGD(outcome.bankDeposits)} sits in bank-deposit buckets; SDIC cover is S$100,000 per depositor per bank. Confirm how it is split across banks before adding more.`,
+                    href: "/tools/net-worth",
+                    linkLabel: "Net worth calculator",
+                  }
+                : {
+                    title: "Confirm deposit cover bank by bank",
+                    detail: `${fmtSGD(outcome.bankDeposits)} sits in bank-deposit buckets, within S$100,000 per depositor per bank only if split accordingly — check the per-bank totals.`,
+                    href: "/tools/net-worth",
+                    linkLabel: "Net worth calculator",
+                  },
+              {
+                title: "See what the yearly figure could fund",
+                detail: `Roughly ${fmtSGD(outcome.monthlyInterest)}/month on assumed rates — and every extra percentage point on the total is ${fmtSGD(insights.onePointOnTotal)}/yr. Put it against a spending goal.`,
+                href: "/tools/passive-income",
+                linkLabel: "Passive income calculator",
+              },
+            ]}
+          />
+        </>
       )}
 
       <div className="mt-5">

@@ -1,6 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { rtsInsights, rtsOutcome } from "@/lib/result-insights-c";
+import {
+  NextActions,
+  TopLeverCard,
+  WhatIfShell,
+  WhatIfSlider,
+} from "@/components/ResultInsightsC";
 
 /**
  * RtsLifestyleCalculator — embedded in the RTS Link article.
@@ -139,6 +146,12 @@ export default function RtsLifestyleCalculator() {
   const [fare, setFare] = useState(6);
   const [days, setDays] = useState(22);
   const [weekendSaving, setWeekendSaving] = useState(0);
+  // What-if scenario, kept separate from the inputs above so the
+  // headline verdict never moves while stress-testing. Defaults to
+  // the top of the S$5–S$7 fare estimate.
+  const [scenarioFare, setScenarioFare] = useState(7);
+  const [scenarioCommuters, setScenarioCommuters] = useState(1);
+  const [scenarioJbRentDelta, setScenarioJbRentDelta] = useState(0);
 
   function applyPreset(id: PresetId) {
     setPreset(id);
@@ -146,29 +159,40 @@ export default function RtsLifestyleCalculator() {
     setJbRent(PRESETS[id].jbRent);
   }
 
-  const result = useMemo(() => {
-    const commute = fare * 2 * days;
-    const sgMonthly = sgRent;
-    const jbMonthly = jbRent + commute - weekendSaving;
-    const monthlySaving = sgMonthly - jbMonthly;
-    const annualSaving = monthlySaving * 12;
-    // Freedom Number = annual expenses × 25, so a permanently lower
-    // month lowers the number you need by annual saving × 25.
-    const freedomImpact = annualSaving * 25;
-    const monthsOfSgRent =
-      sgMonthly > 0 ? annualSaving / sgMonthly : 0;
-    return {
-      commute,
-      sgMonthly,
-      jbMonthly,
-      monthlySaving,
-      annualSaving,
-      freedomImpact,
-      monthsOfSgRent,
-    };
-  }, [sgRent, jbRent, fare, days, weekendSaving]);
+  const inputs = useMemo(
+    () => ({ sgRent, jbRent, fare, days, weekendSaving }),
+    [sgRent, jbRent, fare, days, weekendSaving],
+  );
+  // Same arithmetic as before, now in lib/result-insights-c so the
+  // lever and what-if figures re-run the identical engine.
+  const result = useMemo(() => rtsOutcome(inputs), [inputs]);
+  const insights = useMemo(() => rtsInsights(inputs), [inputs]);
+  const scenario = useMemo(
+    () =>
+      rtsOutcome({
+        ...inputs,
+        fare: scenarioFare,
+        commuters: scenarioCommuters,
+        jbRent: Math.max(0, jbRent + scenarioJbRentDelta),
+      }),
+    [inputs, scenarioFare, scenarioCommuters, scenarioJbRentDelta, jbRent],
+  );
+  const scenarioDelta = scenario.monthlySaving - result.monthlySaving;
 
   const saving = result.monthlySaving >= 0;
+  const lever = insights.topLever;
+  const leverTitle =
+    lever.id === "second-commuter"
+      ? `A second commuter swings the month by ${fmtSGD(Math.abs(lever.deltaMonthly))}`
+      : lever.id === "fare-range"
+        ? `Every S$1 on the fare moves the month by ${fmtSGD(Math.abs(lever.deltaMonthly))}`
+        : lever.id === "jb-rent"
+          ? "JB rent is the swing factor: S$100 less rent is S$100 kept"
+          : lever.id === "commute-days"
+            ? `Two fewer commute days keep ${fmtSGD(Math.abs(lever.deltaMonthly))} a month`
+            : "Weekend spending is the swing factor: S$100 saved is S$100 kept";
+  const fareLever = insights.levers.find((l) => l.id === "fare-range");
+  const breakeven = insights.breakevenFare;
   const jbDisplay = rtsJbMonthlyDisplay(result.jbMonthly);
 
   return (
@@ -342,6 +366,113 @@ export default function RtsLifestyleCalculator() {
         </p>
       </div>
       </div>
+
+      <TopLeverCard title={leverTitle}>
+        <p>
+          Ranked against the other sensitivities on your inputs, this is
+          the biggest single swing: {fmtSGD(Math.abs(lever.deltaMonthly))}
+          /month. If the change lasts, every S$1/month of it is S$300
+          of Freedom Number (annual saving × 25).
+          {fareLever && lever.id !== "fare-range" && (
+            <>
+              {" "}By comparison, the fare moving S$1 — half the whole
+              S$5–S$7 estimate range — moves the month by{" "}
+              {fmtSGD(Math.abs(fareLever.deltaMonthly))}.
+            </>
+          )}
+        </p>
+        {breakeven !== null && (
+          <p>
+            Break-even check: at your rents, the fare would need to be{" "}
+            <strong>{formatRtsFareSGD(Math.max(0, breakeven))} one way</strong>{" "}
+            before the JB month stops being cheaper
+            {breakeven > 7
+              ? " — far above the S$5–S$7 ministerial estimate, so the rent gap, not the fare, decides this."
+              : breakeven >= 5
+                ? " — inside the S$5–S$7 ministerial estimate, so the announced fare genuinely decides this. No fare has been announced yet."
+                : " — below the S$5–S$7 ministerial estimate, so at any fare in that range the JB month is the dearer one on these rents. JB rent would need to fall to about " +
+                  fmtSGD(Math.max(0, insights.breakevenJbRent)) +
+                  " to break even at your fare."}
+          </p>
+        )}
+      </TopLeverCard>
+
+      <WhatIfShell
+        title="Stress-test the move"
+        intro="Scenario only — your verdict above does not move. Fare is still an estimate; no fare has been announced."
+        headline={
+          scenario.monthlySaving >= 0
+            ? `Keep ${fmtSGD(scenario.monthlySaving)}/month`
+            : `Costs ${fmtSGD(Math.abs(scenario.monthlySaving))}/month extra`
+        }
+        headlineNote={`${scenarioDelta >= 0 ? "+" : "−"}${fmtSGD(Math.abs(scenarioDelta))}/month vs your numbers above · Freedom Number ${scenario.freedomImpact >= 0 ? "falls" : "rises"} by about ${fmtSGD(Math.abs(scenario.freedomImpact))} if it lasts.`}
+        resetLabel="Back to fare at S$7.00"
+        onReset={() => {
+          setScenarioFare(7);
+          setScenarioCommuters(1);
+          setScenarioJbRentDelta(0);
+        }}
+      >
+        <WhatIfSlider
+          id="rts-whatif-fare"
+          label="Fare, one way (estimate)"
+          hint="S$5–S$7 is a ministerial estimate — no fare has been announced."
+          value={scenarioFare}
+          min={5}
+          max={7}
+          step={0.5}
+          display={formatRtsFareSGD(scenarioFare)}
+          onChange={setScenarioFare}
+        />
+        <WhatIfSlider
+          id="rts-whatif-commuters"
+          label="Commuters in the household"
+          value={scenarioCommuters}
+          min={1}
+          max={2}
+          step={1}
+          display={`${scenarioCommuters} ${scenarioCommuters === 1 ? "commuter" : "commuters"}`}
+          onChange={setScenarioCommuters}
+        />
+        <WhatIfSlider
+          id="rts-whatif-jb-rent"
+          label="JB rent vs your figure above"
+          value={scenarioJbRentDelta}
+          min={-300}
+          max={300}
+          step={25}
+          display={`${scenarioJbRentDelta >= 0 ? "+" : "−"}${fmtSGD(Math.abs(scenarioJbRentDelta))}/month`}
+          onChange={setScenarioJbRentDelta}
+        />
+      </WhatIfShell>
+
+      <NextActions
+        actions={[
+          {
+            title: saving
+              ? "Price the cheaper month into your Freedom Number"
+              : "Check what the dearer month does to your Freedom Number",
+            detail: `Every S$100/month of lasting difference is S$30,000 of Freedom Number (× 12 × 25). Run your own spending through the calculator before treating the gap as freedom.`,
+            href: "/tools/freedom-calculator",
+            linkLabel: "Freedom Number calculator",
+          },
+          {
+            title: "Sanity-check the rent gap with real listings",
+            detail:
+              breakeven !== null && breakeven < 5
+                ? `On your inputs JB rent needs to be about ${fmtSGD(Math.max(0, insights.breakevenJbRent))}/month or less to break even — compare that with actual asking rents, not the defaults.`
+                : `Your break-even JB rent at this fare is about ${fmtSGD(Math.max(0, insights.breakevenJbRent))}/month — any real listing below that keeps the month cheaper.`,
+            href: "/articles/how-much-wealth-retire-singapore",
+            linkLabel: "How much wealth is enough?",
+          },
+          {
+            title: "Hold a moving buffer before you commit",
+            detail: `Three months of the JB month on your inputs is about ${fmtSGD(Math.max(0, result.jbMonthly) * 3)} — deposits, feeder transport and a lease overlap come out of accessible cash, not the monthly saving.`,
+            href: "/articles/emergency-fund-size-singapore",
+            linkLabel: "Emergency fund sizing",
+          },
+        ]}
+      />
     </section>
   );
 }

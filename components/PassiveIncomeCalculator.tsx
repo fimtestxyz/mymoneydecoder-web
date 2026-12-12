@@ -19,6 +19,13 @@ import {
   type PassiveIncomeInputs,
 } from "@/lib/passive-income-calculator";
 import { calculatorAmountRange, trackEvent } from "@/lib/analytics";
+import { passiveInsights, passiveScenario } from "@/lib/result-insights-b";
+import {
+  NextActions,
+  TopLeverPanel,
+  WhatIfPanel,
+  WhatIfSlider,
+} from "@/components/ResultInsightsB";
 
 /**
  * Passive Income Calculator — "Can your investments cover your
@@ -105,6 +112,11 @@ export default function PassiveIncomeCalculator() {
   const [monthlyIncomeNeed, setMonthlyIncomeNeed] = useState<number>(
     PASSIVE_INCOME_DEFAULTS.monthlyIncomeNeed,
   );
+  // What-if deltas start at zero (scenario = base result) and are
+  // never saved in the draft.
+  const [whatIfExtraPortfolio, setWhatIfExtraPortfolio] = useState(0);
+  const [whatIfYieldDeltaPp, setWhatIfYieldDeltaPp] = useState(0);
+  const [whatIfNeedCut, setWhatIfNeedCut] = useState(0);
   const [saveDraft, setSaveDraft] = useState(false);
   const [draftExists, setDraftExists] = useState(false);
 
@@ -255,6 +267,16 @@ export default function PassiveIncomeCalculator() {
     }
   }
 
+  const insights = passiveInsights(engineInputs);
+  const scenario = passiveScenario(engineInputs, {
+    extraPortfolio: whatIfExtraPortfolio,
+    yieldDelta: whatIfYieldDeltaPp / 100,
+    needCutMonthly: whatIfNeedCut,
+  });
+  const whatIfModified =
+    whatIfExtraPortfolio !== 0 ||
+    whatIfYieldDeltaPp !== 0 ||
+    whatIfNeedCut !== 0;
   const coverage = result.coveragePercent;
   const gapOrSurplus = result.monthlyGapOrSurplus;
   const needEntered = monthlyIncomeNeed > 0;
@@ -482,6 +504,139 @@ export default function PassiveIncomeCalculator() {
             </dd>
           </div>
         </dl>
+
+
+        {needEntered && insights.topLever && (
+          <TopLeverPanel
+            title={
+              result.fullyCovered
+                ? `Covered — with ${formatSGD(gapOrSurplus)} a month to spare`
+                : `${insights.topLever.label} lifts coverage most: +${insights.topLever.coverageGainPp?.toFixed(1)} points`
+            }
+          >
+            <p>
+              Your passive income covers{" "}
+              <strong className="tabular-nums text-navy">
+                {coverage !== null ? formatCoveragePercent(coverage) : "—"}
+              </strong>{" "}
+              of your {formatSGD(monthlyIncomeNeed)} monthly need. Ranked by
+              coverage gained:{" "}
+              {insights.levers
+                .map(
+                  (l) =>
+                    `${l.label.toLowerCase()} (+${l.coverageGainPp?.toFixed(1)} points)`,
+                )
+                .join("; ")}
+              .
+            </p>
+            <p>
+              Note the yield line is an assumption change, not something
+              you can simply choose — it shows how much the answer depends
+              on the {formatPct(annualYield)} yield you entered, which is
+              not guaranteed.
+            </p>
+          </TopLeverPanel>
+        )}
+
+        {needEntered && (
+          <WhatIfPanel
+            headlineLabel={`Scenario coverage${whatIfModified ? "" : " (your current figures)"}`}
+            headlineValue={
+              scenario.coveragePercent !== null
+                ? formatCoveragePercent(scenario.coveragePercent)
+                : "—"
+            }
+            headlineDetail={`${formatSGD(scenario.totalMonthlyPassiveIncome)} a month of passive income against a ${formatSGD(Math.max(0, monthlyIncomeNeed - whatIfNeedCut))} monthly need — ${
+              scenario.monthlyGapOrSurplus >= 0
+                ? `${formatSGD(scenario.monthlyGapOrSurplus)} surplus`
+                : `${formatSGD(Math.abs(scenario.monthlyGapOrSurplus))} gap`
+            } a month.`}
+            isModified={whatIfModified}
+            onReset={() => {
+              setWhatIfExtraPortfolio(0);
+              setWhatIfYieldDeltaPp(0);
+              setWhatIfNeedCut(0);
+            }}
+          >
+            <WhatIfSlider
+              id="whatif-portfolio"
+              label="Add to your portfolio"
+              valueDisplay={formatSGD(whatIfExtraPortfolio)}
+              min={0}
+              max={500_000}
+              step={10_000}
+              value={whatIfExtraPortfolio}
+              onChange={setWhatIfExtraPortfolio}
+              hint={`At your ${formatPct(annualYield)} assumed yield, each extra S$50,000 adds about ${formatSGD((50_000 * annualYield) / 12)} a month.`}
+            />
+            <WhatIfSlider
+              id="whatif-yield"
+              label="Change the assumed yield"
+              valueDisplay={`${whatIfYieldDeltaPp > 0 ? "+" : ""}${whatIfYieldDeltaPp.toFixed(2).replace(/0$/, "")} pts`}
+              min={-2}
+              max={2}
+              step={0.25}
+              value={whatIfYieldDeltaPp}
+              onChange={setWhatIfYieldDeltaPp}
+              hint="An assumption sensitivity, not a dial you control: try a lower yield to see how fragile the coverage is."
+            />
+            <WhatIfSlider
+              id="whatif-need"
+              label="Need less each month"
+              valueDisplay={`${formatSGD(whatIfNeedCut)}/mo`}
+              min={0}
+              max={2000}
+              step={100}
+              value={whatIfNeedCut}
+              onChange={setWhatIfNeedCut}
+            />
+          </WhatIfPanel>
+        )}
+
+        {needEntered && (
+          <NextActions
+            actions={[
+              !result.fullyCovered && insights.portfolioShortfall !== null
+                ? {
+                    title: `Full coverage at a ${formatPct(annualYield)} yield takes about ${formatSGD(insights.portfolioShortfall)} more portfolio`,
+                    detail: `That is the distance from your ${formatSGD(investablePortfolio)} to the ${formatSGD(result.portfolioNeededForFullCoverage ?? 0)} that would cover your ${formatSGD(monthlyIncomeNeed)} monthly need from yield alone. Arithmetic on your assumptions, not a target or recommendation.`,
+                    href: "/articles/how-to-optimise-500k-cash-singapore",
+                    linkLabel: "How to optimise S$500k cash in Singapore",
+                  }
+                : {
+                    title: `Your needs are covered — check how much room you have`,
+                    detail: `Coverage is ${coverage !== null ? formatCoveragePercent(coverage) : "—"} with a ${formatSGD(Math.abs(gapOrSurplus))} monthly ${gapOrSurplus >= 0 ? "surplus" : "gap"}. Drag the yield slider down above: if coverage holds at a lower assumed yield, the plan is sturdier than one good year.`,
+                    href: "/articles/financially-independent-without-a-salary",
+                    linkLabel: "Financially independent without a salary",
+                  },
+              !result.fullyCovered
+                ? {
+                    title: `Or shrink the need: ${formatSGD(insights.needCutToCover)} less a month is fully covered today`,
+                    detail: `Your current ${formatSGD(result.totalMonthlyPassiveIncome)} a month already covers a ${formatSGD(result.totalMonthlyPassiveIncome)} monthly need in full. The gap is as much about the spending line as the income line.`,
+                    href: "/articles/financially-independent-without-a-salary",
+                    linkLabel: "Financially independent without a salary",
+                  }
+                : {
+                    title: `Put a date on it: coverage today is ${coverage !== null ? formatCoveragePercent(coverage) : "—"}`,
+                    detail: `The FIRE & Freedom Planner turns this monthly picture into a Freedom Number and an age — using your spending, not a rule of thumb.`,
+                    href: "/tools/fire",
+                    linkLabel: "Plan your path to freedom",
+                  },
+              {
+                title:
+                  insights.yieldNeededToCover !== null && !result.fullyCovered
+                    ? `Sanity-check the yield: full coverage on today's portfolio would need ${formatPct(insights.yieldNeededToCover)}`
+                    : `Turn monthly coverage into a timeline`,
+                detail:
+                  insights.yieldNeededToCover !== null && !result.fullyCovered
+                    ? `Versus the ${formatPct(annualYield)} you assumed. If that required yield looks heroic, the honest levers are a bigger portfolio, a smaller need, or more time — not a higher assumption.`
+                    : `Your passive income is ${formatSGD(result.totalMonthlyPassiveIncome)} a month. The planner shows what portfolio and timeline make that permanent.`,
+                href: "/tools/fire",
+                linkLabel: "Plan your path to freedom",
+              },
+            ]}
+          />
+        )}
 
         <p className="mt-5 text-center text-sm text-slate">
           Educational estimate — not financial advice.

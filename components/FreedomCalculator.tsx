@@ -128,6 +128,7 @@ import ScenarioComparison from "@/components/calculator/ScenarioComparison";
 import ScoreRing from "@/components/calculator/ScoreRing";
 import FiProfileSection from "@/components/calculator/FiProfileSection";
 import ResultsInsights from "@/components/calculator/ResultsInsights";
+import { FullResultInsightsA } from "@/components/ResultInsightsA";
 import FreedomScoreShare from "@/components/FreedomScoreShare";
 import {
   humanizeMissing,
@@ -3959,6 +3960,18 @@ export default function FreedomCalculator() {
                 Educational estimate — not financial advice.
               </p>
               <FreedomScoreDisclaimer collapsible includeEducationalNote />
+
+              {/* Group A insights: biggest controllable lever,
+                  what-if sliders (projected age / Freedom Number
+                  only — the score stays on base figures) and
+                  ranked next actions, below the verdict dashboard
+                  and above the detail disclosures. Keyed on the
+                  engine inputs so editing inputs resets the sliders. */}
+              <FullResultInsightsA
+                key={JSON.stringify(engineInputs)}
+                inputs={engineInputs}
+                result={results}
+              />
 
               <Disclosure
                 title="Current Freedom Status"

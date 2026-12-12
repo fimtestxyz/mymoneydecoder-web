@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import MoneyInput from "@/components/MoneyInput";
 import BasicFreedomCheckShare from "@/components/BasicFreedomCheckShare";
+import { BasicResultInsightsA } from "@/components/ResultInsightsA";
 import CalculatorField from "@/components/calculator/CalculatorField";
 import Disclosure from "@/components/calculator/Disclosure";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
@@ -1342,6 +1343,19 @@ export default function BasicFreedomCheck() {
                     </div>
                   </dl>
                   </>
+                )}
+
+                {/* Group A insights: biggest controllable lever,
+                    what-if sliders and ranked next actions, below
+                    the verdict and above the detail disclosures.
+                    Keyed on the snapshot so a recalculation resets
+                    the sliders to the new base result. */}
+                {result.freedomNumber !== null && (
+                  <BasicResultInsightsA
+                    key={JSON.stringify(snapshot)}
+                    input={snapshot}
+                    result={result}
+                  />
                 )}
 
                 <Disclosure
