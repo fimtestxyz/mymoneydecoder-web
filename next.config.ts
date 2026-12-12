@@ -96,6 +96,15 @@ const nextConfig: NextConfig = {
         destination: "/articles/multi-asset-portfolio-construction",
         permanent: true,
       },
+      // The S$500k cash article's hero image is named
+      // optimise-500k-cash-singapore.png; the truncated slug was
+      // never an article URL, but permanently redirect it to the
+      // article so mistyped or truncated links land correctly.
+      {
+        source: "/articles/optimise-500k-cash-singapore",
+        destination: "/articles/how-to-optimise-500k-cash-singapore",
+        permanent: true,
+      },
     ];
   },
   turbopack: {
