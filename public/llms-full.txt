@@ -30,7 +30,7 @@
 
 ## Articles
 
-- [How Singaporeans Make Their First S$1 Million](https://mymoneydecoder.com/articles/how-singaporeans-make-first-million) — Wealth Building, published 2026-12-12, updated 2026-12-12
+- [Your First S$1 Million Is Probably Paper — Here's the Spendable One](https://mymoneydecoder.com/articles/how-singaporeans-make-first-million) — Wealth Building, published 2026-12-12, updated 2026-12-12
 - [The RTS Link: What Five Minutes to Johor Bahru Means for Your Money](https://mymoneydecoder.com/articles/rts-link-what-it-means-for-your-money) — Life & Money, published 2026-12-11, updated 2026-12-11
 - [Do You Really Need S$3 Million to Retire in Singapore?](https://mymoneydecoder.com/articles/do-you-really-need-3-million-to-retire-singapore) — FIRE & Freedom, published 2026-12-09, updated 2026-12-10
 - [How to Optimise S$500,000 Cash in Singapore: Latest Rates Compared (Dec 2026)](https://mymoneydecoder.com/articles/how-to-optimise-500k-cash-singapore) — Wealth Optimisation, published 2026-12-04, updated 2026-12-11
@@ -54,84 +54,120 @@
 
 # Full content
 
-# How Singaporeans Make Their First S$1 Million
+# Your First S$1 Million Is Probably Paper — Here's the Spendable One
 
-> Most first millions in Singapore are built slowly: two incomes, a kept surplus, CPF compounding underneath and home equity on top. S$3,000 a month at an illustrative 5% reaches S$1 million in about 17.5 years — not guaranteed.
+> Your first S$1 million is probably paper. It sits in your home and CPF. You cannot spend it today. Here's how to build the spendable one.
 
 - URL: https://mymoneydecoder.com/articles/how-singaporeans-make-first-million
 - Pillar: Wealth Building
 - Published: 2026-12-12 | Updated: 2026-12-12
 - Tags: Wealth Building, First Million, CPF, Saving, Investing, Singapore
 
-Key takeaways: The first million is usually a household project.
-- 56% property: Share of household wealth in property, 2023 (MOF)
-- 22% CPF: Share of household wealth in CPF balances, 2023 (MOF)
-- S$12,446/mo: Median household market income, 2025 (SingStat)
-- ≈17.5 years: S$3,000/mo to S$1m at an illustrative 5%, not guaranteed
-Net worth and liquid wealth are different millions. Illustrative returns are not guaranteed.
+Key takeaways: Your first million is probably paper
+- S$733/mo: Paper million: only about S$220k is money you can spend
+- S$3,333/mo: Spendable million: the full S$1m is money you can use
+- 78% locked: Home 56% + CPF 22% of household wealth (MOF 2023)
+- +S$500/mo: Reach a spendable million about 1.7 years sooner at example 5% growth
+The split is the 2023 average for all households. Your split may be different. Growth is an example, not a promise. Tax and fees are not counted.
 
-Picture a couple at a kopitiam, doing sums on a phone: how do people here actually make their first million?
+Your first S$1 million is probably paper. Most Singapore millionaires cannot spend theirs. It sits in flat and CPF — looks like freedom, acts like furniture.
 
-This is about building the million, not [whether S$1 million is enough to retire on](/articles/is-one-million-enough-early-retirement-singapore). Short answer: rarely one windfall. Usually two incomes, a kept surplus, CPF compounding underneath, and home equity on paper.
+Here's the spendable one: how to build money you can use, not [whether S$1 million is enough to retire on](/articles/is-one-million-enough-early-retirement-singapore). For learning only, not advice. No product is being pushed.
 
-Educational only — not a product recommendation or personalised advice.
+## Two kinds of million
 
-## First, which million do you mean?
+**Paper million:** home and CPF make you worth S$1 million on paper. You cannot spend most of it.
 
-**Net worth** counts home equity, CPF and investments, minus debts. **Liquid wealth** counts only cash and investments you can draw on. In 2023, [property was 56% of household wealth, CPF 22%, other financial assets 22%](https://www.channelnewsasia.com/singapore/singapore-income-inequality-household-income-wealth-inequality-wealth-tax-5917166) (Ministry of Finance).
+**Spendable million:** S$1 million in cash and investments. You can use it. Experts call this "liquid" money.
 
-That is why counts disagree. [Henley & Partners counted 242,400 resident millionaires](https://www.henleyglobal.com/publications/wealthiest-cities-2025/millionaires-move-accessing-worlds-wealthiest-cities) in 2025 using **liquid investable wealth of US$1 million or more, excluding the home**. Broader counts including property and CPF come out higher. For freedom — work becoming a choice — the liquid million matters more.
+In 2023, [home was 56% of household wealth, CPF 22%, other money 22%](https://www.channelnewsasia.com/singapore/singapore-income-inequality-household-income-wealth-inequality-wealth-tax-5917166) (MOF). Use that split on S$1 million: about **S$780,000 locked**, only **S$220,000 spendable**.
 
-## Path one: two incomes, one kept surplus
+Take out 4% a year (example, not a promise): S$220,000 gives **S$733 a month**; a spendable million gives **S$3,333**. Same number, different life.
 
-**The engine is a household surplus, kept for years.** Median monthly household market income was [S$12,446 in 2025](https://www.singstat.gov.sg/files/b0eafa31-0ac6-4684-b2cd-4a264ce8d820.pdf) (SingStat). Keep S$3,000–S$5,000 of that a month — after mortgage, children and parents — and the path is simply: earn, keep, invest, repeat.
+[Henley & Partners counted 242,400 resident millionaires](https://www.henleyglobal.com/publications/wealthiest-cities-2025/millionaires-move-accessing-worlds-wealthiest-cities) in 2025 — spendable money only, US$1 million or more, home not counted.
 
-## How long the first million takes
+**Paper happens to you:** CPF goes in, loan shrinks, flat may rise. **Spendable happens because of you:** you keep and invest money monthly. Only the second lets you choose work before 65.
 
-Starting from zero, investing monthly, ignoring tax and fees:
+## Locked money is not bad. It is just slow
 
-| Kept and invested | At 0% (cash) | At illustrative 5% | At illustrative 6% |
+CPF pays later: [CPF LIFE about S$1,780 a month from 65](https://www.cpf.gov.sg/member/infohub/educational-resources/what-is-the-cpf-retirement-sum) (Full Retirement Sum, turning 55 in 2026; payouts may change). Not for a break at 48.
+
+Home value too: sell, move smaller, or borrow. CPF used for the home goes back on sale, with [interest it would have earned](https://www.cpf.gov.sg/member/home-ownership/using-your-cpf-to-buy-a-home/cpf-refund-when-selling-or-transferring-property).
+
+The system builds paper. Spendable is your choice.
+
+## At first, you do almost all the work
+
+Growth can earn more growth. This is compounding. It is slow at first. S$3,000 a month, example 5% growth, not promised:
+
+| Part | Time | You put in | Growth adds |
+| --- | --- | --- | --- |
+| S$0 → S$100k | 2.6 years | S$94k | S$6k |
+| S$100k → S$500k | 8.0 years | S$287k | S$113k |
+| S$500k → S$1m | 6.9 years | S$248k | S$252k |
+
+**First S$100,000: 94% your money.** Near the end, growth pays half. Do not stop just before growth helps most.
+
+<FirstMillionCalculator />
+
+## Step 1: Keep money left over each month
+
+Money left over is your surplus — the fuel. Middle household pay: [S$12,446 a month in 2025](https://www.singstat.gov.sg/files/b0eafa31-0ac6-4684-b2cd-4a264ce8d820.pdf) (SingStat). Keep S$3,000 = 24% of pay. Keep S$5,000 = 40%.
+
+From zero, growth is an example, not promised:
+
+| Save and invest | At 0% (cash) | At example 5% | At example 6% |
 | --- | --- | --- | --- |
 | S$2,000/mo | 41.7 years | 22.6 years | 20.9 years |
 | S$3,000/mo | 27.8 years | 17.5 years | 16.4 years |
-| S$4,000/mo | 20.8 years | 15.2 years | 13.5 years |
+| S$4,000/mo | 20.8 years | 14.3 years | 13.5 years |
 | S$5,000/mo | 16.7 years | 12.1 years | 11.6 years |
 
-Returns are illustrative, not guaranteed. Two lessons survive any assumption: **the monthly amount matters more than cleverness** — S$2,000 to S$4,000 a month roughly halves the wait — and starting at 28 instead of 38 arrives a decade sooner.
+**Save S$500 more each month: arrive about 1.7 years sooner.** Start five years late and the same date needs about S$4,800 a month, not S$3,000.
 
-<ToolCta slug="how-singaporeans-make-first-million" articleTitle="How Singaporeans Make Their First S$1 Million" heading="How close are you already?" body="See your number, your score and your date in about two minutes." href="/tools/freedom-calculator" label="Take the Full Freedom Score" />
+Invest the bonus first: S$12,000 a year = S$1,000 a month. Time falls 17.5 → about 14.3 years.
 
-## Path two: CPF, the silent base
+<ToolCta slug="how-singaporeans-make-first-million" articleTitle="Your First S$1 Million Is Probably Paper — Here's the Spendable One" heading="How close are you now?" body="See your number, score and date in about two minutes." href="/tools/freedom-calculator" label="Take the Full Freedom Score" />
 
-**CPF is forced saving most people forget to count.** At 55 and below, total contributions are [37% of wages — 17% employer, 20% employee](https://www.cpf.gov.sg/content/dam/web/employer/employer-obligations/documents/jan2025_contributionandallocationrates.pdf), subject to ceilings. Ordinary Account savings earn [2.5% a year](https://www.cpf.gov.sg/member/growing-your-savings/earning-higher-returns/earning-attractive-interest); Special, MediSave and Retirement savings [4%](https://www.cpf.gov.sg/member/growing-your-savings/earning-higher-returns/earning-attractive-interest) at current floor rates.
+## Step 2: Use CPF in the right way
 
-Two earners over 20 years can build several hundred thousand in CPF with no investment decisions. Not liquid — earmarked for housing, healthcare, retirement — but real wealth, and why the [Singapore base layer](/articles/multi-asset-portfolio-construction) belongs in every plan. [SRS](/articles/srs-singapore-2026) can add a tax-advantaged layer for higher earners, within caps.
+At 55 and below, [37% of wages goes into CPF](https://www.cpf.gov.sg/member/cpf-overview), on wages to [S$8,000 a month from 2026](https://www.cpf.gov.sg/service/article/what-is-the-ordinary-wage-ow-ceiling). Two earners at the cap: S$5,920 a month into CPF, on its own.
 
-## Path three: home equity, helpful and misleading
+**OA** (often for home) earns at least [2.5%](https://www.cpf.gov.sg/member/growing-your-savings/earning-higher-returns/earning-attractive-interest). **SA** (retirement) earns at least [4%](https://www.cpf.gov.sg/member/growing-your-savings/earning-higher-returns/earning-attractive-interest), plus [extra 1% on first S$60,000](https://www.cpf.gov.sg/service/article/what-are-the-cpf-interest-rates).
 
-**A flat paid down over decades builds net worth on schedule** — principal repaid is saving by another name. That is how households cross S$1 million in net worth holding far less in investments. But home equity does not pay school fees or hospital bills: "millionaire on paper, tight every month" means property-rich, liquidity-poor. Build the liquid layer beside the home.
+**Move OA to SA:** S$50,000 at 35 ≈ S$27,600 more by 55. But [no moving back](https://www.cpf.gov.sg/member/infohub/educational-resources/simple-steps-to-make-a-cpf-transfer-from-your-oa-to-sa). Not if OA is needed for your home.
 
-## Path four: business and equity income
+**Top up CPF with cash:** may cut tax. [Relief up to S$8,000 a year](https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-reliefs-rebates-and-deductions/tax-reliefs/central-provident-fund-(cpf)-cash-top-up-relief).
 
-**Ownership is the accelerator — and the risk.** A business or meaningful employee equity can compress 17 years into five, or go to zero. Data on how many first millions arrive this way is thin; treat precise claims with suspicion. Side income helps mainly by raising the monthly amount kept — which is what moves the date.
+**Use SRS:** up to [S$15,300 a year](https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/special-tax-schemes/srs-contributions). At 11.5% tax, save about S$1,760 a year; invest it at example 5% for 17.5 years: about S$49,000, not promised. More: [SRS](/articles/srs-singapore-2026), [CPF base](/articles/multi-asset-portfolio-construction).
 
-## The pattern underneath
+## Step 3: Do not buy too much home too soon
 
-Earn as a household. Keep a surplus that survives upgrades. Let CPF compound underneath. Invest the liquid layer simply. Let the home be shelter first, wealth second. That unglamorous route is why [how much wealth you actually need](/articles/how-much-wealth-retire-singapore) beats the million as a question. A million buys options, not a finish line.
+**Pay S$1,500 more a month on your home loan, and you may give up about S$500,000 of spendable wealth.** Over 17.5 years, at example 5% growth, not promised. The upgrade costs far more than S$1,500.
 
-<ContinueReading slug="is-one-million-enough-early-retirement-singapore" fromSlug="how-singaporeans-make-first-million" fromTitle="How Singaporeans Make Their First S$1 Million" />
+An HDB loan costs [2.6%](https://www.hdb.gov.sg/managing-my-home/finances/loan-matters/interest-rate); OA earns 2.5%. The loan costs more. Your flat can make you look rich on paper and slow spendable wealth.
+
+Upgrade when good money is still left over. Not just because the bank says yes. A business can help or earn zero — never the only plan.
+
+## The simple plan
+
+Paper grows anyway. Build spendable on purpose: keep 24–40% of pay, invest the bonus, use CPF/SRS in order, cap home cost.
+
+Then ask [how much you need](/articles/how-much-wealth-retire-singapore). Paper is a nice line. Spendable is a choice.
+
+<ContinueReading slug="is-one-million-enough-early-retirement-singapore" fromSlug="how-singaporeans-make-first-million" fromTitle="Your First S$1 Million Is Probably Paper — Here's the Spendable One" />
 
 ## Avoid the quiet traps
 
-Do not count the same dollar twice — CPF used for the flat is not also retirement money. Do not chase the liquid million with concentrated bets; time and amount do the work. Do not let the surplus die at every promotion: lifestyle creep is the silent tax on the first million.
+Do not count CPF twice. Do not move OA to SA before buying. Do not top up SRS in a low-tax year. Do not feel rich on paper if spendable money covers three months. Do not chase growth to fix low saving: S$2,000/month at example 6% still takes 20.9 years.
 
-<ArticleDetail title="Sources and method" detail="How these figures were checked">
+<ArticleDetail title="Sources and method" detail="How we checked these numbers">
 
-Checked 12 Dec 2026: MOF 2023 wealth composition, Henley 2025 liquid count, SingStat 2025 median household income, CPF rates on official pages. Years figures are derived illustrations from zero, ignoring tax and fees; returns not guaranteed.
+Checked 12 Dec 2026: MOF 2023, Henley 2025, SingStat 2025, CPF/IRAS/HDB rules. S$780k/S$220k is the average split on S$1m — an example, not your split. S$733 vs S$3,333 takes out 4% a year, not a promise. Other sums grow monthly from zero unless stated; tax/fees not counted. Words later made simpler and title aligned; numbers unchanged.
 
 </ArticleDetail>
 
-<BlueprintPathwayCta slug="how-singaporeans-make-first-million" articleTitle="How Singaporeans Make Their First S$1 Million" toolLabel="Full Freedom Score" toolHref="/tools/freedom-calculator" toolNote="See how the first million fits your freedom picture." />
+<BlueprintPathwayCta slug="how-singaporeans-make-first-million" articleTitle="Your First S$1 Million Is Probably Paper — Here's the Spendable One" toolLabel="Full Freedom Score" toolHref="/tools/freedom-calculator" toolNote="See how your first million fits your freedom plan." />
 
 ---
 

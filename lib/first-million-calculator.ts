@@ -1,6 +1,6 @@
 /**
  * First-million maths — embedded calculator in the article
- * "How Singaporeans Make Their First S$1 Million".
+ * "Your First S$1 Million Is Probably Paper — Here's the Spendable One".
  *
  * Future value with monthly compounding and end-of-month
  * contributions. The return is an illustrative assumption chosen
