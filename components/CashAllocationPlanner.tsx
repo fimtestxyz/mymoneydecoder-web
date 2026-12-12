@@ -360,7 +360,8 @@ export default function CashAllocationPlanner({
         <div className="not-prose mt-6 rounded-panel bg-navy p-5 text-ivory" aria-label="Estimated outcome">
           <p className="text-sm font-bold uppercase tracking-wide text-gold">Estimated outcome</p>
           <p className="mt-2 font-display text-4xl font-extrabold">{fmtSGD(outcome.annualInterest)}<span className="text-lg">/yr</span></p>
-          <p className="mt-1 text-ivory/85">≈ {fmtSGD(outcome.monthlyInterest)}/month · {outcome.blendedYield.toFixed(2)}% blended yield</p>
+          <p className="mt-1 text-ivory/85">≈ {fmtSGD(outcome.monthlyInterest)}/month · {outcome.blendedYield.toFixed(2)}% blended assumed return</p>
+          <p className="mt-2 text-sm text-ivory/85">Illustrative, on your assumed rates — including any assumed investment return. Not a recommendation or guarantee.</p>
           <p className="mt-3">Versus leaving it all at 0.05% ({fmtSGD(outcome.baselineAnnualInterest)}/yr): <strong className="text-gold!">+{fmtSGD(outcome.upliftAnnual)}/yr</strong></p>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <p><strong className="text-ivory!">{fmtSGD(outcome.accessibleNow)}</strong><br/><span className="text-ivory/75">accessible / near-access</span></p>
@@ -368,7 +369,7 @@ export default function CashAllocationPlanner({
             <p><strong className="text-ivory!">{fmtSGD(outcome.invested)}</strong><br/><span className="text-ivory/75">invested longer term</span></p>
           </div>
           {outcome.bankDeposits > 100000 && <p className="mt-4 text-sm text-ivory/85">SDIC check: {fmtSGD(outcome.bankDeposits)} sits in bank-deposit buckets. Cover is S$100,000 per depositor per bank, so check how this is split across banks.</p>}
-          {dragCategory && outcome.largestDrag && <p className="mt-3 text-sm text-ivory/85">Optimisation check: {dragCategory.label} is the largest rate drag — about {fmtSGD(outcome.largestDrag.annualDrag)}/yr below your highest assumed cash rate ({outcome.largestDrag.benchmarkRate.toFixed(2)}%). Liquidity and caps may justify it; check the job before chasing yield.</p>}
+          {dragCategory && outcome.largestDrag && <p className="mt-3 text-sm text-ivory/85">Rate gap check: {dragCategory.label} is the largest rate drag — about {fmtSGD(outcome.largestDrag.annualDrag)}/yr below your highest assumed cash rate ({outcome.largestDrag.benchmarkRate.toFixed(2)}%). Liquidity and caps may justify it; check the job before chasing yield.</p>}
         </div>
       )}
 
@@ -385,6 +386,15 @@ export default function CashAllocationPlanner({
 
       <Disclosure title="Important information" className="mt-6">
         <p className="text-xs leading-relaxed text-slate">{DISCLAIMER}</p>
+        <p className="mt-2 text-xs leading-relaxed text-slate">
+          Your inputs stay in your browser and are never sent to us or
+          included in analytics. Analytics records usage events and, when
+          you finish, a broad amount range, never your exact figures.
+          Accepting analytics cookies ties that record to a
+          cookie identifier; if you decline, Google may still receive
+          limited cookieless signals, and Vercel Analytics records page
+          views either way.
+        </p>
       </Disclosure>
     </section>
   );

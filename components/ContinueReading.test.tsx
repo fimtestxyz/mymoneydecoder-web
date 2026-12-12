@@ -21,7 +21,7 @@ describe("retention modules", () => {
     expect(article!.readingTimeMinutes).toBeLessThanOrEqual(8);
     render(<ArticleCard article={article!} />);
     expect(
-      screen.getByText("S$500,000 cash: latest rates, compared fairly"),
+      screen.getByText("S$500,000 cash: rates as at 10 Dec 2026, compared fairly"),
     ).toBeTruthy();
     expect(screen.getByText(/Idle at 0\.05% earns about S\$250\/yr/)).toBeTruthy();
     expect(screen.getByText(/min read/)).toBeTruthy();

@@ -159,7 +159,8 @@ export default function RtsLifestyleCalculator() {
       </h3>
       <p className="mt-2 text-sm leading-relaxed text-slate">
         An illustration on your inputs and the fare estimate — not a
-        quote. Private: inputs stay on your device. Educational only.
+        quote. Inputs stay on your device; analytics records usage
+        events, never your figures. Educational only.
       </p>
 
       <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Household preset">

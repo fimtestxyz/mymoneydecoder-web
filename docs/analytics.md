@@ -1,31 +1,42 @@
 # GA4 + GTM Analytics — event catalogue, GTM setup, and verification
 
-> **Status (2026-12-07, Website Enhancement §6.4–6.5 + Free Basic Freedom Score redesign Phase 5).** The code side
-> is done and headlessly verified on the production build (branch
-> `analytics-ga4-implementation`, commit `54f2c2a`; see §11 for the
-> evidence), plus the eight §6.4 events added in §1.8 (branch
-> `enhancement-phase2-analytics-events` — Vercel preview is the
-> verification; the new helpers' tests were written but never
-> executed), plus the six Part 16 events added in §1.9 (branch
-> `basic-freedom-score-phase5-analytics` — Vercel preview is the
-> verification; the new helpers' tests were written but never
-> executed). **The GTM side is not done:** the served container has a
-> Google tag for `G-ST8N6D4NQ6` but **zero GA4 Event tags** for the
-> custom events below, so today none of them reaches GA4. §3 lists
-> exactly what must be created in tagmanager.google.com, and §11
-> gives the 10-minute checklist to confirm it in DebugView. Do not
-> treat anything in this doc as "verified in GA4" until that checklist
-> has been run in a real browser.
+> **Status (updated 2026-12-12).** The old GTM container
+> `GTM-MFWKD462` / GA4 `G-ST8N6D4NQ6` were abandoned in a fresh start
+> on 2026-12-11. Current stack: GTM container `GTM-K3JZBXHX`, GA4
+> `G-NJZRTKCXQ8`, installed once in `app/layout.tsx`; no second
+> GTM/gtag snippet anywhere. GTM Version 2 is published (data-layer
+> variables, triggers and GA4 event tags for the core events) and
+> nine GA4 custom dimensions are registered; `article_view`,
+> `freedom_check_start`, `freedom_check_complete`,
+> `freedom_score_start` and `freedom_score_complete` were verified
+> live in Realtime on 2026-12-11. Events in the catalogue below
+> beyond those still need their own GTM tag/trigger before they
+> reach GA4 — check the container before assuming any given event
+> is flowing. Sections below that name the old IDs are the
+> historical record of the 2026-12-07 audit, not the current setup.
+>
+> **Banding (current):** no exact score, date or amount is pushed.
+> Scores go as 10-point bands (`freedom_score_band` / `score_band`,
+> e.g. `70-79`, top band `90-100`), amounts as
+> `calculator_amount_range`, ages as decades, and the Footprint
+> freedom date as a five-year `freedom_date_band` — or
+> `not_reached` when the projection does not reach it (the
+> `blueprint_reviewed` event still fires). `lifestyle` values are
+> lowercase everywhere (`lean`/`comfortable`/`fat`/`custom` from
+> FIRE; `lean`/`comfortable`/`affluent` from the Basic Freedom
+> Check, normalised in `lib/analytics.ts`). Register the band
+> params (`freedom_score_band`, `score_band`, `freedom_date_band`)
+> as event-scoped custom dimensions; do not register exact-score
+> metrics — none are sent. Consent Mode v2 defaults denied; Accept
+> grants `analytics_storage` only (advertising stays denied), and
+> withdrawing via "Cookie settings" also deletes the `_ga*`
+> cookies. `<Analytics />` (`@vercel/analytics`) is a separate,
+> cookieless system, runs regardless of the banner, and is not GA4.
 >
 > This doc supersedes `docs/ga4-linkedin.md` (deleted — it contradicted
 > the code in five places; see §13). The LinkedIn / OG material from it
-> is carried over in §12.
->
-> Stack: GTM container `GTM-MFWKD462`, GA4 `G-ST8N6D4NQ6`, installed once
-> in `app/layout.tsx`. No second GTM/gtag snippet anywhere. `lib/analytics.ts`
-> is the single event catalogue — every dataLayer push goes through
-> `trackEvent` there. `<Analytics />` (`@vercel/analytics`) is a separate,
-> cookieless system and is not GA4.
+> is carried over in §12. `lib/analytics.ts` is the single event
+> catalogue — every dataLayer push goes through `trackEvent` there.
 
 ## 1. Event catalogue
 
@@ -111,13 +122,13 @@ FIRE `comprehensive`, cash planner `cash-allocation`, SRS `srs`.
 | `calculator_view` | Calculator page mount (FIRE, Freedom) / calculator first render (SRS) | `calculator_type`, `calculator_version` | `components/FireCalculator.tsx`, `components/FreedomCalculator.tsx`, `components/SrsCalculator.tsx` |
 | `calculator_start` | Leaving step 1 (FIRE, Freedom) / first edit (cash planner) — once per load | `calculator_type`, `calculator_version`, `completion_status: "started"`; cash planner adds `calculator_id: "cash-allocation"`, `article_slug` | `components/FireCalculator.tsx`, `components/FreedomCalculator.tsx`, `components/CashAllocationPlanner.tsx` |
 | `calculator_step_complete` | Leaving a numbered step, forward **and** back (`step_direction`) | `calculator_type`, `calculator_version`, `step` (number), `step_direction` (`forward` \| `back`), `completion_status: "in_progress"` | `components/FireCalculator.tsx` (`goToStep`), `components/FreedomCalculator.tsx` (`goTo` / `goBack`) |
-| `calculator_complete` | Results reached **and** the result passes the validity gate (finite, score 0–100 where applicable, age null or 18–100); once per run | `calculator_type`, `calculator_version`, `completion_status: "completed"`, `calculator_amount_range`, `*_age_decade` (see §1.4); Freedom adds `freedom_score`; FIRE adds `lifestyle`; cash adds `calculator_id`, `article_slug` | `components/FireCalculator.tsx`, `components/FreedomCalculator.tsx`, `components/CashAllocationPlanner.tsx` |
+| `calculator_complete` | Results reached **and** the result passes the validity gate (finite, score 0–100 where applicable, age null or 18–100); once per run | `calculator_type`, `calculator_version`, `completion_status: "completed"`, `calculator_amount_range`, `*_age_decade` (see §1.4); Freedom adds `freedom_score_band`; FIRE adds `lifestyle`; cash adds `calculator_id`, `article_slug` | `components/FireCalculator.tsx`, `components/FreedomCalculator.tsx`, `components/CashAllocationPlanner.tsx` |
 | `calculator_result_view` | First entry to the results step, regardless of validity (the user saw the results even if the numbers did not validate as a completion) | `calculator_type`, `calculator_version`, `completion_status: "completed"` | `components/FireCalculator.tsx`, `components/FreedomCalculator.tsx` |
 | `calculator_report_preview` | Freedom results CTA "Continue to your Blueprint" (opens the **free** Blueprint questionnaire) | `calculator_type: "simple"`, `calculator_version` | `components/FreedomCalculator.tsx` |
 | `calculator_reset` | Cash planner Reset click (every click, no once-guard) | `calculator_id`, `calculator_type`, `calculator_version`, `article_slug` | `components/CashAllocationPlanner.tsx` |
 | `blueprint_started` | Blueprint questionnaire mount | — | `components/BlueprintQuestionnaire.tsx` |
 | `blueprint_step_completed` | Leaving a Blueprint step (forward only, after validation) | `step` | `components/BlueprintQuestionnaire.tsx` |
-| `blueprint_reviewed` | Review screen reached with a valid engine result | `freedom_date_label`, `score_total` (0–100) | `components/BlueprintQuestionnaire.tsx` |
+| `blueprint_reviewed` | Review screen reached with a valid engine result (including not-reached) | `freedom_date_band` (five-year band or `not_reached`), `score_band` | `components/BlueprintQuestionnaire.tsx` |
 | `blueprint_interest_click` | "Notify me when the Blueprint Report launches" form submitted (Blueprint page) — interest in the future report, not a signup or purchase | — | `components/BlueprintNotifyMe.tsx` via `components/Newsletter.tsx` (`onSubmitClick`) |
 
 Notes:
@@ -150,7 +161,7 @@ occurrences of the forbidden param keys.
 |---|---|
 | `calculator_amount_range`: `under-100k` \| `100k-500k` \| `500k-1m` \| `over-1m` | Exact dollar amounts — the old params `freedom_number` / `fire_number` (exact rounded S$) are **gone from every event, legacy names included**. They survive only as function-input names in `lib/analytics.ts` (gate inputs, bucketed before sending) and in this doc for historical interpretation. |
 | `fire_age_decade` / `freedom_age_decade`: `20s` \| `30s` \| `40s` \| `50s` \| `60s` \| `70s` \| `80+` (null if the projected age is null) | Exact projected ages — the old params `freedom_age` / `fire_age` are gone the same way. |
-| `freedom_score` / `score_total` (0–100), `lifestyle` (`lean` \| `comfortable` \| `fat` \| `custom`) | No name, email, phone, or any typed income/asset/liability figure. Emails and names go only to the server APIs (`/api/newsletter`, `/api/comments`) in the request body, never to the dataLayer. |
+| `freedom_score_band` / `score_band` (10-point bands), `freedom_date_band`, `lifestyle` (lowercase: `lean` \| `comfortable` \| `fat` \| `custom` \| `affluent`) | No name, email, phone, or any typed income/asset/liability figure. Emails and names go only to the server APIs (`/api/newsletter`, `/api/comments`) in the request body, never to the dataLayer. |
 
 Historical data note: pre–Phase 2 GA4 data contains the exact
 `freedom_number` / `fire_number` / `freedom_age` / `fire_age` params on
@@ -283,7 +294,7 @@ dataLayer only.
 | `freedom_check_assumptions_expanded` | First MANUAL opening of the collapsed assumptions panel, once per page load | — | `components/BasicFreedomCheck.tsx` (assumptions toggle `onClick`) |
 | `freedom_check_pathway_view` | The pathway section renders with a result whose Freedom Number exists, once per calculation | — | `components/BasicFreedomCheck.tsx` (effect on the calculation snapshot, mirroring `freedom_check_result_view`) |
 | `freedom_check_funding_selected` | A funding approach was selected | `funding_approach` (`portfolio` \| `passive-income` \| `hybrid` \| `flexible-work`) — an educational preference, not a financial input | `components/BasicFreedomCheck.tsx` (funding toggle `onClick`) |
-| `freedom_check_lifestyle_selected` | A desired lifestyle was selected | `lifestyle` (`Lean` \| `Comfortable` \| `Affluent`) — an educational preference, not a financial input | `components/BasicFreedomCheck.tsx` (lifestyle toggle `onClick`) |
+| `freedom_check_lifestyle_selected` | A desired lifestyle was selected | `lifestyle` (`lean` \| `comfortable` \| `affluent`, normalised to lowercase) — an educational preference, not a financial input | `components/BasicFreedomCheck.tsx` (lifestyle toggle `onClick`) |
 | `freedom_blueprint_click` | The "Explore My Freedom Blueprint" CTA was clicked AND the carry-forward write succeeded (the navigation follows) | `location: "basic-freedom-check-pathway"` (plus the dual-fired `cta_click` — see §1.5) | `components/BasicFreedomCheck.tsx` (`handleBlueprintClick`) |
 
 Notes:
@@ -356,7 +367,7 @@ resumed for this article.
 | `freedom_score_cta_click` | Primary “Calculate My Freedom Score” CTA after the Freedom Gap section; also fires existing `freedom_calculator_click` + `cta_click` once each | `article_slug`, `article_title`, `section` | `components/retirement-freedom-article/interactive.tsx` via `lib/analytics.ts` |
 | `related_article_click` | Keep-reading card, five-checks link, or article-actions explore link | `article_slug`, `article_title`, `related_article_slug`, `related_article_title`, `section` | `components/ArticleCard.tsx` / `components/TrackedLink.tsx`; interactive article links |
 | `freedom_score_start` | Same genuine Freedom Calculator start as `calculator_start` / `freedom_calculator_start` / `calculator_started` | `calculator_type`, `calculator_version`, `completion_status` | `lib/analytics.ts` (`trackFreedomCalculatorStarted`) |
-| `freedom_score_complete` | Same valid Freedom Calculator completion as `calculator_complete` / `freedom_calculator_complete`; bucketed parameters only | `calculator_type`, `calculator_version`, `completion_status`, `freedom_score`, `calculator_amount_range`, `freedom_age_decade` | `lib/analytics.ts` (`trackFreedomCalculatorCompleted`) |
+| `freedom_score_complete` | Same valid Freedom Calculator completion as `calculator_complete` / `freedom_calculator_complete`; bucketed parameters only | `calculator_type`, `calculator_version`, `completion_status`, `freedom_score_band`, `calculator_amount_range`, `freedom_age_decade` | `lib/analytics.ts` (`trackFreedomCalculatorCompleted`) |
 
 Do not sum `freedom_score_start` with its start-event twins, or
 `freedom_score_complete` with its completion-event twins: each set describes
@@ -492,7 +503,7 @@ parameter will not be available in reports:
 `completion_status`, `step`, `step_direction`,
 `calculator_amount_range`, `fire_age_decade`, `freedom_age_decade`,
 `lifestyle`, `calculator_id`, `source`, `already_subscribed`,
-`method`, `freedom_date_label`, `internal_traffic`,
+`method`, `freedom_date_band`, `freedom_score_band`, `score_band`, `internal_traffic`,
 `transaction_id`, `item_id`, `item_name` (last three dormant — register
 when the paid product exists, not before), `tool`, `pillar` (the two
 new §6.4 click dimensions), `funding_approach` (the new Part 16
@@ -504,7 +515,8 @@ dimensions), `section`, `household_scenario`,
 `inflation_assumption_percent` may instead be registered as an event-scoped
 custom metric if numeric reporting is preferred).
 
-Custom **metrics** (event scope): `freedom_score`, `score_total`.
+Custom **metrics** (event scope): none for scores — exact scores are
+no longer sent, only the band dimensions above.
 (`value` is a standard ecommerce param — no custom metric needed.)
 
 Do **not** register `freedom_number`, `fire_number`, `freedom_age` or

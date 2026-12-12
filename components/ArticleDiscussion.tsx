@@ -185,7 +185,10 @@ export default function ArticleDiscussion({
         Leaving a salaried job can change how banks, financial
         institutions and even we ourselves perceive financial security.
         Share your experience or perspective. Your insights may help
-        others preparing for financial independence.
+        others preparing for financial independence. Comments are reviewed
+        before they appear — please do not post account numbers,
+        identification numbers, or other sensitive personal or financial
+        details.
       </p>
 
       {commentsState === "ready" && comments.length > 0 && (
@@ -334,10 +337,12 @@ export default function ArticleDiscussion({
               className="mt-0.5 shrink-0 accent-emerald"
             />
             <span>
-              I understand my name and comment will be published here
-              once reviewed, my email (if given) will never be displayed
-              or shared, and I can ask for my comment to be removed at
-              any time by contacting MyMoneyDecoder.
+              I understand my name and comment will be published here once
+              reviewed, and that MyMoneyDecoder may decline or edit a
+              comment that breaks the guidelines below. My email (if given)
+              is stored privately, used only if a reply is needed, and never
+              displayed, sold or shared. I can ask for my comment to be
+              removed at any time by emailing mymoneydecoder@gmail.com.
             </span>
           </label>
           <button
@@ -369,10 +374,10 @@ export default function ArticleDiscussion({
         </summary>
         <ul className="mt-3 list-disc space-y-1.5 pl-5">
           <li>Be respectful. Disagreement is welcome; personal attacks are not.</li>
-          <li>Share your own experience. Do not post anyone else&apos;s personal or financial details.</li>
+          <li>Share your own experience. Do not post account numbers, identification numbers, or other sensitive personal or financial details — yours or anyone else&apos;s. If a comment contains them, we will decline it or remove those details before publishing.</li>
           <li>No promotions, links to commercial offers, or financial advice for others.</li>
-          <li>Comments are moderated before publication. We may edit for clarity or decline comments that break these guidelines.</li>
-          <li>Your email, if you give one, is used only if a reply is needed. It is never displayed, sold or shared. See our <a href="/legal/privacy" className="content-link">Privacy Policy</a>.</li>
+          <li>Comments are moderated before publication — nothing appears immediately. We may edit for clarity or decline comments that break these guidelines.</li>
+          <li>Your email, if you give one, is stored privately with your submission and used only if a reply is needed. It is never displayed, sold or shared, and it is not added to the newsletter list. To have a comment removed, email mymoneydecoder@gmail.com. See our <a href="/legal/privacy" className="content-link">Privacy Policy</a>.</li>
         </ul>
       </details>
     </section>

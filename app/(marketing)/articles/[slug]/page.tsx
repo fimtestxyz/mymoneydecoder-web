@@ -341,13 +341,15 @@ export default async function ArticlePage({
       )}
 
       {/* Disclaimer — collapsed by default (article standard); the
-          short educational cue stays visible in the summary. */}
+          regulatory-status cue stays visible in the summary so the
+          collapsed state never hides it. */}
       <details className="mt-12 border-t border-sage pt-2">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
           <span className="font-display text-lg font-extrabold text-navy">
             Important disclaimer
             <span className="mt-0.5 block font-sans text-sm font-normal leading-snug text-slate">
-              Educational only — not financial advice
+              Educational only — MyMoneyDecoder is not licensed by MAS and
+              does not provide financial advice
             </span>
           </span>
           <span aria-hidden="true" className="text-xl font-bold text-emerald-dark">+</span>

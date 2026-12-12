@@ -87,8 +87,9 @@ export default function RootLayout({
             consent banner up to 500ms to re-apply a stored choice for
             returning visitors before tags fire. The banner
             (components/ConsentBanner.tsx) sends the 'update' when the
-            visitor chooses. Accept grants analytics + ads; Decline
-            leaves everything denied.
+            visitor chooses. Accept grants analytics_storage only
+            (advertising stays denied — the site runs no ads);
+            Decline leaves everything denied.
         */}
         <Script
           id="consent-defaults"

@@ -116,6 +116,7 @@ import MoneyInput, {
 } from "@/components/MoneyInput";
 import CalculatorField from "@/components/calculator/CalculatorField";
 import Disclosure from "@/components/calculator/Disclosure";
+import { CLEAR_SAVED_DATA_EVENT } from "@/components/calculator/PrivacyControls";
 import CapitalProgressChart from "@/components/calculator/CapitalProgressChart";
 import PassiveIncomeChart from "@/components/calculator/PassiveIncomeChart";
 import LiveFeedback from "@/components/calculator/LiveFeedback";
@@ -825,6 +826,13 @@ export default function FreedomCalculator() {
   // overwrites a stored draft with the blank form before the
   // restore effect below has read it.
   const draftSaveSkipped = useRef(false);
+  // Set by "Clear all" (resetAll): the blank form it restores must
+  // not be written back as a fresh draft by the save effect below.
+  const suppressNextDraftSave = useRef(false);
+  // The pending debounced draft write, so "Clear my data"
+  // (PrivacyControls) can cancel it before it rewrites a cleared
+  // draft.
+  const draftSaveTimer = useRef<number | null>(null);
   const nextPropertyId = useRef(2);
   const [currentYear, setCurrentYear] = useState<number | null>(null);
   const [calcDate, setCalcDate] = useState<string | null>(null);
@@ -1042,20 +1050,58 @@ export default function FreedomCalculator() {
   // Draft save: every change to the form or step is written to
   // localStorage (debounced), so closing the tab mid-way does not
   // lose everything. Figures stay in this browser only — nothing
-  // is sent anywhere. Cleared by "Clear all" (resetAll).
+  // is sent anywhere. Cleared by "Clear all" (resetAll), which also
+  // suppresses the save its own reset would otherwise trigger, so
+  // clearing does not immediately re-save a blank draft. The
+  // suppression only applies while the form is still the blank
+  // initial form at step 1, so a genuine edit after clearing an
+  // already-blank form still saves normally.
   useEffect(() => {
     if (!draftSaveSkipped.current) {
       draftSaveSkipped.current = true;
       return;
     }
+    if (suppressNextDraftSave.current) {
+      suppressNextDraftSave.current = false;
+      if (
+        step === 1 &&
+        JSON.stringify(form) === JSON.stringify(initialForm())
+      ) {
+        return;
+      }
+    }
     const timer = window.setTimeout(() => {
+      draftSaveTimer.current = null;
       writeStorage(
         FREEDOM_DRAFT_KEY,
         JSON.stringify({ version: 1, form, step }),
       );
     }, 400);
+    draftSaveTimer.current = timer;
     return () => window.clearTimeout(timer);
   }, [form, step]);
+
+  // "Clear my data" (PrivacyControls, below the calculator) removes
+  // the draft key; cancel any debounced write still queued here so
+  // it cannot rewrite the draft a fraction of a second later. The
+  // next genuine edit saves a fresh draft as usual.
+  useEffect(() => {
+    function cancelPendingDraftSave() {
+      if (draftSaveTimer.current !== null) {
+        window.clearTimeout(draftSaveTimer.current);
+        draftSaveTimer.current = null;
+      }
+    }
+    window.addEventListener(
+      CLEAR_SAVED_DATA_EVENT,
+      cancelPendingDraftSave,
+    );
+    return () =>
+      window.removeEventListener(
+        CLEAR_SAVED_DATA_EVENT,
+        cancelPendingDraftSave,
+      );
+  }, []);
 
   // Freedom Score 2.0 Phase 2 carry-forward: read the homepage
   // payload once on mount and clear the key (one-shot — a stale
@@ -1524,6 +1570,7 @@ export default function FreedomCalculator() {
   }
 
   function resetAll() {
+    suppressNextDraftSave.current = true;
     setForm(initialForm());
     setDemoNoteShown(false);
     setPlanNoteShown(false);

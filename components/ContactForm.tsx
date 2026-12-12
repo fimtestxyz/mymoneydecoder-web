@@ -50,7 +50,8 @@ export default function ContactForm() {
         >
           {CONTACT_EMAIL}
         </a>
-        . Nothing is sent from this site.
+        . Your message is not sent from this site — it opens in your
+        email app for you to send.
       </p>
       <label className="mt-5 block text-sm font-bold text-navy">
         Your name <span className="font-normal text-slate">(optional)</span>

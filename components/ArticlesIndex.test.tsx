@@ -18,7 +18,7 @@ describe("articles index redesign", () => {
     ).toBeTruthy();
     expect(screen.getByText(/Lead story/)).toBeTruthy();
     expect(
-      screen.getAllByText("S$500,000 cash: latest rates, compared fairly")
+      screen.getAllByText("S$500,000 cash: rates as at 10 Dec 2026, compared fairly")
         .length,
     ).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Editors’ picks/)).toBeTruthy();

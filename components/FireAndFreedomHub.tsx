@@ -122,7 +122,8 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
               </Link>
             </div>
             <p className="mt-4 text-sm text-ivory/75">
-              Private by design — inputs stay on your device.
+              Private by design — inputs stay on your device; results
+              are measured in bands, never exact figures.
             </p>
           </div>
         </div>

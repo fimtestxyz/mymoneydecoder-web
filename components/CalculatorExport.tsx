@@ -982,9 +982,14 @@ export function ExportCard({
         </span>
       </div>
       <p className="mt-3 text-xs leading-relaxed text-slate">
-        Your inputs stay in your browser and are not sent to us. Some
-        calculators record anonymous results, such as a score or broad
-        range, for analytics. See our{" "}
+        Your inputs stay in your browser and are never sent to us, and
+        your typed figures, name and email are never included in
+        analytics. Analytics records usage events (such as starting and
+        finishing a tool) and, for some calculators, a banded result —
+        such as a score band or a broad range, never exact figures. Accepting analytics cookies ties that record to a
+ cookie identifier; if you decline, Google may still receive
+        limited cookieless signals, and Vercel Analytics records page
+        views either way. See our{" "}
         <Link
           href="/legal/privacy"
           className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"

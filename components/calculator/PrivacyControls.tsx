@@ -8,42 +8,39 @@ import {
 import { buttonClasses } from "@/lib/button-classes";
 
 /**
- * PrivacyControls — the shared privacy control for calculator pages
- * (2.0 spec §6E: reset, privacy controls, disclosure of assumptions;
- * calculators-repo pattern: anonymous by default, "Clear my data"
- * wipes everything).
+ * "Clear my data" broadcast. A calculator with a debounced draft
+ * save (the Freedom Calculator) listens for this and cancels any
+ * pending write, so a clear cannot be undone a fraction of a second
+ * later by a save that was already queued.
+ */
+export const CLEAR_SAVED_DATA_EVENT = "mmd:clear-saved-data";
+
+/**
+ * PrivacyControls — the shared privacy control for calculator pages.
  *
- * The web calculators are stricter than the plain-HTML sisters: your
- * figures stay in this browser tab while you use the calculator and
- * are never written to storage and never sent to MyMoneyDecoder or to
- * analytics — so there is no "Remember my inputs" toggle to offer,
- * because there is nothing to opt into. The one thing this calculator
- * ever saves on your device is the Blueprint carry-forward, written
- * only when you tap "Continue to your Footprint" on the results page
- * (key `mmd-blueprint-carryforward-v1`). This control shows whether
- * that is stored and deletes it — "Clear my data" — alongside the
- * calculator's own Start again reset. Financial inputs are never put
- * in URLs, logs or analytics events.
+ * Typed figures are processed in the browser and never sent to
+ * MyMoneyDecoder or included in analytics. Analytics records usage
+ * events and banded results (score band / amount range / age decade)
+ * regardless of the banner; accepting analytics cookies only ties
+ * that record to a cookie identifier — declining leaves Google with
+ * limited cookieless signals, and Vercel Analytics records page
+ * views either way. The copy below says exactly that. Saving
+ * differs by tool and the copy says which: the Freedom Calculator
+ * saves a draft automatically (`automaticDraft` + its draft key),
+ * Net Worth / Passive Income only after the reader switches saving
+ * on, and the Footprint carry-forward is written when the reader
+ * taps "Continue to your Footprint". This control shows what is
+ * stored on this device and deletes it — "Clear my data".
  *
- * `blueprintCarryforward` is true for the Freedom Calculator, the only
- * calculator that writes the Blueprint carry-forward. Other calculators
- * pass false: their figures are never saved at all, so the Blueprint
- * sentence is left out — while the stored-state line and Clear my data
- * stay, because they describe what is on this device, whatever page
- * the reader is on.
- *
- * `draftKeys` lists the localStorage keys a calculator may have
- * written when the reader opted into "Save my entries on this device"
- * (the Net Worth and Passive Income drafts). When given, the
- * stored-state line reports a saved draft, and "Clear my data"
- * removes it alongside the Blueprint carry-forward. Without it, a
- * saved draft would be invisible here — the section would wrongly
- * report that nothing is saved.
+ * `draftKeys` lists the localStorage draft keys for the calculator
+ * on the page; without it a saved draft would be invisible here and
+ * the section would wrongly report that nothing is saved.
  */
 
 export default function PrivacyControls({
   blueprintCarryforward = true,
   draftKeys = [],
+  automaticDraft = false,
   plain = false,
 }: {
   /**
@@ -59,6 +56,13 @@ export default function PrivacyControls({
    * removes it. Pages that never save a draft leave this out.
    */
   draftKeys?: string[];
+  /**
+   * True when the calculator saves its draft on this device
+   * automatically as the reader types (the Freedom Calculator), as
+   * opposed to only after an opt-in toggle (Net Worth, Passive
+   * Income). The copy must say which one actually happens.
+   */
+  automaticDraft?: boolean;
   /** Render without card/visible heading, for use inside a disclosure. */
   plain?: boolean;
 }) {
@@ -83,6 +87,9 @@ export default function PrivacyControls({
   }, []);
 
   function clearMyData() {
+    // Cancel any debounced draft save already queued by the
+    // calculator above before removing the keys it would rewrite.
+    window.dispatchEvent(new Event(CLEAR_SAVED_DATA_EVENT));
     removeStorage(CARRYFORWARD_KEY);
     draftKeys.forEach((key) => removeStorage(key));
     setStored(false);
@@ -117,26 +124,33 @@ export default function PrivacyControls({
       <p
         className={`${plain ? "" : "mt-3"} text-sm leading-relaxed text-slate sm:text-base`}
       >
-        The figures you enter stay in this browser tab while you use the
-        calculator. They are not sent to MyMoneyDecoder and not sent to
-        analytics.
-        {draftKeys.length > 0
-          ? " They are not saved on this device unless you switch on “Save my entries on this device” in the calculator above."
-          : " They are not saved on this device."}
+        The figures you type stay in your browser. They are never sent
+        to MyMoneyDecoder, and your typed figures, name and email are
+        never included in analytics. Analytics records usage events
+        (such as starting and finishing a tool) and, for some
+        calculators, a banded result — such as a score band or a broad
+        amount range, never exact figures. Accepting analytics cookies ties that record to a
+ cookie identifier; if you
+        decline, Google may still receive limited cookieless signals,
+        and Vercel Analytics records page views either way.
+        {automaticDraft
+          ? " This calculator saves a draft of your entries on this device automatically, so you can come back to them; “Clear my data” below deletes it."
+          : draftKeys.length > 0
+            ? " Your entries are not saved on this device unless you switch on “Save my entries on this device” in the calculator above."
+            : " They are not saved on this device."}
         {blueprintCarryforward &&
-          draftKeys.length === 0 &&
-          " The only thing this calculator ever saves is your answers for the Freedom Footprint — and only when you tap “Continue to your Footprint” on the results page."}
+          " When you tap “Continue to your Footprint” on the results page, your answers are also saved on this device for the Freedom Footprint."}
       </p>
       <p className="mt-3 text-sm leading-relaxed text-slate sm:text-base">
         {stored === null || draftStored === null
           ? "Checking what is stored on this device…"
           : stored && draftStored
-            ? "Your Blueprint answers and your saved entries for this calculator are currently saved on this device."
+            ? "Your Footprint answers and your saved entries for this calculator are currently saved on this device."
             : stored
-              ? "Your Blueprint answers are currently saved on this device."
+              ? "Your Footprint answers are currently saved on this device."
               : draftStored
                 ? "Your saved entries for this calculator are currently saved on this device."
-                : "Nothing of yours is currently saved on this device."}
+                : "No saved draft for this calculator is currently stored on this device."}
       </p>
       <button
         type="button"
@@ -147,9 +161,10 @@ export default function PrivacyControls({
       </button>
       {cleared && (
         <p className="mt-3 text-sm leading-relaxed text-slate" role="status">
-          Cleared — nothing of yours is stored on this device. You can
-          still use the calculator; your figures stay in this tab until
-          you close it.
+          Cleared — any saved draft for this calculator has been deleted
+          from this device. You can still use the calculator; your
+          figures stay in this tab until you close it, and editing them
+          may save a fresh draft.
         </p>
       )}
     </section>

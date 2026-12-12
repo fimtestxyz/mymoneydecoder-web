@@ -24,10 +24,11 @@ type Status =
  * The blueprint variant takes an optional `onSubmitClick`, fired when
  * the form is submitted — the Footprint page uses it for the
  * `blueprint_interest_click` event (interest in the future report).
- * `source: "blueprint"` is not yet in the /api/newsletter allowlist,
- * so the signup is recorded on the same Kit form without a
- * signup_source field until that allowlist is extended — the signup
- * itself still succeeds.
+ * The blueprint variant joins the SAME Kit list as the newsletter —
+ * there is no separate Footprint-only list — and the copy says so
+ * plainly, with consent covering both the report launch email and
+ * the weekly newsletter. `source: "blueprint"` is recorded as the
+ * coarse signup_source label so those subscribers can be told apart.
  * The form never pretends a signup worked: when the Kit keys are not
  * configured the API returns 503 and the "coming soon" note shows.
  */
@@ -142,9 +143,31 @@ export default function Newsletter({
           className="mt-0.5 shrink-0 accent-emerald"
         />
         <span>
-          I agree to receive email updates from MyMoneyDecoder. You will
-          get a confirmation email first — your subscription is only
-          active once you confirm. Unsubscribe anytime.
+          {variant === "blueprint" ? (
+            <>
+              I agree to receive email from MyMoneyDecoder about the
+              Footprint Report launch and the weekly newsletter. This form
+              joins the same mailing list as the newsletter, so you will
+              receive both. You will get a confirmation email first — your
+              subscription is only active once you confirm. Unsubscribe
+              anytime.
+            </>
+          ) : (
+            <>
+              I agree to receive MyMoneyDecoder&apos;s weekly email
+              newsletter — practical wealth insights and site updates. You
+              will get a confirmation email first — your subscription is
+              only active once you confirm. Unsubscribe anytime.
+            </>
+          )}{" "}
+          See the{" "}
+          <a
+            href="/legal/privacy"
+            className="font-medium underline underline-offset-2"
+          >
+            Privacy Policy
+          </a>
+          .
         </span>
       </label>
     </form>
@@ -156,8 +179,8 @@ export default function Newsletter({
       className="mx-auto mt-8 max-w-md rounded-lg border border-emerald bg-white px-5 py-4 text-sm font-medium text-navy"
     >
       {status.kind === "success" && status.alreadySubscribed
-        ? "You are already on the list — please check your inbox to confirm your subscription."
-        : "Thank you — you are on the list. Watch your inbox for a confirmation email."}
+        ? "You are already on the list — if you have not confirmed yet, please check your inbox for the confirmation email."
+        : "Thank you — please check your inbox and click the confirmation link; you are subscribed once you confirm."}
     </p>
   );
 
@@ -168,12 +191,13 @@ export default function Newsletter({
           id="blueprint-newsletter-heading"
           className="font-display text-2xl font-extrabold leading-tight text-navy"
         >
-          Be first to know when the Footprint Report launches.
+          Hear when the Footprint Report launches.
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
           Leave your email and we will let you know when the downloadable
-          Footprint Report is ready. The report is not available yet — this
-          only puts you on the list to hear about it.
+          Footprint Report is ready. The report is not available yet. This
+          form joins the same mailing list as our weekly newsletter, so you
+          will receive the newsletter too — unsubscribe anytime.
         </p>
         {status.kind === "success" ? (
           successNote

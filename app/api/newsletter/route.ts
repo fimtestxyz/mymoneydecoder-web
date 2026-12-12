@@ -66,7 +66,18 @@ async function kitPost(
   return { ok: res.ok, status: res.status };
 }
 
-const SOURCES = new Set(["homepage", "article", "my-story", "contact", "footer"]);
+// Coarse signup-source labels recorded with the subscriber (when the
+// Kit custom field exists). "blueprint" is the Footprint Report
+// notify form: it joins the same list, and the label is what lets
+// those subscribers be told apart from general newsletter signups.
+const SOURCES = new Set([
+  "homepage",
+  "article",
+  "my-story",
+  "contact",
+  "footer",
+  "blueprint",
+]);
 
 export async function POST(request: Request) {
   let body: unknown;

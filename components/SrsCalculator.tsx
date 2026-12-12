@@ -465,6 +465,14 @@ export default function SrsCalculator() {
             current IRAS rules. This is not financial, tax or investment
             advice.
           </p>
+          <p className="mt-2 text-xs leading-relaxed text-slate/80">
+            Your inputs stay in your browser and are never sent to us or
+            included in analytics. Analytics records usage events, such as
+            starting this calculator, never your figures. Accepting analytics cookies ties that record to a
+ cookie identifier; if you decline, Google may still receive limited
+            cookieless signals, and Vercel Analytics records page views
+            either way.
+          </p>
           </Disclosure>
         </div>
       </div>

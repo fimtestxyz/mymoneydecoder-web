@@ -309,7 +309,8 @@ export default function BasicFreedomCheckShare({
       <h3 className="sr-only">Share your results</h3>
       <p className="leading-relaxed text-slate">
         Save your Freedom Number as a photo to keep or share. The image
-        is made on this device — your figures are never sent anywhere.
+        is made on this device. Nothing is sent unless you choose to
+        share it.
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <button

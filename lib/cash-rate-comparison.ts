@@ -236,7 +236,7 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
   {
     id: "cash-management",
     title: "Cash management — managed accounts, not deposits",
-    note: "Target/projected returns, not guaranteed. Not SDIC-covered. Withdrawal timing varies.",
+    note: "Provider target/projected returns, not guaranteed and not ours. Not SDIC-covered. Withdrawal timing varies.",
     rows: [
       {
         name: "Chocolate Finance",
@@ -262,7 +262,7 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
   {
     id: "broker-cash-sweeps",
     title: "Broker cash sweeps — idle trading cash",
-    note: "Money-market funds, not deposits. Yields float; not SDIC-covered. Promo coupons are separate and capped.",
+    note: "Money-market funds, not deposits. Yields float — a past 7-day yield is not a future return; not SDIC-covered. Promo coupons are separate and capped.",
     rows: [
       {
         name: "moomoo Cash Plus",
@@ -283,7 +283,7 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
 ];
 
 export const CASH_RATES_CAVEAT =
-  "Educational snapshot, not a recommendation. Rates change — check current terms, caps and conditions before moving money.";
+  "Educational snapshot — rates as at 10 Dec 2026, not a recommendation. Several December promotions expire 31 Dec 2026; rates change, so check current terms, caps and conditions before moving money.";
 
 export const CASH_RATES_SOURCE_LINE =
   "Sources: official provider, MAS and SDIC pages checked 10 Dec 2026 (†HL Bank via secondary trackers checked 10 Dec 2026).";

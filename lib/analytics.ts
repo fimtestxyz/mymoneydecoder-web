@@ -46,8 +46,9 @@
  * is ever sent with an event — only computed results, bucketed.
  *   calculator_amount_range: under-100k / 100k-500k / 500k-1m / over-1m
  *   *_age_decade: 20s / 30s / 40s / 50s / 60s / 70s / 80+
- * freedom_score (0-100) and lifestyle (lean/comfortable/fat/custom)
- * are coarse already and are sent as-is.
+ * Scores are sent only as 10-point bands (for example "70-79"), and
+ * the Footprint freedom date only as a five-year band. Lifestyle
+ * (lean/comfortable/fat/custom) is a category, not a figure.
  *
  * Internal traffic (G12): a visit to any URL with `?internal=1`
  * sets a localStorage flag (see components/AnalyticsTrackers.tsx);
@@ -68,8 +69,11 @@
  * Consent (G12): Consent Mode v2, defaults DENIED, set by the
  * inline stub in app/layout.tsx before GTM loads. The banner
  * (components/ConsentBanner.tsx) pushes the update via
- * pushConsentUpdate below. Accept grants analytics + ads;
- * Decline leaves everything denied.
+ * pushConsentUpdate below. Accept grants analytics_storage only;
+ * the three advertising consent types stay denied either way,
+ * because the site runs no advertising product. Decline leaves
+ * everything denied. The footer's "Cookie settings" control clears
+ * the stored choice, pushes denied, and reopens the banner.
  *
  * GTM-side requirements this code cannot enforce (verify in GTM):
  * exactly ONE GA4 config tag and NO history-change pageview tag
@@ -148,6 +152,53 @@ export function storeConsentChoice(choice: ConsentChoice): void {
   }
 }
 
+export function clearStoredConsentChoice(): void {
+  try {
+    window.localStorage.removeItem(CONSENT_STORAGE_KEY);
+  } catch {
+    // Storage unavailable — there is no stored choice to clear.
+  }
+}
+
+/**
+ * Expire the Google Analytics cookies (`_ga`, `_gid` and the
+ * per-property `_ga_*`) so withdrawing consent actually removes the
+ * identifier already set, not just future storage. GA sets them on
+ * the registrable domain, so each name is expired host-only and
+ * with the `.mymoneydecoder.com` domain (plus the current hostname
+ * with a leading dot, which covers preview hosts). Cookie names
+ * are read from document.cookie because the `_ga_*` suffix varies
+ * by property.
+ */
+export function deleteAnalyticsCookies(): void {
+  if (typeof document === "undefined") return;
+  const names = document.cookie
+    .split(";")
+    .map((part) => part.split("=")[0]?.trim() ?? "")
+    .filter(
+      (name) =>
+        name === "_ga" || name === "_gid" || name.startsWith("_ga_"),
+    );
+  const domains = ["", "; domain=.mymoneydecoder.com"];
+  try {
+    if (window.location.hostname.includes(".")) {
+      domains.push(`; domain=.${window.location.hostname}`);
+    }
+  } catch {
+    // No readable hostname — host-only + site domain still apply.
+  }
+  for (const name of names) {
+    for (const domain of domains) {
+      document.cookie =
+        `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; ` +
+        `path=/${domain}; SameSite=Lax`;
+    }
+  }
+}
+
+/** Footer "Cookie settings" -> ConsentBanner reopen signal. */
+export const OPEN_COOKIE_SETTINGS_EVENT = "mmd:open-cookie-settings";
+
 /**
  * Push a Consent Mode v2 default/update through the `gtag` stub
  * defined by the inline script in app/layout.tsx (the stub queues
@@ -177,14 +228,18 @@ export function pushConsent(
   w.gtag("consent", command, state);
 }
 
-/** Banner choice -> consent update. Accept grants analytics + ads. */
+/**
+ * Banner choice -> consent update. Accept grants analytics_storage
+ * only. The advertising consent types stay denied on both choices:
+ * the site runs no advertising product, so there is nothing for a
+ * reader to grant there, and the banner copy says exactly that.
+ */
 export function pushConsentUpdate(choice: ConsentChoice): void {
-  const granted = choice === "granted";
   pushConsent("update", {
-    analytics_storage: granted ? "granted" : "denied",
-    ad_storage: granted ? "granted" : "denied",
-    ad_user_data: granted ? "granted" : "denied",
-    ad_personalization: granted ? "granted" : "denied",
+    analytics_storage: choice === "granted" ? "granted" : "denied",
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
   });
 }
 
@@ -333,6 +388,27 @@ export function projectedAgeDecade(
   if (age < 70) return "60s";
   if (age < 80) return "70s";
   return "80+";
+}
+
+/** Coarse 10-point band for a 0-100 score — never the exact score. */
+export function scoreBand(score: number): string {
+  const clamped = Math.min(100, Math.max(0, Math.floor(score)));
+  if (clamped >= 90) return "90-100";
+  const lower = Math.floor(clamped / 10) * 10;
+  return `${lower}-${lower + 9}`;
+}
+
+/**
+ * Coarse five-year band for a projected freedom date label
+ * ("YYYY-MM") — never the exact month or year. Returns null when
+ * the label carries no readable year.
+ */
+export function freedomDateBand(label: string): string | null {
+  const match = /^(\d{4})/.exec(label);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const lower = Math.floor(year / 5) * 5;
+  return `${lower}-${lower + 4}`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -577,7 +653,7 @@ export function trackFreedomCalculatorCompleted(params: {
     completion_status: (withoutNumber
       ? "completed_without_number"
       : "completed") satisfies CalculatorCompletionStatus,
-    freedom_score: params.freedom_score,
+    freedom_score_band: scoreBand(params.freedom_score),
     // No amount bucket when there is no Freedom Number to bucket.
     ...(withoutNumber
       ? {}
@@ -628,8 +704,8 @@ export function trackFreedomReportPreview(): void {
 /**
  * Freedom Footprint questionnaire events (Phase 2). Same pattern as
  * the free-calculator helpers above: thin dataLayer pushes, no
- * financial inputs in any event — only step numbers and computed
- * results (freedom_date_label, score_total). These are NEW GA4 event
+ * financial inputs in any event — only step numbers and banded
+ * computed results (freedom_date_band, score_band). These are NEW GA4 event
  * names; a GTM tag/trigger mapping for them is a follow-up (the
  * existing freedom_calculator_* triggers will not catch them).
  *
@@ -663,17 +739,26 @@ export function trackBlueprintReviewed(params: {
   score_total: number;
 }): void {
   // Fire only on a genuine ok:true engine result, mirroring
-  // trackFreedomCalculatorCompleted's success-only gate.
+  // trackFreedomCalculatorCompleted's success-only gate. A result
+  // whose freedom date is not reached within the projection (the
+  // engine's NOT_REACHED label, which carries no year) is still a
+  // genuine completion: it fires with
+  // freedom_date_band "not_reached" rather than not firing at all.
   if (
-    typeof params.freedom_date_label !== "string" ||
-    params.freedom_date_label === "" ||
     !Number.isFinite(params.score_total) ||
     params.score_total < 0 ||
     params.score_total > 100
   ) {
     return;
   }
-  trackEvent("blueprint_reviewed", params);
+  const dateBand =
+    typeof params.freedom_date_label === "string"
+      ? freedomDateBand(params.freedom_date_label)
+      : null;
+  trackEvent("blueprint_reviewed", {
+    freedom_date_band: dateBand ?? "not_reached",
+    score_band: scoreBand(params.score_total),
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -998,14 +1083,19 @@ export function trackFreedomCheckFundingSelected(params: {
 
 /**
  * freedom_check_lifestyle_selected — a desired lifestyle was picked
- * (spec Part 11). `lifestyle` is one of "Lean" | "Comfortable" |
- * "Affluent": an educational preference, not a financial input.
- * Fires on every selection; clearing a selection fires nothing.
+ * (spec Part 11). Callers pass the display value ("Lean" |
+ * "Comfortable" | "Affluent"); it is normalised to lowercase here so
+ * the `lifestyle` param matches the FIRE calculator's lowercase
+ * values (lean/comfortable/fat/custom) in GA4. An educational
+ * preference, not a financial input. Fires on every selection;
+ * clearing a selection fires nothing.
  */
 export function trackFreedomCheckLifestyleSelected(params: {
   lifestyle: string;
 }): void {
-  trackEvent("freedom_check_lifestyle_selected", params);
+  trackEvent("freedom_check_lifestyle_selected", {
+    lifestyle: params.lifestyle.toLowerCase(),
+  });
 }
 
 /**

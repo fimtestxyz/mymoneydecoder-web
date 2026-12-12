@@ -113,9 +113,10 @@ export default function FreedomJourneyStrip({
             </em>
           </p>
           <p className="mx-auto mt-2 max-w-xl text-center text-xs leading-relaxed text-slate/80">
-            Everything stays on your device. These are estimates for
-            learning, not advice — change any figure and the answers
-            change with it.
+            Your inputs stay on your device; results are measured in
+            bands, never exact figures. These are
+            estimates for learning, not advice — change any figure and the
+            answers change with it.
           </p>
         </div>
       </div>

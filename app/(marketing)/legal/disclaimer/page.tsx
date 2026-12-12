@@ -22,11 +22,17 @@ export default function DisclaimerPage() {
 
       <div className="mdx-content mt-10">
         <p>
+          <em>Last updated: 11 December 2026.</em>
+        </p>
+        <p>
           MyMoneyDecoder is a wealth intelligence publication and educational
-          resource. Everything on this site — articles, explainers and
-          commentary — is general educational information. It is not financial
-          advice, investment advice, tax advice or legal advice, and it is not
-          a recommendation to buy, sell or hold any product.
+          resource. <strong>MyMoneyDecoder is not licensed by the Monetary
+          Authority of Singapore (MAS) and does not provide financial
+          advice.</strong> Everything on this site — articles, explainers,
+          commentary and calculators — is general educational information. It
+          is not financial advice, investment advice, tax advice or legal
+          advice, and it is not a recommendation to buy, sell or hold any
+          product.
         </p>
 
         <h2>General information only</h2>
@@ -58,8 +64,12 @@ export default function DisclaimerPage() {
         <p>
           Our standards are set out in the{" "}
           <Link href="/legal/editorial-policy">Editorial Policy</Link>. We do
-          not recommend specific products, we do not publish target returns,
-          and we do not provide advice tailored to any individual reader.
+          not recommend specific products, we do not set our own target
+          returns for any product, and we do not provide advice tailored to
+          any individual reader. Where an article reports a provider&apos;s
+          own target, projected or past yield, it is labelled as the
+          provider&apos;s figure — not ours, and not a promise of what you
+          will earn.
         </p>
       </div>
     </article>

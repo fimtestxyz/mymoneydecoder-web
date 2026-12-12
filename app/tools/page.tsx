@@ -102,9 +102,15 @@ export default function ToolsPage() {
         className="mt-10"
       >
         <p className="max-w-2xl text-sm leading-relaxed text-slate">
-          Your inputs stay in your browser and are not sent to us. Some
-          calculators record anonymous results, such as a score or broad
-          range, for analytics. See our{" "}
+Your inputs stay in your browser and are never sent to us, and your
+          typed figures, name and email are never included in analytics.
+          Analytics records usage events (such as starting and finishing a
+          tool) and, for some calculators, a banded result — such as a
+          score band or a broad range, never exact figures. Accepting analytics cookies ties that record to a
+ cookie identifier; if you decline, Google may still receive limited
+          cookieless signals, and Vercel Analytics records page views
+          either way. See
+          our{" "}
           <Link
             href="/legal/privacy"
             className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
@@ -114,7 +120,8 @@ export default function ToolsPage() {
           .
         </p>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate">
-          Saving is optional, and you can delete saved inputs any time.
+          Some tools save a draft on this device so you can come back to
+          it; you can delete saved inputs any time.
         </p>
         <div className="mt-6">
           <Disclaimer plain />

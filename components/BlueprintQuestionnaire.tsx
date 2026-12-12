@@ -392,12 +392,20 @@ export default function BlueprintQuestionnaire() {
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  // Draft persistence: every change saves, so a refresh does not lose
-  // progress. The current step is saved alongside the answers so a
-  // refresh resumes on the same step. Submitting for generation
-  // (Phase 3) clears the draft.
+  // Draft persistence: once the reader has ticked the consent box on
+  // step 1, every change saves, so a refresh does not lose progress.
+  // Before that tick nothing is written — including answers carried
+  // forward from a Freedom Score, which live in this tab only until
+  // the box is ticked. Unticking, or "Delete my draft" (which resets
+  // consentGiven to false), removes any stored draft and this effect
+  // cannot rewrite it. The current step is saved alongside the
+  // answers so a refresh resumes on the same step.
   useEffect(() => {
     if (!loaded) return;
+    if (!draft.consentGiven) {
+      removeStorage(DRAFT_KEY);
+      return;
+    }
     writeStorage(
       DRAFT_KEY,
       JSON.stringify({ ...draft, carriedFields: [...carried], step }),
@@ -700,12 +708,20 @@ export default function BlueprintQuestionnaire() {
                   />
                   <span className="text-sm leading-relaxed text-slate">
                     <strong className="text-navy">
-                      Store my answers on this device to build my plan.
+                      I understand my answers are stored on this device to
+                      build my Footprint.
                     </strong>{" "}
-                    My answers are saved in this browser so I can come back
-                    to them. Your inputs stay in your browser and are not
-                    sent to us. Some calculators record anonymous results,
-                    such as a score or broad range, for analytics. See our{" "}
+                    Once I tick this box, my answers are saved in this
+                    browser as I go, so I can come back to them, and I can
+                    delete the draft at any time. Your inputs stay in your
+                    browser and are never sent to us or included in
+                    analytics. Analytics records usage events and, when you
+                    finish, a banded result — a score band and a five-year
+                    date band, never your typed figures. Accepting analytics cookies ties that record to a
+ cookie identifier; if you decline, Google may still receive
+                    limited cookieless signals, and Vercel Analytics records
+                    page views either way. See
+                    our{" "}
                     <Link
                       href="/legal/privacy"
                       className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
@@ -2171,7 +2187,8 @@ export default function BlueprintQuestionnaire() {
 
       <div className="mt-8 flex flex-col items-center gap-2 border-t border-sage pt-6 sm:flex-row sm:justify-between">
         <p className="text-center text-sm text-slate sm:text-left">
-          Your answers are saved on this device only.
+          Once you tick the consent box, your answers are saved on
+          this device only.
         </p>
         <button
           type="button"

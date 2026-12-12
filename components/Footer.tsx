@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Logo from "./Logo";
 import FooterNewsletter from "./FooterNewsletter";
+import CookieSettingsButton from "./CookieSettingsButton";
 import SocialIcons from "./SocialIcons";
 import { FOOTER_COLUMNS, SITE_NAME, TAGLINE } from "@/content/site";
 
@@ -62,6 +63,11 @@ export default function Footer() {
           <p>
             © {year} {SITE_NAME}. All rights reserved. Content on this site is
             general educational information and is not financial advice.
+            MyMoneyDecoder is not licensed by the Monetary Authority of
+            Singapore (MAS) and does not provide financial advice.
+          </p>
+          <p className="mt-2">
+            <CookieSettingsButton />
           </p>
         </div>
       </div>

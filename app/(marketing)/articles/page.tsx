@@ -125,7 +125,7 @@ export default function ArticlesIndexPage() {
           <div className="grid overflow-hidden rounded-[2rem] bg-navy shadow-xl lg:grid-cols-2">
             <div className="flex flex-col justify-center p-6 sm:p-10">
               <p className="text-[13px] font-bold uppercase tracking-eyebrow text-gold">
-                Lead story · Latest rates
+                Lead story · Rates as at 10 Dec 2026
               </p>
               <h2
                 id="featured-heading"

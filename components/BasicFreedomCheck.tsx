@@ -857,8 +857,8 @@ export default function BasicFreedomCheck() {
             the life you want.
           </p>
           <p className="mt-4 text-sm text-slate">
-            Private — inputs stay on your device. Educational only,
-            not financial advice.
+            Inputs stay on your device; results are measured in bands,
+            never exact figures. Educational only, not financial advice.
           </p>
           </div>
 
@@ -1107,7 +1107,7 @@ export default function BasicFreedomCheck() {
                     : "See my Basic Freedom Score"}
               </button>
               <p className="mt-1 text-center text-sm leading-relaxed text-slate">
-                Saved only on this device — never sent anywhere.
+                Your figures are saved only on this device — never sent.
               </p>
               {stale && result !== null && (
                 <p className="mt-3 text-center text-sm font-medium text-navy" role="status">
@@ -1133,13 +1133,14 @@ export default function BasicFreedomCheck() {
                 <p>
                   All four are required. Your figures are saved only on
                   this device while this tab is open, so they are still
-                  here if you go back a page — they are never sent
-                  anywhere or used for analytics.
-                </p>
-                <p>
-                  Your figures are saved only on this device while this
-                  tab is open — never sent anywhere or used for
-                  analytics.
+                  here if you go back a page — the figures themselves are
+                  never sent to us and never included in analytics.
+                  Analytics records usage events, such as the check being
+                  started and finished and any funding or lifestyle option
+                  you pick, with no figures attached. Accepting analytics cookies ties that record to a
+ cookie identifier; if you decline, Google may still receive
+                  limited cookieless signals, and Vercel Analytics records
+                  page views either way.
                 </p>
               </div>
             </Disclosure>

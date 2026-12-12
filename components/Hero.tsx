@@ -165,13 +165,13 @@ export default function Hero() {
                 event: "article_click",
                 article_slug: "how-to-optimise-500k-cash-singapore",
                 article_title:
-                  "S$500,000 cash: latest rates, compared fairly",
+                  "S$500,000 cash: rates as at 10 Dec 2026, compared fairly",
                 location: "homepage-hero",
               },
             ]}
             className="inline-flex min-h-[44px] items-center text-sm font-medium text-ivory/70 transition-colors hover:text-gold hover:underline hover:decoration-gold/70 hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
           >
-            S$500,000 cash: latest rates, compared fairly
+            S$500,000 cash: rates as at 10 Dec 2026, compared fairly
           </TrackedLink>
         </p>
       </div>

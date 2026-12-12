@@ -157,9 +157,11 @@ export default function AboutPage() {
           </h2>
           <div className="mt-6 space-y-5 text-lg leading-relaxed text-slate">
             <p>
-              MyMoneyDecoder is founded by a professional with 20 years of
-              experience across banking, digital banking, wealth management
-              analytics and financial data.
+              MyMoneyDecoder is founded by a professional whose background
+              spans 20 years across banking, digital banking, wealth
+              management analytics and financial data. That experience
+              informs how we explain money — it is not a licence, and it
+              does not turn general education into personal advice.
             </p>
             <p>
               This professional background informs the platform&rsquo;s
@@ -320,10 +322,10 @@ export default function AboutPage() {
               underlying facts.
             </p>
             <p>
-              Display publication and update dates accurately. Use a
-              last-verified date for information that changes frequently, such
-              as bank rates and promotions, only when it has actually been
-              checked.
+              We display publication and update dates, and use a
+              last-verified date for information that changes frequently,
+              such as bank rates and promotions, only when it has actually
+              been checked.
             </p>
           </div>
 
@@ -333,7 +335,9 @@ export default function AboutPage() {
           <div className="mt-4 space-y-5 text-lg leading-relaxed text-slate">
             <p>
               MyMoneyDecoder provides general financial education, information
-              and analytical tools.
+              and analytical tools. MyMoneyDecoder is not licensed by the
+              Monetary Authority of Singapore (MAS) and does not provide
+              financial advice.
             </p>
             <p>
               Our content and calculators are not a substitute for

@@ -561,8 +561,13 @@ export default function PassiveIncomeCalculator() {
           )}
         </div>
         <p className="mt-2 text-xs leading-relaxed text-slate">
-          Your entries stay in your browser and are never sent to us. Saving
-          is off unless you switch it on.
+          Your entries stay in your browser and are never sent to us or
+          included in analytics. Analytics records usage events and, when
+          you finish, a broad amount range, never your exact figures.
+          Accepting analytics cookies ties that record to a
+          cookie identifier; if you decline, Google may still receive
+          limited cookieless signals, and Vercel Analytics records page
+          views either way. Saving is off unless you switch it on.
         </p>
       </div>
     </section>

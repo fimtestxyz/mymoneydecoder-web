@@ -211,7 +211,11 @@ export default function FreedomCalculatorPage() {
         </Disclosure>
 
         <Disclosure title="Privacy">
-          <PrivacyControls plain />
+          <PrivacyControls
+            plain
+            automaticDraft
+            draftKeys={["mmd-freedom-calculator-draft-v1"]}
+          />
         </Disclosure>
 
         <Disclosure title="Disclaimer">

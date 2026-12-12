@@ -22,9 +22,14 @@ export default function EditorialPolicyPage() {
 
       <div className="mdx-content mt-10">
         <p>
+          <em>Last updated: 11 December 2026.</em>
+        </p>
+        <p>
           MyMoneyDecoder is a wealth intelligence publication and educational
-          resource. This policy explains how content is produced, what readers
-          can expect from it, and where its limits are.
+          resource. MyMoneyDecoder is not licensed by the Monetary Authority
+          of Singapore (MAS) and does not provide financial advice. This
+          policy explains how content is produced, what readers can expect
+          from it, and where its limits are.
         </p>
 
         <h2>What we publish</h2>
@@ -51,7 +56,13 @@ export default function EditorialPolicyPage() {
           <li>
             Recommendations of specific products, funds or securities.
           </li>
-          <li>Target returns, forecasts presented as fact, or guarantees.</li>
+          <li>
+            Our own target returns for any product, forecasts presented as
+            fact, or guarantees. Where a provider states its own target,
+            projected or past yield, we may report it — labelled as the
+            provider&apos;s figure, with its source, and never as a promise
+            of what a reader will earn.
+          </li>
           <li>Tax or legal advice.</li>
         </ul>
 
@@ -90,10 +101,11 @@ export default function EditorialPolicyPage() {
 
         <h2>Independence</h2>
         <p>
-          MyMoneyDecoder does not accept payment for coverage. No article is
-          sponsored, and no product mentioned in an article is there because
-          a provider paid for it. If that ever changes, it will be disclosed
-          in the article itself.
+          MyMoneyDecoder does not accept payment for coverage. To date, no
+          article is sponsored, no product mentioned in an article is there
+          because a provider paid for it, and there are no affiliate or
+          referral links. If that ever changes, it will be disclosed in
+          the article itself.
         </p>
 
         <h2>Readers</h2>

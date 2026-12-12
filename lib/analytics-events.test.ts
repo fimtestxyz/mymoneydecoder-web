@@ -4,6 +4,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   BASIC_FREEDOM_CHECK_TYPE,
   BASIC_FREEDOM_CHECK_VERSION,
+  deleteAnalyticsCookies,
+  freedomDateBand,
+  pushConsentUpdate,
+  scoreBand,
+  trackBlueprintReviewed,
   trackArticleClick,
   trackBasicFreedomCheckBlueprintClick,
   trackCalculatorView,
@@ -170,12 +175,14 @@ describe("Free Basic Freedom Score redesign Phase 5 events", () => {
     ]);
   });
 
-  it("trackFreedomCheckLifestyleSelected carries the chosen lifestyle", () => {
+  it("trackFreedomCheckLifestyleSelected normalises lifestyle to lowercase", () => {
+    // Callers pass the display value; GA4 gets lowercase, matching
+    // the FIRE calculator's lean/comfortable/fat/custom values.
     trackFreedomCheckLifestyleSelected({ lifestyle: "Comfortable" });
     expect(dataLayer()).toEqual([
       {
         event: "freedom_check_lifestyle_selected",
-        lifestyle: "Comfortable",
+        lifestyle: "comfortable",
       },
     ]);
   });
@@ -293,8 +300,104 @@ describe("interactive retirement article events", () => {
     expect(dataLayer().at(-1)).toMatchObject({
       calculator_amount_range: "over-1m",
       freedom_age_decade: "50s",
+      freedom_score_band: "70-79",
     });
+    expect(dataLayer().at(-1)).not.toHaveProperty("freedom_score");
     expect(dataLayer().at(-1)).not.toHaveProperty("freedom_number");
     expect(dataLayer().at(-1)).not.toHaveProperty("freedom_age");
+  });
+});
+
+describe("banding, consent and cookie withdrawal", () => {
+  it("scoreBand bands at 10-point boundaries and clamps", () => {
+    expect(scoreBand(0)).toBe("0-9");
+    expect(scoreBand(9.9)).toBe("0-9");
+    expect(scoreBand(10)).toBe("10-19");
+    expect(scoreBand(79)).toBe("70-79");
+    expect(scoreBand(89)).toBe("80-89");
+    expect(scoreBand(90)).toBe("90-100");
+    expect(scoreBand(100)).toBe("90-100");
+    expect(scoreBand(-5)).toBe("0-9");
+    expect(scoreBand(140)).toBe("90-100");
+  });
+
+  it("freedomDateBand bands at five-year boundaries, null without a year", () => {
+    expect(freedomDateBand("2030-01")).toBe("2030-2034");
+    expect(freedomDateBand("2034-12")).toBe("2030-2034");
+    expect(freedomDateBand("2035-01")).toBe("2035-2039");
+    expect(
+      freedomDateBand("Not reached within current projection"),
+    ).toBeNull();
+  });
+
+  it("blueprint_reviewed fires with not_reached when the date is not reached", () => {
+    trackBlueprintReviewed({
+      freedom_date_label: "Not reached within current projection",
+      score_total: 42,
+    });
+    expect(dataLayer()).toEqual([
+      {
+        event: "blueprint_reviewed",
+        freedom_date_band: "not_reached",
+        score_band: "40-49",
+      },
+    ]);
+  });
+
+  it("blueprint_reviewed bands a reached date and rejects invalid scores", () => {
+    trackBlueprintReviewed({
+      freedom_date_label: "2032-06",
+      score_total: 95,
+    });
+    trackBlueprintReviewed({
+      freedom_date_label: "2032-06",
+      score_total: 101,
+    });
+    trackBlueprintReviewed({
+      freedom_date_label: "2032-06",
+      score_total: Number.NaN,
+    });
+    expect(dataLayer()).toEqual([
+      {
+        event: "blueprint_reviewed",
+        freedom_date_band: "2030-2034",
+        score_band: "90-100",
+      },
+    ]);
+  });
+
+  it("pushConsentUpdate grants analytics only, advertising stays denied", () => {
+    pushConsentUpdate("granted");
+    pushConsentUpdate("denied");
+    const pushes = dataLayer() as unknown as unknown[][];
+    expect(pushes).toHaveLength(2);
+    expect(pushes[0][0]).toBe("consent");
+    expect(pushes[0][1]).toBe("update");
+    expect(pushes[0][2]).toEqual({
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+    expect(pushes[1][2]).toEqual({
+      analytics_storage: "denied",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+  });
+
+  it("deleteAnalyticsCookies expires _ga, _gid and _ga_* only", () => {
+    document.cookie = "_ga=GA1.1.123; path=/";
+    document.cookie = "_gid=GA1.1.456; path=/";
+    document.cookie = "_ga_ABC123=GS1.1.789; path=/";
+    document.cookie = "mmd-other=keep; path=/";
+    deleteAnalyticsCookies();
+    expect(document.cookie).not.toContain("_ga=");
+    expect(document.cookie).not.toContain("_gid=");
+    expect(document.cookie).not.toContain("_ga_ABC123=");
+    expect(document.cookie).toContain("mmd-other=keep");
+    document.cookie =
+      "mmd-other=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
   });
 });

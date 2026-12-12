@@ -29,8 +29,8 @@ describe("CashAllocationPlanner percentage editing", () => {
   it("shows default outcome", () => {
     render(<CashAllocationPlanner />);
     expect(screen.getByText(/S\$10,720/)).toBeTruthy();
-    expect(screen.getByText(/2.14% blended yield/)).toBeTruthy();
-    expect(screen.getByText(/Optimisation check/)).toBeTruthy();
+    expect(screen.getByText(/2.14% blended assumed return/)).toBeTruthy();
+    expect(screen.getByText(/Rate gap check/)).toBeTruthy();
   });
   it("clearing a field does not zero the category mid-edit", () => {
     render(<CashAllocationPlanner />);

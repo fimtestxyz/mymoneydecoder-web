@@ -275,6 +275,21 @@ export default function NetWorthCalculator() {
     resultViewTracked.current = false;
   }
 
+  // Unticking "Save my entries" deletes the saved draft straight
+  // away — switching saving off must not leave the old draft behind
+  // (mirrors PassiveIncomeCalculator's toggleSaveDraft).
+  function toggleSaveDraft(checked: boolean) {
+    setSaveDraft(checked);
+    if (!checked) {
+      try {
+        window.localStorage.removeItem(NET_WORTH_DRAFT_KEY);
+      } catch {
+        // Storage unavailable — nothing to delete.
+      }
+      setDraftExists(false);
+    }
+  }
+
   function deleteSavedEntries() {
     try {
       window.localStorage.removeItem(NET_WORTH_DRAFT_KEY);
@@ -428,7 +443,7 @@ export default function NetWorthCalculator() {
           <input
             type="checkbox"
             checked={saveDraft}
-            onChange={(e) => setSaveDraft(e.target.checked)}
+            onChange={(e) => toggleSaveDraft(e.target.checked)}
             className="h-5 w-5 accent-emerald"
           />
           Save my entries on this device
@@ -457,7 +472,12 @@ export default function NetWorthCalculator() {
       >
         <p className="max-w-2xl text-sm leading-relaxed text-slate">
           What you enter stays in your browser — the calculation happens
-          here, and your figures are never sent to us. Saving is optional:
+          here, and your figures are never sent to us or included in
+          analytics. Analytics records usage events and, when you finish,
+          a broad amount range, never your exact figures. Accepting analytics cookies ties that record to a
+ cookie identifier; if you decline, Google may still receive limited
+          cookieless signals, and Vercel Analytics records page views
+          either way. Saving is optional:
           tick the box to keep your entries on this device, and delete them
           at any time with the button above.
         </p>
