@@ -36,13 +36,14 @@ export default function BrandIntro() {
             Your number is only the start.
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-ivory/85">
-            MyMoneyDecoder brings together financial insights, practical
-            frameworks and interactive tools to help you understand, build,
-            optimise and preserve wealth.
+            I built MyMoneyDecoder for Singapore households past the
+            basics — people with a surplus to optimise, asking how much
+            is enough for work to become a choice.
           </p>
           <p className="mt-4 text-base leading-relaxed text-ivory/70">
-            Built on professional experience in banking, digital banking,
-            wealth management analytics and financial data.
+            My background spans 20 years across banking, digital
+            banking, wealth management analytics and financial data.
+            No product commissions — the maths has to stand on its own.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <TrackedCtaLink

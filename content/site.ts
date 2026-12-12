@@ -7,7 +7,7 @@ export const SITE_URL = "https://mymoneydecoder.com";
 export const SITE_NAME = "MyMoneyDecoder";
 export const TAGLINE = "Decode Money. Design Freedom.";
 export const SITE_DESCRIPTION =
-  "Wealth intelligence for affluent professionals and high-net-worth individuals in Singapore — wealth building, financial independence and wealth preservation.";
+  "The maths of enough, in Singapore — independent freedom planning for households past the basics, with no product commissions.";
 
 export type PillarSlug =
   | "wealth-foundations"
@@ -125,7 +125,7 @@ export const TOOLS: Tool[] = [
   },
   {
     title: "Full Freedom Score",
-    description: "Your Full Freedom Score, Freedom Number and Freedom Age — five checks, about ten minutes.",
+    description: "Predict your Freedom Number and Freedom Age, with a Full Freedom Score across five checks — about 2 minutes.",
     href: "/tools/freedom-calculator",
     pillar: "fire-and-freedom",
   },
@@ -328,7 +328,7 @@ export const PILLAR_FAQS: Record<
     {
       question: "What is the difference between Lean FIRE and Fat FIRE?",
       answer:
-        "Both aim for financial independence. Lean FIRE targets a frugal lifestyle with a smaller wealth target, while Fat FIRE targets a higher-spending lifestyle with a larger target and more buffer.",
+        "Both aim for financial independence. On this site, Lean FIRE means spending about S$60,000 a year (S$5,000 a month, roughly S$1.5 million at 25×), while Fat FIRE means about S$240,000 a year (roughly S$6 million), with more buffer. Comfortable sits between at S$120,000 a year. Illustrative, not targets.",
     },
     {
       question: "Does FIRE mean stopping work entirely?",

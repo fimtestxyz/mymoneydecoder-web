@@ -1,4 +1,8 @@
 /**
+ * Canonical lifestyle ladder, site-wide: Lean S$60k/yr (S$5,000/mo,
+ * the hero example), Comfortable S$120k, Fat S$240k. Articles, FAQ
+ * and visuals use the same figures — change them together.
+ *
  * FIRE calculator assumptions — the only place calculator defaults and
  * presets live. Components import from here; nothing is hard-coded in
  * the UI. All spending figures are illustrative starting points the

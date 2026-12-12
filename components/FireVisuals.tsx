@@ -16,11 +16,9 @@ import Reveal from "@/components/Reveal";
  *   (60,000 / 0.029 = 2,068,966); Morningstar's 2025 base case falls
  *   from 3.9% over 30 years to 2.9% over 50 — both from the featured
  *   article "Your FIRE number hides three things".
- * - Lean vs Fat: Lean S$30–45k/yr → roughly S$750k–S$1.1m at 25×
- *   (45,000 × 25 = 1,125,000, rounded as the article rounds it);
- *   Fat S$120k+/yr → roughly S$3m or more (120,000 × 25 =
- *   3,000,000). The ranges are the article's own illustrative
- *   ranges ("Fat FIRE vs Lean FIRE"), not Singapore targets.
+ * - Lean vs Fat: Lean S$60k/yr → S$1.5m at 25× (60,000 × 25);
+ *   Fat S$240k/yr → S$6m (240,000 × 25). Same ladder as the
+ *   planner presets and the article; illustrative, not targets.
  */
 
 /** Steps of the 25× worked example, with the operator between each pair. */
@@ -229,18 +227,18 @@ export default function SeeTheMaths() {
               </p>
               <p className="mt-4 flex items-baseline justify-between gap-3 text-sm">
                 <span className="font-semibold text-navy">
-                  S$30–45k a year
+                  S$60k a year
                 </span>
                 <span className="text-slate">spending</span>
               </p>
               <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-sage/70">
                 <div
                   className="h-full rounded-full bg-emerald"
-                  style={{ width: "37.5%" }}
+                  style={{ width: "25%" }}
                 />
               </div>
               <p className="mt-4 font-display text-2xl font-extrabold tracking-tight text-navy">
-                ×25 → roughly S$750k–S$1.1m
+                ×25 → roughly S$1.5m
               </p>
               <p className="mt-1 text-sm leading-relaxed text-slate">
                 Sooner, with less slack.
@@ -260,7 +258,7 @@ export default function SeeTheMaths() {
               </p>
               <p className="mt-4 flex items-baseline justify-between gap-3 text-sm">
                 <span className="font-semibold text-navy">
-                  S$120k+ a year
+                  S$240k a year
                 </span>
                 <span className="text-slate">spending</span>
               </p>
@@ -271,7 +269,7 @@ export default function SeeTheMaths() {
                 />
               </div>
               <p className="mt-4 font-display text-2xl font-extrabold tracking-tight text-navy">
-                ×25 → roughly S$3m or more
+                ×25 → roughly S$6m
               </p>
               <p className="mt-1 text-sm leading-relaxed text-slate">
                 Later, with more room.

@@ -118,6 +118,18 @@ export default function ArticlesIndexPage() {
             Browse the full library ↓
           </a>
         </p>
+        <p className="mt-4 text-base text-slate">
+          Here for a number, not an article?{" "}
+          <TrackedLink
+            href="/tools/freedom-calculator"
+            events={[
+              { event: "full_freedom_score_click", location: "articles-index" },
+            ]}
+            className="font-semibold text-emerald-dark underline-offset-4 hover:underline"
+          >
+            Take the Full Freedom Score — about 2 minutes →
+          </TrackedLink>
+        </p>
       </header>
 
       {featured && (

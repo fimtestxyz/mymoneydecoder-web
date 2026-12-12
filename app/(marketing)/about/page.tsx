@@ -87,10 +87,10 @@ export default function AboutPage() {
           complicated.
         </h1>
         <p className="mt-6 text-lg leading-relaxed text-slate">
-          MyMoneyDecoder is a Singapore-focused wealth intelligence platform
-          helping individuals understand, build, optimise and preserve wealth
-          — so they can make more informed financial decisions and design a
-          life with greater freedom.
+          MyMoneyDecoder is for Singapore households past the basics —
+          people with a surplus to optimise, asking how much is enough
+          for work to become a choice. The maths of enough, with no
+          product commissions.
         </p>
         <p className="mt-8 font-display text-xl font-extrabold tracking-wide text-emerald-dark">
           {TAGLINE}
@@ -157,17 +157,18 @@ export default function AboutPage() {
           </h2>
           <div className="mt-6 space-y-5 text-lg leading-relaxed text-slate">
             <p>
-              MyMoneyDecoder is founded by a professional whose background
-              spans 20 years across banking, digital banking, wealth
-              management analytics and financial data. That experience
-              informs how we explain money — it is not a licence, and it
-              does not turn general education into personal advice.
+              I founded MyMoneyDecoder after 20 years across banking,
+              digital banking, wealth management analytics and financial
+              data. That experience informs how I explain money — it is
+              not a licence, and it does not turn general education into
+              personal advice.
             </p>
             <p>
-              This professional background informs the platform&rsquo;s
-              approach to financial information: structured analysis, clear
-              definitions, thoughtful interpretation of data and practical
-              decision-making.
+              Too much financial content exists to sell a product. This
+              platform does the opposite: structured analysis, clear
+              definitions, and figures linked to their sources — so a
+              simple question, how much is enough, gets a straight
+              answer.
             </p>
             <p>
               Rather than relying on personal financial claims or

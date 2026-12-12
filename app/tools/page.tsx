@@ -13,7 +13,7 @@ import { PageHeader } from "@/components/PageHeader";
 export const metadata = pageMetadata({
   title: "Singapore Wealth Tools & Calculators",
   description:
-    "Five free Singapore wealth tools: Full Freedom Score, FIRE planning, net worth, passive income and a Freedom Footprint. Educational — not financial advice.",
+    "Free Singapore calculators for households past the basics: predict your Freedom Number and Freedom Age, plan FIRE, decode net worth and passive income. Educational — not financial advice.",
   path: "/tools",
 });
 
@@ -35,7 +35,7 @@ export default function ToolsPage() {
         variant="tool"
         eyebrow="Tools &amp; Calculators"
         title="Your wealth. Your numbers. Your freedom."
-        lede="Five tools are live today."
+        lede="Start with your Freedom Score — about 2 minutes. Five free tools, built for Singapore households past the basics."
       >
         <p className="mt-3 text-sm text-slate">
           Free · Private · Educational, not advice

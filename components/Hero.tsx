@@ -100,7 +100,8 @@ export default function Hero() {
               How much is enough for work to become optional?
             </p>
             <p className="mt-4 max-w-md text-lg leading-relaxed text-ivory/85 sm:mt-6 lg:mt-7">
-              Wealth is a system, not a salary.
+              The maths of enough for Singapore households past the
+              basics — independent, with no product commissions.
             </p>
             <div className="mt-6 sm:mt-8 lg:mt-9">
               <TrackedCtaLink

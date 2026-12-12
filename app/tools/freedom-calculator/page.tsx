@@ -15,9 +15,9 @@ import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
-  title: "Full Freedom Score — Singapore",
+  title: "Full Freedom Score Calculator — Singapore",
   description:
-    "How financially free are you in Singapore? Get your Full Freedom Score, Freedom Number and Freedom Age — illustrative and educational. Not financial advice.",
+    "Predict your Freedom Number and Freedom Age in about 2 minutes. How financially free are you in Singapore? Illustrative and educational. Not financial advice.",
   path: "/tools/freedom-calculator",
 });
 
@@ -52,7 +52,7 @@ export default function FreedomCalculatorPage() {
               name: "Full Freedom Score",
               url: `${SITE_URL}/tools/freedom-calculator`,
               description:
-                "How financially free are you in Singapore? Get your Full Freedom Score, Freedom Number and Freedom Age — illustrative and educational. Not financial advice.",
+                "Predict your Freedom Number and Freedom Age in about 2 minutes. How financially free are you in Singapore? Illustrative and educational. Not financial advice.",
             }),
           ),
         }}

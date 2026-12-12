@@ -395,7 +395,7 @@ const LIFESTYLE_OPTIONS: {
   {
     value: "Lean",
     label: "Lean",
-    description: "A simple life, covering the essentials.",
+    description: "A simple life — about S$5,000 a month.",
   },
   {
     value: "Comfortable",
@@ -405,7 +405,7 @@ const LIFESTYLE_OPTIONS: {
   {
     value: "Affluent",
     label: "Affluent",
-    description: "More flexibility, travel and spending.",
+    description: "More flexibility, travel and spending — towards S$20,000 a month.",
   },
 ];
 
