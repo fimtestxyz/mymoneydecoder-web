@@ -6,6 +6,7 @@ import BarChart from "@/components/BarChart";
 import CashAllocationPlanner from "@/components/CashAllocationPlanner";
 import CashRateComparison from "@/components/CashRateComparison";
 import RtsLifestyleCalculator from "@/components/RtsLifestyleCalculator";
+import FirstMillionCalculator from "@/components/FirstMillionCalculator";
 import Disclaimer from "@/components/Disclaimer";
 import EditorialTransparency from "@/components/EditorialTransparency";
 import FaqSection from "@/components/FaqSection";
@@ -109,6 +110,7 @@ const mdxComponents = {
   CashAllocationPlanner,
   CashRateComparison,
   RtsLifestyleCalculator,
+  FirstMillionCalculator,
   SalaryVsIncomeVisual,
   SrsCalculator,
   a: ({ href, children }: { href?: string; children?: React.ReactNode }) => {
