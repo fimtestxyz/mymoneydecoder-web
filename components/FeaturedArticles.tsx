@@ -1,63 +1,184 @@
-import ArticleCard from "./ArticleCard";
 import FeaturedSectionViewTracker from "./FeaturedSectionViewTracker";
 import TrackedLink from "./TrackedLink";
-import { getArticleBySlug } from "@/lib/mdx";
-import { PILLARS } from "@/content/site";
+import {
+  FlagIcon,
+  HeartIcon,
+  LandmarkIcon,
+  ShieldCheckIcon,
+  SlidersHorizontalIcon,
+  TrendingUpIcon,
+} from "./icons";
+import { interactiveCardClasses } from "./Card";
+import { getArticleBySlug, getArticlesByPillar } from "@/lib/mdx";
+import { PILLARS, type PillarSlug } from "@/content/site";
 
 /**
- * Curiosity article rail (conversion redesign, 2026-12-10): the three
- * strongest question-led articles, using their premium thumbnails and
- * benefit-led card copy from frontmatter (no display overrides).
- * Tracking unchanged: featured_section_view on view,
- * featured_article_click with position 1-3 per card,
- * explore_all_articles_click on the closing link.
+ * Understand stage (homepage arc, reworked 2026-12-12): the six
+ * pillars are the substance of this stage. Each pillar card says in
+ * plain words what it helps you understand, shows its real article
+ * count, and offers one "start with" read — so Understand stays one
+ * section with one action (pick a pillar, read), instead of featured
+ * articles competing with a pillar link row.
+ *
+ * Honesty: Wealth Building and Wealth Preservation have one article
+ * each today. The count says so ("1 article so far") rather than
+ * implying depth that is not there yet.
+ *
+ * Tracking: featured_section_view on view (unchanged);
+ * pillar_click per card title (location "homepage-understand", was
+ * "homepage-pillars" for the old link row); featured_article_click
+ * on each "start with" read, position = pillar order 1–6 (was the
+ * three featured cards); explore_all_articles_click on the closing
+ * link (unchanged).
  */
-const FEATURED_SLUGS = [
-  "how-to-optimise-500k-cash-singapore",
-  "do-you-really-need-3-million-to-retire-singapore",
-  "srs-singapore-2026",
-];
+
+/** Same icon map as the pillar hubs (PillarHub.tsx). */
+const PILLAR_ICONS: Record<
+  PillarSlug,
+  React.ComponentType<{ className?: string }>
+> = {
+  "wealth-foundations": LandmarkIcon,
+  "wealth-building": TrendingUpIcon,
+  "fire-and-freedom": FlagIcon,
+  "wealth-optimisation": SlidersHorizontalIcon,
+  "wealth-preservation": ShieldCheckIcon,
+  "life-and-money": HeartIcon,
+};
+
+/**
+ * Plain-words line per pillar: what this pillar helps you
+ * understand. Wording follows the pillar hub intros
+ * (PILLAR_INTROS in content/site.ts), shortened for a card.
+ */
+const PILLAR_UNDERSTAND_LINES: Record<PillarSlug, string> = {
+  "wealth-foundations":
+    "Know your numbers, keep a cash buffer, and let CPF do its quiet work underneath.",
+  "wealth-building":
+    "How money actually grows here — earning, saving, investing, and time doing the heavy lifting.",
+  "fire-and-freedom":
+    "What work-optional really costs, from Lean to Fat — and which month you actually want.",
+  "wealth-optimisation":
+    "Make what you have work harder: idle cash and portfolio roles, explained plainly.",
+  "wealth-preservation":
+    "Protect what you have built — who decides, who receives, and which rules apply.",
+  "life-and-money":
+    "What the money is for: family, place, legacy, and a week you would choose again.",
+};
+
+/** One starting read per pillar (must belong to that pillar). */
+const START_WITH_SLUGS: Record<PillarSlug, string> = {
+  "wealth-foundations": "wealth-foundations-five-numbers",
+  "wealth-building": "how-much-wealth-retire-singapore",
+  "fire-and-freedom": "do-you-really-need-3-million-to-retire-singapore",
+  "wealth-optimisation": "how-to-optimise-500k-cash-singapore",
+  "wealth-preservation": "wealth-questions-high-earners-dont-ask-early-enough",
+  "life-and-money": "rts-link-what-it-means-for-your-money",
+};
 
 export default function FeaturedArticles() {
-  const featured = FEATURED_SLUGS.map((slug) => {
-    const article = getArticleBySlug(slug);
-    if (!article) {
+  const pillars = PILLARS.map((pillar, index) => {
+    const slug = pillar.slug as PillarSlug;
+    const articleCount = getArticlesByPillar(slug).length;
+    const startSlug = START_WITH_SLUGS[slug];
+    const startArticle = getArticleBySlug(startSlug);
+    if (!startArticle || startArticle.pillar !== slug) {
       throw new Error(
-        `Featured article not found: ${slug} (expected content/articles/${slug}.mdx)`,
+        `Understand start-with article ${startSlug} missing or not in pillar ${slug}`,
       );
     }
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- _content is omitted from the meta on purpose
-    const { content: _content, ...meta } = article;
-    return meta;
+    return {
+      pillar,
+      slug,
+      position: index + 1,
+      articleCount,
+      startArticle,
+      Icon: PILLAR_ICONS[slug],
+      line: PILLAR_UNDERSTAND_LINES[slug],
+    };
   });
 
   return (
-    <section id="understand" aria-labelledby="featured-heading" className="scroll-mt-24 bg-sage/40">
+    <section
+      id="understand"
+      aria-labelledby="understand-heading"
+      className="scroll-mt-24 bg-sage/40"
+    >
       <FeaturedSectionViewTracker />
       <div className="mx-auto max-w-container-standard px-4 py-section sm:px-6 sm:py-16">
         <p className="text-[13px] font-bold uppercase tracking-eyebrow text-emerald-dark">
           02 · Understand
         </p>
         <h2
-          id="featured-heading"
+          id="understand-heading"
           className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl"
         >
-          Why your number is what it is
+          Six pillars behind your number
         </h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-slate">
-          Start with the three big ones: cash sitting idle, the
-          S$3 million headline, and whether SRS is worth it. Every
-          figure links to its source.
+          Your Freedom Number rests on six things. Pick the one that
+          feels shakiest — each pillar explains it in plain words,
+          and every figure links to its source.
         </p>
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {featured.map((article, index) => (
-            <ArticleCard
-              key={article.slug}
-              article={article}
-              wholeCardClickable
-              featuredPosition={index + 1}
-            />
-          ))}
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {pillars.map(
+            ({ pillar, slug, position, articleCount, startArticle, Icon, line }) => (
+              <article
+                key={slug}
+                className={`flex flex-col p-6 ${interactiveCardClasses}`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-card bg-sage text-emerald-dark">
+                    <Icon className="h-6 w-6" />
+                  </span>
+                  <span className="text-[13px] font-semibold text-slate">
+                    {articleCount === 1
+                      ? "1 article so far"
+                      : `${articleCount} articles`}
+                  </span>
+                </div>
+                <p className="mt-4 font-display text-sm font-bold text-gold-dark">
+                  Pillar {pillar.number}
+                </p>
+                <h3 className="mt-1 font-display text-xl font-bold leading-snug text-navy">
+                  <TrackedLink
+                    href={pillar.href}
+                    events={[
+                      {
+                        event: "pillar_click",
+                        pillar: slug,
+                        location: "homepage-understand",
+                      },
+                    ]}
+                    className="inline-flex min-h-[44px] items-center hover:text-emerald-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-dark focus-visible:ring-offset-2"
+                  >
+                    {pillar.title}
+                  </TrackedLink>
+                </h3>
+                <p className="mt-1 flex-1 text-sm leading-relaxed text-slate">
+                  {line}
+                </p>
+                <p className="mt-4 border-t border-sage pt-4 text-sm leading-relaxed">
+                  <span className="font-semibold text-navy">
+                    Start with:{" "}
+                  </span>
+                  <TrackedLink
+                    href={`/articles/${startArticle.slug}`}
+                    events={[
+                      {
+                        event: "featured_article_click",
+                        article_title: startArticle.cardTitle,
+                        article_position: position,
+                        article_url: `/articles/${startArticle.slug}`,
+                      },
+                    ]}
+                    className="font-medium text-emerald-dark hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-dark focus-visible:ring-offset-2"
+                  >
+                    {startArticle.cardTitle}
+                  </TrackedLink>
+                </p>
+              </article>
+            ),
+          )}
         </div>
         <p className="mt-8 text-center text-sm text-slate">
           <TrackedLink
@@ -68,32 +189,6 @@ export default function FeaturedArticles() {
             Explore all articles →
           </TrackedLink>
         </p>
-        {/* The six pillars, demoted from a competing card grid to
-            one quiet row of links inside Understand. */}
-        <nav
-          aria-label="The six pillars"
-          className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-slate"
-        >
-          <span className="font-semibold text-navy">Or browse by topic:</span>
-          {PILLARS.map((pillar, index) => (
-            <span key={pillar.slug} className="flex items-center gap-x-2">
-              {index > 0 && <span aria-hidden="true">·</span>}
-              <TrackedLink
-                href={pillar.href}
-                events={[
-                  {
-                    event: "pillar_click",
-                    pillar: pillar.slug,
-                    location: "homepage-pillars",
-                  },
-                ]}
-                className="inline-flex min-h-[44px] items-center font-medium text-emerald-dark hover:text-navy"
-              >
-                {pillar.title}
-              </TrackedLink>
-            </span>
-          ))}
-        </nav>
       </div>
     </section>
   );

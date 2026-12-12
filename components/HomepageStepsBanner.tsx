@@ -24,7 +24,7 @@ const STEPS = [
   {
     number: "02",
     name: "Understand",
-    descriptor: "Learn what moves it",
+    descriptor: "Six pillars, plain words",
     href: "#understand",
   },
   {

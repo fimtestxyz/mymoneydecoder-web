@@ -28,8 +28,8 @@ export const metadata = pageMetadata({
 
 /**
  * Homepage — one arc (2026-12-12): Discover (Hero + Basic
- * Freedom Check, Step 1) → Understand (FeaturedArticles + pillar
- * links) → Plan (FreedomJourneyStrip Steps 2–3, canonical CTA
+ * Freedom Check, Step 1) → Understand (the six pillars, one
+ * starting read each) → Plan (FreedomJourneyStrip Steps 2–3, canonical CTA
  * "Take the Full Freedom Score") → Improve (BrandIntro +
  * Newsletter). One primary action per stage; the TrustStrip,
  * four tool cards and pillar card grid were removed as competing
@@ -59,8 +59,8 @@ export default function HomePage() {
         }}
       />
       {/* One arc, one action per stage (2026-12-12):
-          Discover (hero + Basic check) → Understand (articles +
-          pillar links) → Plan (Steps 2–3) → Improve (brand +
+          Discover (hero + Basic check) → Understand (six pillars)
+          → Plan (Steps 2–3) → Improve (brand +
           newsletter). TrustStrip, the four tool cards and the
           pillar card grid left the homepage as competing
           messages; their claims/links are folded into the stages. */}
