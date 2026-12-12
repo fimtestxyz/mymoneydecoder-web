@@ -129,12 +129,12 @@ export default function FirstMillionCalculator() {
       className="my-10 scroll-mt-24 border-y border-sage/80 py-8"
     >
       <h3 className="font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
-        Your first million, on your numbers
+        When will you reach S$1 million you can spend?
       </h3>
       <p className="mt-2 text-sm leading-relaxed text-slate">
-        An illustration, not a forecast: the return is your assumption
-        and is not guaranteed. Inputs stay on your device; analytics
-        records usage events, never your figures. Educational only.
+        This is an example, not a promise. You choose the growth
+        rate. Real growth is not promised. Your numbers stay on
+        your device. This is for learning only.
       </p>
 
       <div
@@ -184,7 +184,7 @@ export default function FirstMillionCalculator() {
         />
         <SliderField
           id="fm-start"
-          label="Already invested (liquid, not CPF or home)"
+          label="Money already invested (not CPF, not your home)"
           value={startingAmount}
           min={0}
           max={500000}
@@ -194,8 +194,8 @@ export default function FirstMillionCalculator() {
         />
         <SliderField
           id="fm-monthly"
-          label="Kept and invested every month"
-          hint="Household surplus after mortgage, children and parents — the amount that survives upgrades."
+          label="Money you save and invest each month"
+          hint="Money left after home loan, children and parents. It must still be there after you upgrade your home."
           value={monthly}
           min={0}
           max={10000}
@@ -205,8 +205,8 @@ export default function FirstMillionCalculator() {
         />
         <SliderField
           id="fm-return"
-          label="Illustrative return a year — not guaranteed"
-          hint="Sensitivity only. The monthly amount is the lever you control; the return is not."
+          label="Growth each year — example only, not promised"
+          hint="You can control how much you save. You cannot control growth."
           value={returnPct}
           min={0}
           max={8}
@@ -224,50 +224,50 @@ export default function FirstMillionCalculator() {
         {result.alreadyThere ? (
           <>
             <p className="text-sm font-bold uppercase tracking-wide text-gold">
-              Already there
+              You are already there
             </p>
             <p className="mt-2 font-display text-4xl font-extrabold tabular-nums">
               S$1,000,000+
             </p>
             <p className="mt-2 leading-relaxed text-ivory/85">
-              On these inputs the liquid million is behind you. The
-              sharper question is whether it is enough for the month
-              you want — that is a Freedom Number question, not a
-              million question.
+              With these numbers, you already have S$1 million you
+              can spend. Now ask a better question: is it enough
+              for the life you want each month? That is your
+              Freedom Number.
             </p>
           </>
         ) : result.years === null ? (
           <>
             <p className="text-sm font-bold uppercase tracking-wide text-gold">
-              Not on these inputs
+              Not yet
             </p>
             <p className="mt-2 font-display text-4xl font-extrabold tabular-nums">
-              No arrival date
+              No date yet
             </p>
             <p className="mt-2 leading-relaxed text-ivory/85">
-              With nothing invested monthly and no growth assumed, the
-              balance never reaches S$1 million. Move the monthly
-              slider — that is the lever that starts the clock.
+              You save S$0 each month. Growth is also 0%. So your
+              money will never reach S$1 million. Move the monthly
+              saving slider. Saving is what starts the clock.
             </p>
           </>
         ) : (
           <>
             <p className="text-sm font-bold uppercase tracking-wide text-gold">
-              First liquid million in
+              You reach S$1 million you can spend in
             </p>
             <p className="mt-2 font-display text-4xl font-extrabold tabular-nums">
               {fmtYears(result.years)}
             </p>
             <p className="mt-1 text-ivory/85 tabular-nums">
               Age {Math.round(result.ageAtMillion ?? age)}
-              {arrivalYear !== null && <> · around {arrivalYear}</>} · at
-              an illustrative {returnPct.toFixed(1)}% a year, not
-              guaranteed, ignoring tax and fees.
+              {arrivalYear !== null && <> · around {arrivalYear}</>} ·
+              using example growth of {returnPct.toFixed(1)}% a year.
+              This is not promised. Tax and fees are not counted.
             </p>
             <div
               className="mt-4 flex h-4 w-full overflow-hidden rounded-full bg-ivory/20"
               role="img"
-              aria-label={`Of the S$1 million, ${contributionShare}% is money you put in and ${growthShare}% is illustrative growth`}
+              aria-label={`Of the S$1 million, ${contributionShare}% is money you put in and ${growthShare}% is example growth`}
             >
               <div
                 className="h-full bg-gold"
@@ -280,17 +280,17 @@ export default function FirstMillionCalculator() {
             </div>
             <p className="mt-2 text-sm leading-relaxed text-ivory/85 tabular-nums">
               You put in {fmtSGD(result.contributions)} (
-              {contributionShare}%). Illustrative growth adds{" "}
-              {fmtSGD(result.growth)} ({growthShare}%). Early on, you
-              do almost all the work; compounding only takes over in
-              the last stretch.
+              {contributionShare}%). Example growth adds{" "}
+              {fmtSGD(result.growth)} ({growthShare}%). At first,
+              you do almost all the work. Growth helps more near
+              the end.
             </p>
             <p className="mt-3 text-sm leading-relaxed text-ivory/75 tabular-nums">
-              Milestones:{" "}
+              Along the way:{" "}
               {result.milestones
                 .map((m) =>
                   m.years === null
-                    ? `${fmtSGD(m.amount)} — not reached`
+                    ? `${fmtSGD(m.amount)} — not yet`
                     : `${fmtSGD(m.amount)} in ${fmtYears(m.years)}`,
                 )
                 .join(" · ")}
@@ -302,15 +302,16 @@ export default function FirstMillionCalculator() {
 
       {result.leverYearsEarlier !== null && result.leverYearsEarlier > 0.05 && (
         <TopLeverCard
-          title={`Invest S$500 a month more — arrive about ${result.leverYearsEarlier.toFixed(1)} years earlier`}
+          title={`Save S$500 more each month — reach it about ${result.leverYearsEarlier.toFixed(1)} years sooner`}
         >
           <p>
-            On your inputs, the monthly amount beats the return
-            assumption: S$500 more kept every month moves the date by
-            about {result.leverYearsEarlier.toFixed(1)} years at the
-            same illustrative {returnPct.toFixed(1)}% (not guaranteed).
-            That is one bonus deployed instead of spent, or one
-            upgrade deferred.
+            With your numbers, saving more helps most. Save S$500
+            more each month, and you reach S$1 million about{" "}
+            {result.leverYearsEarlier.toFixed(1)} years sooner. This
+            uses the same example growth of {returnPct.toFixed(1)}%
+            a year. It is not promised. Think of it this way:
+            invest your bonus. Do not spend it. Or wait before you
+            upgrade your home.
           </p>
         </TopLeverCard>
       )}
@@ -318,23 +319,23 @@ export default function FirstMillionCalculator() {
       <NextActions
         actions={[
           {
-            title: "Check whether the million is actually enough",
+            title: "Check if S$1 million is enough for you",
             detail:
-              "A liquid million at a 4% withdrawal rate supports about S$3,333 a month, illustrative and not guaranteed. Your Freedom Number starts from your month, not the round number.",
+              "Take out 4% a year from S$1 million, and you get about S$3,333 a month. This is an example, not a promise. Your Freedom Number starts with your monthly cost. It does not start with a round number.",
             href: "/tools/freedom-calculator",
             linkLabel: "Take the Full Freedom Score",
           },
           {
-            title: "Put the liquid layer on a system",
+            title: "Give each pot of money a job",
             detail:
-              "Roles first, products second: cash buffer, CPF base layer, then the invested surplus this calculator assumes you keep adding to.",
+              "First, keep cash for emergencies. Next, let CPF form your base. Then invest the money left over each month. That is the money in this calculator.",
             href: "/articles/multi-asset-portfolio-construction",
-            linkLabel: "Multi-asset portfolio construction",
+            linkLabel: "How to build your portfolio",
           },
           {
-            title: "Use the tax layers in the right order",
+            title: "Use CPF and SRS in the right order",
             detail:
-              "CPF top-up relief and SRS only pay if you have tax to save. Sequence them after the surplus exists, not instead of it.",
+              "CPF top-ups and SRS help only if you pay tax. First, make sure you have money left over each month. Then use these tax tools.",
             href: "/articles/srs-singapore-2026",
             linkLabel: "SRS in Singapore",
           },

@@ -16,8 +16,8 @@ describe("FirstMillionCalculator", () => {
     render(<FirstMillionCalculator />);
     expect(screen.getAllByText(/16\.9 years/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Age 49/)).toBeTruthy();
-    expect(screen.getAllByText(/not guaranteed/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/S\$500 a month more/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/not promised/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Save S\$500 more each month/).length).toBeGreaterThan(0);
   });
 
   it("preset S$5,000/mo arrives sooner", () => {
@@ -29,15 +29,15 @@ describe("FirstMillionCalculator", () => {
   it("zero monthly and zero return honestly shows no arrival", () => {
     render(<FirstMillionCalculator />);
     fireEvent.change(
-      screen.getByLabelText("Kept and invested every month (number)"),
+      screen.getByLabelText("Money you save and invest each month (number)"),
       { target: { value: "0" } },
     );
     fireEvent.change(
       screen.getByLabelText(
-        "Illustrative return a year — not guaranteed (number)",
+        "Growth each year — example only, not promised (number)",
       ),
       { target: { value: "0" } },
     );
-    expect(screen.getByText(/No arrival date/)).toBeTruthy();
+    expect(screen.getByText(/No date yet/)).toBeTruthy();
   });
 });
