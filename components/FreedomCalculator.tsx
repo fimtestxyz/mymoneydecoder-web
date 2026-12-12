@@ -3,7 +3,7 @@
 /**
  * Freedom Calculator — v2 (Freedom Score v2).
  *
- * Seven-step wizard + results, driven by the v2 engine
+ * Four-screen lead-magnet flow + results (quick totals first, detail in disclosures), driven by the v2 engine
  * (lib/freedom-score-v2.ts). The v1 engine (lib/freedom-calculator.ts)
  * is untouched and no longer used by this component; its tests still
  * pass as a regression check.
@@ -156,6 +156,11 @@ import {
 } from "@/components/CalculatorExport";
 import { buildCarryForwardPayload } from "@/lib/blueprint-questionnaire/carryforward";
 import {
+  passiveTotalPatch,
+  quickTotalPatch,
+  type QuickTotalKind,
+} from "@/lib/freedom-quick-totals";
+import {
   consumeFreedomScoreCarryForward,
   FREEDOM_ASPIRATIONS,
   type FreedomAspirationId,
@@ -203,16 +208,13 @@ function nearestWithdrawalRate(rate: number): WithdrawalRate {
   );
 }
 
-type Step = 1 | 2 | 3 | 4 | 5 | 6 | 7 | "results";
+type Step = 1 | 2 | 3 | 4 | "results";
 
 const STEP_LABELS: Record<number, string> = {
-  1: "Define Your Freedom",
-  2: "Intro",
-  3: "Personal",
-  4: "Income",
-  5: "Expenses",
-  6: "Assets",
-  7: "Assumptions",
+  1: "Start",
+  2: "Money in",
+  3: "Your assets",
+  4: "Confirm",
 };
 
 const inputClass =
@@ -721,13 +723,13 @@ function demoScenarioC(nextPropertyId: number): FormState {
 /** Which wizard step a missing engine input belongs to (for the "complete it" links). */
 function stepForMissingInput(missing: string): Step {
   const m = missing.toLowerCase();
-  if (m.includes("scenarioincomes") || m.includes("scenario")) return 7;
+  if (m.includes("scenarioincomes") || m.includes("scenario")) return 4;
   if (m.includes("retirementexpenses") || m.includes("essentialexpenses") || m.includes("currentexpenses"))
-    return 5;
-  if (m.includes("incomeaftertax")) return 4;
-  if (m.includes("passive income")) return 4;
-  if (m.includes("liquid") || m.includes("listed") || m.includes("investments")) return 6;
-  return 6;
+    return 4;
+  if (m.includes("incomeaftertax")) return 2;
+  if (m.includes("passive income")) return 2;
+  if (m.includes("liquid") || m.includes("listed") || m.includes("investments")) return 3;
+  return 3;
 }
 
 const DIMENSION_FORMULAS: Record<string, string> = {
@@ -805,8 +807,8 @@ function parseFreedomDraft(raw: string | null): {
   const step: Step =
     stepRaw === "results"
       ? "results"
-      : typeof stepRaw === "number" && stepRaw >= 1 && stepRaw <= 7
-        ? (stepRaw as Step)
+      : typeof stepRaw === "number" && stepRaw >= 1
+        ? (Math.min(stepRaw, 4) as Step)
         : 1;
   return { form: f as unknown as Partial<FormState>, step };
 }
@@ -1159,6 +1161,7 @@ export default function FreedomCalculator() {
       }
       if (payload.retirementExpensesAnnual !== undefined) {
         next.annualRetirementExpenses = payload.retirementExpensesAnnual;
+        setRetirementTouched(true);
       }
       if (payload.withdrawalRate !== undefined) {
         next.withdrawalRate = nearestWithdrawalRate(
@@ -1236,7 +1239,46 @@ export default function FreedomCalculator() {
     (form.unitTrusts ?? 0) +
     (form.otherMarketableSecurities ?? 0);
 
-  // Step 6 group totals for progressive disclosure: the sum of the
+
+  // Lead-magnet quick totals: one figure per group. Editing a total
+  // replaces the split with a single bucket (totals are what the
+  // engine scores); the split stays editable in the detail
+  // disclosures. Same inputs -> same score, always.
+  const passiveTotalAnnual = sumOrNull([
+    form.bankInterest, form.bondInterest, form.sustainableDividends,
+    form.sustainableReitDistributions, form.otherRecurringPassiveIncome,
+  ]);
+  function setPassiveTotal(annual: number | null) {
+    setForm((f) => ({ ...f, ...passiveTotalPatch(annual) }));
+  }
+  function setQuickTotal(kind: QuickTotalKind, v: number | null) {
+    setForm((f) => ({
+      ...f,
+      ...quickTotalPatch(kind, v),
+      ...(kind === "investments" && v !== null
+        ? { unallocatedAssets: null }
+        : {}),
+    }));
+    if (kind === "investments" && v !== null) clearCarried("unallocatedAssets");
+  }
+  // Freedom spending defaults to today's spending (explicit in copy,
+  // editable on the Confirm screen). Once the user edits it there,
+  // it stops tracking.
+  const [retirementTouched, setRetirementTouched] = useState(false);
+  function setKnownMonthly(v: number | null) {
+    setForm((f) => ({
+      ...f, knownMonthly: v, expenseMode: "known",
+      annualRetirementExpenses:
+        !retirementTouched && f.annualRetirementExpenses === null && v !== null
+          ? v * 12
+          : !retirementTouched && v !== null &&
+              f.annualRetirementExpenses === (f.knownMonthly ?? 0) * 12
+            ? v * 12
+            : f.annualRetirementExpenses,
+    }));
+  }
+
+  // Asset group totals for progressive disclosure: the sum of the
   // figures entered in each group, or null when nothing in the
   // group has a figure yet. A total is never zero-filled.
   const liquidTotal = sumOrNull([
@@ -1546,7 +1588,7 @@ export default function FreedomCalculator() {
   function goBack() {
     if (typeof step === "number") trackFreedomStepCompleted(step, "back");
     setStep(
-      step === "results" ? 7 : ((step - 1) as Exclude<Step, "results">),
+      step === "results" ? 4 : ((step - 1) as Exclude<Step, "results">),
     );
   }
 
@@ -1654,23 +1696,23 @@ export default function FreedomCalculator() {
           ]
         : []),
       "",
-      "Step 3 — Personal:",
+      "About you:",
       `- Age now: ${form.currentAge}; age you would like to be free: ${form.targetFreedomAge}; plan until age ${form.longevityAge}`,
       `- Country: ${form.country}; household: ${form.maritalStatus}; dependants: ${form.dependants}; employment: ${form.employmentStatus}`,
       `- Spouse recurring income: ${formatSGD(form.spouseRecurringIncomeAnnual)} a year`,
       "",
-      "Step 4 — Income:",
+      "Money in:",
       `- Annual income after tax: ${formatSGD(form.annualIncomeAfterTax)}`,
       `- Monthly investment contribution: ${formatSGD(form.monthlyInvestmentContribution)} a month (what is actually invested each month — separate from the monthly surplus of ${formatSGD(results.flow.monthlySurplus)})`,
       `- Passive income a year: bank interest ${formatSGD(form.bankInterest)}, bond interest ${formatSGD(form.bondInterest)}, dividends ${formatSGD(form.sustainableDividends)}, REIT distributions ${formatSGD(form.sustainableReitDistributions)}, other recurring ${formatSGD(form.otherRecurringPassiveIncome)}`,
       `- Gross distributions: ${formatSGD(form.grossDistributions)}; return of capital: ${formatSGD(form.returnOfCapital)} (excluded from sustainable income)`,
       "",
-      "Step 5 — Expenses:",
+      "Spending:",
       `- Current spending: ${formatSGD(annualCurrentExpenses)} a year${form.expenseMode === "estimate" ? " — estimated by category" : ""}`,
       `- Retirement spending: ${formatSGD(form.annualRetirementExpenses)} a year`,
       `- Essential spending: ${formatSGD(form.annualEssentialExpenses)} a year`,
       "",
-      "Step 6 — Assets & liabilities:",
+      "Assets & liabilities:",
       `- Liquid: cash ${formatSGD(form.cash)}, savings ${formatSGD(form.savings)}, fixed deposits ${formatSGD(form.fixedDeposits)}, other liquid deposits ${formatSGD(form.otherLiquidDeposits)}`,
       `- Listed investments: SG stocks ${formatSGD(form.sgStocks)}, overseas stocks ${formatSGD(form.overseasStocks)}, ETFs ${formatSGD(form.etfs)}, REITs ${formatSGD(form.reits)}, bonds ${formatSGD(form.bonds)}, unit trusts ${formatSGD(form.unitTrusts)}, other ${formatSGD(form.otherMarketableSecurities)}`,
       `- CPF: OA ${formatSGD(form.cpfOa)}, SA ${formatSGD(form.cpfSa)}, RA ${formatSGD(form.cpfRa)}, MA ${formatSGD(form.cpfMa)}; CPF LIFE ${formatSGD(form.cpfLifeMonthlyPayout)} a month from age ${form.cpfLifeCommencementAge ?? "not set"}`,
@@ -1680,7 +1722,7 @@ export default function FreedomCalculator() {
       ),
       `- Other assets: ${formatSGD(form.otherAssets)}; other liabilities: ${formatSGD(form.otherLiabilities)}; monthly debt payments: ${formatSGD(form.monthlyDebtPayments)}`,
       "",
-      "Step 7 — Assumptions:",
+      "Assumptions:",
       `- Withdrawal rate ${formatPct(form.withdrawalRate)}; nominal return ${formatPct(form.nominalReturn)} a year; inflation ${formatPct(form.inflation)} a year; real return ${formatPct(realReturn)} a year`,
       `- Plan until age ${form.longevityAge}`,
       `- Flexibility scenario: ${FLEXIBILITY_SCENARIO_LABELS[form.selectedScenario]}`,
@@ -1694,7 +1736,7 @@ export default function FreedomCalculator() {
     };
   }
 
-  const stepNumber = step === "results" ? 8 : step;
+  const stepNumber = step === "results" ? 5 : step;
   const projectedAge = results?.projectedFreedomAge.age ?? null;
   const freedomYear =
     projectedAge !== null && currentYear !== null
@@ -1870,28 +1912,28 @@ export default function FreedomCalculator() {
           <p className="font-display text-base font-extrabold text-navy" aria-live="polite">
             {step === "results"
               ? "Your results"
-              : `Step ${step} of 7 — ${STEP_LABELS[step]}`}
+              : `Step ${step} of 4 — ${STEP_LABELS[step]}`}
           </p>
           <p className="text-sm text-slate">
             {step === "results"
               ? "Complete"
-              : step < 7
+              : step < 4
                 ? `Next: ${STEP_LABELS[step + 1]}`
                 : "Final step"}
           </p>
         </div>
         <div
-          className="mt-3 grid grid-cols-7 gap-1.5"
+          className="mt-3 grid grid-cols-4 gap-1.5"
           role="progressbar"
           aria-label="Calculator progress"
           aria-valuemin={1}
-          aria-valuemax={7}
-          aria-valuenow={Math.min(stepNumber, 7)}
+          aria-valuemax={4}
+          aria-valuenow={Math.min(stepNumber, 4)}
           aria-valuetext={
-            step === "results" ? "Results" : `Step ${step} of 7`
+            step === "results" ? "Results" : `Step ${step} of 4`
           }
         >
-          {([1, 2, 3, 4, 5, 6, 7] as const).map((n) => (
+          {([1, 2, 3, 4] as const).map((n) => (
             <span
               key={n}
               aria-hidden="true"
@@ -1907,11 +1949,18 @@ export default function FreedomCalculator() {
           before the heaviest step, labelled as provisional — it can
           only rise as more is entered. */}
       {typeof step === "number" &&
-        step >= 5 &&
-        results !== null && (
+        results !== null &&
+        (annualCurrentExpenses !== null || form.annualRetirementExpenses !== null) && (
           <div className="mt-4 rounded-xl border border-emerald/40 bg-emerald/5 px-5 py-4">
             <p className="text-sm leading-relaxed text-navy">
-              Your score so far:{" "}
+              {results.freedomNumber.value !== null && (
+                <>
+                  Freedom Number so far:{" "}
+                  <strong>{formatSGD(results.freedomNumber.value)}</strong>
+                  {" · "}
+                </>
+              )}
+              Score so far:{" "}
               <strong>
                 {results.score.total} / 100
                 {results.score.provisional ? " (provisional)" : ""}
@@ -1929,280 +1978,91 @@ export default function FreedomCalculator() {
           </div>
         )}
 
-      {/* Step 1 — Define Your Freedom */}
+      {/* Screen 1 — Start: value in under a minute */}
       {step === 1 && (
         <section aria-labelledby="step-1-heading" className="mt-7">
-          <h2
-            id="step-1-heading"
-            data-step-heading
-            tabIndex={-1}
-            className="font-display text-3xl font-extrabold leading-tight text-navy outline-none"
-          >
-            What does financial freedom mean to you?
+          <h2 id="step-1-heading" data-step-heading tabIndex={-1} className="font-display text-3xl font-extrabold leading-tight text-navy outline-none">
+            Your Freedom Score, in about 2 minutes
           </h2>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate">
-            Pick the version of freedom you are working towards. It frames
-            your journey and is shown with your results — it never changes
-            your score or any figure. Not sure yet? Skip it — you can
-            always come back and add it later.
-          </p>
-
-          {/* Primary aspiration — optional; skipping is fine */}
-          <fieldset className="mt-6">
-            <legend className={labelClass}>Your main aspiration</legend>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              {FREEDOM_ASPIRATIONS.map((a) => {
-                const selected = form.primaryAspiration === a.id;
-                return (
-                  <button
-                    key={a.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => {
-                      setForm((f) => ({
-                        ...f,
-                        primaryAspiration: a.id,
-                        secondaryAspiration:
-                          f.secondaryAspiration === a.id
-                            ? null
-                            : f.secondaryAspiration,
-                        aspirationSkipped: false,
-                      }));
-                    }}
-                    className={`min-h-20 rounded-panel border px-5 py-4 text-left pressable ${
-                      selected
-                        ? "border-emerald bg-emerald/10 ring-4 ring-emerald/15"
-                        : "border-transparent bg-white/60 hover:border-sage"
-                    }`}
-                  >
-                    <span className="font-display text-base font-bold text-navy">
-                      {a.label}
-                    </span>
-                    <span className="mt-1 block text-sm leading-relaxed text-slate">
-                      {a.description}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                setForm((f) => ({
-                  ...f,
-                  primaryAspiration: null,
-                  secondaryAspiration: null,
-                  aspirationSkipped: true,
-                }))
-              }
-              className="mt-3 rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald-dark"
-            >
-              Not sure yet — skip for now
-            </button>
-          </fieldset>
-
-          {/* Secondary aspiration — optional; only once a main
-              one is picked, so a second choice never stands alone. */}
-          {form.primaryAspiration !== null && (
-            <fieldset className="mt-8">
-            <legend className={labelClass}>
-              A second aspiration{" "}
-              <span className="font-normal text-slate">(optional)</span>
-            </legend>
-            <p className={hintClass}>
-              Pick a second one if it also fits — or leave it as none.
-            </p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                aria-pressed={form.secondaryAspiration === null}
-                onClick={() => set("secondaryAspiration", null)}
-                className={`min-h-20 rounded-panel border px-5 py-4 text-left pressable ${
-                  form.secondaryAspiration === null
-                    ? "border-emerald bg-emerald/10 ring-4 ring-emerald/15"
-                    : "border-transparent bg-white/60 hover:border-sage"
-                }`}
-              >
-                <span className="font-display text-base font-bold text-navy">
-                  No second aspiration
-                </span>
-                <span className="mt-1 block text-sm leading-relaxed text-slate">
-                  Just the one above.
-                </span>
-              </button>
-              {FREEDOM_ASPIRATIONS.filter(
-                (a) => a.id !== form.primaryAspiration,
-              ).map((a) => {
-                const selected = form.secondaryAspiration === a.id;
-                return (
-                  <button
-                    key={a.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() =>
-                      set("secondaryAspiration", selected ? null : a.id)
-                    }
-                    className={`min-h-20 rounded-panel border px-5 py-4 text-left pressable ${
-                      selected
-                        ? "border-emerald bg-emerald/10 ring-4 ring-emerald/15"
-                        : "border-transparent bg-white/60 hover:border-sage"
-                    }`}
-                  >
-                    <span className="font-display text-base font-bold text-navy">
-                      {a.label}
-                    </span>
-                    <span className="mt-1 block text-sm leading-relaxed text-slate">
-                      {a.description}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            </fieldset>
-          )}
-          {form.primaryAspiration === null &&
-            !form.aspirationSkipped && (
-              <p role="status" className="mt-4 rounded-xl border border-gold/70 bg-sage/40 px-4 py-3 text-sm font-bold text-navy">
-                Choose one to continue — or skip for now.
-              </p>
-            )}
-        </section>
-      )}
-
-      {/* Step 2 — Intro */}
-      {step === 2 && (
-        <section aria-labelledby="step-2-heading" className="mt-7">
-          <h2
-            id="step-2-heading"
-            data-step-heading
-            tabIndex={-1}
-            className="font-display text-3xl font-extrabold leading-tight text-navy outline-none"
-          >
-            How financially free are you?
-          </h2>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate">
-            Get your personalised Freedom Score and discover how close you
-            are to having the freedom to choose whether you work.
+          <p className="mt-2 text-base text-slate">
+            Four short screens. Rough figures are fine — refine later.
+            Blank never means zero.
           </p>
           {(carried.size > 0 || carriedBasicResults !== null) && (
-            <div className="mt-6 rounded-xl border border-emerald/40 bg-emerald/5 px-5 py-4">
-              <p className="font-display text-base font-bold text-navy">
-                We carried your figures over from your homepage check
+            <div className="mt-4 rounded-xl border border-emerald/40 bg-emerald/5 px-5 py-4">
+              <p className="text-sm text-navy">
+                <strong>Carried from your homepage check</strong> — marked
+                below, change anything.
+                {carriedBasicResults !== null && (
+                  <> Freedom Number there: <strong>{formatSGD(carriedBasicResults.freedomNumber)}</strong>, {formatCoverage(carriedBasicResults.fiProgress)} funded.</>
+                )}
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-slate">
-                The values are filled in below and marked “From your
-                homepage check” — change any of them.{" "}
-                {carried.has("unallocatedAssets") &&
-                  "Your investable assets are waiting on Step 6 for you to split across the asset fields. "}
-                These figures are saved only in this browser, so you
-                can pick up where you left off — clear them any time
-                with “Clear all” on the results page.
-              </p>
-              {carriedBasicResults !== null && (
-                <p className="mt-2 text-sm leading-relaxed text-slate">
-                  Your homepage check gave a Freedom Number of{" "}
-                  <strong className="text-navy">
-                    {formatSGD(carriedBasicResults.freedomNumber)}
-                  </strong>{" "}
-                  —{" "}
-                  {formatCoverage(carriedBasicResults.fiProgress)}{" "}
-                  funded, with projected wealth at 65 of{" "}
-                  <strong className="text-navy">
-                    {formatSGD(carriedBasicResults.projectedWealthAt65)}
-                  </strong>{" "}
-                  {carriedBasicResults.projectedFreedomAge ===
-                  "Not yet projected"
-                    ? "and no projected freedom age yet"
-                    : `and freedom ${carriedBasicResults.projectedFreedomAge.toLowerCase()}`}
-                  .
-                </p>
-              )}
-              <button
-                type="button"
-                onClick={resetCarriedValues}
-                className="mt-3 rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald-dark"
-              >
-                Start with the calculator defaults instead
+              <button type="button" onClick={resetCarriedValues} className="mt-2 text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy">
+                Start fresh instead
               </button>
             </div>
           )}
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate">
-            Leave anything blank if you do not have it. Blank never means
-            zero, and your figures stay in this browser — they are saved
-            here so you can come back later.{" "}
-            <Link
-              href="/freedom-score-methodology"
-              className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
-            >
-              How we calculate your Freedom Score
-            </Link>
-          </p>
-          <div className="mt-8 border-t border-sage/80 pt-6">
-            <p className="font-display text-base font-bold text-navy">
-              Short on figures? Try the example first.
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-slate">
-              Load a complete set of example figures (an affluent investor
-              in their early 50s) and see the full result, then change any
-              figure to your own.
-            </p>
-            <button
-              type="button"
-              onClick={loadDemoFigures}
-              className="mt-3 rounded-full border border-sage bg-white px-5 py-3 min-h-11 font-display text-base font-bold text-navy pressable hover:border-emerald-dark"
-            >
-              Fill in example figures
-            </button>
-            {demoNoteShown && (
-              <p className="mt-3 text-sm font-bold text-emerald-dark">
-                Example figures loaded — every figure is illustrative and
-                can be changed.
-              </p>
-            )}
-          </div>
-          <FreedomScoreDisclaimer collapsible />
-        </section>
-      )}
-
-      {/* Step 3 — Personal */}
-      {step === 3 && (
-        <section aria-labelledby="step-3-heading" className="mt-7">
-          <h2
-            id="step-3-heading"
-            data-step-heading
-            tabIndex={-1}
-            className="font-display text-3xl font-extrabold leading-tight text-navy outline-none"
-          >
-            A little about you
-          </h2>
           <div className={sectionClass}>
             <SliderField
               id="current-age"
-              label="Your age now (required)"
+              label="Your age"
               display={`${form.currentAge}`}
               min={AGE_LIMITS.current.min}
               max={AGE_LIMITS.current.max}
               step={1}
               value={form.currentAge}
               onChange={changeCurrentAge}
-              hint="Between 18 and 80."
+              hint="Slide to adjust."
               badge={carried.has("currentAge") ? carriedBadge : undefined}
             />
             <SliderField
               id="target-age"
-              label="Age you would like to be financially free (required)"
+              label="Freedom age goal"
               display={`${form.targetFreedomAge}`}
               min={Math.max(AGE_LIMITS.target.min, form.currentAge + 1)}
               max={AGE_LIMITS.target.max}
               step={1}
               value={form.targetFreedomAge}
               onChange={changeTargetAge}
-              hint="The age you would like to be able to choose whether you work. It stays after your current age."
+              hint="When work becomes a choice."
             />
+            <div>
+              <NullableMoneyField
+                id="known-monthly-spending"
+                label="Monthly spending (S$)"
+                value={form.knownMonthly}
+                onChange={(v) => setKnownMonthly(v)}
+                hint="Rough is fine. This sets your Freedom Number."
+              />
+              <SliderField
+                id="monthly-spending"
+                label="Or slide"
+                display={form.knownMonthly === null ? "Not set yet" : formatSGD(form.knownMonthly)}
+                min={0} max={30000} step={100}
+                value={Math.min(form.knownMonthly ?? 0, 30000)}
+                onChange={(v) => setKnownMonthly(v)}
+                hint="Up to S$30,000 — type more above."
+              />
+            </div>
+            <fieldset>
+              <legend className={labelClass}>Freedom means… <span className="font-normal text-slate">(optional)</span></legend>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {FREEDOM_ASPIRATIONS.map((a) => (
+                  <button key={a.id} type="button" aria-pressed={form.primaryAspiration === a.id}
+                    onClick={() => setForm((f) => ({ ...f, primaryAspiration: f.primaryAspiration === a.id ? null : a.id, aspirationSkipped: false }))}
+                    className={`rounded-full border px-4 py-2.5 min-h-11 font-display text-sm font-bold pressable ${form.primaryAspiration === a.id ? "border-emerald bg-emerald-dark text-ivory" : "border-sage bg-white text-navy hover:border-emerald/60"}`}>
+                    {a.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+          <Disclosure title="Household detail" detail="Optional — context only">
+            <div className={sectionClass}>
             <CalculatorField
               id="country"
               label="Country of residence"
-              description="Singapore is the default market; the calculator works with S$ figures wherever you are."
+              description="S$ figures work wherever you are."
             >
               <select
                 id="country"
@@ -2266,48 +2126,34 @@ export default function FreedomCalculator() {
             </CalculatorField>
             <NullableMoneyField
               id="spouse-income"
-              label="Spouse or partner recurring income (S$ / year)"
+              label="Partner income (S$ / year)"
               value={form.spouseRecurringIncomeAnnual}
               onChange={(v) => set("spouseRecurringIncomeAnnual", v)}
-              hint="Recurring income from a spouse or partner, per year. Household context only — it does not enter the score directly. Step 7 offers it as a starting value for the retirement scenarios."
+              hint="Context only — not scored directly."
             />
-          </div>
+            </div>
+          </Disclosure>
+          <p className="mt-4 text-sm text-slate">
+            Short on figures?{" "}
+            <button type="button" onClick={loadDemoFigures} className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy">
+              See an example result
+            </button>
+            {demoNoteShown && " — example figures loaded, change any of them."}
+          </p>
         </section>
       )}
 
-      {/* Step 4 — Income */}
-      {step === 4 && (
-        <section aria-labelledby="step-4-heading" className="mt-7">
-          <h2
-            id="step-4-heading"
-            data-step-heading
-            tabIndex={-1}
-            className="font-display text-3xl font-extrabold leading-tight text-navy outline-none"
-          >
+      {/* Screen 2 — Money in */}
+      {step === 2 && (
+        <section aria-labelledby="step-2-heading" className="mt-7">
+          <h2 id="step-2-heading" data-step-heading tabIndex={-1} className="font-display text-3xl font-extrabold leading-tight text-navy outline-none">
             What comes in?
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate">
-            Enter amounts per month or per year — the calculator
-            standardises everything to annual amounts. Leave anything
-            blank if you do not have the figure.
-          </p>
-          <div
-            className="mt-4 flex gap-2"
-            role="group"
-            aria-label="Income period"
-          >
+          <p className="mt-2 text-base text-slate">Two figures do most of the work. The rest is optional.</p>
+          <div className="mt-4 flex gap-2" role="group" aria-label="Income period">
             {(["monthly", "annual"] as const).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => set("incomePeriod", p)}
-                aria-pressed={form.incomePeriod === p}
-                className={`rounded-full border px-5 py-3 min-h-11 font-display text-base font-bold ${
-                  form.incomePeriod === p
-                    ? "border-emerald bg-emerald-dark text-ivory"
-                    : "border-sage bg-white text-navy hover:border-emerald/60"
-                }`}
-              >
+              <button key={p} type="button" onClick={() => set("incomePeriod", p)} aria-pressed={form.incomePeriod === p}
+                className={`rounded-full border px-5 py-3 min-h-11 font-display text-base font-bold ${form.incomePeriod === p ? "border-emerald bg-emerald-dark text-ivory" : "border-sage bg-white text-navy hover:border-emerald/60"}`}>
                 Per {p === "monthly" ? "month" : "year"}
               </button>
             ))}
@@ -2315,20 +2161,20 @@ export default function FreedomCalculator() {
           <div className={sectionClass}>
             <NullableMoneyField
               id="income-after-tax"
-              label={`Annual income after tax (S$ / ${periodLabel})`}
+              label={`Take-home pay (S$ / ${periodLabel})`}
               value={incomeDisplay(form.annualIncomeAfterTax)}
               onChange={(v) =>
                 set("annualIncomeAfterTax", incomeFromDisplay(v))
               }
-              hint="Take-home pay plus any other after-tax income. After tax and CPF."
+              hint="After tax and CPF."
             />
             <div>
               <NullableMoneyField
                 id="monthly-investment-contribution"
-                label="Monthly investment contribution (S$ / month)"
+                label="You invest (S$ / month)"
                 value={form.monthlyInvestmentContribution}
                 onChange={(v) => set("monthlyInvestmentContribution", v)}
-                hint="What you actually invest each month — separate from your surplus. The projected Freedom Age invests exactly this amount each year when it is provided; when it is left blank, the projection uses your surplus (income less spending) instead."
+                hint="Blank = we use your surplus instead."
               />
               {results !== null &&
                 results.flow.monthlySurplus !== null && (
@@ -2360,15 +2206,25 @@ export default function FreedomCalculator() {
                   </p>
                 )}
             </div>
-            <div>
+                        <NullableMoneyField
+              id="passive-total"
+              label={`Passive income total (S$ / ${periodLabel})`}
+              value={incomeDisplay(passiveTotalAnnual)}
+              onChange={(v) => setPassiveTotal(incomeFromDisplay(v))}
+              hint="Dividends, interest, rent — one total is enough."
+            />
+          </div>
+          <Disclosure title="Split passive income" detail="Optional detail">
+            <div className={sectionClass}>
+<div>
               <p className={labelClass}>
-                Sustainable passive income (S$ / {periodLabel})
+                Passive income split (S$ / {periodLabel})
               </p>
               <p className={hintClass}>
                 Recurring income that does not depend on you working. These
                 figures are self-reported — the calculator takes them as
                 you enter them and never describes them as verified. Rental
-                income is captured with your properties in Step 6, not
+                income is captured with your properties on the Your assets screen, not
                 here, so it is never counted twice.
               </p>
               <div className="mt-4 grid gap-5 sm:grid-cols-2">
@@ -2386,7 +2242,7 @@ export default function FreedomCalculator() {
                 />
                 <NullableMoneyField
                   id="dividends"
-                  label={`Sustainable dividends (S$ / ${periodLabel})`}
+                  label={`Dividends (S$ / ${periodLabel})`}
                   value={incomeDisplay(form.sustainableDividends)}
                   onChange={(v) =>
                     set("sustainableDividends", incomeFromDisplay(v))
@@ -2397,7 +2253,7 @@ export default function FreedomCalculator() {
                 />
                 <NullableMoneyField
                   id="reit-distributions"
-                  label={`Sustainable REIT distributions (S$ / ${periodLabel})`}
+                  label={`REIT distributions (S$ / ${periodLabel})`}
                   value={incomeDisplay(form.sustainableReitDistributions)}
                   onChange={(v) =>
                     set(
@@ -2411,7 +2267,7 @@ export default function FreedomCalculator() {
                 />
                 <NullableMoneyField
                   id="other-passive"
-                  label={`Other recurring passive income (S$ / ${periodLabel})`}
+                  label={`Other passive income (S$ / ${periodLabel})`}
                   value={incomeDisplay(form.otherRecurringPassiveIncome)}
                   onChange={(v) =>
                     set("otherRecurringPassiveIncome", incomeFromDisplay(v))
@@ -2421,7 +2277,7 @@ export default function FreedomCalculator() {
             </div>
             <div>
               <p className={labelClass}>
-                Distributions — tracked separately (S$ / {periodLabel})
+                Distributions (optional detail)
               </p>
               <p className={hintClass}>
                 Gross distributions are shown on your results but never
@@ -2450,250 +2306,27 @@ export default function FreedomCalculator() {
                 />
               </div>
             </div>
-          </div>
+            </div>
+          </Disclosure>
         </section>
       )}
 
-      {/* Step 5 — Expenses */}
-      {step === 5 && (
-        <section aria-labelledby="step-5-heading" className="mt-7">
-          <h2
-            id="step-5-heading"
-            data-step-heading
-            tabIndex={-1}
-            className="font-display text-3xl font-extrabold leading-tight text-navy outline-none"
-          >
-            What goes out?
+      {/* Screen 3 — Your assets */}
+      {step === 3 && (
+        <section aria-labelledby="step-3-heading" className="mt-7">
+          <h2 id="step-3-heading" data-step-heading tabIndex={-1} className="font-display text-3xl font-extrabold leading-tight text-navy outline-none">
+            What have you built?
           </h2>
-          <div
-            className="mt-4 flex flex-wrap gap-2"
-            role="group"
-            aria-label="Spending estimate method"
-          >
-            <button
-              type="button"
-              onClick={() => set("expenseMode", "known")}
-              aria-pressed={form.expenseMode === "known"}
-              className={`rounded-full border px-5 py-3 min-h-11 font-display text-base font-bold ${
-                form.expenseMode === "known"
-                  ? "border-emerald bg-emerald-dark text-ivory"
-                  : "border-sage bg-white text-navy hover:border-emerald/60"
-              }`}
-            >
-              I know my monthly spending
-            </button>
-            <button
-              type="button"
-              onClick={() => set("expenseMode", "estimate")}
-              aria-pressed={form.expenseMode === "estimate"}
-              className={`rounded-full border px-5 py-3 min-h-11 font-display text-base font-bold ${
-                form.expenseMode === "estimate"
-                  ? "border-emerald bg-emerald-dark text-ivory"
-                  : "border-sage bg-white text-navy hover:border-emerald/60"
-              }`}
-            >
-              Help me estimate my spending
-            </button>
-          </div>
+          <p className="mt-2 text-base text-slate">Three totals. Split them later only if you like — totals are what count.</p>
           <div className={sectionClass}>
-            {form.expenseMode === "known" ? (
-              <div>
-                <NullableMoneyField
-                  id="known-monthly-spending"
-                  label="Exact monthly spending"
-                  value={form.knownMonthly}
-                  onChange={(v) => set("knownMonthly", v)}
-                  hint="Example: S$8,000 a month — change it to yours. Leave blank if you don't know it yet."
-                />
-                <SliderField
-                  id="monthly-spending"
-                  label="Adjust with the slider"
-                  display={
-                    form.knownMonthly === null
-                      ? "Not set yet"
-                      : formatSGD(form.knownMonthly)
-                  }
-                  min={0}
-                  max={30000}
-                  step={100}
-                  value={Math.min(form.knownMonthly ?? 0, 30000)}
-                  onChange={(v) => set("knownMonthly", v)}
-                  hint="Optional — drag to adjust the figure above. The slider goes up to S$30,000 a month; type a larger figure above if needed."
-                />
-              </div>
-            ) : (
-              <div>
-                <p className={labelClass}>
-                  Estimate your spending by category (S$ / month)
-                </p>
-                <p className={hintClass}>
-                  For example, a typical household might spend about
-                  S$8,000 a month across these — change every figure to
-                  yours, or leave a category blank.
-                </p>
-                <div className="mt-4 grid gap-5 sm:grid-cols-2">
-                  {EXPENSE_CATEGORIES.map((c) => (
-                    <NullableMoneyField
-                      key={c.id}
-                      id={`expense-${c.id}`}
-                      label={c.label}
-                      value={form.categories[c.id] ?? null}
-                      onChange={(v) =>
-                        set("categories", {
-                          ...form.categories,
-                          [c.id]: v ?? 0,
-                        })
-                      }
-                    />
-                  ))}
-                </div>
-                <p className="mt-4 rounded-lg bg-sage/50 px-4 py-3 text-sm text-navy">
-                  Estimated total:{" "}
-                  {estimatedMonthly === null ? (
-                    <strong>not set yet</strong>
-                  ) : (
-                    <>
-                      <strong>{formatSGD(estimatedMonthly)} a month</strong>{" "}
-                      ({formatSGD(estimatedMonthly * 12)} a year).
-                    </>
-                  )}
-                </p>
-              </div>
-            )}
-            <div>
-              <NullableMoneyField
-                id="retirement-spending"
-                label={`Expected spending after financial freedom (S$ / ${periodLabel})`}
-                value={incomeDisplay(form.annualRetirementExpenses)}
-                onChange={(v) => {
-                  set("annualRetirementExpenses", incomeFromDisplay(v));
-                  // An edited figure is no longer the homepage figure.
-                  clearCarried("annualRetirementExpenses");
-                }}
-                hint="The annual spending your Freedom Number is built from. Defaults to nothing — leave it blank and the Freedom Number stays provisional."
-                badge={
-                  carried.has("annualRetirementExpenses")
-                    ? carriedBadge
-                    : undefined
-                }
-              />
-              {/* Only offered once the visitor has entered their
-                  own current spending — never a copy of the
-                  S$8,000 example. */}
-              {form.annualRetirementExpenses === null &&
-                annualCurrentExpenses !== null && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      set("annualRetirementExpenses", annualCurrentExpenses);
-                      clearCarried("annualRetirementExpenses");
-                    }}
-                    className="mt-2 text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
-                  >
-                    Use current spending (
-                    {formatSGD(annualCurrentExpenses)} a year)
-                  </button>
-                )}
-            </div>
-            <div>
-              <NullableMoneyField
-                id="essential-spending"
-                label={`Essential spending (S$ / ${periodLabel})`}
-                value={incomeDisplay(form.annualEssentialExpenses)}
-                onChange={(v) =>
-                  set("annualEssentialExpenses", incomeFromDisplay(v))
-                }
-                hint="The must-pay part of your spending — housing, food, insurance and the like. Used to work out how many months your cash would cover, and what your passive income must cover first."
-              />
-              {form.annualEssentialExpenses === null &&
-                annualCurrentExpenses !== null && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      set("annualEssentialExpenses", annualCurrentExpenses)
-                    }
-                    className="mt-2 text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
-                  >
-                    Use current spending (
-                    {formatSGD(annualCurrentExpenses)} a year)
-                  </button>
-                )}
-            </div>
-            {form.annualIncomeAfterTax !== null &&
-              annualCurrentExpenses !== null &&
-              annualCurrentExpenses >
-                form.annualIncomeAfterTax +
-                  (form.bankInterest ?? 0) +
-                  (form.bondInterest ?? 0) +
-                  (form.sustainableDividends ?? 0) +
-                  (form.sustainableReitDistributions ?? 0) +
-                  (form.otherRecurringPassiveIncome ?? 0) && (
-                <p className="rounded-lg border border-gold bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
-                  Your spending is higher than your income right now, so
-                  nothing is being invested. That is fine to model — the
-                  results will show what closing the gap could do.
-                </p>
-              )}
-            <LiveFeedback
-              passiveIncomeCoverage={
-                passiveIncomeCoverage !== null &&
-                results !== null &&
-                results.passiveIncome.sustainablePassiveIncome !== null &&
-                annualCurrentExpenses !== null
-                  ? {
-                      ratio: passiveIncomeCoverage,
-                      sustainableAnnual:
-                        results.passiveIncome.sustainablePassiveIncome,
-                      currentAnnual: annualCurrentExpenses,
-                    }
-                  : null
-              }
-              essentialShare={
-                essentialShare !== null &&
-                form.annualEssentialExpenses !== null &&
-                annualCurrentExpenses !== null
-                  ? {
-                      share: essentialShare,
-                      essentialAnnual: form.annualEssentialExpenses,
-                      currentAnnual: annualCurrentExpenses,
-                    }
-                  : null
-              }
-              hints={[
-                ...(passiveIncomeCoverage === null
-                  ? [
-                      "Add your passive income on the previous step and your monthly spending here to see this.",
-                    ]
-                  : []),
-                ...(essentialShare === null
-                  ? [
-                      "Add your essential spending above to see the essential vs discretionary split.",
-                    ]
-                  : []),
-              ]}
-            />
+            <NullableMoneyField id="quick-cash" label="Cash & deposits (S$)" value={liquidTotal}
+              onChange={(v) => setQuickTotal("liquid", v)} hint="Bank accounts, fixed deposits. Your cash cushion." />
+            <NullableMoneyField id="quick-investments" label="Investments (S$)" value={investmentsTotal}
+              onChange={(v) => setQuickTotal("investments", v)} hint="Stocks, ETFs, REITs, bonds, funds — one total." />
+            <NullableMoneyField id="quick-cpf" label="CPF total (S$)" value={cpfTotal}
+              onChange={(v) => setQuickTotal("cpf", v)} hint="All accounts together. Shown separately — never counted as spendable before retirement." />
           </div>
-        </section>
-      )}
-
-      {/* Step 6 — Assets & liabilities */}
-      {step === 6 && (
-        <section aria-labelledby="step-6-heading" className="mt-7">
-          <h2
-            id="step-6-heading"
-            data-step-heading
-            tabIndex={-1}
-            className="font-display text-3xl font-extrabold leading-tight text-navy outline-none"
-          >
-            What do you own, and what do you owe?
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate">
-            Leave anything that does not apply blank — blank means not
-            provided, not zero. Only cash, savings, fixed deposits and
-            listed investments count as accessible capital. CPF and
-            property equity are shown separately and never counted as
-            money you can spend before retirement.
-          </p>
+          <Disclosure title="Split assets, CPF & property" detail="Optional detail">
           <div className={sectionClass}>
             {form.unallocatedAssets !== null &&
               form.unallocatedAssets > 0 && (
@@ -2752,7 +2385,7 @@ export default function FreedomCalculator() {
               title="Liquid assets"
               detail={
                 liquidTotal === null
-                  ? "Not set yet — expand to add"
+                  ? "Tap to add detail"
                   : `${formatSGD(liquidTotal)} total`
               }
             >
@@ -2791,7 +2424,7 @@ export default function FreedomCalculator() {
               title="Listed investments"
               detail={
                 investmentsTotal === null
-                  ? "Not set yet — expand to add"
+                  ? "Tap to add detail"
                   : `${formatSGD(investmentsTotal)} total`
               }
             >
@@ -2848,7 +2481,7 @@ export default function FreedomCalculator() {
               title="CPF"
               detail={
                 cpfTotal === null
-                  ? "Not set yet — expand to add"
+                  ? "Tap to add detail"
                   : `${formatSGD(cpfTotal)} total`
               }
             >
@@ -2934,7 +2567,7 @@ export default function FreedomCalculator() {
               title="Property"
               detail={
                 propertyEquityTotal === null
-                  ? "Not set yet — expand to add"
+                  ? "Tap to add detail"
                   : `${formatSGD(propertyEquityTotal)} equity`
               }
             >
@@ -3201,26 +2834,227 @@ export default function FreedomCalculator() {
               }
             />
           </div>
+          </Disclosure>
         </section>
       )}
 
-      {/* Step 7 — Assumptions & flexibility */}
-      {step === 7 && (
-        <section aria-labelledby="step-7-heading" className="mt-7">
-          <h2
-            id="step-7-heading"
-            data-step-heading
-            tabIndex={-1}
-            className="font-display text-3xl font-extrabold leading-tight text-navy outline-none"
-          >
-            What are you assuming?
+      {/* Screen 4 — Confirm */}
+      {step === 4 && (
+        <section aria-labelledby="step-4-heading" className="mt-7">
+          <h2 id="step-4-heading" data-step-heading tabIndex={-1} className="font-display text-3xl font-extrabold leading-tight text-navy outline-none">
+            Nearly there — confirm
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate">
-            These are illustrative assumptions, not guaranteed returns.
-            Change any of them — the results update to match. The
-            withdrawal rate is an assumption: a lower rate means a larger
-            Freedom Number, and different rates produce different results.
+          <p className="mt-2 text-base text-slate">
+            Defaults: {formatPct(form.withdrawalRate)} withdrawal · {formatPct(form.nominalReturn)} return · {formatPct(form.inflation)} inflation · plan to {form.longevityAge}. Adjust below only if you disagree.
           </p>
+          <div className={sectionClass}>
+            <div>
+              <NullableMoneyField
+                id="retirement-spending"
+                label={`Freedom spending (S$ / ${periodLabel})`}
+                value={incomeDisplay(form.annualRetirementExpenses)}
+                onChange={(v) => {
+                  setRetirementTouched(true);
+                  set("annualRetirementExpenses", incomeFromDisplay(v));
+                  // An edited figure is no longer the homepage figure.
+                  clearCarried("annualRetirementExpenses");
+                }}
+                hint="Defaults to today's spending. Change if freedom looks different."
+                badge={
+                  carried.has("annualRetirementExpenses")
+                    ? carriedBadge
+                    : undefined
+                }
+              />
+              {/* Only offered once the visitor has entered their
+                  own current spending — never a copy of the
+                  S$8,000 example. */}
+              {form.annualRetirementExpenses === null &&
+                annualCurrentExpenses !== null && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      set("annualRetirementExpenses", annualCurrentExpenses);
+                      clearCarried("annualRetirementExpenses");
+                    }}
+                    className="mt-2 text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                  >
+                    Use current spending (
+                    {formatSGD(annualCurrentExpenses)} a year)
+                  </button>
+                )}
+            </div>
+            <div>
+              <NullableMoneyField
+                id="essential-spending"
+                label={`Must-pay spending (S$ / ${periodLabel})`}
+                value={incomeDisplay(form.annualEssentialExpenses)}
+                onChange={(v) =>
+                  set("annualEssentialExpenses", incomeFromDisplay(v))
+                }
+                hint="Housing, food, insurance. Sets your cash-cushion target."
+              />
+              {form.annualEssentialExpenses === null &&
+                annualCurrentExpenses !== null && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      set("annualEssentialExpenses", annualCurrentExpenses)
+                    }
+                    className="mt-2 text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                  >
+                    Use current spending (
+                    {formatSGD(annualCurrentExpenses)} a year)
+                  </button>
+                )}
+            </div>
+            {form.annualIncomeAfterTax !== null &&
+              annualCurrentExpenses !== null &&
+              annualCurrentExpenses >
+                form.annualIncomeAfterTax +
+                  (form.bankInterest ?? 0) +
+                  (form.bondInterest ?? 0) +
+                  (form.sustainableDividends ?? 0) +
+                  (form.sustainableReitDistributions ?? 0) +
+                  (form.otherRecurringPassiveIncome ?? 0) && (
+                <p className="rounded-lg border border-gold bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
+                  Your spending is higher than your income right now, so
+                  nothing is being invested. That is fine to model — the
+                  results will show what closing the gap could do.
+                </p>
+              )}
+            <LiveFeedback
+              passiveIncomeCoverage={
+                passiveIncomeCoverage !== null &&
+                results !== null &&
+                results.passiveIncome.sustainablePassiveIncome !== null &&
+                annualCurrentExpenses !== null
+                  ? {
+                      ratio: passiveIncomeCoverage,
+                      sustainableAnnual:
+                        results.passiveIncome.sustainablePassiveIncome,
+                      currentAnnual: annualCurrentExpenses,
+                    }
+                  : null
+              }
+              essentialShare={
+                essentialShare !== null &&
+                form.annualEssentialExpenses !== null &&
+                annualCurrentExpenses !== null
+                  ? {
+                      share: essentialShare,
+                      essentialAnnual: form.annualEssentialExpenses,
+                      currentAnnual: annualCurrentExpenses,
+                    }
+                  : null
+              }
+              hints={[
+                ...(passiveIncomeCoverage === null
+                  ? [
+                      "Add passive income and spending to see this.",
+                    ]
+                  : []),
+                ...(essentialShare === null
+                  ? [
+                      "Add must-pay spending to see the split.",
+                    ]
+                  : []),
+              ]}
+            />
+            <fieldset>
+              <legend className={labelClass}>If work became optional, you would…</legend>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {FLEXIBILITY_SCENARIOS.map((sc) => (
+                  <button key={sc.id} type="button" aria-pressed={form.selectedScenario === sc.id}
+                    onClick={() => set("selectedScenario", sc.id)}
+                    className={`rounded-full border px-4 py-2.5 min-h-11 font-display text-sm font-bold pressable ${form.selectedScenario === sc.id ? "border-emerald bg-emerald-dark text-ivory" : "border-sage bg-white text-navy hover:border-emerald/60"}`}>
+                    {FLEXIBILITY_SCENARIO_LABELS[sc.id]}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+          <Disclosure title="Spending by category" detail="Optional — estimate instead">
+            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Spending estimate method">
+              <button type="button" onClick={() => set("expenseMode", "known")} aria-pressed={form.expenseMode === "known"}
+                className={`rounded-full border px-5 py-3 min-h-11 font-display text-base font-bold ${form.expenseMode === "known" ? "border-emerald bg-emerald-dark text-ivory" : "border-sage bg-white text-navy hover:border-emerald/60"}`}>
+                I know my spending
+              </button>
+              <button type="button" onClick={() => set("expenseMode", "estimate")} aria-pressed={form.expenseMode === "estimate"}
+                className={`rounded-full border px-5 py-3 min-h-11 font-display text-base font-bold ${form.expenseMode === "estimate" ? "border-emerald bg-emerald-dark text-ivory" : "border-sage bg-white text-navy hover:border-emerald/60"}`}>
+                Estimate by category
+              </button>
+            </div>
+            <div className={sectionClass}>
+            {form.expenseMode === "known" ? (
+              <p className="text-sm text-slate">Using your monthly spending from the first screen. Switch to estimate to build it by category.</p>
+            ) : false ? (
+              <div>
+                <NullableMoneyField
+                  id="known-monthly-spending"
+                  label="Monthly spending (S$)"
+                  value={form.knownMonthly}
+                  onChange={(v) => set("knownMonthly", v)}
+                  hint="Rough is fine. Example: S$8,000."
+                />
+                <SliderField
+                  id="monthly-spending"
+                  label="Or slide"
+                  display={
+                    form.knownMonthly === null
+                      ? "Not set yet"
+                      : formatSGD(form.knownMonthly)
+                  }
+                  min={0}
+                  max={30000}
+                  step={100}
+                  value={Math.min(form.knownMonthly ?? 0, 30000)}
+                  onChange={(v) => set("knownMonthly", v)}
+                  hint="Up to S$30,000 — type more above."
+                />
+              </div>
+            ) : (
+              <div>
+                <p className={labelClass}>
+                  Estimate your spending by category (S$ / month)
+                </p>
+                <p className={hintClass}>
+                  For example, a typical household might spend about
+                  S$8,000 a month across these — change every figure to
+                  yours, or leave a category blank.
+                </p>
+                <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                  {EXPENSE_CATEGORIES.map((c) => (
+                    <NullableMoneyField
+                      key={c.id}
+                      id={`expense-${c.id}`}
+                      label={c.label}
+                      value={form.categories[c.id] ?? null}
+                      onChange={(v) =>
+                        set("categories", {
+                          ...form.categories,
+                          [c.id]: v ?? 0,
+                        })
+                      }
+                    />
+                  ))}
+                </div>
+                <p className="mt-4 rounded-lg bg-sage/50 px-4 py-3 text-sm text-navy">
+                  Estimated total:{" "}
+                  {estimatedMonthly === null ? (
+                    <strong>not set yet</strong>
+                  ) : (
+                    <>
+                      <strong>{formatSGD(estimatedMonthly)} a month</strong>{" "}
+                      ({formatSGD(estimatedMonthly * 12)} a year).
+                    </>
+                  )}
+                </p>
+              </div>
+            )}
+            </div>
+          </Disclosure>
+          <Disclosure title="Assumptions & scenario incomes" detail="Optional detail">
           <div className={sectionClass}>
             <div className="rounded-xl border border-emerald/40 bg-emerald/5 px-5 py-4">
               <p className="font-display text-base font-bold text-navy">
@@ -3279,7 +3113,7 @@ export default function FreedomCalculator() {
             </div>
             <SliderField
               id="nominal-return"
-              label="Investment return before freedom (nominal, per year)"
+              label="Investment return (per year)"
               display={formatPct(form.nominalReturn)}
               min={ASSUMPTION_LIMITS.returnBefore.min}
               max={ASSUMPTION_LIMITS.returnBefore.max}
@@ -3372,7 +3206,7 @@ export default function FreedomCalculator() {
             )}
             <SliderField
               id="longevity"
-              label="Plan until age (longevity, required)"
+              label="Plan until age"
               display={`${form.longevityAge}`}
               min={Math.max(LONGEVITY_LIMITS.min, form.targetFreedomAge + 1)}
               max={LONGEVITY_LIMITS.max}
@@ -3430,7 +3264,7 @@ export default function FreedomCalculator() {
                       <div className="mt-3">
                         <NullableMoneyField
                           id={`scenario-${id}`}
-                          label={`Expected recurring income (S$ / year)`}
+                          label="Expected income (S$ / year)"
                           value={form.scenarioIncomes[id] ?? null}
                           onChange={(v) =>
                             set("scenarioIncomes", {
@@ -3458,10 +3292,10 @@ export default function FreedomCalculator() {
               income and spending.
             </p>
           </div>
+          </Disclosure>
         </section>
       )}
 
-      {/* Results */}
       {step === "results" && (
         <section
           aria-labelledby="results-heading"
@@ -3536,7 +3370,7 @@ export default function FreedomCalculator() {
               </ul>
               <button
                 type="button"
-                onClick={() => setStep(3)}
+                onClick={() => setStep(1)}
                 className={buttonClasses({ variant: "primary", size: "sm", className: "mt-4 pressable" })}
               >
                 Go back and fix your inputs
@@ -3590,12 +3424,12 @@ export default function FreedomCalculator() {
                   </p>
                 ) : (
                   <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
-                    Add your retirement spending in Step 5 to see the
+                    Add your retirement spending on the Confirm screen to see the
                     amount you&apos;d need — and how much of it your
                     assets already cover.{" "}
                     <button
                       type="button"
-                      onClick={() => setStep(5)}
+                      onClick={() => setStep(4)}
                       className="font-bold text-ivory underline underline-offset-2 hover:text-gold"
                     >
                       Go to Step 5 →
@@ -3656,10 +3490,10 @@ export default function FreedomCalculator() {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => setStep(5)}
+                        onClick={() => setStep(4)}
                         className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
-                        Add retirement spending in Step 5 →
+                        Add retirement spending on the Confirm screen →
                       </button>
                     )}
                   </p>
@@ -3697,18 +3531,18 @@ export default function FreedomCalculator() {
                     ) : form.annualRetirementExpenses === null ? (
                       <button
                         type="button"
-                        onClick={() => setStep(5)}
+                        onClick={() => setStep(4)}
                         className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
-                        Add retirement spending in Step 5 →
+                        Add retirement spending on the Confirm screen →
                       </button>
                     ) : (
                       <button
                         type="button"
-                        onClick={() => setStep(6)}
+                        onClick={() => setStep(3)}
                         className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
-                        Add your assets in Step 6 →
+                        Add your assets on the Your assets screen →
                       </button>
                     )}
                   </p>
@@ -3734,18 +3568,18 @@ export default function FreedomCalculator() {
                     ) : form.annualRetirementExpenses === null ? (
                       <button
                         type="button"
-                        onClick={() => setStep(5)}
+                        onClick={() => setStep(4)}
                         className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
-                        Add retirement spending in Step 5 →
+                        Add retirement spending on the Confirm screen →
                       </button>
                     ) : (
                       <button
                         type="button"
-                        onClick={() => setStep(6)}
+                        onClick={() => setStep(3)}
                         className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
-                        Add your assets in Step 6 →
+                        Add your assets on the Your assets screen →
                       </button>
                     )}
                   </p>
@@ -3803,19 +3637,19 @@ export default function FreedomCalculator() {
                     {results.accessibleInvestableAssets === null && (
                       <button
                         type="button"
-                        onClick={() => setStep(6)}
+                        onClick={() => setStep(3)}
                         className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
-                        Add your assets in Step 6 →
+                        Add your assets on the Your assets screen →
                       </button>
                     )}
                     {form.annualRetirementExpenses === null && (
                       <button
                         type="button"
-                        onClick={() => setStep(5)}
+                        onClick={() => setStep(4)}
                         className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
-                        Add retirement spending in Step 5 →
+                        Add retirement spending on the Confirm screen →
                       </button>
                     )}
                   </p>
@@ -4081,8 +3915,8 @@ export default function FreedomCalculator() {
                     </p>
                     <p className="mt-1 text-sm text-slate">
                       {results.freedomNumber.value === null
-                        ? "Add your retirement spending in Step 5 to draw this chart."
-                        : "Add your assets in Step 6 to draw this chart."}
+                        ? "Add your retirement spending on the Confirm screen to draw this chart."
+                        : "Add your assets on the Your assets screen to draw this chart."}
                     </p>
                   </div>
                 )}
@@ -4108,8 +3942,8 @@ export default function FreedomCalculator() {
                         </p>
                         <p className="mt-1 text-sm text-slate">
                           {monthlyPassiveIncome === null
-                            ? "Add your passive income in Step 4 to draw this chart."
-                            : "Add your retirement spending in Step 5 to draw this chart."}
+                            ? "Add your passive income on the Money in screen to draw this chart."
+                            : "Add your retirement spending on the Confirm screen to draw this chart."}
                         </p>
                       </div>
                     )}
@@ -4135,8 +3969,8 @@ export default function FreedomCalculator() {
                         </p>
                         <p className="mt-1 text-sm text-slate">
                           {results.accessibleInvestableAssets === null
-                            ? "Add your assets in Step 6 to draw this chart."
-                            : "Add your retirement spending in Step 5 to draw this chart."}
+                            ? "Add your assets on the Your assets screen to draw this chart."
+                            : "Add your retirement spending on the Confirm screen to draw this chart."}
                         </p>
                       </div>
                     )}
@@ -4415,8 +4249,8 @@ export default function FreedomCalculator() {
                       results.accessibleInvestableAssets !== null
                         ? "Freedom Number minus accessible investable assets. Passive income is not netted out of the Freedom Number — it is recognised in the passive-income and flexibility dimensions instead."
                         : results.accessibleInvestableAssets === null
-                          ? "The Freedom Gap cannot be calculated until your accessible investable assets are provided — a missing balance is never treated as zero, so the gap is not shown as the full Freedom Number. Add your cash and investments in Step 6."
-                          : "The Freedom Gap cannot be calculated until your retirement spending is provided, so there is no Freedom Number yet. Add it in Step 5."}
+                          ? "The Freedom Gap cannot be calculated until your accessible investable assets are provided — a missing balance is never treated as zero, so the gap is not shown as the full Freedom Number. Add your cash and investments on the Your assets screen."
+                          : "The Freedom Gap cannot be calculated until your retirement spending is provided, so there is no Freedom Number yet. Add it on the Confirm screen."}
                     </dd>
                   </div>
                 </dl>
@@ -4591,7 +4425,7 @@ export default function FreedomCalculator() {
                       {results.flow.monthlyInvestmentContribution !==
                       null
                         ? `${formatSGD(results.flow.annualInvestmentContribution)} a year — this is the amount the projected Freedom Age invests each year.`
-                        : "Not provided — the projected Freedom Age uses your surplus (income less spending) instead. Add it in Step 4."}
+                        : "Not provided — the projected Freedom Age uses your surplus (income less spending) instead. Add it on the Money in screen."}
                     </dd>
                   </div>
                   <div className="flex flex-wrap justify-between gap-2">
@@ -4611,7 +4445,7 @@ export default function FreedomCalculator() {
                     </dd>
                     <dd className="w-full text-slate">
                       {results.flow.contributionMismatch.explanation ??
-                        "Provide a monthly investment contribution in Step 4 to compare it with your surplus."}
+                        "Provide a monthly investment contribution on the Money in screen to compare it with your surplus."}
                     </dd>
                   </div>
                 </dl>
@@ -4780,11 +4614,11 @@ export default function FreedomCalculator() {
                 <p className="mt-3 text-sm leading-relaxed text-slate">
                   <button
                     type="button"
-                    onClick={() => setStep(7)}
+                    onClick={() => setStep(4)}
                     className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                   >
                     Change the return, inflation or withdrawal-rate
-                    assumptions in Step 7 →
+                    assumptions on the Confirm screen →
                   </button>
                 </p>
               </div>
@@ -4867,10 +4701,10 @@ export default function FreedomCalculator() {
                 <p className="mt-3 text-sm text-slate">
                   <button
                     type="button"
-                    onClick={() => setStep(7)}
+                    onClick={() => setStep(4)}
                     className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                   >
-                    Edit scenario incomes in Step 7 →
+                    Edit scenario incomes on the Confirm screen →
                   </button>
                 </p>
               </div>
@@ -4948,10 +4782,10 @@ export default function FreedomCalculator() {
                     Freedom Number.{" "}
                     <button
                       type="button"
-                      onClick={() => setStep(7)}
+                      onClick={() => setStep(4)}
                       className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
-                      Edit in Step 7
+                      Edit on the Confirm screen
                     </button>
                   </li>
                   <li>
@@ -4961,10 +4795,10 @@ export default function FreedomCalculator() {
                     shown in today&apos;s dollars.{" "}
                     <button
                       type="button"
-                      onClick={() => setStep(7)}
+                      onClick={() => setStep(4)}
                       className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
-                      Edit in Step 7
+                      Edit on the Confirm screen
                     </button>
                   </li>
                   <li>
@@ -4980,10 +4814,10 @@ export default function FreedomCalculator() {
                     year.{" "}
                     <button
                       type="button"
-                      onClick={() => setStep(5)}
+                      onClick={() => setStep(4)}
                       className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
-                      Edit in Step 5
+                      Edit on the Confirm screen
                     </button>
                   </li>
                   <li>
@@ -5001,7 +4835,7 @@ export default function FreedomCalculator() {
                       onClick={() => setStep(4)}
                       className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
-                      Edit in Step 4
+                      Edit on the Money in screen
                     </button>
                   </li>
                   <li>
@@ -5011,10 +4845,10 @@ export default function FreedomCalculator() {
                     counted twice.{" "}
                     <button
                       type="button"
-                      onClick={() => setStep(6)}
+                      onClick={() => setStep(3)}
                       className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
-                      Edit in Step 6
+                      Edit on the Your assets screen
                     </button>
                   </li>
                   <li>
@@ -5168,10 +5002,10 @@ export default function FreedomCalculator() {
                   To change these assumptions for your own score,{" "}
                   <button
                     type="button"
-                    onClick={() => setStep(7)}
+                    onClick={() => setStep(4)}
                     className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                   >
-                    edit them in Step 7 →
+                    edit them on the Confirm screen →
                   </button>{" "}
                   <Link
                     href="/freedom-score-methodology"
@@ -5266,15 +5100,11 @@ export default function FreedomCalculator() {
           <button
             type="button"
             onClick={() =>
-              goTo(step === 7 ? "results" : ((step + 1) as Step))
+              goTo(step === 4 ? "results" : ((step + 1) as Step))
             }
             className={buttonClasses({ variant: "primary", size: "md", className: "min-h-12 flex-1 pressable sm:ml-auto sm:flex-none sm:px-7 sm:py-3.5" })}
           >
-            {step === 2
-              ? "Start with my figures"
-              : step === 7
-                ? "See your results"
-                : "Continue"}
+            {step === 4 ? "See my Freedom Score" : "Continue"}
             <ChevronRightIcon className="ml-2 inline-block align-[-3px]" />
           </button>
         ) : (
@@ -5288,7 +5118,7 @@ export default function FreedomCalculator() {
           </button>
         )}
       </div>
-      {step !== "results" && step !== 2 && (
+      {step !== "results" && (
         <>
           <p className="mt-6 text-center text-sm text-slate">
             Educational estimate — not financial advice.

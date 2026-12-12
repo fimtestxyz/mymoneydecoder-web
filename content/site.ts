@@ -164,7 +164,7 @@ export const FEATURED_TOOLS: Tool[] = [
   {
     title: "Full Freedom Score",
     description:
-      "Understand your financial freedom readiness across five dimensions. About 10 minutes.",
+      "Understand your financial freedom readiness across five dimensions. About 2 minutes.",
     href: "/tools/freedom-calculator",
     pillar: "fire-and-freedom",
   },

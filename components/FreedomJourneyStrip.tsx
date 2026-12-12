@@ -12,7 +12,7 @@ const STEPS = [
   },
   {
     step: "Step 2",
-    time: "About 10 minutes · 5 checks",
+    time: "About 2 minutes · 4 screens",
     title: "Full Freedom Score",
     description:
       "One score from 0 to 100, your Freedom Number, and the age you could get there — plus what's still missing.",

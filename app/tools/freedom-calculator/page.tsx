@@ -91,8 +91,8 @@ export default function FreedomCalculatorPage() {
           ))}
         </div>
         <p className="mt-6 text-sm text-slate">
-          About 10 minutes with your figures to hand · Leave anything
-          blank · Private · Educational, not advice
+          About 2 minutes · Rough figures fine · Private · Educational,
+          not advice
         </p>
       </PageHeader>
 
@@ -111,8 +111,8 @@ export default function FreedomCalculatorPage() {
       >
         <Disclosure title="What you'll enter" className="border-t-0">
           <p className="max-w-2xl text-sm leading-relaxed text-slate">
-            Your aspiration first, then five groups of figures. Leave anything
-            blank if you do not have it — blank never means zero.
+            Four short screens of totals first; detail only if you want it.
+            Leave anything blank — blank never means zero.
           </p>
           <ol className="mt-4 divide-y divide-sage/70">
             <li className="py-4 first:pt-0">
