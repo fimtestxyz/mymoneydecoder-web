@@ -1,4 +1,6 @@
 import Link from "next/link";
+import TrackedLink from "@/components/TrackedLink";
+import { buttonClasses } from "@/lib/button-classes";
 
 const STEPS = [
   {
@@ -56,6 +58,131 @@ export default function FreedomJourneyStrip({
    * avoids double-nested containers narrowing the card. */
   embedded?: boolean;
 }) {
+
+  // Homepage Plan stage (2026-12-12): the page arc is Discover →
+  // Understand → Plan → Improve, one action per stage. Step 1 is
+  // the Basic check above, so Plan shows only Steps 2–3, one
+  // primary CTA, and the two non-journey tools demoted to text
+  // links (their wealth_tool_click events are preserved).
+  if (currentStep === 1) {
+    const planSteps = STEPS.slice(1);
+    return (
+      <section
+        id="freedom-journey"
+        aria-labelledby="freedom-journey-heading"
+        className="scroll-mt-24 bg-white"
+      >
+        <div className="mx-auto max-w-container-reading px-4 py-section sm:px-6 sm:py-16">
+          <p className="text-center text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
+            03 · Plan
+          </p>
+          <h2
+            id="freedom-journey-heading"
+            className="mt-3 text-center font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl"
+          >
+            Turn your number into a plan
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-slate">
+            Step 1 gave you a number. Steps 2 and 3 score it and date
+            it — your figures carry forward.
+          </p>
+          <ol className="mx-auto mt-10 grid max-w-2xl gap-8 sm:grid-cols-2 sm:gap-6">
+            {planSteps.map((step) => (
+              <li
+                key={step.title}
+                className="rounded-card border border-sage bg-ivory p-5 shadow-card"
+              >
+                <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
+                  {step.step} · {step.time}
+                </p>
+                <h3 className="mt-2 font-display text-xl font-extrabold leading-tight text-navy">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate">
+                  {step.description}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-8 text-center">
+            <TrackedLink
+              href="/tools/freedom-calculator"
+              events={[
+                {
+                  event: "wealth_tool_click",
+                  tool: "freedom-calculator",
+                  location: "homepage-plan",
+                },
+                {
+                  event: "full_freedom_score_click",
+                  location: "homepage-plan",
+                },
+              ]}
+              className={buttonClasses({
+                variant: "navy",
+                size: "lg",
+                className: "min-h-[52px]",
+              })}
+            >
+              Take the Full Freedom Score
+            </TrackedLink>
+            <p className="mt-3 text-sm text-slate">
+              Then{" "}
+              <TrackedLink
+                href="/tools/freedom-blueprint"
+                events={[
+                  {
+                    event: "wealth_tool_click",
+                    tool: "freedom-blueprint",
+                    location: "homepage-plan",
+                  },
+                ]}
+                className="inline-flex min-h-[44px] items-center font-semibold text-emerald-dark hover:text-navy"
+              >
+                build your Freedom Footprint →
+              </TrackedLink>
+            </p>
+          </div>
+          <p className="mt-6 text-center text-sm text-slate">
+            Also:{" "}
+            <TrackedLink
+              href="/tools/fire"
+              events={[
+                {
+                  event: "wealth_tool_click",
+                  tool: "fire",
+                  location: "homepage-plan",
+                },
+              ]}
+              className="inline-flex min-h-[44px] items-center font-medium text-emerald-dark hover:text-navy"
+            >
+              FIRE &amp; Freedom Planner
+            </TrackedLink>
+            {" · "}
+            <TrackedLink
+              href="/tools/passive-income"
+              events={[
+                {
+                  event: "wealth_tool_click",
+                  tool: "passive-income",
+                  location: "homepage-plan",
+                },
+              ]}
+              className="inline-flex min-h-[44px] items-center font-medium text-emerald-dark hover:text-navy"
+            >
+              Passive Income Calculator
+            </TrackedLink>
+          </p>
+          <p className="mx-auto mt-4 max-w-xl text-center text-xs leading-relaxed text-slate/80">
+            Your inputs stay on your device; results are measured in
+            bands, never exact figures. Estimates for learning, not
+            advice.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       id="freedom-journey"

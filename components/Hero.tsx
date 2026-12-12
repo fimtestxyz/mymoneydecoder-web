@@ -1,6 +1,5 @@
 import { getImageProps } from "next/image";
 import TrackedCtaLink from "@/components/TrackedCtaLink";
-import TrackedLink from "@/components/TrackedLink";
 import { buttonClasses } from "@/lib/button-classes";
 
 const FREEDOM_CHECK_HREF = "#basic-freedom-check";
@@ -115,23 +114,22 @@ export default function Hero() {
               </TrackedCtaLink>
             </div>
             <p className="mt-4 text-sm text-ivory/75">
-              Your Freedom Number in about 2 minutes — inputs stay on
-              your device.
+              Free, no sign-up. Your Freedom Number in about 2 minutes
+              — inputs stay on your device.
             </p>
-            {/* Quiet journey orientation — Step 1 is where the
-                visitor is; the full strip follows below the check. */}
+            {/* The page's one arc — Discover is where the visitor
+                is; each stage below carries one action. */}
             <p
-              aria-label="Your freedom journey: step 1 of 3, your number — you are here"
+              aria-label="Discover, understand, plan, improve — you are at discover"
               className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ivory/70"
             >
-              <span className="font-semibold text-gold">
-                1 · Your number
-              </span>
-              <span className="text-ivory/50">(you are here)</span>
+              <span className="font-semibold text-gold">Discover</span>
               <span aria-hidden="true">→</span>
-              <span>2 · Your score</span>
+              <span>Understand</span>
               <span aria-hidden="true">→</span>
-              <span>3 · Your plan</span>
+              <span>Plan</span>
+              <span aria-hidden="true">→</span>
+              <span>Improve</span>
             </p>
           </div>
 
@@ -157,24 +155,6 @@ export default function Hero() {
             </p>
           </div>
         </div>
-        <p className="mt-10 border-t border-ivory/25 pt-5 text-sm text-ivory/60 lg:mt-14">
-          <span className="text-ivory/60">Reading&nbsp;·&nbsp;</span>
-          <TrackedLink
-            href="/articles/how-to-optimise-500k-cash-singapore"
-            events={[
-              {
-                event: "article_click",
-                article_slug: "how-to-optimise-500k-cash-singapore",
-                article_title:
-                  "S$500,000 cash: rates as at 10 Dec 2026, compared fairly",
-                location: "homepage-hero",
-              },
-            ]}
-            className="inline-flex min-h-[44px] items-center text-sm font-medium text-ivory/70 transition-colors hover:text-gold hover:underline hover:decoration-gold/70 hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-          >
-            S$500,000 cash: rates as at 10 Dec 2026, compared fairly
-          </TrackedLink>
-        </p>
       </div>
     </section>
   );

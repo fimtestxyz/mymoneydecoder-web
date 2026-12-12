@@ -2,7 +2,7 @@ import ArticleCard from "./ArticleCard";
 import FeaturedSectionViewTracker from "./FeaturedSectionViewTracker";
 import TrackedLink from "./TrackedLink";
 import { getArticleBySlug } from "@/lib/mdx";
-import { buttonClasses } from "@/lib/button-classes";
+import { PILLARS } from "@/content/site";
 
 /**
  * Curiosity article rail (conversion redesign, 2026-12-10): the three
@@ -36,17 +36,17 @@ export default function FeaturedArticles() {
       <FeaturedSectionViewTracker />
       <div className="mx-auto max-w-container-standard px-4 py-section sm:px-6 sm:py-16">
         <p className="text-[13px] font-bold uppercase tracking-eyebrow text-emerald-dark">
-          Start with a question
+          02 · Understand
         </p>
         <h2
           id="featured-heading"
           className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl"
         >
-          Three numbers worth questioning
+          What sits behind the number
         </h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-slate">
-          Idle cash, a S$3 million headline, and an SRS cap — each looks
-          simple until you see what sits underneath.
+          Idle cash, a S$3 million headline, and an SRS cap — figures
+          linked to their sources.
         </p>
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {featured.map((article, index) => (
@@ -58,15 +58,41 @@ export default function FeaturedArticles() {
             />
           ))}
         </div>
-        <div className="mt-8 text-center">
+        <p className="mt-8 text-center text-sm text-slate">
           <TrackedLink
             href="/articles"
             events={[{ event: "explore_all_articles_click" }]}
-            className={buttonClasses({ variant: "navy", size: "md", className: "min-h-[48px]" })}
+            className="inline-flex min-h-[44px] items-center font-semibold text-emerald-dark hover:text-navy"
           >
             Explore all articles →
           </TrackedLink>
-        </div>
+        </p>
+        {/* The six pillars, demoted from a competing card grid to
+            one quiet row of links inside Understand. */}
+        <nav
+          aria-label="The six pillars"
+          className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-slate"
+        >
+          <span className="font-semibold text-navy">Six pillars:</span>
+          {PILLARS.map((pillar, index) => (
+            <span key={pillar.slug} className="flex items-center gap-x-2">
+              {index > 0 && <span aria-hidden="true">·</span>}
+              <TrackedLink
+                href={pillar.href}
+                events={[
+                  {
+                    event: "pillar_click",
+                    pillar: pillar.slug,
+                    location: "homepage-pillars",
+                  },
+                ]}
+                className="inline-flex min-h-[44px] items-center font-medium text-emerald-dark hover:text-navy"
+              >
+                {pillar.title}
+              </TrackedLink>
+            </span>
+          ))}
+        </nav>
       </div>
     </section>
   );

@@ -1,7 +1,4 @@
-import Link from "next/link";
-import TrackedCtaLink from "@/components/TrackedCtaLink";
 import { Emblem } from "@/components/Logo";
-import { buttonClasses } from "@/lib/button-classes";
 
 /**
  * Brand-led homepage intro — replaces the former Founder section
@@ -27,13 +24,13 @@ export default function BrandIntro() {
         <div className="mx-auto max-w-container-reading text-center">
           <Emblem light className="mx-auto mb-6 h-12 w-auto" />
           <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
-            Introducing MyMoneyDecoder
+            04 · Improve
           </p>
           <h2
             id="brand-intro-heading"
             className="mt-4 font-display text-4xl font-normal leading-tight text-ivory sm:text-5xl"
           >
-            Your number is only the start.
+            Keep improving, one week at a time.
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-ivory/85">
             I built MyMoneyDecoder for Singapore households past the
@@ -45,23 +42,6 @@ export default function BrandIntro() {
             banking, wealth management analytics and financial data.
             No product commissions — the maths has to stand on its own.
           </p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <TrackedCtaLink
-              href="/tools/freedom-calculator"
-              ctaId="final_full_freedom_score"
-              ctaLabel="Take the Full Freedom Score"
-              location="brand-intro"
-              className={buttonClasses({ variant: "premium", size: "xl", className: "min-h-[52px]" })}
-            >
-              Take the Full Freedom Score
-            </TrackedCtaLink>
-            <Link
-              href="/articles"
-              className={buttonClasses({ variant: "premiumOutline", size: "xl" })}
-            >
-              Read the articles
-            </Link>
-          </div>
         </div>
       </div>
     </section>

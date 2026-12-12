@@ -258,11 +258,11 @@ export default function Newsletter({
           id="newsletter-heading"
           className="font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
         >
-          Make Smarter Money Decisions. Discover More Freedom.
+          One email a week.
         </h2>
         <p className="mx-auto mt-4 max-w-xl leading-relaxed text-slate">
-          Get practical wealth insights, financial independence ideas and
-          updates from MyMoneyDecoder.
+          Practical wealth insights for households past the basics. No
+          noise, no hype.
         </p>
 
         {status.kind === "success" ? (
@@ -283,7 +283,7 @@ export default function Newsletter({
           </>
         )}
         <p className="mt-4 text-xs text-slate/80">
-          One email a week. Unsubscribe anytime.
+          Unsubscribe anytime.
         </p>
       </div>
     </section>
