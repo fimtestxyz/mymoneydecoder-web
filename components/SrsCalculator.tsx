@@ -12,6 +12,7 @@ import {
 import {
   SRS_LIMITS,
   SRS_PRESCRIBED_AGE,
+  derivedChargeableIncome,
   srsDecision,
   type SrsStatus,
 } from "@/lib/srs-calculator";
@@ -34,7 +35,9 @@ import {
  */
 
 const fmtSgd = (n: number): string =>
-  `S$${Math.round(n).toLocaleString("en-SG")}`;
+  Number.isFinite(n)
+    ? `${n < 0 ? "−" : ""}S$${Math.abs(Math.round(n)).toLocaleString("en-SG")}`
+    : "S$0";
 const fmtPct = (r: number): string => `${(r * 100).toFixed(1)}%`;
 
 const VERDICTS = {
@@ -54,6 +57,12 @@ const VERDICTS = {
     emoji: "🔵",
     label: "Prioritise liquidity",
     card: "border-navy",
+    title: "text-navy",
+  },
+  "no-benefit": {
+    emoji: "⚪",
+    label: "No tax benefit at this income",
+    card: "border-slate",
     title: "text-navy",
   },
 } as const;
@@ -149,16 +158,19 @@ export default function SrsCalculator() {
 
   const statusCap = SRS_LIMITS[status];
 
+  // Derived chargeable income caps reliefs at the S$80,000 overall
+  // relief cap: income − min(reliefs, 80,000). Reliefs above the cap
+  // are disregarded, so they must not reduce chargeable income.
   const changeAnnualIncome = (value: number) => {
     setAnnualIncome(value);
     if (!chargeableTouched) {
-      setChargeableIncome(Math.max(0, value - existingReliefs));
+      setChargeableIncome(derivedChargeableIncome(value, existingReliefs));
     }
   };
   const changeReliefs = (value: number) => {
     setExistingReliefs(value);
     if (!chargeableTouched) {
-      setChargeableIncome(Math.max(0, annualIncome - value));
+      setChargeableIncome(derivedChargeableIncome(annualIncome, value));
     }
   };
   const changeStatus = (next: SrsStatus) => {
@@ -254,6 +266,8 @@ export default function SrsCalculator() {
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-slate/80">
               Contribution cap: {fmtSgd(statusCap)} a year.
+              {status === "foreigner" &&
+                " Tax saving below is estimated on the resident tax bands — if you are non-resident for tax, employment income is taxed at a flat 15% or the resident rates, whichever is higher, so this estimate may not apply to you."}
             </p>
           </div>
 
@@ -395,6 +409,8 @@ export default function SrsCalculator() {
             {fmtPct(result.averageRate)} (marginal{" "}
             {fmtPct(result.marginalRate)}). Relief is for YA 2027, on 2026
             contributions.
+            {result.wastedReliefAmount > 0 &&
+              ` ${fmtSgd(result.wastedReliefAmount)} of the relief is wasted against the S$20,000 zero-rate floor — only ${fmtSgd(result.taxBenefitingContribution)} reduces income that is actually taxed.`}
           </p>
 
           <div className="mt-6 divide-y divide-sage/70">

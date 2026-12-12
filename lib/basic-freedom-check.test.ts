@@ -111,28 +111,31 @@ describe("calculateBasicFreedomCheck — wealth gap (Final Requirements §3)", (
 });
 
 describe("projectedFreedomAge — illustrative age to FI (Final Requirements §3)", () => {
-  it("solves month by month for when projected wealth first reaches the Freedom Number", () => {
-    // Age 40, S$200,000 + S$2,000/month at 5%, target S$1,500,000.
-    // Cross-check: projectWealth at 257 months is S$1,499,702 (below),
-    // at 258 months S$1,507,950 (above) — so the first month at or
-    // above the target is month 258, age 40 + 21.5 = 61.5.
+  it("solves month by month in real terms for when projected wealth first reaches the Freedom Number", () => {
+    // Age 40, S$200,000 + S$2,000/month, target S$1,500,000 in
+    // today's dollars. Real return = 1.05 / 1.025 - 1 ≈ 2.439% a
+    // year, monthly ≈ 0.20325%. Cross-check: wealth at 364 months
+    // is S$1,495,322 (below), at 365 months S$1,500,361 (above) —
+    // so the first month at or above the target is month 365, age
+    // 40 + 30.4 = 70.4. (The old nominal projection said 61.5 —
+    // systematically early, because it grew wealth in nominal
+    // dollars against a today's-dollar target.)
     const result = projectedFreedomAge(input());
     expect(result).not.toBeNull();
-    expect(result?.monthsToFreedom).toBe(258);
-    expect(result?.ageAtFreedom).toBe(61.5);
+    expect(result?.monthsToFreedom).toBe(365);
+    expect(result?.ageAtFreedom).toBe(70.4);
   });
 
-  it("reaches the target on assets alone when there is no surplus", () => {
-    // S$100,000 at 5%, no surplus, target S$1,500,000: projectWealth
-    // at 651 months is S$1,498,223 (below), at 652 months S$1,504,465
-    // (above) — first month at or above is month 652, age 40 + 54.3
-    // ≈ 94.3.
+  it("does not reach the target on assets alone when real growth is too slow", () => {
+    // S$100,000, no surplus, target S$1,500,000 in today's dollars:
+    // at the ≈2.439% real return the wealth reaches only about
+    // S$432,000 by age 100, so there is no projected age. (The old
+    // nominal projection claimed age 94.3 by growing nominal wealth
+    // against a today's-dollar target.)
     const result = projectedFreedomAge(
       input({ investableAssets: 100_000, monthlySavingsSurplus: 0 }),
     );
-    expect(result).not.toBeNull();
-    expect(result?.monthsToFreedom).toBe(652);
-    expect(result?.ageAtFreedom).toBe(94.3);
+    expect(result).toBeNull();
   });
 
   it("is already reached when assets cover the Freedom Number", () => {

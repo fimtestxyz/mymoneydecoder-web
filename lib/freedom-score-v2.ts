@@ -171,7 +171,7 @@ export interface FreedomScoreV2Inputs {
   currentAge: number;
   /** Age the user would like to become work-optional (> currentAge, ≤ 100). */
   targetFreedomAge: number;
-  /** Age the plan runs to (> targetFreedomAge, ≤ 100). */
+  /** Age the plan runs to (> targetFreedomAge, ≤ 101; 101 only keeps a target of 100 valid). */
   longevityAge: number;
 
   /* Income — annual, after tax */
@@ -940,8 +940,11 @@ export function validateFreedomScoreV2Inputs(
     inputs.longevityAge <= inputs.targetFreedomAge
   )
     errors.push("longevityAge must be after targetFreedomAge");
-  else if (inputs.longevityAge > 100)
-    errors.push("longevityAge must be 100 or younger");
+  // 101 is allowed only as the edge that keeps a target age of 100
+  // (current age 99) valid: longevity must be after the target. The
+  // projection itself still stops at age 100.
+  else if (inputs.longevityAge > 101)
+    errors.push("longevityAge must be 101 or younger");
 
   // Withdrawal rate.
   if (
@@ -991,13 +994,24 @@ export function validateFreedomScoreV2Inputs(
     ["bondInterest", inputs.bondInterest],
     ["sustainableDividends", inputs.sustainableDividends],
     ["sustainableReitDistributions", inputs.sustainableReitDistributions],
-    ["otherRecurringPassiveIncome", inputs.otherRecurringPassiveIncome],
     ["grossDistributions", inputs.grossDistributions],
     ["returnOfCapital", inputs.returnOfCapital],
   ];
   for (const [label, value] of money) {
     errors.push(...moneyFieldErrors(label, value));
   }
+  // otherRecurringPassiveIncome is a NET recurring figure and may be
+  // negative: the scenario "less passive income" adjustment applies
+  // its delta against total sustainable passive income as an internal
+  // offset in this bucket (lib/freedom-score-scenarios.ts), so a
+  // negative value here is a legitimate net offset, not corrupt input.
+  // It must still be a finite number when provided.
+  if (
+    inputs.otherRecurringPassiveIncome !== null &&
+    inputs.otherRecurringPassiveIncome !== undefined &&
+    !Number.isFinite(inputs.otherRecurringPassiveIncome)
+  )
+    errors.push("otherRecurringPassiveIncome must be a number");
 
   // CPF object must exist (its fields may individually be null).
   if (!inputs.cpf || typeof inputs.cpf !== "object")
@@ -1201,7 +1215,10 @@ export function freedomNumberV2(
   inputs: FreedomScoreV2Inputs,
 ): number | null {
   if (!isProvided(inputs.annualRetirementExpenses)) return null;
-  if (inputs.annualRetirementExpenses <= 0) return 0;
+  // Zero retirement spending has no meaningful Freedom Number (the
+  // Basic Freedom Check treats it the same way): null, never 0 — a
+  // S$0 target would otherwise read as fully funded everywhere.
+  if (inputs.annualRetirementExpenses <= 0) return null;
   return inputs.annualRetirementExpenses / inputs.withdrawalRate;
 }
 
@@ -1216,8 +1233,9 @@ export function lifestyleCoverageV2(
 ): number | null {
   if (!isProvided(sustainablePassiveIncome)) return null;
   if (!isProvided(annualRetirementExpenses)) return null;
-  if (annualRetirementExpenses <= 0)
-    return sustainablePassiveIncome > 0 ? 1 : 0;
+  // Zero retirement spending: coverage is not calculable (see
+  // freedomNumberV2), never a fabricated 100% or 0%.
+  if (annualRetirementExpenses <= 0) return null;
   return sustainablePassiveIncome / annualRetirementExpenses;
 }
 
@@ -1241,7 +1259,14 @@ export function emergencyFundMonthsV2(
   if (!isProvided(liquidAssets)) return null;
   if (!isProvided(annualEssentialExpenses)) return null;
   const monthly = annualEssentialExpenses / 12;
-  if (monthly <= 0) return null;
+  if (monthly <= 0) {
+    // Essential expenses explicitly S$0: any liquid buffer is a full
+    // buffer (the true month count is unbounded — capped at the
+    // 12-month target so no Infinity reaches the UI), and no liquid
+    // assets is a real zero buffer. Both are complete answers, never
+    // a missing score.
+    return liquidAssets > 0 ? RESILIENCE_TARGET_MONTHS : 0;
+  }
   return liquidAssets / monthly;
 }
 
@@ -1287,8 +1312,23 @@ export function monthlySurplusV2(
   return (annualIncomeAfterTax - annualCurrentExpenses) / 12;
 }
 
-const formatSgd = (value: number): string =>
-  `S$${Math.round(value).toLocaleString("en-SG")}`;
+const formatSgd = (value: number): string => {
+  const rounded = Math.round(value);
+  // Normalise -0 (e.g. S$-0.4 rounds to -0) so it never shows "S$-0".
+  return `S$${(rounded === 0 ? 0 : rounded).toLocaleString("en-SG")}`;
+};
+
+/**
+ * A ratio as a whole-percent string for reason text. Below 100% the
+ * display is capped at 99% — 99.96% must not round up to a "100%"
+ * the figures have not reached. Very negative ratios floor at -100%
+ * so a tiny denominator cannot produce a five-digit percent.
+ */
+const formatRatioPercent = (ratio: number): string => {
+  const pct = ratio * 100;
+  const capped = ratio < 1 ? Math.min(pct, 99) : pct;
+  return Math.max(capped, -100).toFixed(0);
+};
 
 /**
  * Compare the monthly investment contribution with the monthly
@@ -1359,12 +1399,13 @@ export function freedomFiStatusV2(
   annualRetirementExpenses: number | null,
   withdrawalRate: WithdrawalRate,
 ): FreedomFiStatus {
+  // Zero retirement spending is not calculable (no Freedom Number),
+  // exactly like missing spending — never a S$0 target that reads as
+  // achieved or building depending on the asset balance.
   const freedomNumber =
     isProvided(annualRetirementExpenses) && annualRetirementExpenses > 0
       ? annualRetirementExpenses / withdrawalRate
-      : isProvided(annualRetirementExpenses) && annualRetirementExpenses === 0
-        ? 0
-        : null;
+      : null;
   if (!isProvided(accessibleInvestableAssets) || !isProvided(freedomNumber)) {
     const missing = [
       ...(!isProvided(accessibleInvestableAssets)
@@ -1372,7 +1413,9 @@ export function freedomFiStatusV2(
         : []),
       ...(!isProvided(annualRetirementExpenses)
         ? ["annual retirement expenses"]
-        : []),
+        : annualRetirementExpenses <= 0
+          ? ["retirement spending above S$0"]
+          : []),
     ];
     return {
       status: "insufficient-information",
@@ -1385,8 +1428,7 @@ export function freedomFiStatusV2(
       reason: `Financial independence cannot be assessed yet — missing: ${missing.join(", ")}. Provide your cash and investments and your retirement expenses before any FI assessment.`,
     };
   }
-  const freedomRatio =
-    freedomNumber <= 0 ? (accessibleInvestableAssets > 0 ? 1 : 0) : accessibleInvestableAssets / freedomNumber;
+  const freedomRatio = accessibleInvestableAssets / freedomNumber;
   if (freedomRatio >= 1)
     return {
       status: "achieved",
@@ -1407,7 +1449,7 @@ export function freedomFiStatusV2(
       freedomNumber,
       annualRetirementExpenses,
       approachingThreshold: FI_APPROACHING_THRESHOLD,
-      reason: `Accessible investable assets of ${formatSgd(accessibleInvestableAssets)} cover ${(freedomRatio * 100).toFixed(0)}% of the Freedom Number of ${formatSgd(freedomNumber)} — at least half funded, but not yet reached.`,
+      reason: `Accessible investable assets of ${formatSgd(accessibleInvestableAssets)} cover ${formatRatioPercent(freedomRatio)}% of the Freedom Number of ${formatSgd(freedomNumber)} — at least half funded, but not yet reached.`,
     };
   return {
     status: "building",
@@ -1417,7 +1459,7 @@ export function freedomFiStatusV2(
     freedomNumber,
     annualRetirementExpenses,
     approachingThreshold: FI_APPROACHING_THRESHOLD,
-    reason: `Accessible investable assets of ${formatSgd(accessibleInvestableAssets)} cover ${(freedomRatio * 100).toFixed(0)}% of the Freedom Number of ${formatSgd(freedomNumber)} — less than half funded, so there is still a material gap to close.`,
+    reason: `Accessible investable assets of ${formatSgd(accessibleInvestableAssets)} cover ${formatRatioPercent(freedomRatio)}% of the Freedom Number of ${formatSgd(freedomNumber)} — less than half funded, so there is still a material gap to close.`,
   };
 }
 
@@ -1562,7 +1604,9 @@ export function passiveIncomeFiClassification(
         : []),
       ...(!isProvided(annualRetirementExpenses)
         ? ["annual retirement expenses"]
-        : []),
+        : annualRetirementExpenses <= 0
+          ? ["retirement spending above S$0"]
+          : []),
     ];
     return {
       id: "passive-income",
@@ -1574,7 +1618,7 @@ export function passiveIncomeFiClassification(
   }
   const income = formatSgd(sustainablePassiveIncome as number);
   const expenses = formatSgd(annualRetirementExpenses as number);
-  const percent = (coverage * 100).toFixed(0);
+  const percent = formatRatioPercent(coverage);
   if (coverage >= 1) {
     return {
       id: "passive-income",
@@ -1659,7 +1703,12 @@ export function coastFiClassification(
   // input is missing) from "assessed and never reached".
   const missing = [
     ...(!isProvided(derived.freedomNumber)
-      ? ["annual retirement expenses (for the Freedom Number)"]
+      ? [
+          isProvided(inputs.annualRetirementExpenses) &&
+          inputs.annualRetirementExpenses <= 0
+            ? "retirement spending above S$0 (for the Freedom Number)"
+            : "annual retirement expenses (for the Freedom Number)",
+        ]
       : []),
     ...(!isProvided(derived.accessibleInvestableAssets)
       ? ["accessible investable assets"]
@@ -1721,13 +1770,11 @@ export function partialFiClassification(
     cpfLifeAnnualPayout,
   ]);
   const coverage =
-    !isProvided(numerator) || !isProvided(annualRetirementExpenses)
+    !isProvided(numerator) ||
+    !isProvided(annualRetirementExpenses) ||
+    annualRetirementExpenses <= 0
       ? null
-      : annualRetirementExpenses <= 0
-        ? numerator > 0
-          ? 1
-          : 0
-        : numerator / annualRetirementExpenses;
+      : numerator / annualRetirementExpenses;
   if (!isProvided(coverage)) {
     const missing = [
       ...(!isProvided(numerator)
@@ -1735,7 +1782,9 @@ export function partialFiClassification(
         : []),
       ...(!isProvided(annualRetirementExpenses)
         ? ["annual retirement expenses"]
-        : []),
+        : annualRetirementExpenses <= 0
+          ? ["retirement spending above S$0"]
+          : []),
     ];
     return {
       id: "partial",
@@ -1749,7 +1798,7 @@ export function partialFiClassification(
   const band = partialFiBandForCoverage(coverage);
   const total = formatSgd(numerator as number);
   const expenses = formatSgd(annualRetirementExpenses as number);
-  const percent = (coverage * 100).toFixed(0);
+  const percent = formatRatioPercent(coverage);
   const composition =
     isProvided(sustainablePassiveIncome) && isProvided(cpfLifeAnnualPayout)
       ? ` (sustainable passive income ${formatSgd(sustainablePassiveIncome)} + expected CPF LIFE ${formatSgd(cpfLifeAnnualPayout)} a year)`
@@ -2107,27 +2156,38 @@ export function dimensionScoresV2(
   },
 ): DimensionResult[] {
   const dimensions: DimensionResult[] = [];
+  // Zero retirement spending is not calculable for every dimension
+  // that divides by it (mirrors the Basic Freedom Check's null
+  // Freedom Number): provisional, with the reason named — never a
+  // fabricated 100 from a S$0 denominator.
+  const retirementSpendingMissing =
+    "annualRetirementExpenses (retirement spending must be above S$0)";
+  const retirementSpendingUnusable =
+    !isProvided(inputs.annualRetirementExpenses) ||
+    inputs.annualRetirementExpenses <= 0;
 
   // 1 — Financial Progress (35%).
   const fpMissing: string[] = [];
   if (!isProvided(derived.accessibleInvestableAssets))
     fpMissing.push("liquid assets or listed investments");
-  if (!isProvided(derived.freedomNumber)) {
-    if (!isProvided(inputs.annualRetirementExpenses))
-      fpMissing.push("annualRetirementExpenses");
-  }
+  if (retirementSpendingUnusable) fpMissing.push(retirementSpendingMissing);
+  else if (!isProvided(derived.freedomNumber))
+    fpMissing.push(retirementSpendingMissing);
   let fpScore: number | null = null;
-  if (fpMissing.length === 0 && isProvided(derived.freedomNumber)) {
-    fpScore =
-      derived.freedomNumber <= 0
-        ? 100
-        : clamp(
-            ((derived.accessibleInvestableAssets ?? 0) / derived.freedomNumber) *
-              100,
-            0,
-            100,
-          );
+  if (
+    fpMissing.length === 0 &&
+    isProvided(derived.freedomNumber) &&
+    derived.freedomNumber > 0
+  ) {
+    fpScore = clamp(
+      ((derived.accessibleInvestableAssets ?? 0) / derived.freedomNumber) * 100,
+      0,
+      100,
+    );
   }
+  // Guard: a dimension is never "complete" with a null score.
+  if (fpScore === null && fpMissing.length === 0)
+    fpMissing.push(retirementSpendingMissing);
   dimensions.push({
     id: "financial-progress",
     label: "Financial Progress",
@@ -2148,12 +2208,13 @@ export function dimensionScoresV2(
   const piMissing: string[] = [];
   if (!isProvided(derived.sustainablePassiveIncome))
     piMissing.push("passive income (interest, dividends, REIT distributions, rental or other recurring income)");
-  if (!isProvided(inputs.annualRetirementExpenses))
-    piMissing.push("annualRetirementExpenses");
+  if (retirementSpendingUnusable) piMissing.push(retirementSpendingMissing);
   let piScore: number | null = null;
   if (piMissing.length === 0 && isProvided(derived.lifestyleCoverage)) {
     piScore = clamp(derived.lifestyleCoverage * 100, 0, 100);
   }
+  if (piScore === null && piMissing.length === 0)
+    piMissing.push(retirementSpendingMissing);
   dimensions.push({
     id: "passive-income",
     label: "Passive Income",
@@ -2184,6 +2245,10 @@ export function dimensionScoresV2(
       100,
     );
   }
+  // Guard: never "complete" with a null score (e.g. inconsistent
+  // derived months from a direct caller).
+  if (resScore === null && resMissing.length === 0)
+    resMissing.push("annualEssentialExpenses");
   dimensions.push({
     id: "resilience",
     label: "Resilience",
@@ -2222,6 +2287,10 @@ export function dimensionScoresV2(
       0,
       100,
     );
+  } else {
+    accMissing.push("annualCurrentExpenses");
+    accStatus = "provisional";
+    accReason = "Cannot be calculated yet — missing: annualCurrentExpenses.";
   }
   dimensions.push({
     id: "accumulation",
@@ -2247,33 +2316,27 @@ export function dimensionScoresV2(
     flexMissing.push("passive income (interest, dividends, REIT distributions, rental or other recurring income)");
   if (!isProvided(selectedIncome))
     flexMissing.push(`scenarioIncomes.${inputs.selectedScenario}`);
-  if (!isProvided(inputs.annualRetirementExpenses))
-    flexMissing.push("annualRetirementExpenses");
+  if (retirementSpendingUnusable)
+    flexMissing.push(retirementSpendingMissing);
   let flexScore: number | null = null;
   if (
     flexMissing.length === 0 &&
     isProvided(derived.sustainablePassiveIncome) &&
     isProvided(selectedIncome) &&
-    isProvided(inputs.annualRetirementExpenses)
+    isProvided(inputs.annualRetirementExpenses) &&
+    inputs.annualRetirementExpenses > 0
   ) {
     // MIN(MAX((passive + scenario income) / annualRetirementExpenses, 0) × 100, 100).
-    // Zero retirement expenses with some income scores 100; with none, 0.
-    if (inputs.annualRetirementExpenses <= 0) {
-      flexScore =
-        derived.sustainablePassiveIncome + selectedIncome > 0 ? 100 : 0;
-    } else {
-      flexScore = clamp(
-        (Math.max(
-          derived.sustainablePassiveIncome + selectedIncome,
-          0,
-        ) /
-          inputs.annualRetirementExpenses) *
-          100,
-        0,
+    flexScore = clamp(
+      (Math.max(derived.sustainablePassiveIncome + selectedIncome, 0) /
+        inputs.annualRetirementExpenses) *
         100,
-      );
-    }
+      0,
+      100,
+    );
   }
+  if (flexScore === null && flexMissing.length === 0)
+    flexMissing.push(retirementSpendingMissing);
   dimensions.push({
     id: "flexibility",
     label: "Flexibility",
@@ -2309,7 +2372,9 @@ export function flexibilityScenariosV2(
         ? sustainablePassiveIncome + scenarioIncome
         : null;
     const cashFlow =
-      isProvided(combined) && isProvided(inputs.annualRetirementExpenses)
+      isProvided(combined) &&
+      isProvided(inputs.annualRetirementExpenses) &&
+      inputs.annualRetirementExpenses > 0
         ? combined - inputs.annualRetirementExpenses
         : null;
     const essentialCovered =
@@ -2317,7 +2382,9 @@ export function flexibilityScenariosV2(
         ? combined >= inputs.annualEssentialExpenses
         : null;
     const lifestyleCovered =
-      isProvided(combined) && isProvided(inputs.annualRetirementExpenses)
+      isProvided(combined) &&
+      isProvided(inputs.annualRetirementExpenses) &&
+      inputs.annualRetirementExpenses > 0
         ? combined >= inputs.annualRetirementExpenses
         : null;
     return {
@@ -2359,11 +2426,11 @@ export interface ProjectedFreedomAgeSimulation {
  *   check (Decision 8). CPF LIFE payouts and planned property sales
  *   are still included, exactly as in the default simulation: they
  *   are future income / planned asset changes, not contributions.
- *   The "no positive flow" early return is skipped in this mode,
- *   because a portfolio growing at the real return can still reach
- *   the Freedom Number with no further contributions — returning
- *   not-projected there would wrongly fail every Coast FI case whose
- *   income does not exceed its expenses.
+ *   There is no "no positive flow" early return in either mode: a
+ *   portfolio growing at the real return can reach the Freedom
+ *   Number with zero or negative annual flow, so the simulation
+ *   always runs and only reports not-projected when the number is
+ *   genuinely not reached by longevityAge - 1 (capped at 100).
  */
 function simulateProjectedFreedomAge(
   inputs: FreedomScoreV2Inputs,
@@ -2427,7 +2494,10 @@ function simulateProjectedFreedomAge(
 
   if (!isProvided(derived.freedomNumber))
     return notProjected(
-      "Not yet projected — annual retirement expenses were not provided, so there is no Freedom Number to reach.",
+      isProvided(inputs.annualRetirementExpenses) &&
+        inputs.annualRetirementExpenses <= 0
+        ? "Not yet projected — retirement spending must be above S$0, so there is no Freedom Number to reach."
+        : "Not yet projected — annual retirement expenses were not provided, so there is no Freedom Number to reach.",
     );
   if (!isProvided(derived.accessibleInvestableAssets))
     return notProjected(
@@ -2460,22 +2530,12 @@ function simulateProjectedFreedomAge(
   const baseIncome =
     (inputs.annualIncomeAfterTax ?? 0) +
     (derived.sustainablePassiveIncome ?? 0);
-  // Annual flow before CPF LIFE: the stated contribution when provided,
-  // otherwise the derived income + passive − expenses.
-  const annualFlowBeforeCpf =
-    annualContribution ?? (baseIncome - expenses);
-  const hasPositiveFlow =
-    annualFlowBeforeCpf > 0 ||
-    (isProvided(cpfLifeAnnual) &&
-      annualFlowBeforeCpf + cpfLifeAnnual > 0) ||
-    saleProceeds.length > 0;
-  // Coast FI mode skips this guard: with zero contributions the
-  // portfolio can still grow to the Freedom Number on the real
-  // return alone (see the doc comment above).
-  if (!options?.zeroContributions && !hasPositiveFlow)
-    return notProjected(
-      "Not yet projected — nothing is being invested each year and no property sale is planned, so the capital gap does not close under these assumptions.",
-    );
+  // No positive-flow guard: growth on the existing portfolio can
+  // close the gap even when the annual flow is zero or negative
+  // (that is exactly the Coast FI case), and a later CPF LIFE payout
+  // or property sale can rescue a declining path. The simulation
+  // below decides — not-projected only when the Freedom Number is
+  // genuinely not reached by longevityAge - 1.
 
   const r = inputs.realReturnBeforeFreedom;
   const lastAge = Math.min(inputs.longevityAge - 1, 100);
@@ -2524,7 +2584,7 @@ function simulateProjectedFreedomAge(
       };
   }
   return notProjected(
-    "Not yet projected — the Freedom Number is not reached by the longevity age under these assumptions.",
+    `Not yet projected — the Freedom Number is not reached by age ${lastAge} (the year before your longevity age) under these assumptions.`,
   );
 }
 
@@ -2569,8 +2629,10 @@ function simulateProjectedFreedomAge(
  *
  * Returns "not yet projected" (age null) instead of inventing a number
  * when: the Freedom Number is missing, accessible capital is missing,
- * no real-return assumption was provided, or the plan never reaches the
- * number (no positive net investment and no sale proceeds).
+ * no real-return assumption was provided, or the simulation never
+ * reaches the number by longevityAge - 1 (growth alone is simulated,
+ * so zero or negative annual flow does not by itself block a
+ * projection).
  */
 export function projectedFreedomAgeV2(
   inputs: FreedomScoreV2Inputs,
@@ -2920,9 +2982,13 @@ export function calculateFreedomScoreV2(
       value: freedomNum,
       withdrawalRate: inputs.withdrawalRate,
       withdrawalRateIsAssumption: true,
-      missingInputs: isProvided(inputs.annualRetirementExpenses)
-        ? []
-        : ["annualRetirementExpenses"],
+      missingInputs:
+        isProvided(inputs.annualRetirementExpenses) &&
+        inputs.annualRetirementExpenses > 0
+          ? []
+          : [
+              "annualRetirementExpenses (retirement spending must be above S$0)",
+            ],
     },
     lifestyleCoverage,
     essentialCoverage,

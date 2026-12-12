@@ -66,8 +66,31 @@ export const RESIDENT_TAX_BANDS: SrsBand[] = [
 
 /** Tax payable on a chargeable income, YA2026/YA2027 resident table.
     Cross-check (IRAS rates): tax on S$100,000 = S$5,650. */
+const finiteOr = (value: number, fallback: number): number =>
+  Number.isFinite(value) ? value : fallback;
+const nonNegativeFinite = (value: number): number =>
+  Math.max(0, finiteOr(value, 0));
+
+/**
+ * Chargeable income derived from annual income minus existing
+ * reliefs, with reliefs capped at the S$80,000 overall cap:
+ * income − min(reliefs, 80,000), floored at 0. Reliefs above the
+ * cap are disregarded, so they must not reduce the derived
+ * chargeable income either.
+ */
+export function derivedChargeableIncome(
+  annualIncome: number,
+  existingReliefs: number,
+): number {
+  return Math.max(
+    0,
+    nonNegativeFinite(annualIncome) -
+      Math.min(nonNegativeFinite(existingReliefs), SRS_RELIEF_CAP),
+  );
+}
+
 export function taxOnChargeableIncome(chargeable: number): number {
-  const income = Math.max(0, chargeable);
+  const income = nonNegativeFinite(chargeable);
   let tax = 0;
   let prev = 0;
   for (const band of RESIDENT_TAX_BANDS) {
@@ -81,7 +104,7 @@ export function taxOnChargeableIncome(chargeable: number): number {
 
 /** Marginal rate on the next dollar of chargeable income. */
 export function marginalRateAt(chargeable: number): number {
-  const income = Math.max(0, chargeable);
+  const income = nonNegativeFinite(chargeable);
   for (const band of RESIDENT_TAX_BANDS) {
     if (income < band.upTo) return band.rate;
   }
@@ -106,7 +129,7 @@ export type SrsInputs = {
   investableAssets: number;
 };
 
-export type SrsVerdict = "maximise" | "partial" | "liquidity";
+export type SrsVerdict = "maximise" | "partial" | "liquidity" | "no-benefit";
 
 export type SrsResult = {
   /** Status contribution cap (S$). */
@@ -137,8 +160,17 @@ export type SrsResult = {
   bridgeYears: number;
   bridgeCost: number;
   bridgeFunded: boolean;
-  /** Suggested partial contribution (S$) when the verdict is partial. */
+  /** Suggested partial contribution (S$) when the verdict is partial.
+      Capped to the amount that actually earns tax relief at a rate
+      above 0% (chargeable income above the S$20,000 zero-rate floor). */
   suggestedPartial: number;
+  /** Of the effective contribution, the part that reduces tax: relief
+      only saves tax while chargeable income stays above the
+      S$20,000 zero-rate floor. */
+  taxBenefitingContribution: number;
+  /** Effective relief wasted against the S$20,000 floor — it reduces
+      chargeable income that was already taxed at 0%, saving nothing. */
+  wastedReliefAmount: number;
   verdict: SrsVerdict;
   /** 2–3 sentences explaining WHY, referencing the reader's own inputs. */
   reasons: string[];
@@ -167,13 +199,37 @@ const fmtPct = (r: number): string => `${(r * 100).toFixed(1)}%`;
  *   comfortable liquidity bound (3 months of expenses, 15% of
  *   investable assets).
  */
-export function srsDecision(inputs: SrsInputs): SrsResult {
+export function srsDecision(rawInputs: SrsInputs): SrsResult {
+  // NaN / non-finite inputs sanitise to 0 (ages to the prescribed
+  // age, so no phantom compounding years) — never a NaN result.
+  const inputs: SrsInputs = {
+    age: finiteOr(rawInputs.age, SRS_PRESCRIBED_AGE),
+    status: rawInputs.status === "foreigner" ? "foreigner" : "citizenPR",
+    annualIncome: nonNegativeFinite(rawInputs.annualIncome),
+    chargeableIncome: nonNegativeFinite(rawInputs.chargeableIncome),
+    existingReliefs: nonNegativeFinite(rawInputs.existingReliefs),
+    contribution: nonNegativeFinite(rawInputs.contribution),
+    targetFireAge: finiteOr(rawInputs.targetFireAge, SRS_PRESCRIBED_AGE),
+    monthlyExpenses: nonNegativeFinite(rawInputs.monthlyExpenses),
+    investableAssets: nonNegativeFinite(rawInputs.investableAssets),
+  };
   const statusCap = SRS_LIMITS[inputs.status];
-  const capRoom = Math.max(0, SRS_RELIEF_CAP - Math.max(0, inputs.existingReliefs));
-  const proposed = Math.max(0, inputs.contribution);
+  const capRoom = Math.max(0, SRS_RELIEF_CAP - inputs.existingReliefs);
+  const proposed = inputs.contribution;
   const contributedAmount = Math.min(proposed, statusCap);
   const effectiveContribution = Math.min(contributedAmount, capRoom);
-  const chargeable = Math.max(0, inputs.chargeableIncome);
+  const chargeable = inputs.chargeableIncome;
+  // Relief only saves tax on chargeable income above the S$20,000
+  // zero-rate floor; relief beyond that is wasted.
+  const taxBenefitingRoom = Math.max(0, chargeable - 20_000);
+  const taxBenefitingContribution = Math.min(
+    effectiveContribution,
+    taxBenefitingRoom,
+  );
+  const wastedReliefAmount = Math.max(
+    0,
+    effectiveContribution - taxBenefitingRoom,
+  );
 
   const taxWithoutSrs = taxOnChargeableIncome(chargeable);
   const taxWithSrs = taxOnChargeableIncome(chargeable - effectiveContribution);
@@ -182,8 +238,8 @@ export function srsDecision(inputs: SrsInputs): SrsResult {
     effectiveContribution > 0 ? taxSaving / effectiveContribution : 0;
   const marginalRate = marginalRateAt(chargeable);
 
-  const monthlyExpenses = Math.max(0, inputs.monthlyExpenses);
-  const investableAssets = Math.max(0, inputs.investableAssets);
+  const monthlyExpenses = inputs.monthlyExpenses;
+  const investableAssets = inputs.investableAssets;
   const monthsOfExpenses =
     monthlyExpenses > 0 ? contributedAmount / monthlyExpenses : 0;
   const pctOfInvestable =
@@ -212,9 +268,13 @@ export function srsDecision(inputs: SrsInputs): SrsResult {
   if (investableAssets > 0) {
     comfortableBound = Math.min(comfortableBound, 0.15 * investableAssets);
   }
+  // The suggestion is also capped to the amount earning relief at a
+  // rate above 0%: suggesting ~S$15k when the tax saving is S$0
+  // (chargeable income at/below the S$20,000 floor) recommends
+  // locking money away for no benefit.
   const suggestedPartial = Math.max(
     0,
-    Math.min(contributedAmount, capRoom, comfortableBound),
+    Math.min(contributedAmount, capRoom, comfortableBound, taxBenefitingRoom),
   );
 
   const liquidityStrain =
@@ -230,6 +290,24 @@ export function srsDecision(inputs: SrsInputs): SrsResult {
     verdict = "partial";
     reasons.push(
       "No contribution entered yet — put in a proposed amount to see a recommendation.",
+    );
+  } else if (taxSaving <= 0) {
+    // No tax saving at all (chargeable income at/below the S$20,000
+    // zero-rate floor, or no relief room): never recommend
+    // contributing for tax. This outranks the liquidity wording so
+    // the reason states the actual problem.
+    verdict = "no-benefit";
+    if (noReliefRoom) {
+      reasons.push(
+        `You have no room left under the S$80,000 overall relief cap, so a ${fmtSgd(contributedAmount)} contribution would earn no tax relief at all this year — the estimated tax saving is S$0.`,
+      );
+    } else {
+      reasons.push(
+        `At a chargeable income of ${fmtSgd(chargeable)}, your tax is already ${fmtSgd(taxWithoutSrs)} and this contribution saves an estimated S$0 — relief only saves tax on chargeable income above the S$20,000 zero-rate floor. There is no tax benefit to contributing at this income.`,
+      );
+    }
+    reasons.push(
+      "SRS money cannot be refunded once contributed, and an early withdrawal is 100% taxable plus a 5% penalty — without a tax saving, keeping the cash accessible is worth more. Revisit SRS in a year when your chargeable income is higher.",
     );
   } else if (liquidityStrain || noReliefRoom) {
     verdict = "liquidity";
@@ -285,6 +363,11 @@ export function srsDecision(inputs: SrsInputs): SrsResult {
         `Only ${fmtSgd(effectiveContribution)} of the ${fmtSgd(contributedAmount)} earns relief — the rest is clipped by the S$80,000 overall relief cap (${fmtSgd(capRoom)} of room left).`,
       );
     }
+    if (wastedReliefAmount > 0) {
+      reasons.push(
+        `${fmtSgd(wastedReliefAmount)} of that relief is wasted against the S$20,000 zero-rate floor: only ${fmtSgd(taxBenefitingContribution)} of the contribution reduces income that is actually taxed, so contributing more than that earns no further saving.`,
+      );
+    }
     if (suggestedPartial > 0 && suggestedPartial < contributedAmount) {
       reasons.push(
         `A partial contribution of about ${fmtSgd(suggestedPartial)} fits your relief room and a comfortable liquidity bound — it banks most of the saving while keeping the rest of your money free.`,
@@ -294,6 +377,16 @@ export function srsDecision(inputs: SrsInputs): SrsResult {
         `The full amount fits your liquidity and relief room, but the rate and horizon argue for a deliberate, smaller amount rather than the maximum — keep the difference liquid for optionality.`,
       );
     }
+  }
+
+  if (
+    wastedReliefAmount > 0 &&
+    verdict !== "partial" &&
+    verdict !== "no-benefit"
+  ) {
+    reasons.push(
+      `${fmtSgd(wastedReliefAmount)} of the relief is wasted against the S$20,000 zero-rate floor — only ${fmtSgd(taxBenefitingContribution)} of the contribution reduces income that is actually taxed.`,
+    );
   }
 
   return {
@@ -315,6 +408,8 @@ export function srsDecision(inputs: SrsInputs): SrsResult {
     bridgeCost,
     bridgeFunded,
     suggestedPartial,
+    taxBenefitingContribution,
+    wastedReliefAmount,
     verdict,
     reasons,
   };

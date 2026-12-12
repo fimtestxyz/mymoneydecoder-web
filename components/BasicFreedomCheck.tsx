@@ -9,7 +9,10 @@ import CalculatorField from "@/components/calculator/CalculatorField";
 import Disclosure from "@/components/calculator/Disclosure";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
 import ResultsBar from "@/components/calculator/ResultsBar";
-import { formatSgd, formatWithdrawalRate } from "@/lib/freedom-number";
+import {
+  formatSgd as formatSgdRaw,
+  formatWithdrawalRate,
+} from "@/lib/freedom-number";
 import {
   BASIC_FREEDOM_CHECK_TYPE,
   BASIC_FREEDOM_CHECK_VERSION,
@@ -55,6 +58,20 @@ import {
 import type { FundingApproach } from "@/lib/blueprint-questionnaire/types";
 import { TOKENS } from "@/lib/tokens";
 import { buttonClasses } from "@/lib/button-classes";
+
+/** S$ amount; a value rounding to zero never shows "S$-0". */
+function formatSgd(value: number): string {
+  return formatSgdRaw(Math.round(value) === 0 ? 0 : value);
+}
+
+/**
+ * FI progress as a whole percent, capped at 99% until the ratio
+ * reaches 1 — 99.96% must not round up to a "100%" not yet reached.
+ */
+function progressPercent(ratio: number): number {
+  const capped = ratio < 1 ? Math.min(ratio, 0.99) : Math.min(ratio, 1);
+  return Math.round(capped * 100);
+}
 
 const INPUT_CLASS =
   "w-full rounded-lg border border-sage bg-white px-4 py-3.5 text-lg text-navy focus:border-emerald-dark focus:outline-none";
@@ -300,13 +317,13 @@ function keyInsightFor(
     return "Your monthly surplus is S$0, so nothing new is being added — only your existing assets grow, which makes your surplus the biggest lever on your timeline.";
   }
   if (ratio !== null && ratio >= 0.5) {
-    return `Your existing assets cover ${Math.round(ratio * 100)}% of your estimated Freedom Number — more than half the target — so your assets are the main driver, with your ${formatSgd(snapshot.monthlySavingsSurplus)} monthly surplus closing the rest.`;
+    return `Your existing assets cover ${progressPercent(ratio)}% of your estimated Freedom Number — more than half the target — so your assets are the main driver, with your ${formatSgd(snapshot.monthlySavingsSurplus)} monthly surplus closing the rest.`;
   }
   if (result.projectedFreedom === null) {
     return `On these figures your wealth does not reach your Freedom Number by age 100 — your ${formatSgd(snapshot.monthlySavingsSurplus)} monthly surplus and your assumed return are the levers that would change that.`;
   }
   const years = Math.round(result.projectedFreedom.monthsToFreedom / 12);
-  const percent = ratio === null ? 0 : Math.round(ratio * 100);
+  const percent = ratio === null ? 0 : progressPercent(ratio);
   return `Your assets cover only ${percent}% of your Freedom Number, so the ${formatSgd(snapshot.monthlySavingsSurplus)} you save each month — and the ${years} ${years === 1 ? "year" : "years"} it has to grow — is what closes the gap.`;
 }
 
@@ -1210,8 +1227,8 @@ export default function BasicFreedomCheck() {
                           height="120"
                           viewBox="0 0 120 120"
                           role="img"
-                          aria-label={`FI progress ${Math.round(
-                            Math.min(1, result.fiProgressRatio) * 100,
+                          aria-label={`FI progress ${progressPercent(
+                            result.fiProgressRatio,
                           )}% of your Freedom Number`}
                           className="shrink-0"
                         >
@@ -1249,9 +1266,7 @@ export default function BasicFreedomCheck() {
                             fontSize="24"
                             fontWeight="800"
                           >
-                            {Math.round(
-                              Math.min(1, result.fiProgressRatio) * 100,
-                            )}
+                            {progressPercent(result.fiProgressRatio)}
                             %
                           </text>
                           {/* Ring-caption fix (redesign Phase 4, from
@@ -1332,11 +1347,20 @@ export default function BasicFreedomCheck() {
                 <Disclosure
                   title="Projection details"
                   detail={
-                    result.projectedFreedom !== null
-                      ? result.projectedFreedom.monthsToFreedom === 0
-                        ? `Already covered · ${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`
-                        : `Around age ${Math.round(result.projectedFreedom.ageAtFreedom)} · ${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`
-                      : `${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`
+                    // At 65 or older there is no projection to 65:
+                    // the figure is current assets, labelled as such.
+                    snapshot.age >= BASIC_FREEDOM_CHECK_RETIREMENT_AGE
+                      ? result.projectedFreedom !== null &&
+                        result.projectedFreedom.monthsToFreedom === 0
+                        ? `Already covered · ${formatSgd(snapshot.investableAssets)} today`
+                        : result.projectedFreedom !== null
+                          ? `Around age ${Math.round(result.projectedFreedom.ageAtFreedom)} · ${formatSgd(snapshot.investableAssets)} today`
+                          : `${formatSgd(snapshot.investableAssets)} today`
+                      : result.projectedFreedom !== null
+                        ? result.projectedFreedom.monthsToFreedom === 0
+                          ? `Already covered · ${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`
+                          : `Around age ${Math.round(result.projectedFreedom.ageAtFreedom)} · ${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`
+                        : `${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`
                   }
                   className="mt-12"
                 >
@@ -1345,7 +1369,11 @@ export default function BasicFreedomCheck() {
                     <div className="mb-10">
                       <ResultsBar
                         label="Your current FI progress"
-                        ratio={Math.min(1, result.fiProgressRatio)}
+                        ratio={
+                          result.fiProgressRatio < 1
+                            ? Math.min(result.fiProgressRatio, 0.99)
+                            : 1
+                        }
                         caption="of your indicative Freedom Number"
                       />
                       {result.fiProgressRatio >= 1 && (
@@ -1357,26 +1385,45 @@ export default function BasicFreedomCheck() {
                     </div>
                   )}
                 <div>
-                  <p className="font-display text-base font-bold text-navy">
-                    Your projected wealth at age{" "}
-                    {BASIC_FREEDOM_CHECK_RETIREMENT_AGE}
-                  </p>
-                  <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
-                    {formatSgd(result.projectedWealthNominal)}
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-slate">
-                    This projection is nominal — it shows the dollar figure
-                    at age {BASIC_FREEDOM_CHECK_RETIREMENT_AGE}, not what
-                    those dollars will buy. At{" "}
-                    {formatWithdrawalRate(snapshot.inflation)} inflation, the same
-                    wealth would be worth about{" "}
-                    {formatSgd(result.projectedWealthTodayDollars)} in
-                    today&apos;s dollars. It assumes your monthly savings
-                    surplus stays the same and your wealth grows at{" "}
-                    {formatWithdrawalRate(snapshot.annualReturn)} a year, compounded
-                    monthly — an illustration, not a forecast, and not a
-                    guaranteed retirement date.
-                  </p>
+                  {snapshot.age >= BASIC_FREEDOM_CHECK_RETIREMENT_AGE ? (
+                    <>
+                      <p className="font-display text-base font-bold text-navy">
+                        Your investable assets today
+                      </p>
+                      <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
+                        {formatSgd(snapshot.investableAssets)}
+                      </p>
+                      <p className="mt-2 text-sm leading-relaxed text-slate">
+                        You are already {snapshot.age}, so there is no
+                        projection to age{" "}
+                        {BASIC_FREEDOM_CHECK_RETIREMENT_AGE} to show — this
+                        is your current figure, not a future projection.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-display text-base font-bold text-navy">
+                        Your projected wealth at age{" "}
+                        {BASIC_FREEDOM_CHECK_RETIREMENT_AGE}
+                      </p>
+                      <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
+                        {formatSgd(result.projectedWealthNominal)}
+                      </p>
+                      <p className="mt-2 text-sm leading-relaxed text-slate">
+                        This projection is nominal — it shows the dollar
+                        figure at age {BASIC_FREEDOM_CHECK_RETIREMENT_AGE},
+                        not what those dollars will buy. At{" "}
+                        {formatWithdrawalRate(snapshot.inflation)} inflation,
+                        the same wealth would be worth about{" "}
+                        {formatSgd(result.projectedWealthTodayDollars)} in
+                        today&apos;s dollars. It assumes your monthly savings
+                        surplus stays the same and your wealth grows at{" "}
+                        {formatWithdrawalRate(snapshot.annualReturn)} a year,
+                        compounded monthly — an illustration, not a forecast,
+                        and not a guaranteed retirement date.
+                      </p>
+                    </>
+                  )}
                 </div>
 
                 <div className="mt-10">
@@ -1407,7 +1454,10 @@ export default function BasicFreedomCheck() {
                             : "years"}{" "}
                           from now, if your wealth grows at{" "}
                           {formatWithdrawalRate(snapshot.annualReturn)} a year
-                          and you keep saving{" "}
+                          before inflation ({formatWithdrawalRate(snapshot.inflation)}{" "}
+                          a year — this age is worked out in today&apos;s
+                          dollars, so higher inflation pushes it later) and
+                          you keep saving{" "}
                           {formatSgd(snapshot.monthlySavingsSurplus)} a month.
                           An illustration of one path at your assumed return
                           — not a guaranteed date.
@@ -1479,10 +1529,9 @@ export default function BasicFreedomCheck() {
                       </a>
                     </li>
                     <li>
-                      Projection horizon: age {snapshot.age} to age{" "}
-                      {BASIC_FREEDOM_CHECK_RETIREMENT_AGE} (
-                      {result.projectionYears}{" "}
-                      {result.projectionYears === 1 ? "year" : "years"})
+                      {snapshot.age >= BASIC_FREEDOM_CHECK_RETIREMENT_AGE
+                        ? `Projection horizon: already age ${snapshot.age} — no projection to age ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`
+                        : `Projection horizon: age ${snapshot.age} to age ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE} (${result.projectionYears} ${result.projectionYears === 1 ? "year" : "years"})`}
                     </li>
                   </ul>
                 </div>
@@ -1514,7 +1563,7 @@ export default function BasicFreedomCheck() {
                   "Your estimated wealth gap is your Freedom Number minus your existing investable assets — S$0 when your assets already cover it.",
                   "Your FI progress is your existing investable assets ÷ your Freedom Number. The bar caps at 100%; the figure itself is preserved uncapped.",
                   "Your projected wealth compounds your existing assets and your monthly savings surplus monthly at your assumed annual return, from now until age 65. The projection is nominal; the today's-dollars figure deflates it by your inflation assumption.",
-                  "Your illustrative age to financial independence is found month by month: the check grows your assets and monthly surplus at your assumed return until the projected wealth first reaches your Freedom Number, capped at age 100. It is one deterministic path, not a guaranteed date.",
+                  "Your illustrative age to financial independence is found month by month in today's dollars: the check grows your assets and monthly surplus at your assumed return adjusted for inflation until the projected wealth first reaches your Freedom Number, capped at age 100. Higher inflation pushes the age later. It is one deterministic path, not a guaranteed date.",
                 ]}
                 limits={[
                   "It is a simplified introductory check, not the full Freedom Score — it does not assess the five dimensions of financial freedom.",
@@ -1524,12 +1573,13 @@ export default function BasicFreedomCheck() {
                 methodologyHref="/freedom-score-methodology"
               />
               <p className="mt-4 text-sm leading-relaxed text-slate">
-                A note on comparing tools: this check compounds monthly
-                and projects in nominal dollars to age 65, while the
-                FIRE &amp; Freedom Planner projects year by year in
-                today&apos;s dollars — so the same inputs can give
-                different projected ages. That is the models differing,
-                not a mistake.
+                A note on comparing tools: this check compounds monthly,
+                projects wealth in nominal dollars to age 65, and works
+                out the illustrative freedom age in today&apos;s dollars,
+                while the FIRE &amp; Freedom Planner projects year by
+                year in today&apos;s dollars — so the same inputs can
+                give different projected ages. That is the models
+                differing, not a mistake.
               </p>
             </Disclosure>
 

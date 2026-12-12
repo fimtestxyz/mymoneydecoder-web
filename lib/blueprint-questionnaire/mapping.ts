@@ -169,11 +169,16 @@ function toPerson(
     },
     retirement: {
       mode: draft.retirementMode,
-      // Business income after retirement has no engine slot; it is
+      // Full retirement means NO post-retirement working income:
+      // any part-time / business-after-retirement figure entered is
+      // zeroed here (the engine gates on mode too). In partial mode,
+      // business income after retirement has no engine slot; it is
       // counted as part-time income (see header).
       partTimeIncomeMonthly:
-        value(draft.partTimeIncomeMonthly) +
-        value(draft.businessAfterRetirementMonthly),
+        draft.retirementMode === "full"
+          ? 0
+          : value(draft.partTimeIncomeMonthly) +
+            value(draft.businessAfterRetirementMonthly),
       ...(draft.partTimeEndAge !== null
         ? { partTimeEndAge: draft.partTimeEndAge }
         : {}),

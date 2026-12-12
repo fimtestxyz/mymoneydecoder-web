@@ -67,18 +67,19 @@ export function sanitizeNetWorthInputs(
   raw: NetWorthInputs,
 ): NetWorthInputs {
   return {
-    cashSavings: nonNegative(raw.cashSavings),
-    cpf: nonNegative(raw.cpf),
-    investments: nonNegative(raw.investments),
-    propertyValue: nonNegative(raw.propertyValue),
-    otherAssets: nonNegative(raw.otherAssets),
-    homeLoan: nonNegative(raw.homeLoan),
-    otherLoans: nonNegative(raw.otherLoans),
-    creditCardDebt: nonNegative(raw.creditCardDebt),
+    cashSavings: nonNegative(raw?.cashSavings),
+    cpf: nonNegative(raw?.cpf),
+    investments: nonNegative(raw?.investments),
+    propertyValue: nonNegative(raw?.propertyValue),
+    otherAssets: nonNegative(raw?.otherAssets),
+    homeLoan: nonNegative(raw?.homeLoan),
+    otherLoans: nonNegative(raw?.otherLoans),
+    creditCardDebt: nonNegative(raw?.creditCardDebt),
   };
 }
 
-export function totalAssets(inputs: NetWorthInputs): number {
+export function totalAssets(raw: NetWorthInputs): number {
+  const inputs = sanitizeNetWorthInputs(raw);
   return (
     inputs.cashSavings +
     inputs.cpf +
@@ -88,7 +89,8 @@ export function totalAssets(inputs: NetWorthInputs): number {
   );
 }
 
-export function totalLiabilities(inputs: NetWorthInputs): number {
+export function totalLiabilities(raw: NetWorthInputs): number {
+  const inputs = sanitizeNetWorthInputs(raw);
   return inputs.homeLoan + inputs.otherLoans + inputs.creditCardDebt;
 }
 
@@ -97,12 +99,14 @@ export function netWorth(inputs: NetWorthInputs): number {
 }
 
 /** Assets excluding property and CPF. */
-export function investableWealth(inputs: NetWorthInputs): number {
+export function investableWealth(raw: NetWorthInputs): number {
+  const inputs = sanitizeNetWorthInputs(raw);
   return inputs.cashSavings + inputs.investments + inputs.otherAssets;
 }
 
 /** Cash & savings plus other assets, treated as reachable within days. */
-export function liquidWealth(inputs: NetWorthInputs): number {
+export function liquidWealth(raw: NetWorthInputs): number {
+  const inputs = sanitizeNetWorthInputs(raw);
   return inputs.cashSavings + inputs.otherAssets;
 }
 
@@ -128,4 +132,15 @@ export function calculateNetWorth(raw: NetWorthInputs): NetWorthResult {
     isEmpty:
       totalAssets(inputs) === 0 && totalLiabilities(inputs) === 0,
   };
+}
+
+/**
+ * Sign-aware S$ display, consistent with the rest of the site:
+ * negative net worth renders "−S$500,000", never "S$-500,000".
+ * NaN displays as S$0.
+ */
+export function formatNetWorthSGD(value: number): string {
+  if (!Number.isFinite(value)) return "S$0";
+  const sign = value < 0 ? "−" : "";
+  return `${sign}S$${Math.abs(Math.round(value)).toLocaleString("en-SG")}`;
 }

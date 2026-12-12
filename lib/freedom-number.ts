@@ -51,7 +51,10 @@ export function freedomNumber(
 
 /** S$ formatting, matching the site's existing `S$1,500,000` style. */
 export function formatSgd(value: number): string {
-  return `S$${Math.round(value).toLocaleString("en-SG")}`;
+  const rounded = Math.round(value);
+  return rounded < 0
+    ? `-S$${Math.abs(rounded).toLocaleString("en-SG")}`
+    : `S$${rounded.toLocaleString("en-SG")}`;
 }
 
 /** "4%" — the rate as a percent label for the selector buttons. */
@@ -72,21 +75,27 @@ export function formatWithdrawalRate(rate: number): string {
 export function formatSGD(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value))
     return "Not provided";
-  return `S$${Math.round(value).toLocaleString("en-SG")}`;
+  const rounded = Math.round(value);
+  return rounded < 0
+    ? `-S$${Math.abs(rounded).toLocaleString("en-SG")}`
+    : `S$${rounded.toLocaleString("en-SG")}`;
 }
 
 /** S$ amount, or an em dash when the figure is missing. */
 export function formatSGDOrDash(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value))
     return "—";
-  return `S$${Math.round(value).toLocaleString("en-SG")}`;
+  const rounded = Math.round(value);
+  return rounded < 0
+    ? `-S$${Math.abs(rounded).toLocaleString("en-SG")}`
+    : `S$${rounded.toLocaleString("en-SG")}`;
 }
 
 /** A ratio as a whole percent ("98%"), or an em dash when missing. */
 export function formatCoverage(ratio: number | null | undefined): string {
   if (ratio === null || ratio === undefined || !Number.isFinite(ratio))
     return "—";
-  return `${Math.round(ratio * 100)}%`;
+  return `${ratio < 1 ? Math.min(99, Math.round(ratio * 100)) : Math.round(ratio * 100)}%`;
 }
 
 /** A ratio as a percent ("4%", "2.5%") — the rate itself, never null. */

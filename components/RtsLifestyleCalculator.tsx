@@ -43,8 +43,30 @@ const PRESETS: Record<
 };
 
 function fmtSGD(value: number): string {
+  if (!Number.isFinite(value)) return "S$0";
   const sign = value < 0 ? "−" : "";
   return `${sign}S$${Math.abs(Math.round(value)).toLocaleString("en-SG")}`;
+}
+
+/** Fare display at 2dp — S$5.50 must not round to "S$6". */
+export function formatRtsFareSGD(value: number): string {
+  if (!Number.isFinite(value)) return "S$0.00";
+  const sign = value < 0 ? "−" : "";
+  return `${sign}S$${Math.abs(value).toFixed(2)}`;
+}
+
+/**
+ * JB month for display: floored at S$0. A weekend saving larger
+ * than rent + commute would otherwise show a negative month cost;
+ * the saving maths keeps using the full entered figure (see the
+ * note rendered when `floored` is true).
+ */
+export function rtsJbMonthlyDisplay(jbMonthly: number): {
+  display: number;
+  floored: boolean;
+} {
+  if (!Number.isFinite(jbMonthly)) return { display: 0, floored: false };
+  return { display: Math.max(0, jbMonthly), floored: jbMonthly < 0 };
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -147,6 +169,7 @@ export default function RtsLifestyleCalculator() {
   }, [sgRent, jbRent, fare, days, weekendSaving]);
 
   const saving = result.monthlySaving >= 0;
+  const jbDisplay = rtsJbMonthlyDisplay(result.jbMonthly);
 
   return (
     <section
@@ -212,7 +235,7 @@ export default function RtsLifestyleCalculator() {
           min={5}
           max={7}
           step={0.5}
-          display={fmtSGD(fare)}
+          display={formatRtsFareSGD(fare)}
           onChange={setFare}
         />
         <SliderField
@@ -255,12 +278,14 @@ export default function RtsLifestyleCalculator() {
             Living in JB + RTS
           </p>
           <p className="mt-2 font-display text-3xl font-extrabold text-navy tabular-nums">
-            {fmtSGD(result.jbMonthly)}
+            {fmtSGD(jbDisplay.display)}
             <span className="text-base font-bold text-slate">/month</span>
           </p>
           <p className="mt-1 text-sm text-slate">
             {fmtSGD(jbRent)} rent + {fmtSGD(result.commute)} commute
             {weekendSaving > 0 && <> − {fmtSGD(weekendSaving)} weekend saving</>}.
+            {jbDisplay.floored &&
+              " Your weekend saving is larger than rent plus commute, so the JB month is shown as S$0 — the saving figures still use your full entered saving."}
           </p>
         </div>
       </div>

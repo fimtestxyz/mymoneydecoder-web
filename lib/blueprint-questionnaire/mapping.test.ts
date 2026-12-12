@@ -111,15 +111,28 @@ describe("buildBlueprintInputs", () => {
     expect(inputs.persons[0].businessIncomeMonthly).toBe(0);
   });
 
-  it("adds business income after retirement to part-time income", () => {
+  it("adds business income after retirement to part-time income (partial mode only)", () => {
+    // B2 fix: full retirement zeroes post-retirement working income,
+    // so the folding rule applies in partial mode; the same figures
+    // in full mode map to 0.
     const inputs = buildBlueprintInputs(
       filledState((s) => {
+        s.persons[0].retirementMode = "partial";
         s.persons[0].partTimeIncomeMonthly = 1000;
         s.persons[0].businessAfterRetirementMonthly = 2000;
       }),
       AS_OF,
     );
     expect(inputs.persons[0].retirement.partTimeIncomeMonthly).toBe(3000);
+    const full = buildBlueprintInputs(
+      filledState((s) => {
+        s.persons[0].retirementMode = "full";
+        s.persons[0].partTimeIncomeMonthly = 1000;
+        s.persons[0].businessAfterRetirementMonthly = 2000;
+      }),
+      AS_OF,
+    );
+    expect(full.persons[0].retirement.partTimeIncomeMonthly).toBe(0);
   });
 
   it("omits zero-balance liabilities entirely (no terms to get wrong)", () => {

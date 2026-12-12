@@ -47,6 +47,7 @@
 import {
   calculateFreedomScoreV2,
   FI_CLASSIFICATION_LABELS,
+  sustainablePassiveIncomeV2,
   validateFreedomScoreV2Inputs,
   type FiClassification,
   type FiClassificationStatus,
@@ -198,8 +199,16 @@ export function effectiveMonthlyContribution(
  * - Target age is never clamped — an age at or before the current
  *   age (or past 100) is rejected by the validator, and the column
  *   then renders "Not calculable yet".
- * - Contribution / passive income floor at 0 (a negative figure is
- *   meaningless) and report `clamped` so the UI can say so.
+ * - Contribution floors at 0 and reports `clamped` so the UI can say
+ *   so. Passive income: the delta applies against TOTAL sustainable
+ *   passive income (dividends, interest, net rent, other recurring),
+ *   not just the other-recurring bucket — "S$12,000 less passive
+ *   income" must still bite when the passive income sits in
+ *   dividends or rent. The adjustment is carried as an internal
+ *   offset in otherRecurringPassiveIncome, which may therefore go
+ *   negative (the engine accepts it as a net figure); the total
+ *   floors at 0 and `clamped` reports when the requested reduction
+ *   exceeded the total available.
  * - Retirement spending is never clamped either: a result of 0 or
  *   less has no meaningful Freedom Number, and recomputeFromInputs
  *   returns null for it.
@@ -240,13 +249,28 @@ export function applyScenarioAdjustment(
       };
     }
     case "passive-income": {
-      const raw =
-        (base.otherRecurringPassiveIncome ?? 0) +
-        (adjustment.direction === "up" ? amount : -amount);
-      const value = Math.max(0, raw);
+      const other = base.otherRecurringPassiveIncome ?? 0;
+      if (adjustment.direction === "up") {
+        return {
+          inputs: { ...base, otherRecurringPassiveIncome: other + amount },
+          clamped: false,
+          applicable: true,
+        };
+      }
+      // Less passive income: reduce the TOTAL sustainable passive
+      // income, wherever it sits, via an offset in the
+      // other-recurring bucket (which may go negative internally).
+      const totalPassive =
+        baseResult?.passiveIncome.sustainablePassiveIncome ??
+        sustainablePassiveIncomeV2(base) ??
+        0;
+      const reduction = Math.min(amount, Math.max(totalPassive, 0));
       return {
-        inputs: { ...base, otherRecurringPassiveIncome: value },
-        clamped: raw < 0,
+        inputs: {
+          ...base,
+          otherRecurringPassiveIncome: other - reduction,
+        },
+        clamped: reduction < amount,
         applicable: true,
       };
     }
@@ -401,7 +425,10 @@ export function scenarioLabel(
       return `${formatSgd(amount)} less invested each month`;
     }
     case "passive-income": {
-      const baseValue = base.otherRecurringPassiveIncome ?? 0;
+      const baseValue =
+        baseResult?.passiveIncome.sustainablePassiveIncome ??
+        sustainablePassiveIncomeV2(base) ??
+        0;
       if (adjustment.direction === "up")
         return baseValue > 0
           ? `${formatSgd(amount)} a year more passive income`

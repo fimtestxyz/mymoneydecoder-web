@@ -26,7 +26,10 @@ const DISCLAIMER =
   "This calculator provides illustrative estimates for educational purposes only, based on the figures and assumptions you entered. It does not constitute financial, investment, tax or legal advice.";
 
 function formatSGD(value: number): string {
-  return `S$${Math.round(value).toLocaleString("en-SG")}`;
+  const rounded = Math.round(value);
+  return rounded < 0
+    ? `-S$${Math.abs(rounded).toLocaleString("en-SG")}`
+    : `S$${rounded.toLocaleString("en-SG")}`;
 }
 
 const sectionClass = "mt-8";

@@ -94,13 +94,17 @@ export const RESILIENCE_ANCHORS: ReadonlyArray<readonly [number, number]> = [
 ];
 
 const clamp = (value: number, min: number, max: number): number =>
-  Math.min(max, Math.max(min, value));
+  // NaN sanitises to the floor — a score is never NaN. Infinity
+  // clamps to the cap (essential spending 0 with cash held gives
+  // unbounded emergency months, i.e. full resilience).
+  Number.isNaN(value) ? min : Math.min(max, Math.max(min, value));
 
 /** Linear interpolation between anchor points; clamps outside the table. */
 export function scoreFromAnchors(
   value: number,
   anchors: ReadonlyArray<readonly [number, number]>,
 ): number {
+  if (Number.isNaN(value)) return anchors[0][1];
   if (value <= anchors[0][0]) return anchors[0][1];
   const last = anchors[anchors.length - 1];
   if (value >= last[0]) return last[1];
@@ -137,11 +141,32 @@ export function trajectoryScore(args: {
   horizonMonths: number;
 }): number {
   const { freedomMonthsFromAsOf, targetMonthOffset, horizonMonths } = args;
-  if (freedomMonthsFromAsOf === null) return 0;
+  if (
+    freedomMonthsFromAsOf === null ||
+    !Number.isFinite(freedomMonthsFromAsOf) ||
+    !Number.isFinite(targetMonthOffset) ||
+    !Number.isFinite(horizonMonths)
+  ) {
+    return 0;
+  }
   const monthsLate = freedomMonthsFromAsOf - targetMonthOffset;
   if (monthsLate <= 0) return 100;
   const runway = Math.max(1, horizonMonths - targetMonthOffset);
   return clamp((1 - monthsLate / runway) * 100, 0, 100);
+}
+
+/**
+ * FI progress as a whole-percent display figure. Below 100% funded
+ * the display caps at 99% — 99.6% must not round up to a "100%"
+ * that reads as fully funded; 100% shows only at or above 100.
+ * NaN displays as 0.
+ */
+export function fiProgressDisplayPercent(fiProgress: number): number {
+  if (!Number.isFinite(fiProgress)) {
+    return fiProgress > 0 ? 100 : 0;
+  }
+  const pct = Math.round(Math.max(0, fiProgress) * 100);
+  return fiProgress < 1 ? Math.min(99, pct) : pct;
 }
 
 export interface ScoreInputs {

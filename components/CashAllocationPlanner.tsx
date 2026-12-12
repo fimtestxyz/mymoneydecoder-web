@@ -14,6 +14,8 @@ import {
   isValidAllocation,
   overallocatedDollars,
   cashOutcome,
+  formatSGD as formatCashSGD,
+  formatSignedSGD,
   parsePercentageText,
   parseRateText,
   unallocatedDollars,
@@ -51,7 +53,7 @@ const SEGMENT_CLASSES: Record<CashCategoryId, string> = {
 };
 
 function fmtSGD(value: number): string {
-  return `S$${Math.round(value).toLocaleString("en-SG")}`;
+  return formatCashSGD(value);
 }
 
 const labelClass = "font-display text-base font-bold text-navy";
@@ -303,7 +305,7 @@ export default function CashAllocationPlanner({
                 <input aria-label={`${category.label} assumed annual rate`} type="number" inputMode="decimal" min={0} max={20} step={0.01} value={rateText[category.id]} onChange={e=>changeRateText(category.id,e.target.value)} onBlur={()=>setRateText(prev=>({...prev,[category.id]:String(rates[category.id])}))} className="h-11 w-20 rounded-lg border border-sage bg-white px-2 text-center text-base text-navy focus:border-emerald-dark focus:outline-none" />
                 % p.a.
               </label>
-              <strong className="text-emerald-dark">≈ {fmtSGD(outcome.perCategory[category.id])}/yr</strong>
+              {result.isComplete ? <strong className="text-emerald-dark">≈ {fmtSGD(outcome.perCategory[category.id])}/yr</strong> : <strong className="text-slate">—/yr until the split adds up to 100%</strong>}
             </div>
           </div>
         ))}
@@ -356,13 +358,25 @@ export default function CashAllocationPlanner({
 
       <p className="mt-2 text-sm leading-relaxed text-slate">{summary}</p>
 
-      {outcome.ok && (
+      {outcome.ok && !outcome.isComplete && (
+        <div className="not-prose mt-6 rounded-panel border border-sage bg-white p-5" aria-label="Estimated outcome unavailable">
+          <p className="text-sm font-bold uppercase tracking-wide text-slate">Estimated outcome</p>
+          <p className="mt-2 text-sm leading-relaxed text-slate">
+            Complete the allocation to exactly 100% to see the estimated
+            outcome — at {result.percentageTotal}% the blended yield and
+            accessible/locked split would not describe the{" "}
+            {fmtSGD(result.totalAmount)} you actually have.
+          </p>
+        </div>
+      )}
+
+      {outcome.ok && outcome.isComplete && (
         <div className="not-prose mt-6 rounded-panel bg-navy p-5 text-ivory" aria-label="Estimated outcome">
           <p className="text-sm font-bold uppercase tracking-wide text-gold">Estimated outcome</p>
           <p className="mt-2 font-display text-4xl font-extrabold">{fmtSGD(outcome.annualInterest)}<span className="text-lg">/yr</span></p>
           <p className="mt-1 text-ivory/85">≈ {fmtSGD(outcome.monthlyInterest)}/month · {outcome.blendedYield.toFixed(2)}% blended assumed return</p>
           <p className="mt-2 text-sm text-ivory/85">Illustrative, on your assumed rates — including any assumed investment return. Not a recommendation or guarantee.</p>
-          <p className="mt-3">Versus leaving it all at 0.05% ({fmtSGD(outcome.baselineAnnualInterest)}/yr): <strong className="text-gold!">+{fmtSGD(outcome.upliftAnnual)}/yr</strong></p>
+          <p className="mt-3">Versus leaving it all at 0.05% ({fmtSGD(outcome.baselineAnnualInterest)}/yr): <strong className="text-gold!">{formatSignedSGD(outcome.upliftAnnual)}/yr</strong></p>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <p><strong className="text-ivory!">{fmtSGD(outcome.accessibleNow)}</strong><br/><span className="text-ivory/75">accessible / near-access</span></p>
             <p><strong className="text-ivory!">{fmtSGD(outcome.lockedOrDated)}</strong><br/><span className="text-ivory/75">locked or dated</span></p>

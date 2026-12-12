@@ -80,27 +80,86 @@ export interface PassiveIncomeResult {
 const nonNegative = (value: number): number =>
   Number.isFinite(value) ? Math.max(0, value) : 0;
 
+/** Engine yield ceiling (25%). The UI slider limit may be lower. */
+export const PASSIVE_YIELD_ENGINE_MAX = 0.25;
+
+/**
+ * Clamp a typed/restored yield to the limits actually used, so the
+ * displayed rate is always the rate in the maths. Typing 100% must
+ * not leave a "100%" label over a calculation clamped to 25% (or to
+ * the lower UI limit when one is passed). NaN sanitises to 0.
+ */
+export function clampPassiveYield(
+  value: number,
+  max: number = PASSIVE_YIELD_ENGINE_MAX,
+): number {
+  const ceiling = Number.isFinite(max)
+    ? Math.min(PASSIVE_YIELD_ENGINE_MAX, Math.max(0, max))
+    : PASSIVE_YIELD_ENGINE_MAX;
+  return Math.min(ceiling, nonNegative(value));
+}
+
 /** Sanitise raw inputs: reject impossible values, clamp ranges, keep the engine total. */
 export function sanitizePassiveIncomeInputs(
   raw: PassiveIncomeInputs,
 ): PassiveIncomeInputs {
   return {
-    investablePortfolio: nonNegative(raw.investablePortfolio),
-    annualYield: Math.min(0.25, Math.max(0, raw.annualYield || 0)),
-    otherMonthlyPassiveIncome: nonNegative(raw.otherMonthlyPassiveIncome),
-    monthlyIncomeNeed: nonNegative(raw.monthlyIncomeNeed),
+    investablePortfolio: nonNegative(raw?.investablePortfolio),
+    annualYield: clampPassiveYield(raw?.annualYield),
+    otherMonthlyPassiveIncome: nonNegative(raw?.otherMonthlyPassiveIncome),
+    monthlyIncomeNeed: nonNegative(raw?.monthlyIncomeNeed),
   };
 }
 
+/**
+ * Shape-validate + sanitise a stored passive-income draft. Wrong
+ * shape reads as null; numbers are sanitised (finite, non-negative,
+ * yield clamped to the UI limit when given) so a corrupted draft
+ * can never restore a rate the engine would not use.
+ */
+export function sanitizePassiveDraft(
+  raw: unknown,
+  maxYield: number = PASSIVE_YIELD_ENGINE_MAX,
+): PassiveIncomeInputs | null {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
+    return null;
+  }
+  const draft = raw as Partial<PassiveIncomeInputs>;
+  if (
+    typeof draft.investablePortfolio !== "number" ||
+    typeof draft.annualYield !== "number" ||
+    typeof draft.otherMonthlyPassiveIncome !== "number" ||
+    typeof draft.monthlyIncomeNeed !== "number"
+  ) {
+    return null;
+  }
+  const clean = sanitizePassiveIncomeInputs(draft as PassiveIncomeInputs);
+  return { ...clean, annualYield: clampPassiveYield(clean.annualYield, maxYield) };
+}
+
+/**
+ * Coverage as a display percentage. Below full coverage the display
+ * caps at 99.9% — 99.96% must not round to a "100%" that reads as
+ * fully covered. NaN displays as 0%.
+ */
+export function formatCoveragePercent(coverage: number): string {
+  if (!Number.isFinite(coverage)) return coverage > 0 ? "100%" : "0%";
+  const pct = Math.max(0, coverage) * 100;
+  if (coverage < 1 && pct >= 99.95) return "99.9%";
+  return `${pct.toFixed(pct % 1 === 0 ? 0 : 1)}%`;
+}
+
 /** Monthly income the portfolio produces at the stated annual yield. */
-export function monthlyInvestmentIncome(inputs: PassiveIncomeInputs): number {
+export function monthlyInvestmentIncome(raw: PassiveIncomeInputs): number {
+  const inputs = sanitizePassiveIncomeInputs(raw);
   return (inputs.investablePortfolio * inputs.annualYield) / 12;
 }
 
 /** Monthly investment income + other monthly passive income. */
 export function totalMonthlyPassiveIncome(
-  inputs: PassiveIncomeInputs,
+  raw: PassiveIncomeInputs,
 ): number {
+  const inputs = sanitizePassiveIncomeInputs(raw);
   return monthlyInvestmentIncome(inputs) + inputs.otherMonthlyPassiveIncome;
 }
 
@@ -108,13 +167,15 @@ export function totalMonthlyPassiveIncome(
  * Coverage of the monthly need as a fraction (0.8 = 80%).
  * Null when the monthly need is 0 — there is nothing to cover.
  */
-export function coveragePercent(inputs: PassiveIncomeInputs): number | null {
+export function coveragePercent(raw: PassiveIncomeInputs): number | null {
+  const inputs = sanitizePassiveIncomeInputs(raw);
   if (inputs.monthlyIncomeNeed <= 0) return null;
   return totalMonthlyPassiveIncome(inputs) / inputs.monthlyIncomeNeed;
 }
 
 /** Total monthly passive income minus monthly income need. Positive is a surplus, negative is a gap. */
-export function monthlyGapOrSurplus(inputs: PassiveIncomeInputs): number {
+export function monthlyGapOrSurplus(raw: PassiveIncomeInputs): number {
+  const inputs = sanitizePassiveIncomeInputs(raw);
   return totalMonthlyPassiveIncome(inputs) - inputs.monthlyIncomeNeed;
 }
 
@@ -124,7 +185,8 @@ export function monthlyGapOrSurplus(inputs: PassiveIncomeInputs): number {
  * the need (the portfolio is never drawn down) or when the need
  * is 0. Returns 0 when there is no portfolio to draw on.
  */
-export function yearsCovered(inputs: PassiveIncomeInputs): number | null {
+export function yearsCovered(raw: PassiveIncomeInputs): number | null {
+  const inputs = sanitizePassiveIncomeInputs(raw);
   const annualNeed = inputs.monthlyIncomeNeed * 12;
   if (annualNeed <= 0) return null;
   const annualYieldIncome = inputs.investablePortfolio * inputs.annualYield;
@@ -145,8 +207,9 @@ export function yearsCovered(inputs: PassiveIncomeInputs): number | null {
  * or other passive income already covers the need.
  */
 export function portfolioNeededForFullCoverage(
-  inputs: PassiveIncomeInputs,
+  raw: PassiveIncomeInputs,
 ): number | null {
+  const inputs = sanitizePassiveIncomeInputs(raw);
   const remainingMonthlyNeed =
     inputs.monthlyIncomeNeed - inputs.otherMonthlyPassiveIncome;
   if (remainingMonthlyNeed <= 0) return null;
@@ -173,4 +236,17 @@ export function calculatePassiveIncome(
     yearsCovered: years === null ? null : Math.round(years * 10) / 10,
     portfolioNeededForFullCoverage: portfolioNeededForFullCoverage(inputs),
   };
+}
+
+/**
+ * S$ display for passive-income figures: sign-aware ("−S$500",
+ * never "S$-500"), sub-dollar amounts shown as "<S$1" so a S$0.40
+ * gap does not render as "S$0", NaN as S$0.
+ */
+export function formatPassiveSGD(value: number): string {
+  if (!Number.isFinite(value)) return "S$0";
+  if (value > 0 && value < 1) return "<S$1";
+  if (value < 0 && value > -1) return "−<S$1";
+  const sign = value < 0 ? "−" : "";
+  return `${sign}S$${Math.abs(Math.round(value)).toLocaleString("en-SG")}`;
 }

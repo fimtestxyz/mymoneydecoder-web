@@ -39,9 +39,55 @@ export interface YearPoint {
   portfolio: number;
 }
 
+const finiteOr = (value: number, fallback: number): number =>
+  Number.isFinite(value) ? value : fallback;
+const nonNegativeFinite = (value: number): number =>
+  Math.max(0, finiteOr(value, 0));
+
+/** Sanitise raw inputs: NaN/non-finite becomes 0, money floors at 0. */
+export function sanitizeFireInputs(raw: FireInputs): FireInputs {
+  return {
+    currentAge: Math.round(nonNegativeFinite(raw?.currentAge)),
+    targetFireAge: Math.round(nonNegativeFinite(raw?.targetFireAge)),
+    investableAssets: nonNegativeFinite(raw?.investableAssets),
+    annualSpending: nonNegativeFinite(raw?.annualSpending),
+    annualInvestment: nonNegativeFinite(raw?.annualInvestment),
+    expectedReturn: finiteOr(raw?.expectedReturn, 0),
+    inflation: finiteOr(raw?.inflation, 0),
+    withdrawalRate: finiteOr(raw?.withdrawalRate, 0),
+  };
+}
+
+/**
+ * Resolve current/target ages against the same limits: the target
+ * stays after the current age where possible, but is never forced
+ * past the target maximum (age 80 current must not force a target
+ * of 81 when the maximum is 80 — target = 80, equal to current).
+ */
+export function resolveFireAges(
+  currentAge: number,
+  targetFireAge: number,
+  limits: {
+    current: { min: number; max: number };
+    target: { min: number; max: number };
+  },
+): { currentAge: number; targetFireAge: number } {
+  const current = Math.min(
+    limits.current.max,
+    Math.max(limits.current.min, Math.round(finiteOr(currentAge, limits.current.min))),
+  );
+  const wanted = Math.round(finiteOr(targetFireAge, limits.target.min));
+  const floor = Math.min(limits.target.max, Math.max(limits.target.min, current + 1));
+  const target = Math.min(limits.target.max, Math.max(floor, wanted));
+  return { currentAge: current, targetFireAge: target };
+}
+
 /** Real (inflation-adjusted) return from a nominal return. */
 export function realReturn(nominal: number, inflation: number): number {
-  return (1 + nominal) / (1 + inflation) - 1;
+  const n = finiteOr(nominal, 0);
+  const i = finiteOr(inflation, 0);
+  if (1 + i === 0) return 0;
+  return (1 + n) / (1 + i) - 1;
 }
 
 /**
@@ -52,8 +98,9 @@ export function freedomNumber(
   annualSpending: number,
   withdrawalRate: number,
 ): number {
-  if (withdrawalRate <= 0) return Number.POSITIVE_INFINITY;
-  return annualSpending / withdrawalRate;
+  const rate = finiteOr(withdrawalRate, 0);
+  if (rate <= 0) return Number.POSITIVE_INFINITY;
+  return nonNegativeFinite(annualSpending) / rate;
 }
 
 /**
@@ -62,27 +109,31 @@ export function freedomNumber(
  * with the current assets.
  */
 export function projectPortfolio(
-  inputs: FireInputs,
+  raw: FireInputs,
   toAge: number,
 ): YearPoint[] {
+  const inputs = sanitizeFireInputs(raw);
+  const horizon = finiteOr(toAge, inputs.currentAge);
   const r = realReturn(inputs.expectedReturn, inputs.inflation);
   const points: YearPoint[] = [];
-  let portfolio = Math.max(0, inputs.investableAssets);
+  let portfolio = inputs.investableAssets;
   points.push({ age: inputs.currentAge, portfolio });
-  for (let age = inputs.currentAge + 1; age <= toAge; age += 1) {
-    portfolio = portfolio * (1 + r) + Math.max(0, inputs.annualInvestment);
+  for (let age = inputs.currentAge + 1; age <= horizon; age += 1) {
+    portfolio = portfolio * (1 + r) + inputs.annualInvestment;
     points.push({ age, portfolio });
   }
   return points;
 }
 
 /** Projected portfolio at a single age, in today's S$. */
-export function portfolioAtAge(inputs: FireInputs, age: number): number {
-  if (age <= inputs.currentAge) return Math.max(0, inputs.investableAssets);
+export function portfolioAtAge(raw: FireInputs, age: number): number {
+  const inputs = sanitizeFireInputs(raw);
+  const atAge = finiteOr(age, inputs.currentAge);
+  if (atAge <= inputs.currentAge) return inputs.investableAssets;
   const r = realReturn(inputs.expectedReturn, inputs.inflation);
-  let portfolio = Math.max(0, inputs.investableAssets);
-  for (let a = inputs.currentAge + 1; a <= age; a += 1) {
-    portfolio = portfolio * (1 + r) + Math.max(0, inputs.annualInvestment);
+  let portfolio = inputs.investableAssets;
+  for (let a = inputs.currentAge + 1; a <= atAge; a += 1) {
+    portfolio = portfolio * (1 + r) + inputs.annualInvestment;
   }
   return portfolio;
 }
@@ -92,16 +143,18 @@ export function portfolioAtAge(inputs: FireInputs, age: number): number {
  * Number, or null when it is not reached by `horizonAge`.
  */
 export function projectedFireAge(
-  inputs: FireInputs,
+  raw: FireInputs,
   horizonAge = 100,
 ): number | null {
+  const inputs = sanitizeFireInputs(raw);
+  const horizon = finiteOr(horizonAge, 100);
   const target = freedomNumber(inputs.annualSpending, inputs.withdrawalRate);
   if (!Number.isFinite(target)) return null;
   if (inputs.investableAssets >= target) return inputs.currentAge;
   const r = realReturn(inputs.expectedReturn, inputs.inflation);
-  let portfolio = Math.max(0, inputs.investableAssets);
-  for (let age = inputs.currentAge + 1; age <= horizonAge; age += 1) {
-    portfolio = portfolio * (1 + r) + Math.max(0, inputs.annualInvestment);
+  let portfolio = inputs.investableAssets;
+  for (let age = inputs.currentAge + 1; age <= horizon; age += 1) {
+    portfolio = portfolio * (1 + r) + inputs.annualInvestment;
     if (portfolio >= target) return age;
   }
   return null;
@@ -112,14 +165,35 @@ export function projectedFireAge(
  * projected portfolio then. Negative means the number is already
  * covered by that age.
  */
-export function freedomGap(inputs: FireInputs): number {
+export function freedomGap(raw: FireInputs): number {
+  const inputs = sanitizeFireInputs(raw);
   const target = freedomNumber(inputs.annualSpending, inputs.withdrawalRate);
   return target - portfolioAtAge(inputs, inputs.targetFireAge);
 }
 
-/** Current assets as a percentage of the Freedom Number, capped at 100. */
-export function fundedPercent(inputs: FireInputs): number {
+/**
+ * Current assets as a percentage of the Freedom Number, capped at
+ * 100. Zero spending gives a Freedom Number of S$0, which any asset
+ * level (including S$0) fully funds — 100%, consistently with the
+ * S$0 number, not 0%. An infinite number (withdrawal rate 0) is 0%.
+ * NaN assets sanitise to 0, never a NaN percentage.
+ */
+export function fundedPercent(raw: FireInputs): number {
+  const inputs = sanitizeFireInputs(raw);
   const target = freedomNumber(inputs.annualSpending, inputs.withdrawalRate);
-  if (!Number.isFinite(target) || target <= 0) return 0;
-  return Math.min(100, (Math.max(0, inputs.investableAssets) / target) * 100);
+  if (!Number.isFinite(target)) return 0;
+  if (target <= 0) return 100;
+  return Math.min(100, (inputs.investableAssets / target) * 100);
+}
+
+/**
+ * Funded percentage for display (1dp). Below 100% the display caps
+ * at 99.9% so 99.96% never rounds to a "100.0%" that reads as fully
+ * funded. NaN displays as 0.0%.
+ */
+export function formatFundedPercent(funded: number): string {
+  if (!Number.isFinite(funded)) return funded > 0 ? "100.0%" : "0.0%";
+  const pct = Math.max(0, funded);
+  if (pct < 100 && pct >= 99.95) return "99.9%";
+  return `${pct.toFixed(1)}%`;
 }

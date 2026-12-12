@@ -47,7 +47,7 @@ export default function ResultsBar({
     );
   }
 
-  const percent = Math.round(ratio * 100);
+  const percent = ratio < 1 ? Math.min(99, Math.round(ratio * 100)) : Math.round(ratio * 100);
   const barPercent = Math.min(100, Math.max(0, percent));
 
   return (

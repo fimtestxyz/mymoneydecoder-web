@@ -12,6 +12,10 @@ import {
 } from "@/config/passive-income-assumptions";
 import {
   calculatePassiveIncome,
+  clampPassiveYield,
+  formatCoveragePercent,
+  formatPassiveSGD,
+  sanitizePassiveDraft,
   type PassiveIncomeInputs,
 } from "@/lib/passive-income-calculator";
 import { calculatorAmountRange, trackEvent } from "@/lib/analytics";
@@ -53,7 +57,7 @@ const DISCLAIMER =
   "This calculator provides illustrative estimates for educational purposes only, based on the assumptions you enter. It does not constitute financial, investment, tax or legal advice.";
 
 function formatSGD(value: number): string {
-  return `S$${Math.round(value).toLocaleString("en-SG")}`;
+  return formatPassiveSGD(value);
 }
 
 function formatPct(fraction: number): string {
@@ -72,16 +76,10 @@ function readDraft(): Draft | null {
   try {
     const raw = window.localStorage.getItem(DRAFT_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<Draft>;
-    if (
-      typeof parsed.investablePortfolio !== "number" ||
-      typeof parsed.annualYield !== "number" ||
-      typeof parsed.otherMonthlyPassiveIncome !== "number" ||
-      typeof parsed.monthlyIncomeNeed !== "number"
-    ) {
-      return null;
-    }
-    return parsed as Draft;
+    // Shape-validate and sanitise: numbers finite/non-negative and
+    // the yield clamped to the UI limit, so a corrupted draft can
+    // never restore a rate the engine would not use.
+    return sanitizePassiveDraft(JSON.parse(raw), YIELD_LIMITS.max);
   } catch {
     return null;
   }
@@ -311,7 +309,9 @@ export default function PassiveIncomeCalculator() {
               value={annualYield}
               onChange={(e) => {
                 noteEdit();
-                setAnnualYield(Number(e.target.value));
+                setAnnualYield(
+                  clampPassiveYield(Number(e.target.value), YIELD_LIMITS.max),
+                );
               }}
               className="fire-slider mt-3 w-full"
             />
@@ -320,7 +320,9 @@ export default function PassiveIncomeCalculator() {
                 value={annualYield}
                 onChange={(v) => {
                   noteEdit();
-                  setAnnualYield(v);
+                  // Clamp typed yield to the UI/engine limit so the
+                  // displayed rate is the rate in the maths.
+                  setAnnualYield(clampPassiveYield(v, YIELD_LIMITS.max));
                 }}
                 ariaLabel="Annual yield, percent"
                 toDisplay={(v) => Number((v * 100).toFixed(1))}
@@ -416,7 +418,7 @@ export default function PassiveIncomeCalculator() {
           {needEntered && coverage !== null && (
             <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
               That covers{" "}
-              <strong>{formatPct(coverage)}</strong> of your{" "}
+              <strong>{formatCoveragePercent(coverage)}</strong> of your{" "}
               {formatSGD(monthlyIncomeNeed)} monthly need
               {result.fullyCovered
                 ? " — your passive income covers your needs."

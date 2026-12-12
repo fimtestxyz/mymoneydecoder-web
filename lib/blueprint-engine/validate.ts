@@ -155,6 +155,18 @@ export function validateBlueprintInputs(
         message: `${base}.longevityAge must not exceed 100.`,
       });
     }
+    // Cross-field: the target freedom age cannot sit beyond the
+    // plan-until (longevity) age.
+    if (
+      isFiniteNumber(person.targetFreedomAge) &&
+      isFiniteNumber(person.longevityAge) &&
+      person.targetFreedomAge > person.longevityAge
+    ) {
+      errors.push({
+        path: `${base}.targetFreedomAge`,
+        message: `${base}.targetFreedomAge must not be after the plan-until (longevity) age.`,
+      });
+    }
     checkNonNegative(errors, `${base}.employmentIncomeMonthly`, person.employmentIncomeMonthly);
     checkNonNegative(errors, `${base}.businessIncomeMonthly`, person.businessIncomeMonthly);
     if (person.cpf) {
@@ -165,7 +177,12 @@ export function validateBlueprintInputs(
         `${base}.cpf.lifeEstimateMonthly`,
         person.cpf.lifeEstimateMonthly,
       );
-      if (
+      if (!isFiniteNumber(person.cpf.lifeStartAge)) {
+        errors.push({
+          path: `${base}.cpf.lifeStartAge`,
+          message: `${base}.cpf.lifeStartAge must be a number.`,
+        });
+      } else if (
         person.cpf.lifeEstimateMonthly > 0 &&
         person.cpf.lifeStartAge !== 65 &&
         person.cpf.lifeStartAge !== 70
@@ -253,9 +270,24 @@ export function validateBlueprintInputs(
     if (!line) return;
     checkOwner(`${base}.owner`, line.owner);
     checkNonNegative(errors, `${base}.monthlyAmount`, line.monthlyAmount);
+    // A NaN start/end age must be rejected, not silently ignored by
+    // the simulation's age comparisons (which would drop the income
+    // from the projection while other figures still counted it).
+    if (line.startAge !== undefined && !isFiniteNumber(line.startAge)) {
+      errors.push({
+        path: `${base}.startAge`,
+        message: `${base}.startAge must be a number.`,
+      });
+    }
+    if (line.endAge !== undefined && !isFiniteNumber(line.endAge)) {
+      errors.push({
+        path: `${base}.endAge`,
+        message: `${base}.endAge must be a number.`,
+      });
+    }
     if (
-      line.startAge !== undefined &&
-      line.endAge !== undefined &&
+      isFiniteNumber(line.startAge) &&
+      isFiniteNumber(line.endAge) &&
       line.startAge >= line.endAge
     ) {
       errors.push({
@@ -288,12 +320,35 @@ export function validateBlueprintInputs(
     }
   });
 
+  // Lump-sum / property-proceeds arrival ages are ages of the first
+  // person: finite, and within [current age, longevity]. Outside
+  // that window the money could never arrive inside the projection,
+  // so it is an error rather than a silent no-op.
+  const firstPerson = inputs.persons[0];
+  const checkArrivalAge = (path: string, atAge: unknown): void => {
+    if (!isFiniteNumber(atAge)) {
+      errors.push({ path, message: `${path} must be a number.` });
+      return;
+    }
+    if (
+      isFiniteNumber(firstPerson?.age) &&
+      isFiniteNumber(firstPerson?.longevityAge) &&
+      (atAge < firstPerson.age || atAge > firstPerson.longevityAge)
+    ) {
+      errors.push({
+        path,
+        message: `${path} must be between the current age (${firstPerson.age}) and the plan-until age (${firstPerson.longevityAge}).`,
+      });
+    }
+  };
+
   // Savings.
   if (inputs.savings) {
     checkNonNegative(errors, "savings.monthlySavings", inputs.savings.monthlySavings);
     checkNonNegative(errors, "savings.monthlyInvestment", inputs.savings.monthlyInvestment);
     (inputs.savings.lumpSums ?? []).forEach((lump, i) => {
       checkNonNegative(errors, `savings.lumpSums[${i}].amount`, lump?.amount);
+      checkArrivalAge(`savings.lumpSums[${i}].atAge`, lump?.atAge);
     });
   }
 
@@ -310,6 +365,10 @@ export function validateBlueprintInputs(
         errors,
         `assumptions.propertyProceeds[${i}].amount`,
         proceeds?.amount,
+      );
+      checkArrivalAge(
+        `assumptions.propertyProceeds[${i}].atAge`,
+        proceeds?.atAge,
       );
     });
   } else {

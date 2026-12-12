@@ -22,7 +22,10 @@
  *   models investing more (see accelerator.ts).
  * - Debt: each liability accrues interest monthly and is reduced by
  *   its repayment; when the balance hits 0 the repayment stops and
- *   frees cash flow.
+ *   frees cash flow. Repayment continues past the stated remaining
+ *   tenure until the balance is 0 — a leftover balance is never
+ *   forgiven at tenure end, and a 0 repayment leaves the balance
+ *   outstanding, growing with interest.
  * - Retirement withdrawals (once everyone has retired) = expenses -
  *   retirement income (CPF LIFE from its start age, other retirement
  *   income, part-time income, plus passive income). Withdrawals draw
@@ -151,7 +154,12 @@ export interface BlueprintResult {
   /** Eligible retirement assets / desired FI target (uncapped ratio). */
   fiProgressDesired: number;
   passiveCoverage: PassiveCoverage;
-  /** Months of essential spending covered by cash + fixed deposits, or null when essential spending is 0. */
+  /**
+   * Months of essential spending covered by cash + fixed deposits.
+   * Essential spending of 0 with cash held is Infinity (nothing to
+   * cover, cash in hand — resilience is full, with no cliff versus
+   * essential spending of S$1); essential 0 with no cash is 0.
+   */
   emergencyMonths: number | null;
   /** Effective monthly contribution at the plan start, S$ (cash-flow surplus, floored at 0). */
   currentMonthlyContribution: number;
@@ -374,10 +382,17 @@ export function incomeAtMonth(
     const age = ageAtMonth(person.age, m);
     const retired = m >= retireMonths[i];
     const alive = m < monthsToAge(person.age, person.longevityAge);
-    if (!retired) {
+    // Employment/business income stops at retirement AND at the
+    // person's longevity age — a person past longevity earns nothing,
+    // even if a partner's longer horizon keeps the simulation running
+    // and this person's retirement month was set beyond it.
+    if (!retired && alive) {
       income += person.employmentIncomeMonthly + person.businessIncomeMonthly;
     }
-    if (retired && alive) {
+    // Full retirement means no part-time income, whatever figure was
+    // entered (mapping also zeroes it — this gate is the engine's own
+    // guarantee for direct callers).
+    if (retired && alive && person.retirement.mode === "partial") {
       const endAge = person.retirement.partTimeEndAge ?? person.longevityAge;
       if (age < endAge) income += person.retirement.partTimeIncomeMonthly;
     }
@@ -486,7 +501,13 @@ export function simulate(
     let debtPaid = 0;
     for (const debt of debts) {
       const { liability } = debt;
-      if (debt.balance > 0 && m < liability.remainingMonths) {
+      // Repayment continues past the stated remaining tenure until
+      // the balance reaches 0: a leftover balance at tenure end is
+      // NOT forgiven. A repayment of 0 with a balance outstanding
+      // leaves the balance in place, growing with interest. The loop
+      // is bounded by the projection horizon, so this always
+      // terminates.
+      if (debt.balance > 0) {
         const due = debt.balance * (1 + liability.annualRate / 12);
         const payment = Math.min(liability.monthlyRepayment, due);
         debt.balance = due - payment;
@@ -617,8 +638,10 @@ function passiveCoverage(inputs: BlueprintInputs): PassiveCoverage {
       annualFuture += person.cpf.lifeEstimateMonthly * 12;
     }
   }
+  // Desired spending of 0 must not default coverage to 100% — there
+  // is no spending figure to cover, so the ratio is 0, not 1.
   const ratio = (amount: number): number =>
-    annualDesired > 0 ? amount / annualDesired : amount > 0 ? 1 : 0;
+    annualDesired > 0 ? amount / annualDesired : 0;
   return {
     annualActual,
     annualEstimated,
@@ -660,17 +683,29 @@ export function calculateBlueprint(
     annualEssential > 0 ? annualEssential / withdrawalRate : 0;
   const fiTargetDesired =
     annualDesired > 0 ? annualDesired / withdrawalRate : 0;
+  // A zero FI target (zero spending) must not default progress to
+  // 100%: with no spending figure entered there is nothing to be
+  // funded against, so progress is 0. (The questionnaire also
+  // requires a desired-spending total above 0.)
   const fiProgressEssential =
-    fiTargetEssential > 0 ? accessible / fiTargetEssential : 1;
+    fiTargetEssential > 0 ? accessible / fiTargetEssential : 0;
   const fiProgressDesired =
-    fiTargetDesired > 0 ? accessible / fiTargetDesired : 1;
+    fiTargetDesired > 0 ? accessible / fiTargetDesired : 0;
   const coverage = passiveCoverage(inputs);
 
   const liquidCash = inputs.assets
     .filter((asset) => asset.kind === "cash" || asset.kind === "fixed-deposit")
     .reduce((sum, asset) => sum + asset.value, 0);
+  // Essential 0 with cash held: months covered is unbounded
+  // (resilience full) — the same answer essential S$1 with any
+  // meaningful cash gives, so there is no cliff at 0. Essential 0
+  // with no cash is 0 months, matching essential S$1 with no cash.
   const emergencyMonths =
-    essentialMonthly > 0 ? liquidCash / essentialMonthly : null;
+    essentialMonthly > 0
+      ? liquidCash / essentialMonthly
+      : liquidCash > 0
+        ? Number.POSITIVE_INFINITY
+        : 0;
 
   const targetMonths = inputs.persons.map((person) =>
     monthsToAge(person.age, person.targetFreedomAge),
@@ -736,7 +771,9 @@ export function calculateBlueprint(
   const monthZeroExpenses = expensesAtMonth(inputs, 0);
   let monthZeroDebt = 0;
   for (const liability of inputs.liabilities) {
-    if (liability.balance > 0 && liability.remainingMonths > 0) {
+    // A balance outstanding is repaid even at/past the stated tenure
+    // (see simulate) — the month-zero contribution must agree.
+    if (liability.balance > 0) {
       const due = liability.balance * (1 + liability.annualRate / 12);
       monthZeroDebt += Math.min(liability.monthlyRepayment, due);
     }

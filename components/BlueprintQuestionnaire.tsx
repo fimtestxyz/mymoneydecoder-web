@@ -33,7 +33,10 @@ import {
 } from "@/config/blueprint-assumptions";
 import { COUNTRIES, EMPLOYMENT_STATUSES } from "@/config/freedom-assumptions";
 import { calculateBlueprint } from "@/lib/blueprint-engine/engine";
-import { BLUEPRINT_SCORE_LABEL } from "@/lib/blueprint-engine/score";
+import {
+  BLUEPRINT_SCORE_LABEL,
+  fiProgressDisplayPercent,
+} from "@/lib/blueprint-engine/score";
 import {
   trackBlueprintReviewed,
   trackBlueprintStarted,
@@ -49,6 +52,7 @@ import {
   CARRYFORWARD_KEY,
   parseStoredJson,
   readStorage,
+  sanitizeQuestionnaireDraft,
   removeStorage,
   writeStorage,
 } from "@/lib/blueprint-questionnaire/storage";
@@ -84,7 +88,9 @@ export const STEP_LABELS = [
 const REVIEW_STEP = 9;
 
 function formatSGD(value: number): string {
-  return `S$${Math.round(value).toLocaleString("en-SG")}`;
+  if (!Number.isFinite(value)) return "S$0";
+  const sign = value < 0 ? "−" : "";
+  return `${sign}S$${Math.abs(Math.round(value)).toLocaleString("en-SG")}`;
 }
 
 function formatPct(value: number): string {
@@ -354,10 +360,16 @@ export default function BlueprintQuestionnaire() {
   // by the empty default state on first paint.
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const storedDraft = parseStoredJson(readStorage(DRAFT_KEY)) as
-        | QuestionnaireState
-        | null;
-      if (storedDraft && storedDraft.version === 1) {
+      const rawStoredDraft = parseStoredJson(readStorage(DRAFT_KEY));
+      // Shape-validate the untrusted payload: a wrong-shaped draft
+      // must fall back to a fresh draft, never crash the render.
+      const storedDraft = sanitizeQuestionnaireDraft(rawStoredDraft);
+      if (rawStoredDraft !== null && storedDraft === null) {
+        setDraft(emptyQuestionnaireState());
+        setLoaded(true);
+        return;
+      }
+      if (storedDraft) {
         setDraft(storedDraft);
         setCarried(new Set(storedDraft.carriedFields ?? []));
         // Restore the step too, so a refresh resumes where the user
@@ -1992,7 +2004,7 @@ export default function BlueprintQuestionnaire() {
                       <div className="mt-4 grid gap-4 rounded-panel bg-navy px-5 py-5 text-ivory sm:grid-cols-3">
                         <div>
                           <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
-                            Freedom Age
+                            Freedom Date
                           </p>
                           <p className="mt-1 font-display text-2xl font-extrabold leading-tight tabular-nums">
                             {review.result.freedomDateLabel}
@@ -2000,7 +2012,7 @@ export default function BlueprintQuestionnaire() {
                         </div>
                         <div>
                           <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
-                            Full Freedom Score
+                            Footprint score
                           </p>
                           <p className="mt-1 font-display text-2xl font-extrabold leading-tight tabular-nums">
                             {review.result.score.total} / 100
@@ -2011,7 +2023,7 @@ export default function BlueprintQuestionnaire() {
                             FI progress — desired
                           </p>
                           <p className="mt-1 font-display text-2xl font-extrabold leading-tight tabular-nums">
-                            {Math.round(review.result.fiProgressDesired * 100)}%
+                            {fiProgressDisplayPercent(review.result.fiProgressDesired)}%
                           </p>
                         </div>
                       </div>
@@ -2037,21 +2049,21 @@ export default function BlueprintQuestionnaire() {
                         <ReviewRow label="FI target — desired" value={formatSGD(review.result.fiTargetDesired)} />
                         <ReviewRow
                           label="FI progress — desired"
-                          value={`${Math.round(review.result.fiProgressDesired * 100)}%`}
+                          value={`${fiProgressDisplayPercent(review.result.fiProgressDesired)}%`}
                         />
-                        <ReviewRow label="Freedom Age" value={review.result.freedomDateLabel} />
+                        <ReviewRow label="Freedom Date" value={review.result.freedomDateLabel} />
                       </dl>
                       <p className="mt-4 text-sm leading-relaxed text-slate">
                         {review.result.decumulation.survivesToLongevity
                           ? "On these assumptions, the plan lasts to the plan-until age."
-                          : "On these assumptions, the plan does not last to the plan-until age — see the Freedom Age above."}{" "}
+                          : "On these assumptions, the plan does not last to the plan-until age — see the Freedom Date above."}{" "}
                         Methodology version {review.result.methodologyVersion}.
                       </p>
                     </div>
                   </Reveal>
 
                   <Disclosure
-                    title={`Full Freedom Score — ${review.result.score.total} / 100`}
+                    title={`Footprint score — ${review.result.score.total} / 100`}
                     detail={`Lowest-scoring area: ${review.result.score.weakest.label}`}
                   >
                       <p className="mt-1 text-sm leading-relaxed text-slate">

@@ -13,9 +13,11 @@ import {
   type LifestyleId,
 } from "@/config/fire-assumptions";
 import {
+  formatFundedPercent,
   freedomGap,
   freedomNumber,
   fundedPercent,
+  resolveFireAges,
   portfolioAtAge,
   projectPortfolio,
   projectedFireAge,
@@ -50,7 +52,9 @@ const DISCLAIMER =
   "This calculator provides illustrative estimates for educational purposes only. It does not constitute financial, investment, tax or legal advice.";
 
 function formatSGD(value: number): string {
-  return `S$${Math.round(value).toLocaleString("en-SG")}`;
+  if (!Number.isFinite(value)) return "S$0";
+  const sign = value < 0 ? "−" : "";
+  return `${sign}S$${Math.abs(Math.round(value)).toLocaleString("en-SG")}`;
 }
 
 function formatPct(value: number): string {
@@ -261,14 +265,17 @@ export default function FireCalculator() {
     return () => clearTimeout(timer);
   }, [step, resultsShimmerDone]);
 
-  // Keep the target age after the current age.
+  // Keep the target age after the current age where possible, but
+  // never past the target maximum: current age 80 must not force a
+  // target of 81 when the maximum is 80 (target stays 80).
   function changeCurrentAge(age: number) {
-    const clamped = Math.min(
-      AGE_LIMITS.current.max,
-      Math.max(AGE_LIMITS.current.min, age),
-    );
-    setCurrentAge(clamped);
-    if (targetFireAge <= clamped) setTargetFireAge(clamped + 1);
+    const resolved = resolveFireAges(age, targetFireAge, AGE_LIMITS);
+    setCurrentAge(resolved.currentAge);
+    setTargetFireAge(resolved.targetFireAge);
+  }
+  function changeTargetAge(age: number) {
+    const resolved = resolveFireAges(currentAge, age, AGE_LIMITS);
+    setTargetFireAge(resolved.targetFireAge);
   }
 
   // Clear all (ExportCard): reset every field to its default. The results
@@ -307,7 +314,7 @@ export default function FireCalculator() {
       `Freedom Gap at age ${targetFireAge}: ${
         results.gap > 0 ? `${formatSGD(results.gap)} short` : "Covered"
       }`,
-      `Funded so far: ${results.funded.toFixed(1)}% (${formatSGD(investableAssets)} of ${formatSGD(results.number)})`,
+      `Funded so far: ${formatFundedPercent(results.funded)} (${formatSGD(investableAssets)} of ${formatSGD(results.number)})`,
       "",
       // One section per wizard step, in step order — the download
       // lists what the user saw on screen, step by step, after the
@@ -426,16 +433,16 @@ export default function FireCalculator() {
               <input
                 id="target-age"
                 type="range"
-                min={Math.max(AGE_LIMITS.target.min, currentAge + 1)}
+                min={Math.min(AGE_LIMITS.target.max, Math.max(AGE_LIMITS.target.min, currentAge + 1))}
                 max={AGE_LIMITS.target.max}
                 step={1}
                 value={targetFireAge}
-                onChange={(e) => setTargetFireAge(Number(e.target.value))}
+                onChange={(e) => changeTargetAge(Number(e.target.value))}
                 className="fire-slider mt-3 w-full"
               />
               <p className="mt-2 text-sm text-slate">
                 The age you would like your portfolio to cover your spending.
-                It stays after your current age.
+                It stays after your current age, up to age {AGE_LIMITS.target.max}.
               </p>
             </div>
           </div>

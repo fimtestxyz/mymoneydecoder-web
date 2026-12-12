@@ -66,7 +66,6 @@ import type { ChangeEvent, ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  AGE_LIMITS,
   ASSUMPTION_LIMITS,
   COUNTRIES,
   DEFAULT_WITHDRAWAL_RATE,
@@ -74,7 +73,6 @@ import {
   EXPENSE_CATEGORIES,
   FREEDOM_DEFAULTS,
   FLEXIBILITY_SCENARIOS,
-  LONGEVITY_LIMITS,
   MARITAL_STATUSES,
   WITHDRAWAL_RATE_OPTIONS,
 } from "@/config/freedom-assumptions";
@@ -139,11 +137,11 @@ import {
 } from "@/lib/freedom-score-results";
 import { resultsMoveLinksFor } from "@/lib/freedom-score-results-links";
 import {
-  formatCoverage,
+  formatCoverage as formatCoverageRaw,
   formatMonths,
-  formatPct,
-  formatSGD,
-  formatSGDOrDash,
+  formatPct as formatPctRaw,
+  formatSGD as formatSGDRaw,
+  formatSGDOrDash as formatSGDOrDashRaw,
 } from "@/lib/freedom-number";
 import {
   ChevronLeftIcon,
@@ -180,6 +178,67 @@ export function realReturnFromNominal(
   inflation: number,
 ): number {
   return (1 + nominalReturn) / (1 + inflation) - 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* Display formatting guards (rounding must not overstate)             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A ratio for progress display: below 100% it is capped at 99% so
+ * 99.96% never rounds up to a "100%" that has not been reached.
+ * Ratios at or above 1 pass through unchanged.
+ */
+export function capDisplayRatio(ratio: number): number;
+export function capDisplayRatio(
+  ratio: number | null | undefined,
+): number | null | undefined;
+export function capDisplayRatio(
+  ratio: number | null | undefined,
+): number | null | undefined {
+  if (ratio === null || ratio === undefined || !Number.isFinite(ratio))
+    return ratio;
+  return ratio < 1 ? Math.min(ratio, 0.99) : ratio;
+}
+
+/** Coverage percent, capped at 99% until the ratio reaches 1. */
+export function formatCoverage(
+  ratio: number | null | undefined,
+): string {
+  return formatCoverageRaw(capDisplayRatio(ratio));
+}
+
+/**
+ * A rate as a percent, floored at -100%: a savings rate with a tiny
+ * income denominator must not display as "-9599900%".
+ */
+export function formatPct(value: number): string {
+  if (!Number.isFinite(value)) return formatPctRaw(value);
+  return value < -1 ? "below -100%" : formatPctRaw(value);
+}
+
+/**
+ * A dimension score for display: capped at 99 until it reaches 100,
+ * so 99.96 never rounds up to a "100 / 100" not yet earned.
+ */
+export function displayDimensionScore(score: number): number {
+  return score < 100 ? Math.min(99, Math.round(score)) : Math.round(score);
+}
+
+/** S$ amount; a value rounding to zero never shows "S$-0". */
+export function formatSGD(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value))
+    return formatSGDRaw(value);
+  return formatSGDRaw(Math.round(value) === 0 ? 0 : value);
+}
+
+/** S$ amount or em dash; same -0 guard as formatSGD. */
+export function formatSGDOrDash(
+  value: number | null | undefined,
+): string {
+  if (value === null || value === undefined || !Number.isFinite(value))
+    return formatSGDOrDashRaw(value);
+  return formatSGDOrDashRaw(Math.round(value) === 0 ? 0 : value);
 }
 
 /**
@@ -568,6 +627,112 @@ function emptyProperty(id: number): PropertyForm {
   };
 }
 
+/**
+ * Age limits for this calculator's sliders. The shared AGE_LIMITS
+ * cap both current and target at 80, which dead-ends at current age
+ * 80 (target becomes 81, above its own slider max) and cannot
+ * represent a carried age of 81-99 from the homepage check. Here:
+ * current 18-99, target up to 100, longevity up to 101 (101 exists
+ * only so current 99 / target 100 still has a valid longevity age;
+ * the engine projection stops at 100). Every slider min is then
+ * always <= its max.
+ */
+export const CALCULATOR_AGE_LIMITS = {
+  current: { min: 18, max: 99 },
+  target: { min: 25, max: 100 },
+  longevity: { min: 70, max: 101 },
+} as const;
+
+/**
+ * Normalise an age triple into a valid state: whole years, current
+ * within limits, target after current, longevity after target.
+ * Used by the age sliders, the carry-forward and draft restore, so
+ * no path can land in a state the engine rejects or a slider
+ * cannot represent.
+ */
+export function normalizeAgeTriple(
+  currentAge: number,
+  targetFreedomAge: number,
+  longevityAge: number,
+): { currentAge: number; targetFreedomAge: number; longevityAge: number } {
+  const clampInt = (v: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, Math.round(v)));
+  const current = clampInt(
+    currentAge,
+    CALCULATOR_AGE_LIMITS.current.min,
+    CALCULATOR_AGE_LIMITS.current.max,
+  );
+  const target = clampInt(
+    targetFreedomAge,
+    Math.max(CALCULATOR_AGE_LIMITS.target.min, current + 1),
+    CALCULATOR_AGE_LIMITS.target.max,
+  );
+  const longevity = clampInt(
+    longevityAge,
+    Math.max(CALCULATOR_AGE_LIMITS.longevity.min, target + 1),
+    CALCULATOR_AGE_LIMITS.longevity.max,
+  );
+  return {
+    currentAge: current,
+    targetFreedomAge: target,
+    longevityAge: longevity,
+  };
+}
+
+/**
+ * Annual net rental income from the property rows, mirroring the
+ * engine: null when no rent figure was provided on any property,
+ * otherwise (gross rent - operating expenses) x 12 summed across
+ * properties (missing figures count as 0 once any rent exists).
+ */
+export function netRentalAnnualFromProperties(
+  properties: PropertyForm[],
+): number | null {
+  const hasRentalInput = properties.some(
+    (p) => p.monthlyGrossRent !== null || p.monthlyOperatingExpenses !== null,
+  );
+  if (!hasRentalInput) return null;
+  return properties.reduce(
+    (sum, p) =>
+      sum + ((p.monthlyGrossRent ?? 0) - (p.monthlyOperatingExpenses ?? 0)) * 12,
+    0,
+  );
+}
+
+/**
+ * The quick passive-income total as displayed: the passive buckets
+ * PLUS net rental income. Rent is part of sustainable passive
+ * income in the engine, so excluding it here would understate the
+ * total and double-count rent the moment the total is edited.
+ * Null when nothing (buckets or rent) was provided.
+ */
+export function passiveTotalAnnualWithRent(
+  passiveBuckets: (number | null | undefined)[],
+  properties: PropertyForm[],
+): number | null {
+  return sumOrNull([
+    ...passiveBuckets,
+    netRentalAnnualFromProperties(properties),
+  ]);
+}
+
+/**
+ * Patch for editing the quick passive total: the typed total is the
+ * WHOLE passive income including net rent, so the other-recurring
+ * bucket absorbs typed total minus rent, floored at 0. When the
+ * typed total is below the rent itself, the bucket floors at 0 and
+ * the engine total stays at the rent (rent is edited on the
+ * property rows, not here). A null typed total clears the buckets;
+ * rent remains, and the displayed total then shows the rent alone.
+ */
+export function passiveTotalPatchWithRent(
+  annual: number | null,
+  netRentalAnnual: number | null,
+) {
+  if (annual === null) return passiveTotalPatch(null);
+  return passiveTotalPatch(Math.max(0, annual - (netRentalAnnual ?? 0)));
+}
+
 function initialForm(): FormState {
   return {
     primaryAspiration: null,
@@ -766,51 +931,255 @@ const DIMENSION_WEIGHT_PLAIN: Record<string, string> = {
 /**
  * Saved draft (localStorage) for the Freedom Score form, so
  * closing the tab mid-way does not lose everything. The stored
- * payload is untrusted input: a corrupt or wrong-shaped draft
- * reads as null, never a crash. Validated fields are merged over
- * the blank form, so a draft from an older shape still loads.
+ * payload is untrusted input: it is sanitised field by field (see
+ * parseFreedomDraft), so a corrupt draft degrades to defaults for
+ * the corrupt fields, never a crash.
  */
 const FREEDOM_DRAFT_KEY = "mmd-freedom-calculator-draft-v1";
 
-function parseFreedomDraft(raw: string | null): {
-  form: Partial<FormState>;
+/**
+ * Sanitise a stored draft field by field. The stored payload is
+ * untrusted: every field is checked on its own — money fields must
+ * be finite numbers >= 0 or null (a string figure must never reach
+ * the form, where it would concatenate instead of add), enums are
+ * whitelisted, ages are bounded whole years normalised into a valid
+ * triple, and property entries are validated one by one (a null
+ * entry is dropped, never dereferenced). Anything corrupt degrades
+ * to the blank-form default for that field; the draft as a whole
+ * only fails (null) when the envelope itself is wrong.
+ */
+export function parseFreedomDraft(raw: string | null): {
+  form: FormState;
   step: Step;
 } | null {
   const parsed = parseStoredJson(raw);
-  if (parsed === null || typeof parsed !== "object") return null;
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed))
+    return null;
   const obj = parsed as Record<string, unknown>;
   if (obj.version !== 1) return null;
   const formRaw = obj.form;
-  if (formRaw === null || typeof formRaw !== "object") return null;
+  if (
+    formRaw === null ||
+    typeof formRaw !== "object" ||
+    Array.isArray(formRaw)
+  )
+    return null;
   const f = formRaw as Record<string, unknown>;
-  const num = (v: unknown): number | null =>
+  const defaults = initialForm();
+  const form: FormState = { ...defaults };
+
+  const finite = (v: unknown): number | null =>
     typeof v === "number" && Number.isFinite(v) ? v : null;
-  // Ages must be sane numbers, or the draft is not trusted at all.
-  if (
-    num(f.currentAge) === null ||
-    num(f.targetFreedomAge) === null ||
-    num(f.longevityAge) === null
-  )
-    return null;
-  if (!Array.isArray(f.properties)) return null;
-  if (
-    f.categories !== undefined &&
-    (f.categories === null || typeof f.categories !== "object")
-  )
-    return null;
-  if (
-    f.scenarioIncomes !== undefined &&
-    (f.scenarioIncomes === null || typeof f.scenarioIncomes !== "object")
-  )
-    return null;
+  /** Money: a finite number >= 0, explicit null, or corrupt -> null. */
+  const money = (v: unknown): number | null => {
+    const n = finite(v);
+    return n !== null && n >= 0 ? n : null;
+  };
+  const boundedInt = (
+    v: unknown,
+    min: number,
+    max: number,
+  ): number | null => {
+    const n = finite(v);
+    return n !== null && Number.isInteger(n) && n >= min && n <= max
+      ? n
+      : null;
+  };
+  const oneOf = <T extends string>(
+    v: unknown,
+    allowed: readonly T[],
+    fallback: T,
+  ): T =>
+    typeof v === "string" && (allowed as readonly string[]).includes(v)
+      ? (v as T)
+      : fallback;
+
+  // Aspirations (UI-only) and household context enums.
+  const aspirationIds = FREEDOM_ASPIRATIONS.map((a) => a.id);
+  const aspiration = (v: unknown): FreedomAspirationId | null =>
+    typeof v === "string" &&
+    (aspirationIds as string[]).includes(v)
+      ? (v as FreedomAspirationId)
+      : null;
+  form.primaryAspiration = aspiration(f.primaryAspiration);
+  form.secondaryAspiration = aspiration(f.secondaryAspiration);
+  form.aspirationSkipped = f.aspirationSkipped === true;
+  form.country = oneOf(f.country, COUNTRIES, defaults.country);
+  form.maritalStatus = oneOf(
+    f.maritalStatus,
+    MARITAL_STATUSES,
+    defaults.maritalStatus,
+  );
+  form.employmentStatus = oneOf(
+    f.employmentStatus,
+    EMPLOYMENT_STATUSES,
+    defaults.employmentStatus,
+  );
+  form.dependants = boundedInt(f.dependants, 0, 10) ?? defaults.dependants;
+
+  // Ages: bounded whole years, then normalised so target/longevity
+  // always sit after the current age in a slider-representable state.
+  const ages = normalizeAgeTriple(
+    boundedInt(f.currentAge, 18, 99) ?? defaults.currentAge,
+    boundedInt(f.targetFreedomAge, 19, 100) ?? defaults.targetFreedomAge,
+    boundedInt(f.longevityAge, 20, 101) ?? defaults.longevityAge,
+  );
+  form.currentAge = ages.currentAge;
+  form.targetFreedomAge = ages.targetFreedomAge;
+  form.longevityAge = ages.longevityAge;
+
+  // Money fields (null = not provided; corrupt values become null,
+  // never a string or a negative figure in form state).
+  const moneyFields = [
+    "spouseRecurringIncomeAnnual",
+    "annualIncomeAfterTax",
+    "monthlyInvestmentContribution",
+    "bankInterest",
+    "bondInterest",
+    "sustainableDividends",
+    "sustainableReitDistributions",
+    "otherRecurringPassiveIncome",
+    "grossDistributions",
+    "returnOfCapital",
+    "annualRetirementExpenses",
+    "annualEssentialExpenses",
+    "knownMonthly",
+    "cash",
+    "savings",
+    "fixedDeposits",
+    "otherLiquidDeposits",
+    "sgStocks",
+    "overseasStocks",
+    "etfs",
+    "reits",
+    "bonds",
+    "unitTrusts",
+    "otherMarketableSecurities",
+    "unallocatedAssets",
+    "cpfOa",
+    "cpfSa",
+    "cpfRa",
+    "cpfMa",
+    "cpfLifeMonthlyPayout",
+    "otherAssets",
+    "otherLiabilities",
+    "monthlyDebtPayments",
+  ] as const;
+  for (const key of moneyFields) form[key] = money(f[key]);
+  form.cpfLifeCommencementAge = boundedInt(f.cpfLifeCommencementAge, 55, 100);
+
+  form.incomePeriod = oneOf(
+    f.incomePeriod,
+    ["monthly", "annual"] as const,
+    defaults.incomePeriod,
+  );
+  form.expenseMode = oneOf(
+    f.expenseMode,
+    ["known", "estimate"] as const,
+    defaults.expenseMode,
+  );
+
+  // Expense categories: known ids only, money-or-null each, so a
+  // string category can never concatenate into the estimated total.
+  const categoriesRaw =
+    f.categories !== null &&
+    typeof f.categories === "object" &&
+    !Array.isArray(f.categories)
+      ? (f.categories as Record<string, unknown>)
+      : {};
+  form.categories = Object.fromEntries(
+    EXPENSE_CATEGORIES.map((c) => [c.id, money(categoriesRaw[c.id])]),
+  );
+
+  // Properties: validate each entry; drop non-objects (including
+  // null) instead of crashing the render on them.
+  const propertyTypes: PropertyType[] = [
+    "owner-occupied",
+    "investment",
+    "other",
+  ];
+  const seenIds = new Set<number>();
+  const properties: PropertyForm[] = [];
+  if (Array.isArray(f.properties)) {
+    for (const entry of f.properties) {
+      if (entry === null || typeof entry !== "object" || Array.isArray(entry))
+        continue;
+      const p = entry as Record<string, unknown>;
+      let id = boundedInt(p.id, 1, Number.MAX_SAFE_INTEGER);
+      if (id === null || seenIds.has(id)) id = properties.length + 1;
+      while (seenIds.has(id)) id += 1;
+      seenIds.add(id);
+      properties.push({
+        id,
+        type: oneOf(p.type, propertyTypes, "owner-occupied"),
+        marketValue: money(p.marketValue),
+        mortgageOutstanding: money(p.mortgageOutstanding),
+        monthlyMortgagePayment: money(p.monthlyMortgagePayment),
+        monthlyGrossRent: money(p.monthlyGrossRent),
+        monthlyOperatingExpenses: money(p.monthlyOperatingExpenses),
+        saleEnabled: p.saleEnabled === true,
+        salePrice: money(p.salePrice),
+        transactionCosts: money(p.transactionCosts),
+        plannedAge: (() => {
+          const planned = boundedInt(p.plannedAge, 19, 100);
+          return planned !== null && planned > form.currentAge
+            ? planned
+            : null;
+        })(),
+      });
+    }
+  }
+  form.properties = properties.length > 0 ? properties : [emptyProperty(1)];
+
+  // Assumptions: withdrawal from the offered options; return and
+  // inflation finite within the homepage check's bounds (a carried
+  // assumption saved into the draft must survive the round trip).
+  const withdrawal = finite(f.withdrawalRate);
+  form.withdrawalRate =
+    withdrawal !== null &&
+    (WITHDRAWAL_RATE_OPTIONS as readonly number[]).includes(withdrawal)
+      ? (withdrawal as WithdrawalRate)
+      : defaults.withdrawalRate;
+  const nominalReturn = finite(f.nominalReturn);
+  form.nominalReturn =
+    nominalReturn !== null && nominalReturn >= 0 && nominalReturn <= 0.3
+      ? nominalReturn
+      : defaults.nominalReturn;
+  const inflation = finite(f.inflation);
+  form.inflation =
+    inflation !== null && inflation >= 0 && inflation <= 0.2
+      ? inflation
+      : defaults.inflation;
+
+  // Flexibility scenarios: known ids only, money-or-null each.
+  const scenarioRaw =
+    f.scenarioIncomes !== null &&
+    typeof f.scenarioIncomes === "object" &&
+    !Array.isArray(f.scenarioIncomes)
+      ? (f.scenarioIncomes as Record<string, unknown>)
+      : {};
+  const scenarioIncomes: Partial<
+    Record<FlexibilityScenarioId, number | null>
+  > = {};
+  for (const scenario of FLEXIBILITY_SCENARIOS) {
+    if (scenario.id in scenarioRaw)
+      scenarioIncomes[scenario.id] = money(scenarioRaw[scenario.id]);
+  }
+  form.scenarioIncomes = scenarioIncomes;
+  form.selectedScenario = oneOf(
+    f.selectedScenario,
+    FLEXIBILITY_SCENARIOS.map((s) => s.id),
+    defaults.selectedScenario,
+  );
+
   const stepRaw = obj.step;
   const step: Step =
     stepRaw === "results"
       ? "results"
-      : typeof stepRaw === "number" && stepRaw >= 1
-        ? (Math.min(stepRaw, 4) as Step)
+      : boundedInt(stepRaw, 1, 4) !== null
+        ? (boundedInt(stepRaw, 1, 4) as Step)
         : 1;
-  return { form: f as unknown as Partial<FormState>, step };
+  return { form, step };
 }
 
 export default function FreedomCalculator() {
@@ -1020,32 +1389,16 @@ export default function FreedomCalculator() {
   // Draft restore: pick up where the visitor left off. Runs after
   // the demo effect (a ?demo= visit never restores a draft) and
   // before the carry-forward effect (a fresh homepage payload
-  // applies on top of the restored draft). Property rows are
-  // normalised so a draft from an older shape still renders.
+  // applies on top of the restored draft). parseFreedomDraft
+  // sanitises every field, so the restored form is always safe to
+  // render — corrupt fields arrive as defaults, never as crashes.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("demo") !== null) return;
     const draft = parseFreedomDraft(readStorage(FREEDOM_DRAFT_KEY));
     if (draft === null) return;
-    setForm((f) => {
-      const next = { ...initialForm(), ...draft.form };
-      const savedProperties = Array.isArray(draft.form.properties)
-        ? draft.form.properties
-        : [];
-      next.properties =
-        savedProperties.length > 0
-          ? savedProperties.map((p, i) => ({
-              ...emptyProperty(
-                typeof (p as PropertyForm | null)?.id === "number"
-                  ? (p as PropertyForm).id
-                  : i + 1,
-              ),
-              ...((p ?? {}) as Partial<PropertyForm>),
-            }))
-          : f.properties;
-      return next;
-    });
+    setForm(draft.form);
     setStep(draft.step);
   }, []);
 
@@ -1146,12 +1499,17 @@ export default function FreedomCalculator() {
     setForm((f) => {
       const next = { ...f };
       if (payload.age !== undefined) {
-        const age = Math.min(
-          AGE_LIMITS.current.max,
-          Math.max(AGE_LIMITS.current.min, payload.age),
+        // A carried age of 81-99 must land in a valid state: target
+        // and longevity move after it (target up to 100, longevity
+        // up to 101) instead of clamping the age itself to 80.
+        const ages = normalizeAgeTriple(
+          payload.age,
+          next.targetFreedomAge,
+          next.longevityAge,
         );
-        next.currentAge = age;
-        if (next.targetFreedomAge <= age) next.targetFreedomAge = age + 1;
+        next.currentAge = ages.currentAge;
+        next.targetFreedomAge = ages.targetFreedomAge;
+        next.longevityAge = ages.longevityAge;
       }
       if (
         payload.investableAssets !== undefined &&
@@ -1244,12 +1602,29 @@ export default function FreedomCalculator() {
   // replaces the split with a single bucket (totals are what the
   // engine scores); the split stays editable in the detail
   // disclosures. Same inputs -> same score, always.
-  const passiveTotalAnnual = sumOrNull([
-    form.bankInterest, form.bondInterest, form.sustainableDividends,
-    form.sustainableReitDistributions, form.otherRecurringPassiveIncome,
-  ]);
+  // The displayed passive total INCLUDES net rental income (the
+  // engine counts rent in sustainable passive income); editing the
+  // total subtracts the rent back out, so rent is never counted
+  // twice and the engine total matches the typed total.
+  const netRentalAnnual = netRentalAnnualFromProperties(form.properties);
+  const passiveTotalAnnual = passiveTotalAnnualWithRent(
+    [
+      form.bankInterest,
+      form.bondInterest,
+      form.sustainableDividends,
+      form.sustainableReitDistributions,
+      form.otherRecurringPassiveIncome,
+    ],
+    form.properties,
+  );
   function setPassiveTotal(annual: number | null) {
-    setForm((f) => ({ ...f, ...passiveTotalPatch(annual) }));
+    setForm((f) => ({
+      ...f,
+      ...passiveTotalPatchWithRent(
+        annual,
+        netRentalAnnualFromProperties(f.properties),
+      ),
+    }));
   }
   function setQuickTotal(kind: QuickTotalKind, v: number | null) {
     setForm((f) => ({
@@ -1539,41 +1914,26 @@ export default function FreedomCalculator() {
   }, [step, resultsShimmerDone]);
 
   function changeCurrentAge(age: number) {
-    const clamped = Math.min(
-      AGE_LIMITS.current.max,
-      Math.max(AGE_LIMITS.current.min, age),
-    );
     // An edited age is no longer the homepage figure.
     clearCarried("currentAge");
     setForm((f) => ({
       ...f,
-      currentAge: clamped,
-      targetFreedomAge:
-        f.targetFreedomAge <= clamped ? clamped + 1 : f.targetFreedomAge,
+      ...normalizeAgeTriple(age, f.targetFreedomAge, f.longevityAge),
     }));
   }
 
   function changeTargetAge(age: number) {
-    const clamped = Math.min(
-      AGE_LIMITS.target.max,
-      Math.max(form.currentAge + 1, age),
-    );
     setForm((f) => ({
       ...f,
-      targetFreedomAge: clamped,
-      longevityAge:
-        f.longevityAge <= clamped
-          ? Math.max(clamped + 1, LONGEVITY_LIMITS.min)
-          : f.longevityAge,
+      ...normalizeAgeTriple(f.currentAge, age, f.longevityAge),
     }));
   }
 
   function changeLongevityAge(age: number) {
-    const clamped = Math.min(
-      LONGEVITY_LIMITS.max,
-      Math.max(Math.max(LONGEVITY_LIMITS.min, form.targetFreedomAge + 1), age),
-    );
-    set("longevityAge", clamped);
+    setForm((f) => ({
+      ...f,
+      ...normalizeAgeTriple(f.currentAge, f.targetFreedomAge, age),
+    }));
   }
 
   function goTo(next: Step) {
@@ -2007,8 +2367,8 @@ export default function FreedomCalculator() {
               id="current-age"
               label="Your age"
               display={`${form.currentAge}`}
-              min={AGE_LIMITS.current.min}
-              max={AGE_LIMITS.current.max}
+              min={CALCULATOR_AGE_LIMITS.current.min}
+              max={CALCULATOR_AGE_LIMITS.current.max}
               step={1}
               value={form.currentAge}
               onChange={changeCurrentAge}
@@ -2019,8 +2379,11 @@ export default function FreedomCalculator() {
               id="target-age"
               label="Freedom age goal"
               display={`${form.targetFreedomAge}`}
-              min={Math.max(AGE_LIMITS.target.min, form.currentAge + 1)}
-              max={AGE_LIMITS.target.max}
+              min={Math.max(
+                CALCULATOR_AGE_LIMITS.target.min,
+                form.currentAge + 1,
+              )}
+              max={CALCULATOR_AGE_LIMITS.target.max}
               step={1}
               value={form.targetFreedomAge}
               onChange={changeTargetAge}
@@ -2211,7 +2574,11 @@ export default function FreedomCalculator() {
               label={`Passive income total (S$ / ${periodLabel})`}
               value={incomeDisplay(passiveTotalAnnual)}
               onChange={(v) => setPassiveTotal(incomeFromDisplay(v))}
-              hint="Dividends, interest, rent — one total is enough."
+              hint={
+                netRentalAnnual !== null && netRentalAnnual !== 0
+                  ? `Dividends, interest, rent — one total is enough. Includes net rent of ${formatSGD(netRentalAnnual)} a year from your properties; editing this total adjusts the rest.`
+                  : "Dividends, interest, rent — one total is enough."
+              }
             />
           </div>
           <Disclosure title="Split passive income" detail="Optional detail">
@@ -2818,7 +3185,7 @@ export default function FreedomCalculator() {
                 results.accessibleInvestableAssets !== null &&
                 results.freedomNumber.value !== null
                   ? {
-                      ratio: assetsRatio,
+                      ratio: capDisplayRatio(assetsRatio),
                       accessible: results.accessibleInvestableAssets,
                       freedomNumber: results.freedomNumber.value,
                       withdrawalRate: results.freedomNumber.withdrawalRate,
@@ -2930,7 +3297,7 @@ export default function FreedomCalculator() {
                 results.passiveIncome.sustainablePassiveIncome !== null &&
                 annualCurrentExpenses !== null
                   ? {
-                      ratio: passiveIncomeCoverage,
+                      ratio: capDisplayRatio(passiveIncomeCoverage),
                       sustainableAnnual:
                         results.passiveIncome.sustainablePassiveIncome,
                       currentAnnual: annualCurrentExpenses,
@@ -2942,7 +3309,7 @@ export default function FreedomCalculator() {
                 form.annualEssentialExpenses !== null &&
                 annualCurrentExpenses !== null
                   ? {
-                      share: essentialShare,
+                      share: capDisplayRatio(essentialShare),
                       essentialAnnual: form.annualEssentialExpenses,
                       currentAnnual: annualCurrentExpenses,
                     }
@@ -3208,8 +3575,11 @@ export default function FreedomCalculator() {
               id="longevity"
               label="Plan until age"
               display={`${form.longevityAge}`}
-              min={Math.max(LONGEVITY_LIMITS.min, form.targetFreedomAge + 1)}
-              max={LONGEVITY_LIMITS.max}
+              min={Math.max(
+                CALCULATOR_AGE_LIMITS.longevity.min,
+                form.targetFreedomAge + 1,
+              )}
+              max={CALCULATOR_AGE_LIMITS.longevity.max}
               step={1}
               value={form.longevityAge}
               onChange={changeLongevityAge}
@@ -3454,14 +3824,14 @@ export default function FreedomCalculator() {
                   <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
                     Your biggest opportunity:{" "}
                     <strong>{results.score.weakest.label}</strong> (
-                    {Math.round(results.score.weakest.score ?? 0)} / 100)
+                    {displayDimensionScore(results.score.weakest.score ?? 0)} / 100)
                   </p>
                 )}
                 {results.score.strongest !== null && (
                   <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
                     Your strongest dimension:{" "}
                     <strong>{results.score.strongest.label}</strong> (
-                    {Math.round(results.score.strongest.score ?? 0)} / 100)
+                    {displayDimensionScore(results.score.strongest.score ?? 0)} / 100)
                   </p>
                 )}
               </div>
@@ -3616,7 +3986,7 @@ export default function FreedomCalculator() {
                 <div className="mt-4">
                   <ResultsBar
                     label="FI progress"
-                    ratio={results.fiStatus.freedomRatio}
+                    ratio={capDisplayRatio(results.fiStatus.freedomRatio)}
                     caption="of your Freedom Number"
                   />
                 </div>
@@ -3750,7 +4120,7 @@ export default function FreedomCalculator() {
                           {Math.round(d.weight * 100)}% weight ·{" "}
                           {d.score === null
                             ? "not assessed · 0 pts"
-                            : `${Math.round(d.score)} / 100 · ${(d.score * d.weight).toFixed(1)} pts`}
+                            : `${displayDimensionScore(d.score)} / 100 · ${(d.score * d.weight).toFixed(1)} pts`}
                         </span>
                       </div>
                       {DIMENSION_WEIGHT_PLAIN[d.id] !== undefined && (
@@ -3761,7 +4131,7 @@ export default function FreedomCalculator() {
                       <div
                         className="mt-2 h-2.5 overflow-hidden rounded-full bg-sage/60"
                         role="progressbar"
-                        aria-valuenow={Math.round(d.score ?? 0)}
+                        aria-valuenow={displayDimensionScore(d.score ?? 0)}
                         aria-valuemin={0}
                         aria-valuemax={100}
                         aria-label={`${d.label} score`}
@@ -4127,7 +4497,7 @@ export default function FreedomCalculator() {
                       <span className="text-sm text-slate">
                         {d.score === null
                           ? "not assessed · 0 pts"
-                          : `${Math.round(d.score)} / 100 · ${(d.score * d.weight).toFixed(1)} pts`}
+                          : `${displayDimensionScore(d.score)} / 100 · ${(d.score * d.weight).toFixed(1)} pts`}
                       </span>
                     </li>
                   ))}
@@ -4348,7 +4718,7 @@ export default function FreedomCalculator() {
                 <div className="mt-4">
                   <ResultsBar
                     label="Lifestyle coverage"
-                    ratio={results.lifestyleCoverage}
+                    ratio={capDisplayRatio(results.lifestyleCoverage)}
                     caption="of annual retirement spending"
                   />
                 </div>

@@ -163,12 +163,15 @@ describe("srsDecision — verdicts", () => {
     expect(result.suggestedPartial).toBe(3_000);
   });
 
-  it("prioritises liquidity when there is no relief-cap room", () => {
+  it("gives a no-benefit verdict when there is no relief-cap room", () => {
+    // B5 fix: zero tax saving is a no-benefit verdict (it outranks
+    // the liquidity wording so the reason states the actual problem).
     const result = srsDecision(inputs({ existingReliefs: 80_000 }));
     expect(result.capRoom).toBe(0);
     expect(result.effectiveContribution).toBe(0);
     expect(result.taxSaving).toBe(0);
-    expect(result.verdict).toBe("liquidity");
+    expect(result.suggestedPartial).toBe(0);
+    expect(result.verdict).toBe("no-benefit");
   });
 
   it("clips a foreigner's contribution to the S$35,700 cap", () => {

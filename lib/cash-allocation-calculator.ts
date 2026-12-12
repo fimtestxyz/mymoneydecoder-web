@@ -224,6 +224,14 @@ export function barSegmentWidth(
 export type RateMap = Partial<Record<CashCategoryId, number>>;
 export interface CashOutcome {
   ok: boolean;
+  /**
+   * True only when the allocation sums to exactly 100%. Outcome
+   * figures (blended yield, accessible + locked + invested) are
+   * only meaningful then — at 200% they would describe twice the
+   * money the reader has. UI must hide or qualify the outcome
+   * panel unless this is true.
+   */
+  isComplete: boolean;
   annualInterest: number;
   monthlyInterest: number;
   blendedYield: number;
@@ -244,7 +252,7 @@ export function parseRateText(text: string): number | null {
 }
 export function cashOutcome(result: AllocationResult, rates: RateMap): CashOutcome {
   const zero={...ZERO_AMOUNTS};
-  if(!result.ok || result.totalAmount<=0) return {ok:false,annualInterest:0,monthlyInterest:0,blendedYield:0,baselineAnnualInterest:0,upliftAnnual:0,accessibleNow:0,lockedOrDated:0,invested:0,bankDeposits:0,perCategory:zero,largestDrag:null};
+  if(!result.ok || result.totalAmount<=0) return {ok:false,isComplete:false,annualInterest:0,monthlyInterest:0,blendedYield:0,baselineAnnualInterest:0,upliftAnnual:0,accessibleNow:0,lockedOrDated:0,invested:0,bankDeposits:0,perCategory:zero,largestDrag:null};
   const perCategory={...ZERO_AMOUNTS}; let annual=0;
   for(const c of CASH_ALLOCATION_CATEGORIES){
     const raw=rates[c.id]; const rate=Number.isFinite(raw)?Math.min(20,Math.max(0,raw as number)):0;
@@ -259,9 +267,26 @@ export function cashOutcome(result: AllocationResult, rates: RateMap): CashOutco
     const drag=Math.round(result.amounts[id]*Math.max(0,benchmark-rate)/100);
     if(drag>0 && (!largestDrag||drag>largestDrag.annualDrag)) largestDrag={id,annualDrag:drag,benchmarkRate:benchmark};
   }
-  return {ok:true,annualInterest:annual,monthlyInterest:Math.round(annual/12),blendedYield:round2(annual/result.totalAmount*100),baselineAnnualInterest:baseline,upliftAnnual:annual-baseline,
+  return {ok:true,isComplete:result.isComplete,annualInterest:annual,monthlyInterest:Math.round(annual/12),blendedYield:round2(annual/result.totalAmount*100),baselineAnnualInterest:baseline,upliftAnnual:annual-baseline,
     accessibleNow:result.amounts.savings+result.amounts["cash-management"],
     lockedOrDated:result.amounts["fixed-deposits"]+result.amounts["tbills-ssbs"],
     invested:result.amounts["long-term-investments"],
     bankDeposits:result.amounts.savings+result.amounts["fixed-deposits"],perCategory,largestDrag};
+}
+
+/**
+ * Sign-aware S$ formatting: "+S$250", "−S$250", "S$0". A negative
+ * uplift must never render as "+S$-250".
+ */
+export function formatSignedSGD(value: number): string {
+  if (!Number.isFinite(value) || Math.round(value) === 0) return "S$0";
+  const sign = value > 0 ? "+" : "−";
+  return `${sign}S$${Math.abs(Math.round(value)).toLocaleString("en-SG")}`;
+}
+
+/** Sign-aware S$ without a leading +: "S$250", "−S$250", "S$0". */
+export function formatSGD(value: number): string {
+  if (!Number.isFinite(value)) return "S$0";
+  const sign = value < 0 ? "−" : "";
+  return `${sign}S$${Math.abs(Math.round(value)).toLocaleString("en-SG")}`;
 }

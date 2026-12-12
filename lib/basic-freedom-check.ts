@@ -28,13 +28,21 @@
  *   E. Estimated wealth gap = Freedom Number − existing investable
  *      assets, floored at S$0 (already covered when assets are at or
  *      above the Freedom Number).
- *   F. Illustrative age to financial independence: the same monthly
- *      compounding model as (D), solved month by month for the first
- *      month projected wealth reaches the Freedom Number, capped at
- *      age 100. It is an illustration of one deterministic path, not
- *      a guaranteed date — when the target is not reached by age 100
- *      (or the Freedom Number cannot be calculated) there is no
- *      projected age.
+ *   F. Illustrative age to financial independence: solved month by
+ *      month in REAL (today's-dollar) terms for the first month
+ *      projected wealth reaches the Freedom Number, capped at age
+ *      100. The Freedom Number is in today's dollars, so the wealth
+ *      path must be too: the monthly real rate is derived from
+ *      (1 + annualReturn) / (1 + inflation) - 1, divided by 12 to
+ *      match the monthly model in (D). Projecting nominal wealth
+ *      against today's Freedom Number would systematically bring
+ *      the age forward and make the inflation input meaningless.
+ *      The monthly surplus is therefore treated as a today's-dollar
+ *      amount (rising with inflation in nominal terms). It is an
+ *      illustration of one deterministic path, not a guaranteed
+ *      date — when the target is not reached by age 100 (or the
+ *      Freedom Number cannot be calculated) there is no projected
+ *      age.
  *
  * Pure functions, no DOM, all money in SGD, rates as fractions
  * (0.04 = 4%). Invalid inputs throw, like lib/freedom-number.ts —
@@ -214,9 +222,13 @@ export function projectWealth(
 
 /**
  * Solve month by month for when projected wealth first reaches the
- * Freedom Number, using exactly the same monthly compounding model
- * as projectWealth (assets grow at the monthly rate, each month's
- * surplus is added at the end of the month and then grows too).
+ * Freedom Number, in real (today's-dollar) terms: assets grow at
+ * the monthly real rate derived from
+ * (1 + annualReturn) / (1 + inflation) - 1 (divided by 12, matching
+ * projectWealth's monthly convention), and each month's surplus —
+ * a today's-dollar amount — is added at the end of the month and
+ * then grows too. The target stays today's Freedom Number, so a
+ * higher inflation assumption pushes the projected age later.
  *
  * Returns null when the Freedom Number cannot be calculated
  * (monthly lifestyle expenses of S$0) or when the target is not
@@ -244,7 +256,9 @@ export function projectedFreedomAge(
     0,
     (BASIC_FREEDOM_CHECK_FREEDOM_AGE_CAP - input.age) * 12,
   );
-  const monthlyRate = input.annualReturn / 12;
+  const annualRealReturn =
+    (1 + input.annualReturn) / (1 + input.inflation) - 1;
+  const monthlyRate = annualRealReturn / 12;
   let wealth = input.investableAssets;
   for (let month = 1; month <= maxMonths; month++) {
     wealth = wealth * (1 + monthlyRate) + input.monthlySavingsSurplus;

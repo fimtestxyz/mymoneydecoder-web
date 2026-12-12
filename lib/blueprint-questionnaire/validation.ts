@@ -211,11 +211,13 @@ export function validateStep4(state: QuestionnaireState): QuestionnaireError[] {
 
 export function validateStep5(state: QuestionnaireState): QuestionnaireError[] {
   const errors: QuestionnaireError[] = [];
-  let anyDesired = false;
+  let desiredTotal = 0;
   for (const row of state.expenses) {
     checkMoney(errors, `expenses.${row.id}.essential`, 5, `Essential: ${row.id}`, row.essential);
     checkMoney(errors, `expenses.${row.id}.desired`, 5, `Desired: ${row.id}`, row.desired);
-    if (row.desired !== null) anyDesired = true;
+    if (row.desired !== null && Number.isFinite(row.desired)) {
+      desiredTotal += row.desired;
+    }
     if (
       row.essential !== null &&
       row.desired !== null &&
@@ -237,12 +239,14 @@ export function validateStep5(state: QuestionnaireState): QuestionnaireError[] {
       );
     }
   }
-  if (!anyDesired) {
+  // A desired total of exactly S$0 is not a plan: it would make
+  // every coverage/progress ratio meaningless. Require > 0.
+  if (!(desiredTotal > 0)) {
     err(
       errors,
       "expenses",
       5,
-      "Enter a desired monthly figure for at least one category — the plan needs a spending total to work from.",
+      "Enter a desired monthly figure above S$0 for at least one category — the plan needs a spending total to work from.",
     );
   }
   return errors;
@@ -259,29 +263,65 @@ export function validateStep6(state: QuestionnaireState): QuestionnaireError[] {
     required: true,
   });
   const firstAge = state.persons[0].age;
+  const longevityAge = state.persons[0].longevityAge;
+  // Arrival ages must be finite and inside [current age, longevity]
+  // (longevity is collected in Step 8, so it is only enforced here
+  // once known; the engine backbone enforces it at review either
+  // way). A NaN age is rejected, never silently dropped.
+  const checkArrivalAge = (
+    field: string,
+    label: string,
+    atAge: number | null,
+  ): void => {
+    if (atAge === null) {
+      err(errors, field, 6, `Enter the age at which ${label} arrives.`);
+    } else if (!Number.isFinite(atAge)) {
+      err(errors, field, 6, `The age at which ${label} arrives must be a number.`);
+    } else if (firstAge !== null && Number.isFinite(firstAge) && atAge < firstAge) {
+      err(errors, field, 6, `The arrival age for ${label} cannot be before the current age.`);
+    } else if (
+      longevityAge !== null &&
+      Number.isFinite(longevityAge) &&
+      atAge > longevityAge
+    ) {
+      err(errors, field, 6, `The arrival age for ${label} cannot be after the plan-until age (${longevityAge}).`);
+    }
+  };
   for (const lump of state.lumpSums) {
     checkMoney(errors, `savings.lumpSums.${lump.id}`, 6, "Lump sum amount", lump.amount);
     if (lump.amount !== null && lump.amount > 0) {
-      if (lump.atAge === null) {
-        err(errors, `savings.lumpSums.${lump.id}.atAge`, 6, "Enter the age at which this lump sum arrives.");
-      } else if (firstAge !== null && lump.atAge < firstAge) {
-        err(errors, `savings.lumpSums.${lump.id}.atAge`, 6, "A lump sum cannot arrive before the current age.");
-      }
+      checkArrivalAge(`savings.lumpSums.${lump.id}.atAge`, "this lump sum", lump.atAge);
+    } else if (lump.atAge !== null && !Number.isFinite(lump.atAge)) {
+      err(errors, `savings.lumpSums.${lump.id}.atAge`, 6, "The lump sum arrival age must be a number.");
     }
   }
   for (const line of state.futureIncomeChanges) {
     checkMoney(errors, `savings.futureIncomeChanges.${line.id}`, 6, "Future income amount", line.monthlyAmount);
-    if (line.monthlyAmount !== null && line.monthlyAmount > 0 && line.startAge === null) {
-      err(errors, `savings.futureIncomeChanges.${line.id}.startAge`, 6, "Enter the age at which this income starts.");
+    if (line.monthlyAmount !== null && line.monthlyAmount > 0) {
+      if (line.startAge === null) {
+        err(errors, `savings.futureIncomeChanges.${line.id}.startAge`, 6, "Enter the age at which this income starts.");
+      } else if (!Number.isFinite(line.startAge)) {
+        err(errors, `savings.futureIncomeChanges.${line.id}.startAge`, 6, "The age at which this income starts must be a number.");
+      } else if (
+        longevityAge !== null &&
+        Number.isFinite(longevityAge) &&
+        line.startAge > longevityAge
+      ) {
+        err(errors, `savings.futureIncomeChanges.${line.id}.startAge`, 6, `This income cannot start after the plan-until age (${longevityAge}).`);
+      }
+    } else if (line.startAge !== null && !Number.isFinite(line.startAge)) {
+      err(errors, `savings.futureIncomeChanges.${line.id}.startAge`, 6, "The age at which this income starts must be a number.");
     }
   }
   if (state.propertyProceedsInclude) {
-    checkMoney(errors, "assumptions.propertyProceeds.amount", 6, "Property proceeds", state.propertyProceedsAmount, {
+    checkMoney(errors, "assumptions.propertyProceeds.amount", 6, "the property proceeds", state.propertyProceedsAmount, {
       required: true,
     });
-    if (state.propertyProceedsAtAge === null) {
-      err(errors, "assumptions.propertyProceeds.atAge", 6, "Enter the age at which the property proceeds arrive.");
-    }
+    checkArrivalAge(
+      "assumptions.propertyProceeds.atAge",
+      "the property proceeds",
+      state.propertyProceedsAtAge,
+    );
   }
   return errors;
 }
@@ -304,6 +344,16 @@ export function validateStep7(state: QuestionnaireState): QuestionnaireError[] {
     checkMoney(errors, `persons[${i}].retirement.businessAfterRetirementMonthly`, 7, `${who} business income after retirement`, person.businessAfterRetirementMonthly);
     if (
       person.partTimeEndAge !== null &&
+      !Number.isFinite(person.partTimeEndAge)
+    ) {
+      err(
+        errors,
+        `persons[${i}].retirement.partTimeEndAge`,
+        7,
+        "The age part-time income stops must be a number.",
+      );
+    } else if (
+      person.partTimeEndAge !== null &&
       person.targetFreedomAge !== null &&
       person.partTimeEndAge <= person.targetFreedomAge
     ) {
@@ -312,6 +362,22 @@ export function validateStep7(state: QuestionnaireState): QuestionnaireError[] {
         `persons[${i}].retirement.partTimeEndAge`,
         7,
         "Part-time income must stop after the target freedom age.",
+      );
+    }
+    // Cross-field (longevity is collected in Step 8, so this only
+    // bites once it is known; Step 8 and the engine re-check it).
+    if (
+      person.targetFreedomAge !== null &&
+      Number.isFinite(person.targetFreedomAge) &&
+      person.longevityAge !== null &&
+      Number.isFinite(person.longevityAge) &&
+      person.targetFreedomAge > person.longevityAge
+    ) {
+      err(
+        errors,
+        `persons[${i}].targetFreedomAge`,
+        7,
+        "Target freedom age must not be after the plan-until age.",
       );
     }
   }
@@ -349,6 +415,21 @@ export function validateStep8(state: QuestionnaireState): QuestionnaireError[] {
       (person.age !== null && person.longevityAge <= person.age)
     ) {
       err(errors, `persons[${i}].longevityAge`, 8, `${who} must be after the current age and no more than 100.`);
+    }
+    // Cross-field: target freedom age must not sit beyond longevity.
+    if (
+      person.targetFreedomAge !== null &&
+      Number.isFinite(person.targetFreedomAge) &&
+      person.longevityAge !== null &&
+      Number.isFinite(person.longevityAge) &&
+      person.targetFreedomAge > person.longevityAge
+    ) {
+      err(
+        errors,
+        `persons[${i}].targetFreedomAge`,
+        8,
+        "Target freedom age must not be after the plan-until age — raise the plan-until age or lower the target.",
+      );
     }
   }
   return errors;

@@ -276,13 +276,18 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
-function isValidCarriedAssumption(value: unknown): value is CarriedAssumption {
+function isValidCarriedAssumption(
+  value: unknown,
+  min: number,
+  max: number,
+  minExclusive = false,
+): value is CarriedAssumption {
   if (!value || typeof value !== "object") return false;
   const a = value as Partial<CarriedAssumption>;
   return (
     isFiniteNumber(a.value) &&
-    a.value >= 0 &&
-    a.value < 1 &&
+    (minExclusive ? a.value > min : a.value >= min) &&
+    a.value <= max &&
     a.source === "homepage-check"
   );
 }
@@ -323,7 +328,13 @@ export function parseFreedomScoreCarryForward(
   const p = parsed as Partial<FreedomScoreCarryForwardPayload>;
   if (p.source !== "basic-freedom-check") return null;
   const out: ParsedFreedomScoreCarryForward = { source: "basic-freedom-check" };
-  if (isFiniteNumber(p.age) && p.age >= 18 && p.age <= 99) out.age = p.age;
+  if (
+    isFiniteNumber(p.age) &&
+    Number.isInteger(p.age) &&
+    p.age >= 18 &&
+    p.age <= 99
+  )
+    out.age = p.age;
   if (
     p.investableAssets &&
     typeof p.investableAssets === "object" &&
@@ -339,13 +350,15 @@ export function parseFreedomScoreCarryForward(
   ) {
     out.retirementExpensesAnnual = p.retirementExpensesAnnual;
   }
-  if (isValidCarriedAssumption(p.withdrawalRate)) {
+  // Bounds mirror the Basic Freedom Check's own validation:
+  // withdrawal (0, 20%], return [0, 30%], inflation [0, 20%].
+  if (isValidCarriedAssumption(p.withdrawalRate, 0, 0.2, true)) {
     out.withdrawalRate = p.withdrawalRate;
   }
-  if (isValidCarriedAssumption(p.realReturn)) {
+  if (isValidCarriedAssumption(p.realReturn, 0, 0.3)) {
     out.realReturn = p.realReturn;
   }
-  if (isValidCarriedAssumption(p.inflation)) {
+  if (isValidCarriedAssumption(p.inflation, 0, 0.2)) {
     out.inflation = p.inflation;
   }
   const r = p.basicFreeResults;
@@ -353,8 +366,11 @@ export function parseFreedomScoreCarryForward(
     r &&
     typeof r === "object" &&
     isFiniteNumber(r.freedomNumber) &&
+    r.freedomNumber >= 0 &&
     isFiniteNumber(r.fiProgress) &&
+    r.fiProgress >= 0 &&
     isFiniteNumber(r.projectedWealthAt65) &&
+    r.projectedWealthAt65 >= 0 &&
     typeof r.projectedFreedomAge === "string"
   ) {
     out.basicFreeResults = r;

@@ -112,7 +112,7 @@ function drawShareImage(
   // FI progress.
   const ratio = result.fiProgressRatio ?? 0;
   const capped = Math.min(1, Math.max(0, ratio));
-  const percent = Math.round(capped * 100);
+  const percent = ratio < 1 ? Math.min(99, Math.round(capped * 100)) : 100;
   let y = 560;
   ctx.font = `700 32px ${FONT}`;
   ctx.fillStyle = NAVY;
@@ -150,7 +150,9 @@ function drawShareImage(
     ]);
   }
   rows.push([
-    `Projected wealth at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`,
+    snapshot.age >= BASIC_FREEDOM_CHECK_RETIREMENT_AGE
+      ? "Your investable assets today"
+      : `Projected wealth at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`,
     formatSgd(result.projectedWealthNominal),
   ]);
 
