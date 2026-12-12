@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   clearStoredConsentChoice,
@@ -36,6 +36,33 @@ import { buttonClasses } from "@/lib/button-classes";
  */
 export default function ConsentBanner() {
   const [visible, setVisible] = useState(false);
+  const bannerRef = useRef<HTMLDivElement>(null);
+
+  // Publish the banner height so other fixed bottom elements
+  // (mobile check bar, share FAB, filter pill) sit above it, and
+  // pad the page bottom so footer content stays reachable.
+  useEffect(() => {
+    if (!visible || !bannerRef.current) return;
+    const el = bannerRef.current;
+    const apply = () => {
+      const h = `${el.offsetHeight}px`;
+      document.documentElement.style.setProperty(
+        "--consent-banner-height",
+        h,
+      );
+      document.body.style.paddingBottom = h;
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty(
+        "--consent-banner-height",
+      );
+      document.body.style.paddingBottom = "";
+    };
+  }, [visible]);
 
   useEffect(() => {
     const stored = getStoredConsentChoice();
@@ -72,9 +99,10 @@ export default function ConsentBanner() {
 
   return (
     <div
+      ref={bannerRef}
       role="region"
       aria-label="Cookie consent"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-navy/20 bg-navy px-4 py-4 text-ivory shadow-2xl sm:px-6"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-navy/20 bg-navy px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 text-ivory shadow-2xl sm:px-6"
     >
       <div className="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-2xl text-sm leading-relaxed text-ivory/90">
@@ -94,18 +122,18 @@ export default function ConsentBanner() {
           </Link>
           .
         </p>
-        <div className="flex shrink-0 gap-3">
+        <div className="flex w-full shrink-0 gap-3 sm:w-auto">
           <button
             type="button"
             onClick={() => choose("denied")}
-            className="rounded-full border border-ivory/60 px-6 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:border-ivory"
+            className="min-h-11 flex-1 rounded-full border border-ivory/60 px-6 py-2.5 font-display text-sm font-bold text-ivory transition-colors hover:border-ivory sm:flex-none"
           >
             Decline
           </button>
           <button
             type="button"
             onClick={() => choose("granted")}
-            className={buttonClasses({ variant: "primary", size: "sm" })}
+            className={buttonClasses({ variant: "primary", size: "sm", className: "min-h-11 flex-1 sm:flex-none" })}
           >
             Accept
           </button>

@@ -166,7 +166,7 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
           pinned to the bottom of the viewport while scrolling, and hides
           while the sheet is open (the sheet's backdrop covers it). */}
       <div
-        className={`pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 justify-center md:hidden ${
+        className={`pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom)+var(--consent-banner-height,0px))] z-40 justify-center md:hidden ${
           sheetOpen ? "hidden" : "flex"
         }`}
       >

@@ -722,6 +722,21 @@ export default function BasicFreedomCheck() {
         : null,
     );
     trackFreedomCheckComplete();
+    // Mobile: results render below the form, so bring the headline
+    // into view — otherwise tapping submit looks like nothing
+    // happened. Respect reduced-motion.
+    window.setTimeout(() => {
+      document
+        .getElementById("basic-freedom-results")
+        ?.scrollIntoView({
+          behavior: window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches
+            ? "auto"
+            : "smooth",
+          block: "start",
+        });
+    }, 60);
     submittingRef.current = false;
     setCalculating(false);
   }
@@ -1147,17 +1162,17 @@ export default function BasicFreedomCheck() {
           </form>
 
           {result !== null && snapshot !== null && (
-            <div aria-live="polite" className="mt-14 border-t border-sage/80 pt-12">
+            <div id="basic-freedom-results" aria-live="polite" className="mt-10 scroll-mt-24 border-t border-sage/80 pt-8 sm:mt-14 sm:pt-12">
               <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
                 Your results
               </p>
-              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-navy">
+              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
                 Your indicative Freedom Number
               </h2>
               <p className="mt-2 text-sm text-slate">
                 An estimate for education — not a plan and not advice.
               </p>
-              <div className="mt-10">
+              <div className="mt-6 sm:mt-10">
                 {result.freedomNumber === null ? (
                   <div>
                     <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
@@ -1188,7 +1203,7 @@ export default function BasicFreedomCheck() {
                         metric cards are unchanged — the numbers are
                         the same. */}
                     {result.fiProgressRatio !== null && (
-                      <div className="mb-12">
+                      <div className="mb-8 sm:mb-12">
                       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
                         <svg
                           width="120"
@@ -1257,7 +1272,7 @@ export default function BasicFreedomCheck() {
                           <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
                             Your freedom status
                           </p>
-                          <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy">
+                          <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
                             {freedomStatusLabel}
                           </p>
                           {fiStatus !== null && (
@@ -1277,7 +1292,7 @@ export default function BasicFreedomCheck() {
                       <dt className="font-display text-base font-bold text-navy">
                         Your estimated Freedom Number
                       </dt>
-                      <dd className="mt-1 font-display text-[2.5rem] font-extrabold leading-none tracking-tight text-navy sm:text-6xl">
+                      <dd className="mt-1 whitespace-nowrap font-display text-[2.25rem] font-extrabold leading-none tracking-tight text-navy tabular-nums min-[400px]:text-[2.5rem] sm:text-6xl">
                         {formatSgd(result.freedomNumber)}
                       </dd>
                       <dd className="mt-2 text-sm leading-relaxed text-slate">
@@ -1291,7 +1306,7 @@ export default function BasicFreedomCheck() {
                       <dt className="font-display text-base font-bold text-navy">
                         Your current investable assets
                       </dt>
-                      <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy">
+                      <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
                         {formatSgd(snapshot.investableAssets)}
                       </dd>
                     </div>
@@ -1299,7 +1314,7 @@ export default function BasicFreedomCheck() {
                       <dt className="font-display text-base font-bold text-navy">
                         Your estimated wealth gap
                       </dt>
-                      <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy">
+                      <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
                         {result.wealthGap === 0
                           ? "S$0"
                           : formatSgd(result.wealthGap ?? 0)}
@@ -1346,7 +1361,7 @@ export default function BasicFreedomCheck() {
                     Your projected wealth at age{" "}
                     {BASIC_FREEDOM_CHECK_RETIREMENT_AGE}
                   </p>
-                  <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy">
+                  <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
                     {formatSgd(result.projectedWealthNominal)}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-slate">
@@ -1376,7 +1391,7 @@ export default function BasicFreedomCheck() {
                       </p>
                     ) : (
                       <>
-                        <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy">
+                        <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
                           Around age{" "}
                           {Math.round(result.projectedFreedom.ageAtFreedom)}
                         </p>

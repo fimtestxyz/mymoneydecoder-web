@@ -3475,7 +3475,7 @@ export default function FreedomCalculator() {
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     Freedom Number
                   </p>
-                  <p className="mt-1 font-display text-lg font-extrabold leading-tight text-navy sm:text-2xl">
+                  <p className="mt-1 font-display text-lg font-extrabold leading-tight text-navy tabular-nums sm:text-2xl">
                     {results.freedomNumber.value !== null
                       ? formatSGDOrDash(results.freedomNumber.value)
                       : "Not set yet"}
@@ -3502,7 +3502,7 @@ export default function FreedomCalculator() {
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     Projected Freedom Age
                   </p>
-                  <p className="mt-1 font-display text-xl font-extrabold text-navy sm:text-2xl">
+                  <p className="mt-1 font-display text-xl font-extrabold text-navy tabular-nums sm:text-2xl">
                     {results.projectedFreedomAge.status ===
                     "already-covered"
                       ? `Age ${form.currentAge}`
@@ -3520,7 +3520,7 @@ export default function FreedomCalculator() {
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     FI progress
                   </p>
-                  <p className="mt-1 font-display text-xl font-extrabold text-navy sm:text-2xl">
+                  <p className="mt-1 font-display text-xl font-extrabold text-navy tabular-nums sm:text-2xl">
                     {results.fiStatus.freedomRatio !== null
                       ? formatCoverage(results.fiStatus.freedomRatio)
                       : "Not set yet"}
@@ -3551,7 +3551,7 @@ export default function FreedomCalculator() {
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     Freedom Gap
                   </p>
-                  <p className="mt-1 font-display text-lg font-extrabold leading-tight text-navy sm:text-2xl">
+                  <p className="mt-1 font-display text-lg font-extrabold leading-tight text-navy tabular-nums sm:text-2xl">
                     {results.freedomNumber.value !== null &&
                     results.accessibleInvestableAssets !== null
                       ? results.freedomNumber.value -
@@ -4909,7 +4909,7 @@ export default function FreedomCalculator() {
                       Freedom Number at each withdrawal rate
                     </h4>
                     <div className="mt-2 overflow-x-auto">
-                      <table className="w-full min-w-[420px] text-left text-sm">
+                      <table className="w-full text-left text-sm">
                         <thead>
                           <tr className="border-b border-sage text-slate">
                             <th scope="col" className="py-2 pr-3 font-bold">
@@ -4950,7 +4950,7 @@ export default function FreedomCalculator() {
                       Projected Freedom Age at different real returns
                     </h4>
                     <div className="mt-2 overflow-x-auto">
-                      <table className="w-full min-w-[420px] text-left text-sm">
+                      <table className="w-full text-left text-sm">
                         <thead>
                           <tr className="border-b border-sage text-slate">
                             <th scope="col" className="py-2 pr-3 font-bold">

@@ -30,7 +30,7 @@ export default function ContinueReading({
   return (
     <aside
       aria-label={`Continue reading: ${article.title}`}
-      className="continue-reading my-10 rounded-panel bg-navy p-6 sm:p-8"
+      className="continue-reading my-10 rounded-panel bg-navy p-4 sm:p-8"
     >
       <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
         {framing.eyebrow}

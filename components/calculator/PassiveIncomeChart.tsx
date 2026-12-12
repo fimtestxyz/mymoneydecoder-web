@@ -85,7 +85,7 @@ export default function PassiveIncomeChart({
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label={`Bar chart comparing monthly sustainable passive income of ${formatFull(monthlyPassiveIncome)} with monthly retirement spending of ${formatFull(monthlyExpenses)}`}
-        className="mt-3 h-auto w-full"
+        className="chart-svg mt-3 h-auto w-full"
       >
         {/* Baseline + scale labels */}
         <line

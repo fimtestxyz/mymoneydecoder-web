@@ -129,7 +129,7 @@ export default function ShareButtons({
           onClick={() => fireShare("linkedin")}
           title={`Share ${title} on LinkedIn`}
           aria-label={`Share ${title} on LinkedIn`}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald-dark"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald-dark"
         >
           <LinkedInIcon className="h-5 w-5 shrink-0" />
         </a>
@@ -140,7 +140,7 @@ export default function ShareButtons({
           onClick={() => fireShare("whatsapp")}
           title={`Share ${title} on WhatsApp`}
           aria-label={`Share ${title} on WhatsApp`}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald-dark"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald-dark"
         >
           <WhatsAppIcon className="h-5 w-5 shrink-0" />
         </a>
@@ -151,7 +151,7 @@ export default function ShareButtons({
           onClick={() => fireShare("facebook")}
           title={`Share ${title} on Facebook`}
           aria-label={`Share ${title} on Facebook`}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald-dark"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald-dark"
         >
           <FacebookIcon className="h-5 w-5 shrink-0" />
         </a>
@@ -162,7 +162,7 @@ export default function ShareButtons({
           onClick={() => fireShare("x")}
           title={`Share ${title} on X`}
           aria-label={`Share ${title} on X`}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald-dark"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald-dark"
         >
           <XIcon className="h-5 w-5 shrink-0" />
         </a>
@@ -173,7 +173,7 @@ export default function ShareButtons({
           onClick={() => fireShare("threads")}
           title={`Share ${title} on Threads`}
           aria-label={`Share ${title} on Threads`}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald-dark"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald-dark"
         >
           <ThreadsIcon className="h-5 w-5 shrink-0" />
         </a>
@@ -189,7 +189,7 @@ export default function ShareButtons({
               ? "Copied — paste it in Xiaohongshu"
               : `Share ${title} on Xiaohongshu`
           }
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white text-navy hover:border-emerald-dark"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-sage bg-white text-navy hover:border-emerald-dark"
         >
           <XiaohongshuIcon
             className={`h-5 w-5 shrink-0 ${xhsCopied ? "opacity-60" : ""}`}
@@ -201,7 +201,7 @@ export default function ShareButtons({
           aria-live="polite"
           title={copied ? "Link copied" : "Copy link"}
           aria-label={copied ? "Link copied" : `Copy link to ${title}`}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-sage bg-white text-navy hover:border-emerald-dark"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-sage bg-white text-navy hover:border-emerald-dark"
         >
           <CopyIcon
             className={`h-4 w-4 shrink-0 ${copied ? "text-emerald-dark" : ""}`}

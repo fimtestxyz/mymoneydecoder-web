@@ -1974,7 +1974,7 @@ export default function BlueprintQuestionnaire() {
                         <button
                           type="button"
                           onClick={() => goToStep(e.step)}
-                          className="shrink-0 rounded-full border border-navy bg-white px-4 py-2 text-sm font-bold text-navy pressable hover:border-emerald-dark"
+                          className="min-h-11 shrink-0 rounded-full border border-navy bg-white px-4 py-2 text-sm font-bold text-navy pressable hover:border-emerald-dark"
                         >
                           Go to step {e.step}
                         </button>
@@ -1989,6 +1989,32 @@ export default function BlueprintQuestionnaire() {
                       <h3 className="font-display text-2xl font-extrabold text-navy">
                         Your plan at a glance
                       </h3>
+                      <div className="mt-4 grid gap-4 rounded-panel bg-navy px-5 py-5 text-ivory sm:grid-cols-3">
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
+                            Freedom Age
+                          </p>
+                          <p className="mt-1 font-display text-2xl font-extrabold leading-tight tabular-nums">
+                            {review.result.freedomDateLabel}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
+                            Full Freedom Score
+                          </p>
+                          <p className="mt-1 font-display text-2xl font-extrabold leading-tight tabular-nums">
+                            {review.result.score.total} / 100
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
+                            FI progress — desired
+                          </p>
+                          <p className="mt-1 font-display text-2xl font-extrabold leading-tight tabular-nums">
+                            {Math.round(review.result.fiProgressDesired * 100)}%
+                          </p>
+                        </div>
+                      </div>
                       <dl className="mt-4 grid gap-x-10 sm:grid-cols-2">
                         <ReviewRow label="Net worth" value={formatSGD(review.result.netWorth)} />
                         <ReviewRow label="Total assets" value={formatSGD(review.result.totalAssets)} />
@@ -2001,11 +2027,11 @@ export default function BlueprintQuestionnaire() {
                         <ReviewRow label="CPF eligible now" value={formatSGD(review.result.cpfEligibleNow)} />
                         <ReviewRow
                           label="Essential spending"
-                          value={`${formatSGD(review.result.essentialMonthlySpending)} / month`}
+                          value={`${formatSGD(review.result.essentialMonthlySpending)} /mo`}
                         />
                         <ReviewRow
                           label="Desired spending"
-                          value={`${formatSGD(review.result.desiredMonthlySpending)} / month`}
+                          value={`${formatSGD(review.result.desiredMonthlySpending)} /mo`}
                         />
                         <ReviewRow label="FI target — essential" value={formatSGD(review.result.fiTargetEssential)} />
                         <ReviewRow label="FI target — desired" value={formatSGD(review.result.fiTargetDesired)} />
@@ -2205,8 +2231,8 @@ export default function BlueprintQuestionnaire() {
 function ReviewRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4 border-b border-sage/60 py-2.5">
-      <dt className="text-sm text-slate">{label}</dt>
-      <dd className="text-right font-display text-base font-bold text-navy">{value}</dd>
+      <dt className="min-w-0 text-sm text-slate">{label}</dt>
+      <dd className="shrink-0 whitespace-nowrap text-right font-display text-base font-bold text-navy tabular-nums">{value}</dd>
     </div>
   );
 }

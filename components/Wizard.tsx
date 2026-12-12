@@ -90,7 +90,7 @@ export default function Wizard({
       </p>
       <ol
         aria-label="Questionnaire steps"
-        className="mt-3 flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate"
+        className="mt-3 hidden flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate sm:flex"
       >
         {steps.map((label, index) => {
           const n = index + 1;

@@ -28,7 +28,7 @@ export default function MobileCheckBar() {
   if (dismissed || !visible) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 md:hidden">
+    <div className="fixed inset-x-0 bottom-[var(--consent-banner-height,0px)] z-50 md:hidden">
       <div className="flex items-center gap-3 border-t border-ivory/15 bg-navy px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(16,35,62,0.35)]">
         <TrackedCtaLink
           href="#basic-freedom-check"

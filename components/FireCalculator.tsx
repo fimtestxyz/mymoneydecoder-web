@@ -732,7 +732,7 @@ export default function FireCalculator() {
             <p className="text-xs font-bold uppercase tracking-eyebrow text-ivory/70">
               Your Freedom Number
             </p>
-            <p className="mt-3 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
+            <p className="mt-3 whitespace-nowrap font-display text-[2.5rem] font-extrabold leading-none tracking-tight tabular-nums min-[400px]:text-5xl sm:text-6xl">
               <AnimatedNumber
                 value={results.number}
                 format="sgd"

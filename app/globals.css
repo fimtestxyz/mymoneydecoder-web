@@ -96,7 +96,7 @@ body {
   }
 }
 
-/* FIRE calculator sliders — large touch targets (28px thumb) for
+/* FIRE calculator sliders — large touch targets (34px thumb) for
    mobile use. Thumb colour comes from the brand tokens. */
 .fire-slider {
   -webkit-appearance: none;
@@ -110,8 +110,8 @@ body {
 .fire-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: var(--color-emerald);
   border: 3px solid var(--color-white);
@@ -120,8 +120,8 @@ body {
 }
 
 .fire-slider::-moz-range-thumb {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: var(--color-emerald);
   border: 3px solid var(--color-white);
@@ -237,6 +237,28 @@ body {
   margin: 1.5rem 0;
   font-size: 0.9375rem;
   line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.mdx-content a,
+.mdx-content code {
+  overflow-wrap: anywhere;
+}
+
+.mdx-content pre {
+  overflow-x: auto;
+}
+
+@media (max-width: 639px) {
+  /* Wide enough that numbers never compress/wrap; the wrapper
+     (overflow-x-auto in the article page) scrolls instead. */
+  .mdx-content table {
+    min-width: 28rem;
+  }
+  .mdx-content th,
+  .mdx-content td {
+    padding: 0.5rem 0.625rem;
+  }
 }
 
 .mdx-content th,
@@ -442,10 +464,32 @@ html {
    the two never collide bottom-right. The banner unmounts once a
    choice is stored, and the button settles back to bottom-6. */
 body:has([aria-label="Cookie consent"]) .article-share-fab {
-  bottom: 11rem;
+  bottom: calc(var(--consent-banner-height, 11rem) + 1rem);
 }
-@media (min-width: 640px) {
-  body:has([aria-label="Cookie consent"]) .article-share-fab {
-    bottom: 7.5rem;
+
+/* Chart axis labels: charts use a 640-unit viewBox, so 11px SVG
+   text renders at ~5.6px on a 360px phone. Scale labels up on
+   small screens only (CSS overrides the fontSize attribute). */
+@media (max-width: 639px) {
+  .chart-svg text {
+    font-size: 19px;
+  }
+  .chart-svg-bars text {
+    font-size: 17px;
+  }
+}
+
+/* Result tables: tabular figures so money columns align. */
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Inline text-buttons in calculator results: enlarge the tap
+   target without changing layout (negative margins cancel the
+   added padding). */
+@media (max-width: 639px) {
+  button.font-bold.underline {
+    padding-block: 0.625rem;
+    margin-block: -0.625rem;
   }
 }

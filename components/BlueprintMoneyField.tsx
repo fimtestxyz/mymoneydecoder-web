@@ -185,7 +185,7 @@ export default function BlueprintMoneyField({
               onClick={handleClear}
               aria-label={`Clear ${label}`}
               title="Clear this value"
-              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-sage/70 text-lg leading-none text-slate hover:bg-sage hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-sage/70 text-lg leading-none text-slate hover:bg-sage hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
             >
               ×
             </button>

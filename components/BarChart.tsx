@@ -88,7 +88,7 @@ export default function BarChart({
                 .join(", ")}`,
           )
           .join("; ")}`}
-        className="mt-4 w-full"
+        className="chart-svg-bars mt-4 w-full"
       >
         {gridSteps.map((step) => {
           const y = plotBottom - step * plotHeight;

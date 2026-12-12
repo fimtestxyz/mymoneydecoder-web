@@ -439,7 +439,7 @@ function GroupSlide({
     >
       <p
         className={`font-extrabold uppercase leading-tight tracking-eyebrow text-emerald-dark ${
-          dense ? "text-[3.1cqw]" : "text-[3.3cqw]"
+          dense ? "text-[clamp(11px,3.1cqw,17px)]" : "text-[3.3cqw]"
         }`}
       >
         {slide.eyebrow}
@@ -453,7 +453,7 @@ function GroupSlide({
       </p>
       <p
         className={`leading-snug text-slate ${
-          dense ? "mt-[1.5cqw] text-[2.7cqw]" : "mt-[2cqw] text-[3.3cqw]"
+          dense ? "mt-[1.5cqw] text-[clamp(11px,2.7cqw,15px)]" : "mt-[2cqw] text-[3.3cqw]"
         }`}
       >
         {slide.group.note}
@@ -473,7 +473,7 @@ function GroupSlide({
             <div className="flex items-baseline justify-between gap-[4cqw]">
               <p
                 className={`font-bold leading-tight text-navy ${
-                  dense ? "text-[2.9cqw]" : "text-[4.3cqw]"
+                  dense ? "text-[clamp(12px,2.9cqw,16px)]" : "text-[4.3cqw]"
                 }`}
               >
                 <a
@@ -502,7 +502,7 @@ function GroupSlide({
             <p
               className={`max-w-[88%] leading-tight text-slate ${
                 dense
-                  ? "mt-[0.4cqw] text-[2.5cqw]"
+                  ? "mt-[0.4cqw] text-[clamp(11px,2.5cqw,14px)]"
                   : "mt-[0.6cqw] text-[3.5cqw]"
               }`}
             >
@@ -694,7 +694,7 @@ export default function CashRateComparison({
               role="group"
               aria-roledescription="slide"
               aria-label={`Slide ${i + 1} of ${SLIDE_COUNT}: ${slideLabel(slide)}`}
-              className="aspect-[4/5] w-full min-h-0 shrink-0 snap-center overflow-hidden"
+              className="aspect-[3/4] w-full min-h-0 shrink-0 snap-center overflow-hidden min-[480px]:aspect-[4/5]"
               style={{ containerType: "inline-size" }}
             >
               {slide.kind === "cover" && <CoverSlide index={i} />}
@@ -710,11 +710,11 @@ export default function CashRateComparison({
             onClick={() => goToSlide(active - 1)}
             disabled={active === 0}
             aria-label="Previous slide"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-sage bg-white text-lg font-bold text-navy disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-sage bg-white text-lg font-bold text-navy disabled:opacity-40"
           >
             ←
           </button>
-          <div className="flex items-center" role="tablist" aria-label="Slides">
+          <div className="hidden items-center min-[480px]:flex" role="tablist" aria-label="Slides">
             {CASH_RATE_SLIDES.map((slide, i) => (
               <button
                 key={slide.id}
@@ -741,7 +741,7 @@ export default function CashRateComparison({
             onClick={() => goToSlide(active + 1)}
             disabled={active === SLIDE_COUNT - 1}
             aria-label="Next slide"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-sage bg-white text-lg font-bold text-navy disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-sage bg-white text-lg font-bold text-navy disabled:opacity-40"
           >
             →
           </button>
@@ -781,7 +781,7 @@ export default function CashRateComparison({
           </p>
         )}
 
-        <details className="mt-5 rounded-card border border-sage bg-white px-5 py-4">
+        <details className="mt-5 rounded-card border border-sage bg-white px-4 py-4 sm:px-5">
           <summary className="min-h-11 cursor-pointer py-2 font-display text-base font-bold text-navy">
             Read the comparison as a table
           </summary>
@@ -791,7 +791,7 @@ export default function CashRateComparison({
                 {group.title}
               </h4>
               <p className="mt-1 text-sm text-slate">{group.note}</p>
-              <table className="mt-2 w-full text-left text-sm">
+              <div className="overflow-x-auto"><table className="mt-2 w-full min-w-[30rem] text-left text-sm">
                 <caption className="sr-only">{group.title}</caption>
                 <thead>
                   <tr className="border-b border-sage text-slate">
@@ -818,7 +818,7 @@ export default function CashRateComparison({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             </div>
           ))}
           <p className="mt-4 text-sm leading-relaxed text-slate">

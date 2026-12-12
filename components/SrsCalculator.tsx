@@ -371,17 +371,17 @@ export default function SrsCalculator() {
           </div>
         </div>
 
-        <div className="mt-8 border-t border-sage pt-6">
+        <div className="mt-8 flex flex-col border-t border-sage pt-6">
           <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
             Your SRS picture
           </p>
-          <p className="mt-3 font-display text-4xl font-extrabold leading-none text-navy">
+          <p className="mt-3 font-display text-4xl font-extrabold leading-none text-navy tabular-nums">
             {fmtSgd(result.taxSaving)}
             <span className="ml-2 text-base font-bold text-slate">
               estimated tax saving
             </span>
           </p>
-          <Disclosure title="More detail" detail="Rates, liquidity, value at 64 and FIRE impact" className="mt-6">
+          <Disclosure title="More detail" detail="Rates, liquidity, value at 64 and FIRE impact" className="order-3 mt-6">
           <p className="text-sm leading-relaxed text-slate">
             Your numbers, run through the YA 2027 resident tax rates — with
             the S$80,000 relief cap and the lock-in to age 64 accounted for.
@@ -441,7 +441,7 @@ export default function SrsCalculator() {
           </div>
           </Disclosure>
 
-          <div className={`mt-8 border-l-4 pl-5 ${verdict.card}`}>
+          <div className={`order-2 mt-6 border-l-4 pl-5 ${verdict.card}`}>
             <p className={`font-display text-xl font-extrabold ${verdict.title}`}>
               {verdict.emoji} {verdict.label}
               {result.verdict === "partial" &&
@@ -456,7 +456,7 @@ export default function SrsCalculator() {
             </ul>
           </div>
 
-          <Disclosure title="Important information" className="mt-8">
+          <Disclosure title="Important information" className="order-4 mt-8">
           <p className="text-xs leading-relaxed text-slate/80">
             Illustrative only, based on the YA 2027 resident tax rates, no
             rebate assumed, and a prescribed retirement age of 64 for a new

@@ -114,7 +114,7 @@ export default function Newsletter({
           onChange={(event) => setEmail(event.target.value)}
           placeholder="Your email address"
           disabled={status.kind === "loading"}
-          className="flex-1 rounded-full border border-sage bg-white px-5 py-3.5 text-sm text-navy placeholder:text-slate/75 focus:border-emerald-dark focus:outline-none"
+          className="flex-1 rounded-full border border-sage bg-white px-5 py-3.5 text-base text-navy placeholder:text-slate/75 focus:border-emerald-dark focus:outline-none"
         />
         <button
           type="submit"
@@ -140,7 +140,7 @@ export default function Newsletter({
           checked={consent}
           onChange={(event) => setConsent(event.target.checked)}
           disabled={status.kind === "loading"}
-          className="mt-0.5 shrink-0 accent-emerald"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-emerald"
         />
         <span>
           {variant === "blueprint" ? (

@@ -35,7 +35,7 @@ export default function FireChart({
 }) {
   const W = 640;
   const H = 300;
-  const PL = 56;
+  const PL = 88;
   const PR = 12;
   const PT = 14;
   const PB = 28;
@@ -107,7 +107,7 @@ export default function FireChart({
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label="Line chart of projected portfolio by age, with the Freedom Number as a dashed line"
-        className="h-auto w-full"
+        className="chart-svg h-auto w-full"
       >
         {/* Horizontal gridlines + y labels */}
         {yTicks.map((v) => (

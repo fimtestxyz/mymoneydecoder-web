@@ -43,12 +43,12 @@ export default function ArticleKeyTakeawaysVisual({
         {visual.items.map((item, index) => (
           <section
             key={`${item.value}-${index}`}
-            className={`min-w-0 px-4 py-5 sm:px-6 ${
+            className={`min-w-0 px-3 py-5 sm:px-6 ${
               index % 2 === 1 ? "bg-sage/35" : "bg-white"
             } ${index >= 2 ? "border-t border-sage lg:border-t-0" : ""}`}
             aria-label={`${item.value}: ${item.label}`}
           >
-            <p className="font-display text-lg font-extrabold leading-tight text-navy sm:text-xl">
+            <p className="font-display text-base font-extrabold leading-tight text-navy tabular-nums min-[400px]:text-lg sm:text-xl">
               {item.value}
             </p>
             <p className="mt-2 text-sm leading-snug text-slate">

@@ -238,12 +238,13 @@ export default function RtsLifestyleCalculator() {
         />
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+      <div className="flex flex-col">
+      <div className="order-2 mt-4 grid gap-3 sm:order-1 sm:mt-6 sm:grid-cols-2">
         <div className="rounded-panel border border-sage bg-white p-5">
           <p className="text-sm font-bold uppercase tracking-wide text-slate">
             Living in Singapore
           </p>
-          <p className="mt-2 font-display text-3xl font-extrabold text-navy">
+          <p className="mt-2 font-display text-3xl font-extrabold text-navy tabular-nums">
             {fmtSGD(result.sgMonthly)}
             <span className="text-base font-bold text-slate">/month</span>
           </p>
@@ -253,7 +254,7 @@ export default function RtsLifestyleCalculator() {
           <p className="text-sm font-bold uppercase tracking-wide text-slate">
             Living in JB + RTS
           </p>
-          <p className="mt-2 font-display text-3xl font-extrabold text-navy">
+          <p className="mt-2 font-display text-3xl font-extrabold text-navy tabular-nums">
             {fmtSGD(result.jbMonthly)}
             <span className="text-base font-bold text-slate">/month</span>
           </p>
@@ -265,14 +266,14 @@ export default function RtsLifestyleCalculator() {
       </div>
 
       <div
-        className="not-prose mt-4 rounded-panel bg-navy p-5 text-ivory"
+        className="not-prose order-1 mt-6 rounded-panel bg-navy p-5 text-ivory sm:order-2 sm:mt-4"
         aria-label="What the difference means"
         aria-live="polite"
       >
         <p className="text-sm font-bold uppercase tracking-wide text-gold">
           {saving ? "You keep" : "It costs you extra"}
         </p>
-        <p className="mt-2 font-display text-4xl font-extrabold">
+        <p className="mt-2 font-display text-4xl font-extrabold tabular-nums">
           {fmtSGD(Math.abs(result.monthlySaving))}
           <span className="text-lg">/month</span>
         </p>
@@ -314,6 +315,7 @@ export default function RtsLifestyleCalculator() {
           onward MRT excluded. Rent defaults are asking rents and a
           median, as cited in the article — your lease will differ.
         </p>
+      </div>
       </div>
     </section>
   );
