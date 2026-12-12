@@ -11,7 +11,8 @@
  * - Decision 2: transfer storage is sessionStorage, key
  *   `mmd-freedom-score-carryforward-v1`, written on CTA click, read
  *   once on full-calculator mount, then cleared.
- * - Decisions 3–4: the BFC withdrawal rate (3.5%) and the BFC
+ * - Decisions 3–4: the BFC withdrawal rate (default 4%, matching
+ *   the hero example and the full calculator) and the BFC
  *   return/inflation assumptions (5% / 2.5%) are carried, labelled
  *   "from your homepage check", with a one-tap reset to the full
  *   calculator defaults (4% / 6% / 3%). The carried assumptions are
@@ -136,7 +137,7 @@ export const FREEDOM_ASPIRATIONS: FreedomAspiration[] = [
  *   RETIREMENT spending only (Decision 10). Current and essential
  *   spending stay empty for the user to fill in.
  * - withdrawalRate, realReturn, inflation: the BFC assumptions
- *   (3.5% / 5% / 2.5%), each with source "homepage-check"
+ *   (4% / 5% / 2.5% by default), each with source "homepage-check"
  *   (Decisions 3–4).
  * - basicFreeResults (optional, display only): the BFC's own
  *   results, so the full calculator can show "your homepage check
@@ -164,7 +165,7 @@ export interface FreedomScoreCarryForwardPayload {
   };
   /** BFC monthly expenses × 12, as RETIREMENT spending only. */
   retirementExpensesAnnual: number;
-  /** BFC withdrawal rate (3.5%), labelled "from your homepage check". */
+  /** BFC withdrawal rate (default 4%), labelled "from your homepage check". */
   withdrawalRate: CarriedAssumption;
   /** BFC real return (5%), labelled "from your homepage check". */
   realReturn: CarriedAssumption;

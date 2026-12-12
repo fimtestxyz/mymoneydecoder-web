@@ -28,8 +28,8 @@ describe("calculateBasicFreedomCheck — Freedom Number (spec §3.3 A–B)", () 
   it("computes annual expenses × 12 ÷ withdrawal rate", () => {
     const result = calculateBasicFreedomCheck(input());
     expect(result.annualRetirementExpenses).toBe(60_000);
-    // 60,000 ÷ 3.5% = 1,714,285.71… → 1,714,286
-    expect(result.freedomNumber).toBe(1_714_286);
+    // 60,000 ÷ 4% = 1,500,000 — the hero example's number.
+    expect(result.freedomNumber).toBe(1_500_000);
   });
 
   it("computes the Freedom Number at other expense levels and rates", () => {
@@ -64,16 +64,17 @@ describe("calculateBasicFreedomCheck — FI progress (spec §3.3 C)", () => {
     const result = calculateBasicFreedomCheck(
       input({ investableAssets: 500_000 }),
     );
-    // 500,000 ÷ 1,714,286 ≈ 0.2917 — the UI caps the display at 100%,
+    // 500,000 ÷ 1,500,000 ≈ 0.3333 — the UI caps the display at 100%,
     // the ratio itself stays uncapped here.
-    expect(result.fiProgressRatio).toBeCloseTo(0.2917, 4);
+    expect(result.fiProgressRatio).toBeCloseTo(0.3333, 4);
   });
 
   it("preserves a ratio above 1 instead of capping it", () => {
     const result = calculateBasicFreedomCheck(
       input({ investableAssets: 2_000_000 }),
     );
-    expect(result.fiProgressRatio).toBeCloseTo(1.1667, 4);
+    // 2,000,000 ÷ 1,500,000 ≈ 1.3333.
+    expect(result.fiProgressRatio).toBeCloseTo(1.3333, 4);
   });
 
   it("is null when the Freedom Number cannot be calculated", () => {
@@ -86,8 +87,8 @@ describe("calculateBasicFreedomCheck — FI progress (spec §3.3 C)", () => {
 
 describe("calculateBasicFreedomCheck — wealth gap (Final Requirements §3)", () => {
   it("is the Freedom Number minus current assets", () => {
-    // 1,714,286 − 200,000 = 1,514,286.
-    expect(calculateBasicFreedomCheck(input()).wealthGap).toBe(1_514_286);
+    // 1,500,000 − 200,000 = 1,300,000.
+    expect(calculateBasicFreedomCheck(input()).wealthGap).toBe(1_300_000);
   });
 
   it("is S$0 when assets already cover the Freedom Number", () => {
@@ -96,7 +97,7 @@ describe("calculateBasicFreedomCheck — wealth gap (Final Requirements §3)", (
         .wealthGap,
     ).toBe(0);
     expect(
-      calculateBasicFreedomCheck(input({ investableAssets: 1_714_286 }))
+      calculateBasicFreedomCheck(input({ investableAssets: 1_500_000 }))
         .wealthGap,
     ).toBe(0);
   });
@@ -111,30 +112,27 @@ describe("calculateBasicFreedomCheck — wealth gap (Final Requirements §3)", (
 
 describe("projectedFreedomAge — illustrative age to FI (Final Requirements §3)", () => {
   it("solves month by month for when projected wealth first reaches the Freedom Number", () => {
-    // Age 40, S$200,000 + S$2,000/month at 5%, target S$1,714,286.
-    // Closed form, same model as projectWealth (monthly rate
-    // r = 0.05/12): 200,000·g + 2,000·(g−1)/r = 1,714,286 with
-    // g = (1+r)^n gives g ≈ 3.2269, n ≈ 281.7 months — so the first
-    // month at or above the target is month 282, age 40 + 23.5 = 63.5.
-    // Cross-check: projectWealth at 281 months is S$1,707,454 (below),
-    // at 282 months S$1,716,569 (above).
+    // Age 40, S$200,000 + S$2,000/month at 5%, target S$1,500,000.
+    // Cross-check: projectWealth at 257 months is S$1,499,702 (below),
+    // at 258 months S$1,507,950 (above) — so the first month at or
+    // above the target is month 258, age 40 + 21.5 = 61.5.
     const result = projectedFreedomAge(input());
     expect(result).not.toBeNull();
-    expect(result?.monthsToFreedom).toBe(282);
-    expect(result?.ageAtFreedom).toBe(63.5);
+    expect(result?.monthsToFreedom).toBe(258);
+    expect(result?.ageAtFreedom).toBe(61.5);
   });
 
   it("reaches the target on assets alone when there is no surplus", () => {
-    // S$100,000 at 5%, no surplus: 100,000·g = 1,714,286 gives
-    // g ≈ 17.1429, n ≈ 683.4 months — first month at or above is
-    // month 684, age 40 + 57 = 97. Cross-check: projectWealth at 683
-    // months is S$1,711,441 (below), at 684 months S$1,718,572 (above).
+    // S$100,000 at 5%, no surplus, target S$1,500,000: projectWealth
+    // at 651 months is S$1,498,223 (below), at 652 months S$1,504,465
+    // (above) — first month at or above is month 652, age 40 + 54.3
+    // ≈ 94.3.
     const result = projectedFreedomAge(
       input({ investableAssets: 100_000, monthlySavingsSurplus: 0 }),
     );
     expect(result).not.toBeNull();
-    expect(result?.monthsToFreedom).toBe(684);
-    expect(result?.ageAtFreedom).toBe(97);
+    expect(result?.monthsToFreedom).toBe(652);
+    expect(result?.ageAtFreedom).toBe(94.3);
   });
 
   it("is already reached when assets cover the Freedom Number", () => {

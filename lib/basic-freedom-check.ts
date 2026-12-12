@@ -37,7 +37,7 @@
  *      projected age.
  *
  * Pure functions, no DOM, all money in SGD, rates as fractions
- * (0.035 = 3.5%). Invalid inputs throw, like lib/freedom-number.ts —
+ * (0.04 = 4%). Invalid inputs throw, like lib/freedom-number.ts —
  * the UI validates first and never passes them.
  */
 
@@ -51,9 +51,12 @@ export const BASIC_FREEDOM_CHECK_FREEDOM_AGE_CAP = 100;
 export const BASIC_FREEDOM_CHECK_AGE_MIN = 18;
 export const BASIC_FREEDOM_CHECK_AGE_MAX = 99;
 
-/** Default assumptions (spec §3.3) — illustrative, not guaranteed. */
+/** Default assumptions (spec §3.3) — illustrative, not guaranteed.
+ * The withdrawal-rate default matches the hero example and the full
+ * calculator (4%): S$5,000/mo implies S$1,500,000 in both. A lower
+ * rate (e.g. 3.5%) remains user-editable in the assumptions panel. */
 export const BASIC_FREEDOM_CHECK_DEFAULTS = {
-  withdrawalRate: 0.035,
+  withdrawalRate: 0.04,
   annualReturn: 0.05,
   inflation: 0.025,
 } as const;
@@ -67,7 +70,7 @@ export interface BasicFreedomCheckInput {
   investableAssets: number;
   /** Estimated monthly lifestyle expenses during financial independence. */
   monthlyRetirementExpenses: number;
-  /** Annual withdrawal rate as a fraction, e.g. 0.035 for 3.5%. */
+  /** Annual withdrawal rate as a fraction, e.g. 0.04 for 4%. */
   withdrawalRate: number;
   /** Annual investment return as a fraction, e.g. 0.05 for 5%. */
   annualReturn: number;
