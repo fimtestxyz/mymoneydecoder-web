@@ -30,6 +30,7 @@
 
 ## Articles
 
+- [How Singaporeans Make Their First S$1 Million](https://mymoneydecoder.com/articles/how-singaporeans-make-first-million) — Wealth Building, published 2026-12-12, updated 2026-12-12
 - [The RTS Link: What Five Minutes to Johor Bahru Means for Your Money](https://mymoneydecoder.com/articles/rts-link-what-it-means-for-your-money) — Life & Money, published 2026-12-11, updated 2026-12-11
 - [Do You Really Need S$3 Million to Retire in Singapore?](https://mymoneydecoder.com/articles/do-you-really-need-3-million-to-retire-singapore) — FIRE & Freedom, published 2026-12-09, updated 2026-12-10
 - [How to Optimise S$500,000 Cash in Singapore: Latest Rates Compared (Dec 2026)](https://mymoneydecoder.com/articles/how-to-optimise-500k-cash-singapore) — Wealth Optimisation, published 2026-12-04, updated 2026-12-11
@@ -52,6 +53,87 @@
 ---
 
 # Full content
+
+# How Singaporeans Make Their First S$1 Million
+
+> Most first millions in Singapore are built slowly: two incomes, a kept surplus, CPF compounding underneath and home equity on top. S$3,000 a month at an illustrative 5% reaches S$1 million in about 17.5 years — not guaranteed.
+
+- URL: https://mymoneydecoder.com/articles/how-singaporeans-make-first-million
+- Pillar: Wealth Building
+- Published: 2026-12-12 | Updated: 2026-12-12
+- Tags: Wealth Building, First Million, CPF, Saving, Investing, Singapore
+
+Key takeaways: The first million is usually a household project.
+- 56% property: Share of household wealth in property, 2023 (MOF)
+- 22% CPF: Share of household wealth in CPF balances, 2023 (MOF)
+- S$12,446/mo: Median household market income, 2025 (SingStat)
+- ≈17.5 years: S$3,000/mo to S$1m at an illustrative 5%, not guaranteed
+Net worth and liquid wealth are different millions. Illustrative returns are not guaranteed.
+
+Picture a couple at a kopitiam, doing sums on a phone: how do people here actually make their first million?
+
+This is about building the million, not [whether S$1 million is enough to retire on](/articles/is-one-million-enough-early-retirement-singapore). Short answer: rarely one windfall. Usually two incomes, a kept surplus, CPF compounding underneath, and home equity on paper.
+
+Educational only — not a product recommendation or personalised advice.
+
+## First, which million do you mean?
+
+**Net worth** counts home equity, CPF and investments, minus debts. **Liquid wealth** counts only cash and investments you can draw on. In 2023, [property was 56% of household wealth, CPF 22%, other financial assets 22%](https://www.channelnewsasia.com/singapore/singapore-income-inequality-household-income-wealth-inequality-wealth-tax-5917166) (Ministry of Finance).
+
+That is why counts disagree. [Henley & Partners counted 242,400 resident millionaires](https://www.henleyglobal.com/publications/wealthiest-cities-2025/millionaires-move-accessing-worlds-wealthiest-cities) in 2025 using **liquid investable wealth of US$1 million or more, excluding the home**. Broader counts including property and CPF come out higher. For freedom — work becoming a choice — the liquid million matters more.
+
+## Path one: two incomes, one kept surplus
+
+**The engine is a household surplus, kept for years.** Median monthly household market income was [S$12,446 in 2025](https://www.singstat.gov.sg/files/b0eafa31-0ac6-4684-b2cd-4a264ce8d820.pdf) (SingStat). Keep S$3,000–S$5,000 of that a month — after mortgage, children and parents — and the path is simply: earn, keep, invest, repeat.
+
+## How long the first million takes
+
+Starting from zero, investing monthly, ignoring tax and fees:
+
+| Kept and invested | At 0% (cash) | At illustrative 5% | At illustrative 6% |
+| --- | --- | --- | --- |
+| S$2,000/mo | 41.7 years | 22.6 years | 20.9 years |
+| S$3,000/mo | 27.8 years | 17.5 years | 16.4 years |
+| S$4,000/mo | 20.8 years | 15.2 years | 13.5 years |
+| S$5,000/mo | 16.7 years | 12.1 years | 11.6 years |
+
+Returns are illustrative, not guaranteed. Two lessons survive any assumption: **the monthly amount matters more than cleverness** — S$2,000 to S$4,000 a month roughly halves the wait — and starting at 28 instead of 38 arrives a decade sooner.
+
+<ToolCta slug="how-singaporeans-make-first-million" articleTitle="How Singaporeans Make Their First S$1 Million" heading="How close are you already?" body="See your number, your score and your date in about two minutes." href="/tools/freedom-calculator" label="Take the Full Freedom Score" />
+
+## Path two: CPF, the silent base
+
+**CPF is forced saving most people forget to count.** At 55 and below, total contributions are [37% of wages — 17% employer, 20% employee](https://www.cpf.gov.sg/content/dam/web/employer/employer-obligations/documents/jan2025_contributionandallocationrates.pdf), subject to ceilings. Ordinary Account savings earn [2.5% a year](https://www.cpf.gov.sg/member/growing-your-savings/earning-higher-returns/earning-attractive-interest); Special, MediSave and Retirement savings [4%](https://www.cpf.gov.sg/member/growing-your-savings/earning-higher-returns/earning-attractive-interest) at current floor rates.
+
+Two earners over 20 years can build several hundred thousand in CPF with no investment decisions. Not liquid — earmarked for housing, healthcare, retirement — but real wealth, and why the [Singapore base layer](/articles/multi-asset-portfolio-construction) belongs in every plan. [SRS](/articles/srs-singapore-2026) can add a tax-advantaged layer for higher earners, within caps.
+
+## Path three: home equity, helpful and misleading
+
+**A flat paid down over decades builds net worth on schedule** — principal repaid is saving by another name. That is how households cross S$1 million in net worth holding far less in investments. But home equity does not pay school fees or hospital bills: "millionaire on paper, tight every month" means property-rich, liquidity-poor. Build the liquid layer beside the home.
+
+## Path four: business and equity income
+
+**Ownership is the accelerator — and the risk.** A business or meaningful employee equity can compress 17 years into five, or go to zero. Data on how many first millions arrive this way is thin; treat precise claims with suspicion. Side income helps mainly by raising the monthly amount kept — which is what moves the date.
+
+## The pattern underneath
+
+Earn as a household. Keep a surplus that survives upgrades. Let CPF compound underneath. Invest the liquid layer simply. Let the home be shelter first, wealth second. That unglamorous route is why [how much wealth you actually need](/articles/how-much-wealth-retire-singapore) beats the million as a question. A million buys options, not a finish line.
+
+<ContinueReading slug="is-one-million-enough-early-retirement-singapore" fromSlug="how-singaporeans-make-first-million" fromTitle="How Singaporeans Make Their First S$1 Million" />
+
+## Avoid the quiet traps
+
+Do not count the same dollar twice — CPF used for the flat is not also retirement money. Do not chase the liquid million with concentrated bets; time and amount do the work. Do not let the surplus die at every promotion: lifestyle creep is the silent tax on the first million.
+
+<ArticleDetail title="Sources and method" detail="How these figures were checked">
+
+Checked 12 Dec 2026: MOF 2023 wealth composition, Henley 2025 liquid count, SingStat 2025 median household income, CPF rates on official pages. Years figures are derived illustrations from zero, ignoring tax and fees; returns not guaranteed.
+
+</ArticleDetail>
+
+<BlueprintPathwayCta slug="how-singaporeans-make-first-million" articleTitle="How Singaporeans Make Their First S$1 Million" toolLabel="Full Freedom Score" toolHref="/tools/freedom-calculator" toolNote="See how the first million fits your freedom picture." />
+
+---
 
 # The RTS Link: What Five Minutes to Johor Bahru Means for Your Money
 

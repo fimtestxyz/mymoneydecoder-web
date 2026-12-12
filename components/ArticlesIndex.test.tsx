@@ -24,8 +24,8 @@ describe("articles index redesign", () => {
     expect(screen.getByText(/Editors’ picks/)).toBeTruthy();
     expect(screen.getByText("Start with the foundations")).toBeTruthy();
     expect(screen.getByText("Life after enough")).toBeTruthy();
-    expect(screen.getByText("Browse all 18 articles")).toBeTruthy();
-    expect(screen.getByText(/Showing 18 of 18 articles/)).toBeTruthy();
+    expect(screen.getByText("Browse all 19 articles")).toBeTruthy();
+    expect(screen.getByText(/Showing 19 of 19 articles/)).toBeTruthy();
     // No second newsletter form is added by the index itself.
     expect(document.querySelectorAll('input[type="email"]')).toHaveLength(0);
   });
@@ -34,7 +34,7 @@ describe("articles index redesign", () => {
     render(<ArticlesIndex articles={getAllArticleMeta()} />);
     const search = screen.getByLabelText("Search articles");
     fireEvent.change(search, { target: { value: "cap is not the tax" } });
-    expect(screen.getByText(/Showing 1 of 18 articles/)).toBeTruthy();
+    expect(screen.getByText(/Showing 1 of 19 articles/)).toBeTruthy();
     expect(
       screen.getByText("Max out SRS? The cap is not the tax saved"),
     ).toBeTruthy();
@@ -44,6 +44,6 @@ describe("articles index redesign", () => {
     fireEvent.click(
       screen.getAllByRole("button", { name: /Clear search & filters/ })[0],
     );
-    expect(screen.getByText(/Showing 18 of 18 articles/)).toBeTruthy();
+    expect(screen.getByText(/Showing 19 of 19 articles/)).toBeTruthy();
   });
 });

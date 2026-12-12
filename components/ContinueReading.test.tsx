@@ -44,7 +44,7 @@ describe("retention modules", () => {
   });
   it("every article carries the retention standard frontmatter", () => {
     const articles = getAllArticles();
-    expect(articles).toHaveLength(18);
+    expect(articles).toHaveLength(19);
     for (const a of articles) {
       expect(a.cardTitle.length, a.slug).toBeGreaterThan(10);
       expect(a.cardDescription.length, a.slug).toBeGreaterThan(20);
