@@ -103,9 +103,7 @@ export function articleMetadata(article: ArticleMeta): Metadata {
       title: article.title,
       description: metaDescription,
       publishedTime: article.publishedAt,
-      ...(article.updatedAt !== article.publishedAt
-        ? { modifiedTime: article.updatedAt }
-        : {}),
+      modifiedTime: article.updatedAt,
       authors: [article.bylineAuthor ?? "MyMoneyDecoder Editorial"],
       section:
         PILLARS.find((pillar) => pillar.slug === article.pillar)?.title ??
