@@ -63,6 +63,28 @@ describe("firstMillionOutcome", () => {
     expect(r.leverYearsEarlier!).toBeCloseTo(1.74, 1);
   });
 
+  it("median-pay example: save 30% of S$5,250 (S$1,575/mo) at 5% ≈ 25.9 years", () => {
+    const r = firstMillionOutcome({
+      age: 30,
+      startingAmount: 0,
+      monthlyInvesting: 1575,
+      annualReturn: 0.05,
+    });
+    expect(r.years!).toBeCloseTo(25.92, 1);
+    expect(r.ageAtMillion!).toBeCloseTo(55.92, 1);
+  });
+
+  it("dual median-pay example: save 30% of S$10,500 (S$3,150/mo) at 5% ≈ 16.9 years", () => {
+    const r = firstMillionOutcome({
+      age: 30,
+      startingAmount: 0,
+      monthlyInvesting: 3150,
+      annualReturn: 0.05,
+    });
+    expect(r.years!).toBeCloseTo(16.89, 1);
+    expect(r.ageAtMillion!).toBeCloseTo(46.89, 1);
+  });
+
   it("zero return is plain division", () => {
     expect(monthsToTarget(1_000_000, 0, 3000, 0)).toBeCloseTo(333.33, 1);
   });

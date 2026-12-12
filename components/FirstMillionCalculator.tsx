@@ -17,6 +17,7 @@ import { NextActions, TopLeverCard } from "@/components/ResultInsightsC";
  */
 
 const PRESETS = [
+  { label: "Middle pay, save 30%: S$1,575/mo", monthly: 1575 },
   { label: "S$2,000/mo", monthly: 2000 },
   { label: "S$3,000/mo", monthly: 3000 },
   { label: "S$5,000/mo", monthly: 5000 },
