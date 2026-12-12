@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { MAX_MONEY_INPUT } from "@/lib/money-limits";
 
 /**
  * MoneyInput — a money / percent field with a per-field clear (×) button.
@@ -162,7 +163,9 @@ export default function MoneyInput({
       }
     }
     setText(formatted);
-    onChange(Math.max(min, fromDisplay(parseDisplay(formatted))));
+    onChange(
+      Math.min(MAX_MONEY_INPUT, Math.max(min, fromDisplay(parseDisplay(formatted)))),
+    );
   }
 
   function handleBlur() {

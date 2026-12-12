@@ -333,11 +333,14 @@ describe("Scenario D — financially independent, no employment income", () => {
     expect(acc.reason).toMatch(/financially independent \/ retired/);
   });
 
-  it("marks the overall score provisional and does not redistribute the 10%", () => {
+  it("is definitive (not provisional) and does not redistribute the 10%", () => {
     // 35 + 25 + 20 + 0 (N/A) + 10 = 90 — the missing 10% is not re-weighted.
+    // Provisional is exactly not-definitive: a not-applicable
+    // supplementary dimension never contradicts a definitive score.
     expect(result.score.total).toBe(90);
-    expect(result.score.provisional).toBe(true);
-    expect(result.score.provisionalDimensions).toEqual(["accumulation"]);
+    expect(result.score.definitive).toBe(true);
+    expect(result.score.provisional).toBe(false);
+    expect(result.score.provisionalDimensions).toEqual([]);
     expect(result.score.band.id).toBe("financially-strong");
   });
 
@@ -1118,13 +1121,22 @@ describe("FI profile — Partial FI band (Decision 9)", () => {
     expect(partialFiClassification(null, null, 60_000).status).toBe(
       "insufficient-information",
     );
-    expect(partialFiClassification(null, 24_000, 80_000).band).toBe("25–50%");
+    // CPF LIFE with no timing is future income, not today's coverage.
+    expect(partialFiClassification(null, 24_000, 80_000).status).toBe(
+      "insufficient-information",
+    );
+    expect(
+      partialFiClassification(null, 24_000, 80_000, {
+        currentAge: 66,
+        cpfLifeCommencementAge: 65,
+      }).band,
+    ).toBe("25–50%");
     expect(partialFiClassification(60_000, null, null).status).toBe(
       "insufficient-information",
     );
   });
 
-  it("matches scenarios A–H, including CPF LIFE in the numerator", () => {
+  it("matches scenarios A–H, with future CPF LIFE excluded from today's coverage", () => {
     const d = calculateFreedomScoreV2(scenarioDInputs).fiProfile.partial;
     expect(d.status).toBe("achieved");
     expect(d.band).toBe("100% or more");
@@ -1143,12 +1155,14 @@ describe("FI profile — Partial FI band (Decision 9)", () => {
     expect(a.band).toBe("Under 25%");
     expect(a.coverage).toBeCloseTo(0.0417, 4);
 
-    // Scenario F: S$1,000 sustainable passive + S$24,000 CPF LIFE
-    // against S$80,000 retirement expenses — CPF LIFE counts.
+    // Scenario F: S$1,000 sustainable passive + S$24,000 expected
+    // CPF LIFE against S$80,000 retirement expenses. CPF LIFE is not
+    // in payment yet, so today's coverage is passive only
+    // (1,000/80,000 = 0.0125) and the future payout is named.
     const f = calculateFreedomScoreV2(scenarioFInputs).fiProfile.partial;
-    expect(f.coverage).toBeCloseTo(0.3125, 10);
-    expect(f.band).toBe("25–50%");
-    expect(f.reason).toMatch(/CPF LIFE/);
+    expect(f.coverage).toBeCloseTo(0.0125, 10);
+    expect(f.band).toBe("Under 25%");
+    expect(f.reason).toMatch(/not counted in today's coverage/);
 
     const h = calculateFreedomScoreV2(scenarioHInputs).fiProfile.partial;
     expect(h.status).toBe("insufficient-information");
@@ -1369,12 +1383,12 @@ describe("FI profile — projected wealth series (Decision 14)", () => {
   });
 });
 
-describe("FI profile — zero-income 90-cap and the provisional/definitive two-flag case", () => {
-  it("caps at 90 with definitive true AND provisional true, and the profile still classifies", () => {
+describe("FI profile — zero-income 90-cap, definitive and not provisional", () => {
+  it("caps at 90 with definitive true and provisional false, and the profile still classifies", () => {
     const result = calculateFreedomScoreV2(scenarioDInputs);
     expect(result.score.total).toBe(90);
     expect(result.score.definitive).toBe(true);
-    expect(result.score.provisional).toBe(true);
+    expect(result.score.provisional).toBe(false);
     expect(dimension(result, "accumulation").status).toBe("not-applicable");
 
     expect(result.fiProfile.capitalBased.status).toBe("achieved");

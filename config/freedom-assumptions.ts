@@ -101,9 +101,8 @@ export const EXPENSE_CATEGORIES: ExpenseCategory[] = [
 ];
 
 /**
- * Score weights (spec §13) and scenario levers (spec §18) live in the
- * engine (lib/freedom-calculator.ts) as calculation constants, so there
- * is a single source of truth for them.
+ * Score weights and scenario levers for the v2 engine live below, so
+ * there is a single source of truth for them.
  */
 
 /* ------------------------------------------------------------------ */
@@ -130,6 +129,16 @@ export const RESILIENCE_TARGET_MONTHS = 12;
 
 /** Savings rate that earns a full accumulation score: 50% of after-tax income. */
 export const ACCUMULATION_REFERENCE_RATE = 0.5;
+
+/**
+ * Accumulation phase-in: employment income below this annual amount
+ * (S$1,000 a month) scales the accumulation score down linearly to
+ * zero. Without it, S$1 of income with S$0 expenses scored a full
+ * 100 for accumulation (+10 overall) while S$0 income was
+ * not-applicable — a cliff at a meaningless income. At or above
+ * this amount the dimension scores exactly as before.
+ */
+export const ACCUMULATION_INCOME_PHASE_IN = 12_000;
 
 /** Flexibility scenarios (spec §10): each carries its own expected recurring income. */
 export const FLEXIBILITY_SCENARIOS = [

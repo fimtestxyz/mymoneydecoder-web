@@ -80,7 +80,7 @@ export function nextStepsFor(result: FreedomScoreV2Result): ResultsNextStep[] {
         detail:
           `This dimension is ${d.status === "not-applicable" ? "not applicable to your situation" : "not assessed — it cannot be calculated yet"}. ` +
           (d.missingInputs.length > 0
-            ? `Providing ${d.missingInputs.map(humanizeMissing).join(", ")} would let the score reflect it. A provisional score is a floor: it can only rise as the missing information is completed.`
+            ? `Providing ${d.missingInputs.map(humanizeMissing).join(", ")} would let the score reflect it. A provisional score is not final: completing the missing information usually raises it, but adding debts lowers it.`
             : (d.reason ?? "")),
       };
     }

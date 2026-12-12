@@ -68,6 +68,7 @@ import type {
   Liability,
 } from "./types";
 import { validateBlueprintInputs, type ValidationError } from "./validate";
+import { MAX_MONEY_INPUT } from "../money-limits";
 
 /** Asset kinds that count as investable financial assets (excl. CPF, excl. property). */
 const INVESTABLE_KINDS: ReadonlySet<AssetKind> = new Set([
@@ -135,8 +136,16 @@ export interface BlueprintResult {
   netWorth: number;
   /** Liquid financial assets excluding CPF and property, S$. */
   investableAssets: number;
-  /** Investable assets + CPF eligible at the current age(s), S$. */
+  /** Investable assets + CPF eligible at the current age(s), S$ (gross). */
   retirementAccessibleAssets: number;
+  /** Non-mortgage liability balances (car, personal, card, other), S$.
+   * The mortgage is excluded: the home is not in accessible assets,
+   * so netting the mortgage here would double-count it. */
+  nonMortgageLiabilities: number;
+  /** retirementAccessibleAssets minus nonMortgageLiabilities — the
+   * capital FI progress is measured on, so borrowing to invest does
+   * not raise the score. Can be negative. */
+  netRetirementAccessibleAssets: number;
   /** CPF eligible at the current age(s), S$. */
   cpfEligibleNow: number;
   /** Owner-occupied primary-residence value — in net worth, NOT investable. */
@@ -155,10 +164,12 @@ export interface BlueprintResult {
   fiProgressDesired: number;
   passiveCoverage: PassiveCoverage;
   /**
-   * Months of essential spending covered by cash + fixed deposits.
-   * Essential spending of 0 with cash held is Infinity (nothing to
-   * cover, cash in hand — resilience is full, with no cliff versus
-   * essential spending of S$1); essential 0 with no cash is 0.
+   * Months of essential spending covered by cash + fixed deposits,
+   * capped at EMERGENCY_MONTHS_CAP so the result always serialises
+   * (Infinity would JSON-null). Essential spending of 0 with cash
+   * held is the cap (nothing to cover, cash in hand — resilience is
+   * full, with no cliff versus essential spending of S$1);
+   * essential 0 with no cash is 0.
    */
   emergencyMonths: number | null;
   /** Effective monthly contribution at the plan start, S$ (cash-flow surplus, floored at 0). */
@@ -188,9 +199,12 @@ const roundAge = (value: number): number => Math.round(value);
 
 /**
  * Sanitise raw inputs. Only safe corrections are made here:
- * ages are rounded to whole years and remaining months to whole
- * months. Negative amounts and out-of-range rates are NOT corrected
- * — `validateBlueprintInputs` reports them as errors instead.
+ * ages are rounded to whole years, remaining months to whole
+ * months, and asset/liability money fields are clamped to the
+ * shared S$1 billion per-field cap (lib/money-limits.ts) so a typed
+ * 1e308 cannot overflow to Infinity. Other negative amounts and
+ * out-of-range rates are NOT corrected — `validateBlueprintInputs`
+ * reports them as errors instead.
  */
 export function sanitizeBlueprintInputs(
   raw: BlueprintInputs,
@@ -220,10 +234,20 @@ export function sanitizeBlueprintInputs(
     })),
     assets: raw.assets.map((asset) => ({
       ...asset,
+      // Upper cap only: negatives stay for validation to report.
+      value: Number.isFinite(asset.value)
+        ? Math.min(asset.value, MAX_MONEY_INPUT)
+        : MAX_MONEY_INPUT,
       accessibilityAge: roundOptionalAge(asset.accessibilityAge),
     })),
     liabilities: raw.liabilities.map((liability) => ({
       ...liability,
+      balance: Number.isFinite(liability.balance)
+        ? Math.min(liability.balance, MAX_MONEY_INPUT)
+        : MAX_MONEY_INPUT,
+      monthlyRepayment: Number.isFinite(liability.monthlyRepayment)
+        ? Math.min(liability.monthlyRepayment, MAX_MONEY_INPUT)
+        : MAX_MONEY_INPUT,
       remainingMonths: Math.round(liability.remainingMonths),
     })),
     income: raw.income.map((line) => ({
@@ -262,6 +286,16 @@ export function totalAssets(inputs: BlueprintInputs): number {
 export function totalLiabilities(inputs: BlueprintInputs): number {
   return inputs.liabilities.reduce((sum, liability) => sum + liability.balance, 0);
 }
+
+/** Balances of every liability except the mortgage. */
+export function nonMortgageLiabilities(inputs: BlueprintInputs): number {
+  return inputs.liabilities
+    .filter((liability) => liability.kind !== "mortgage")
+    .reduce((sum, liability) => sum + liability.balance, 0);
+}
+
+/** Emergency-months ceiling (10 years) — resilience is full at 12. */
+export const EMERGENCY_MONTHS_CAP = 120;
 
 export function netWorth(inputs: BlueprintInputs): number {
   return totalAssets(inputs) - totalLiabilities(inputs);
@@ -674,6 +708,13 @@ export function calculateBlueprint(
   const investable = investableAssets(inputs);
   const cpfNow = cpfEligibleNow(inputs);
   const accessible = investable + cpfNow;
+  // FI progress is measured on capital NET of non-mortgage debt:
+  // borrowing to invest must not raise the score. The mortgage is
+  // not netted (the home is not in accessible assets) and every
+  // liability is still serviced in the monthly simulation, so the
+  // trajectory component sees the repayment stream as before.
+  const nonMortgage = nonMortgageLiabilities(inputs);
+  const netAccessible = accessible - nonMortgage;
   const essentialMonthly = totalEssentialMonthly(inputs);
   const desiredMonthly = totalDesiredMonthly(inputs);
   const annualDesired = desiredMonthly * 12;
@@ -688,9 +729,9 @@ export function calculateBlueprint(
   // funded against, so progress is 0. (The questionnaire also
   // requires a desired-spending total above 0.)
   const fiProgressEssential =
-    fiTargetEssential > 0 ? accessible / fiTargetEssential : 0;
+    fiTargetEssential > 0 ? netAccessible / fiTargetEssential : 0;
   const fiProgressDesired =
-    fiTargetDesired > 0 ? accessible / fiTargetDesired : 0;
+    fiTargetDesired > 0 ? netAccessible / fiTargetDesired : 0;
   const coverage = passiveCoverage(inputs);
 
   const liquidCash = inputs.assets
@@ -700,12 +741,14 @@ export function calculateBlueprint(
   // (resilience full) — the same answer essential S$1 with any
   // meaningful cash gives, so there is no cliff at 0. Essential 0
   // with no cash is 0 months, matching essential S$1 with no cash.
-  const emergencyMonths =
+  const emergencyMonths = Math.min(
+    EMERGENCY_MONTHS_CAP,
     essentialMonthly > 0
       ? liquidCash / essentialMonthly
       : liquidCash > 0
-        ? Number.POSITIVE_INFINITY
-        : 0;
+        ? EMERGENCY_MONTHS_CAP
+        : 0,
+  );
 
   const targetMonths = inputs.persons.map((person) =>
     monthsToAge(person.age, person.targetFreedomAge),
@@ -803,6 +846,8 @@ export function calculateBlueprint(
       netWorth: totalA - totalL,
       investableAssets: investable,
       retirementAccessibleAssets: accessible,
+      nonMortgageLiabilities: nonMortgage,
+      netRetirementAccessibleAssets: netAccessible,
       cpfEligibleNow: cpfNow,
       primaryResidenceValue: primaryResidenceValue(inputs),
       essentialMonthlySpending: essentialMonthly,

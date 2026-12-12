@@ -47,7 +47,15 @@
  * Pure functions, no DOM, all money in SGD, rates as fractions
  * (0.04 = 4%). Invalid inputs throw, like lib/freedom-number.ts —
  * the UI validates first and never passes them.
+ *
+ * Debt: this check has no debt input. Assets are taken as entered,
+ * so the UI instructs visitors to subtract non-property debts
+ * (loans, cards) from investable assets and to count debt
+ * repayments inside monthly spending — the same netting the Full
+ * Freedom Score applies automatically. A home mortgage is not
+ * subtracted (the home is excluded too).
  */
+import { MAX_MONEY_INPUT } from "./money-limits";
 
 /** The projection runs from the visitor's current age to this age. */
 export const BASIC_FREEDOM_CHECK_RETIREMENT_AGE = 65;
@@ -74,7 +82,7 @@ export interface BasicFreedomCheckInput {
   age: number;
   /** Monthly surplus AFTER deducting monthly expenses from monthly income — not salary or total income. */
   monthlySavingsSurplus: number;
-  /** Existing investments and other assets set aside to fund financial independence — not the primary residence. */
+  /** Existing investments and other assets set aside to fund financial independence — not the primary residence, and net of non-property debts (loans, cards). */
   investableAssets: number;
   /** Estimated monthly lifestyle expenses during financial independence. */
   monthlyRetirementExpenses: number;
@@ -143,20 +151,29 @@ export function validateBasicFreedomCheckInput(
   ) {
     errors.age = `Enter an age between ${BASIC_FREEDOM_CHECK_AGE_MIN} and ${BASIC_FREEDOM_CHECK_AGE_MAX}.`;
   }
-  if (!Number.isFinite(monthlySavingsSurplus) || monthlySavingsSurplus < 0) {
+  if (
+    !Number.isFinite(monthlySavingsSurplus) ||
+    monthlySavingsSurplus < 0 ||
+    monthlySavingsSurplus > MAX_MONEY_INPUT
+  ) {
     errors.monthlySavingsSurplus =
-      "Enter a monthly savings surplus of S$0 or more.";
+      "Enter a monthly savings surplus of S$0 or more (up to S$1 billion).";
   }
-  if (!Number.isFinite(investableAssets) || investableAssets < 0) {
+  if (
+    !Number.isFinite(investableAssets) ||
+    investableAssets < 0 ||
+    investableAssets > MAX_MONEY_INPUT
+  ) {
     errors.investableAssets =
-      "Enter your existing investable assets (S$0 or more).";
+      "Enter your existing investable assets (S$0 or more, up to S$1 billion).";
   }
   if (
     !Number.isFinite(input.monthlyRetirementExpenses) ||
-    input.monthlyRetirementExpenses < 0
+    input.monthlyRetirementExpenses < 0 ||
+    input.monthlyRetirementExpenses > MAX_MONEY_INPUT
   ) {
     errors.monthlyRetirementExpenses =
-      "Enter your desired monthly lifestyle expenses (S$0 or more).";
+      "Enter your desired monthly lifestyle expenses (S$0 or more, up to S$1 billion).";
   }
   if (
     !Number.isFinite(input.withdrawalRate) ||

@@ -467,14 +467,18 @@ export default function PassiveIncomeCalculator() {
                 ? needEntered
                   ? "Indefinite"
                   : "—"
-                : `${result.yearsCovered.toFixed(1)} years`}
+                : result.yearsCovered > 50
+                  ? "50+ years"
+                  : `${result.yearsCovered.toFixed(1)} years`}
             </dd>
             <dd className="mt-1 text-sm text-slate">
               {result.yearsCovered === null
                 ? needEntered
                   ? "Your yield alone covers your needs, so the portfolio is never drawn down."
                   : "Enter a monthly income need to see this."
-                : "If your other income stopped, drawing your monthly need from the portfolio at the stated yield."}
+                : result.yearsCovered > 50
+                  ? "Near the point where yield alone covers your needs — the exact figure swings wildly with small changes, so it is shown as 50+ rather than a precise-looking number."
+                  : "If your other income stopped, drawing your monthly need from the portfolio at the stated yield."}
             </dd>
           </div>
         </dl>

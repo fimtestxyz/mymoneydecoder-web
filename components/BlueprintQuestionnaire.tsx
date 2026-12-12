@@ -2036,6 +2036,12 @@ export default function BlueprintQuestionnaire() {
                           label="Retirement-accessible assets"
                           value={formatSGD(review.result.retirementAccessibleAssets)}
                         />
+                        {review.result.nonMortgageLiabilities > 0 && (
+                          <ReviewRow
+                            label="Net of non-mortgage debt (FI progress basis)"
+                            value={formatSGD(review.result.netRetirementAccessibleAssets)}
+                          />
+                        )}
                         <ReviewRow label="CPF eligible now" value={formatSGD(review.result.cpfEligibleNow)} />
                         <ReviewRow
                           label="Essential spending"
@@ -2067,7 +2073,12 @@ export default function BlueprintQuestionnaire() {
                     detail={`Lowest-scoring area: ${review.result.score.weakest.label}`}
                   >
                       <p className="mt-1 text-sm leading-relaxed text-slate">
-                        {BLUEPRINT_SCORE_LABEL}
+                        {BLUEPRINT_SCORE_LABEL} The score depends on your
+                        assumptions — the withdrawal rate moves the FI
+                        target, and trajectory is measured against your
+                        chosen target age — so compare scores only under
+                        the same assumptions. FI progress uses capital net
+                        of non-mortgage debt.
                       </p>
                       <ul className="mt-4 space-y-2">
                         {review.result.score.components.map((component) => (

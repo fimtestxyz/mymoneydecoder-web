@@ -69,7 +69,7 @@ export const FREEDOM_SCORE_EXAMPLE_DIMENSIONS: FreedomScoreExampleDimension[] = 
   },
   {
     id: "financial-resilience",
-    name: "Financial Resilience",
+    name: "Resilience",
     weight: 0.2,
     score: 70,
     explanation:
@@ -77,14 +77,14 @@ export const FREEDOM_SCORE_EXAMPLE_DIMENSIONS: FreedomScoreExampleDimension[] = 
   },
   {
     id: "wealth-accumulation",
-    name: "Wealth Accumulation",
+    name: "Accumulation",
     weight: 0.1,
     score: 80,
     explanation: "Savings rate against a 50% reference rate.",
   },
   {
     id: "lifestyle-flexibility",
-    name: "Lifestyle Flexibility",
+    name: "Flexibility",
     weight: 0.1,
     score: 70,
     explanation:
@@ -139,7 +139,7 @@ export const FREEDOM_SCORE_EXAMPLE = {
  * instructions to the visitor.
  */
 export const FREEDOM_SCORE_EXAMPLE_NEXT_STEPS: string[] = [
-  "A person in this position might look at whether their emergency reserves cover 12 months of essential spending — the Financial Resilience dimension.",
+  "A person in this position might look at whether their emergency reserves cover 12 months of essential spending — the Resilience dimension.",
   "They might explore what additional sustainable passive income would do to the 60% coverage figure — the Passive Income dimension.",
   "To see a definitive score, the full calculator asks for the actual assets, income and assumptions behind these illustrative figures.",
 ];

@@ -50,8 +50,8 @@ export default function PassiveIncomeChart({
       <div>
         <p className="font-bold text-navy">Not calculable yet</p>
         <p className="mt-1 text-sm text-slate">
-          Add your passive income in Step 4 and your retirement spending in
-          Step 5 to draw this chart.
+          Add your passive income on the Money in screen and your
+          retirement spending on the Confirm screen to draw this chart.
         </p>
       </div>
     );

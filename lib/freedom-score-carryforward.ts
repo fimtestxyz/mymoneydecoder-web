@@ -1,3 +1,5 @@
+import { MAX_MONEY_INPUT } from "./money-limits";
+
 /**
  * Freedom Score carry-forward (BFC → full calculator) — shared
  * transfer contract for Freedom Score 2.0 (spec §3, §21).
@@ -340,13 +342,15 @@ export function parseFreedomScoreCarryForward(
     typeof p.investableAssets === "object" &&
     p.investableAssets.allocation === "not-yet-split" &&
     isFiniteNumber(p.investableAssets.total) &&
-    p.investableAssets.total >= 0
+    p.investableAssets.total >= 0 &&
+    p.investableAssets.total <= MAX_MONEY_INPUT
   ) {
     out.investableAssets = p.investableAssets;
   }
   if (
     isFiniteNumber(p.retirementExpensesAnnual) &&
-    p.retirementExpensesAnnual >= 0
+    p.retirementExpensesAnnual >= 0 &&
+    p.retirementExpensesAnnual <= MAX_MONEY_INPUT
   ) {
     out.retirementExpensesAnnual = p.retirementExpensesAnnual;
   }

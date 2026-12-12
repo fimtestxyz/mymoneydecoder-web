@@ -164,10 +164,10 @@ still not redistributed, so such a score caps at 90); when income is
 missing, accumulation is required-but-missing and blocks. Flexibility is
 required only when scenario income for the selected scenario was
 provided, otherwise it is supplementary and does not block a definitive
-score. `score.provisional` keeps its v2 meaning (true when ANY dimension
-is incomplete or not-applicable), so a definitive score and a provisional
-flag are not opposites: a score can be definitive while a supplementary
-dimension is still incomplete. The UI must never present a partial
+score. `score.provisional` is exactly the negation of
+`score.definitive` (2026-12-12 flagged-items pass): a score is never
+both provisional and definitive, even while a supplementary dimension
+is still incomplete or not applicable — those are listed separately. The UI must never present a partial
 weighted score as final, and must show which dimensions are complete /
 incomplete / not applicable and what is missing for a definitive score.
 

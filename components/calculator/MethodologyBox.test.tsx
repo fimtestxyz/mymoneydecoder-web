@@ -34,7 +34,7 @@ describe("MethodologyBox", () => {
     expect(html).toContain("Five dimensions");
     expect(html).toContain("Financial Progress 35%");
     expect(html).toContain("Passive Income 25%");
-    expect(html).toContain("Financial Resilience 20%");
+    expect(html).toContain("Resilience 20%");
     expect(html).toContain("Freedom Number");
     expect(html).toContain("CPF counts toward net worth only");
     expect(html).toContain("What this calculator does not do");

@@ -84,9 +84,9 @@ describe("FreedomScoreSection", () => {
     expect(html).toContain("Explore the Methodology");
     expect(html).toContain("Financial Progress");
     expect(html).toContain("Passive Income");
-    expect(html).toContain("Financial Resilience");
-    expect(html).toContain("Wealth Accumulation");
-    expect(html).toContain("Lifestyle Flexibility");
+    expect(html).toContain("Resilience");
+    expect(html).toContain("Accumulation");
+    expect(html).toContain("Flexibility");
     expect(html).toContain("Assess");
     expect(html).toContain("Decode");
     expect(html).toContain("Design");

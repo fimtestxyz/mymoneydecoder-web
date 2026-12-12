@@ -113,6 +113,7 @@ function completeInputs(
     annualRetirementExpenses: 60_000,
     annualEssentialExpenses: 48_000,
     cash: 48_000,
+    otherMarketableSecurities: 0,
     otherRecurringPassiveIncome: 12_000,
     scenarioIncomes: { "complete-retirement": 0 },
     ...overrides,
@@ -227,7 +228,7 @@ describe("A2: projected Freedom Age with no positive flow", () => {
     );
     expect(result.projectedFreedomAge.status).toBe("not-projected");
     expect(result.projectedFreedomAge.age).toBeNull();
-    expect(result.projectedFreedomAge.reason).toMatch(/not reached by age 89/);
+    expect(result.projectedFreedomAge.reason).toMatch(/not reached by age 90/);
     expect(result.projectedFreedomAge.reason).not.toMatch(/does not close/);
   });
 });

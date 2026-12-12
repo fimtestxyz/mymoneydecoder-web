@@ -52,6 +52,12 @@ comparable with today's eligible assets.
   the current age(s). Owner-occupied primary-residence equity is in
   net worth only — it is NOT investable and NOT retirement-accessible
   unless a planned property proceed is modelled (see §6).
+- Net retirement-accessible assets = retirement-accessible assets −
+  non-mortgage liability balances (car, personal, credit-card,
+  other). The mortgage is not netted here because the home is not
+  in accessible assets. FI progress (§4) is measured on the net
+  figure, so borrowing to invest does not raise the score; every
+  liability is still serviced month by month in the simulation.
 - Investment property value is in net worth only; it enters the
   projection only as explicitly planned proceeds.
 - CPF-kind asset entries ('cpf-oa' / 'cpf-sa-ra') are included in
@@ -65,9 +71,9 @@ comparable with today's eligible assets.
 - FI target = annual retirement spending / withdrawal rate, computed
   twice: essential (annual essential spending) and desired (annual
   desired spending).
-- FI progress = eligible retirement assets / FI target, for each of
-  the essential and desired targets. The ratio is uncapped in the
-  result; the score caps its component at 100.
+- FI progress = net retirement-accessible assets (above) / FI
+  target, for each of the essential and desired targets. The ratio
+  is uncapped in the result; the score caps its component at 100.
 
 ## 5. Passive income coverage
 
@@ -214,9 +220,15 @@ annual desired spending. "Emergency months" is (cash + fixed
 deposits) / essential monthly spending. The total is the weighted
 sum, rounded and clamped to 0–100.
 
-This score is independent of the free calculator's six-component
-score, which is untouched. It is labelled an educational
+This score is independent of the free Full Freedom Score's
+five-dimension score. It is labelled an educational
 MyMoneyDecoder indicator wherever it appears.
+
+The score is assumption-dependent by construction: the withdrawal
+rate alone moves the FI target (and therefore FI progress), and the
+trajectory component is measured against the target freedom age
+you choose — a later target scores higher on identical finances.
+Compare scores only under the same assumptions and target age.
 
 ## 11. What is NOT modelled (limitations)
 
@@ -230,7 +242,9 @@ MyMoneyDecoder indicator wherever it appears.
   modelled.
 - A working-phase cash-flow deficit does not draw down assets — it
   contributes 0 that month — and debt repayments are still assumed
-  paid on schedule in such months.
+  paid on schedule in such months. This flatters plans that
+  overspend while working; it is a stated simplification, not a
+  modelling claim. (In retirement, shortfalls do draw down assets.)
 - Expenses do not change at retirement beyond inflation, and do not
   step down after the first death in a household.
 - No product recommendations, no buy/sell/hold advice, and no
@@ -249,7 +263,10 @@ LIFE start age other than 65/70 when an estimate is given, desired
 spending below essential spending, unknown owners, and more.
 
 Sanitisation is limited to safe corrections: ages are rounded to
-whole years and remaining months to whole months. Nothing else is
+whole years, remaining months to whole months, and asset/liability
+money fields are clamped to the shared S$1 billion per-field cap
+(lib/money-limits.ts) so arithmetic stays finite. Emergency months
+are capped at 120 so the result always serialises. Nothing else is
 silently corrected.
 
 ## 13. Version history

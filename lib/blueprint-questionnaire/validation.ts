@@ -394,7 +394,7 @@ export function validateStep8(state: QuestionnaireState): QuestionnaireError[] {
     max: number,
   ): void => {
     if (!Number.isFinite(value) || value < min || value > max) {
-      err(errors, field, 8, `${label} must be between ${min * 100}% and ${max * 100}%.`);
+      err(errors, field, 8, `${label} must be between ${Number((min * 100).toFixed(1))}% and ${Number((max * 100).toFixed(1))}%.`);
     }
   };
   checkRate("assumptions.inflation", "Inflation", state.inflation, 0, 0.2);

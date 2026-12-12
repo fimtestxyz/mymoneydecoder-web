@@ -42,7 +42,7 @@ export default function CapitalProgressChart({
       <div>
         <p className="font-bold text-navy">Not calculable yet</p>
         <p className="mt-1 text-sm text-slate">
-          Add your assets in Step 6 and your retirement spending in Step 5
+          Add your assets on the Your assets screen and your retirement spending on the Confirm screen
           to draw this chart.
         </p>
       </div>

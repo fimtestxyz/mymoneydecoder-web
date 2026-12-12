@@ -948,7 +948,7 @@ export default function BasicFreedomCheck() {
                   id="bfc-assets"
                   label="Investable assets"
                   tooltipTerm="Investable assets"
-                  tooltip="Include existing investments and other assets intended to fund financial independence. Do not include your primary residence, and do not include mortgage cash reserves unless you choose to count them."
+                  tooltip="Include existing investments and other assets intended to fund financial independence, minus loans, cards and other non-property debts. Do not include your primary residence or its mortgage, and do not include mortgage cash reserves unless you choose to count them."
                   value={investableAssets}
                   onChange={(value) => {
                     setInvestableAssets(value);
@@ -1483,7 +1483,9 @@ export default function BasicFreedomCheck() {
                     <li>
                       Withdrawal rate:{" "}
                       {formatWithdrawalRate(snapshot.withdrawalRate)}{" "}
-                      — the 4% rule:{" "}
+                      {snapshot.withdrawalRate === 0.04
+                        ? "— the 4% rule: "
+                        : "— compare the 4% rule: "}
                       <a
                         href="https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf"
                         target="_blank"

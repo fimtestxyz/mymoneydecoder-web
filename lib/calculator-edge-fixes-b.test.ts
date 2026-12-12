@@ -248,7 +248,7 @@ describe("B3 zero spending does not score as funded", () => {
     const a = calculateBlueprint(withCash);
     expect(a.ok).toBe(true);
     if (a.ok) {
-      expect(a.result.emergencyMonths).toBe(Number.POSITIVE_INFINITY);
+      expect(a.result.emergencyMonths).toBe(120); // capped, serialisable (was Infinity)
       expect(
         a.result.score.components.find((c) => c.id === "resilience")?.score,
       ).toBe(100);

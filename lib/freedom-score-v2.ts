@@ -1,10 +1,9 @@
 /**
  * Freedom Score v2 engine — pure functions, no UI, no analytics.
  *
- * This is the Phase 1 + Phase 2 calculation engine for the Freedom Score
- * Calculator upgrade. The v1 engine (lib/freedom-calculator.ts) is
- * untouched; this module is additive so the current wizard keeps working
- * until the UI agent migrates it.
+ * This is the calculation engine behind the Full Freedom Score
+ * calculator. (The v1 engine was deleted in the 2026-12-12 flagged-
+ * items pass; nothing imported it.)
  *
  * Model (all figures in TODAY'S dollars, S$, unless stated otherwise):
  *
@@ -13,6 +12,14 @@
  *   stocks, ETFs, REITs, bonds, unit trusts / funds, other marketable
  *   securities at current market value) together form
  *   accessibleInvestableAssets — the capital that can fund freedom.
+ *   Capital measures (Financial Progress, capital-based FI status and
+ *   the projected-age simulation) use that capital NET of
+ *   otherLiabilities (non-property debts): borrowing to invest does
+ *   not raise the score. Property mortgages are not deducted again —
+ *   they are already netted in property equity, which is not part of
+ *   accessible capital. When otherLiabilities is missing it is
+ *   treated as S$0 for the calculation and the result says so via
+ *   `otherLiabilitiesProvided: false`.
  * - CPF is NEVER part of accessible capital. OA/SA/RA/MA balances are
  *   shown separately and count toward net worth only. CPF LIFE is a
  *   future recurring income stream from its commencement age; balances
@@ -48,8 +55,11 @@
  *   that cannot be calculated is marked provisional (or not-applicable)
  *   with the missing inputs listed; its weight is NEVER redistributed
  *   and missing dimensions contribute 0 to the overall, which is then
- *   flagged provisional. A provisional overall is a floor that can only
- *   rise as the user completes their inputs.
+ *   flagged provisional. Provisional means exactly "not definitive"
+ *   (see definitiveScoreAssessment) — the two flags never contradict.
+ *   A provisional overall usually rises as missing dimensions are
+ *   completed, but it is not a guaranteed floor: completing an input
+ *   can also lower it (for example, adding other liabilities).
  * - Projected Freedom Age: year-by-year simulation in today's dollars
  *   (see projectedFreedomAgeV2). When the inputs cannot support a
  *   credible projection the result is "not yet projected", never an
@@ -93,12 +103,14 @@
  */
 
 import {
+  ACCUMULATION_INCOME_PHASE_IN,
   ACCUMULATION_REFERENCE_RATE,
   DEFAULT_WITHDRAWAL_RATE,
   FREEDOM_SCORE_V2_WEIGHTS,
   RESILIENCE_TARGET_MONTHS,
   WITHDRAWAL_RATE_OPTIONS,
 } from "../config/freedom-assumptions";
+import { MAX_MONEY_INPUT } from "./money-limits";
 
 /* ------------------------------------------------------------------ */
 /* Input types                                                         */
@@ -685,6 +697,14 @@ export interface FreedomScoreV2Result {
   listedInvestments: number | null;
   /** liquidAssets + listedInvestments; null when both are missing. */
   accessibleInvestableAssets: number | null;
+  /** accessibleInvestableAssets minus otherLiabilities (missing
+   * liabilities treated as S$0 — see otherLiabilitiesProvided).
+   * Can be negative. This is the capital Financial Progress, the
+   * capital-based FI status and the projection actually use. */
+  netAccessibleInvestableAssets: number | null;
+  /** False when otherLiabilities was not provided, so the net
+   * figure above assumes S$0 non-property debt. */
+  otherLiabilitiesProvided: boolean;
 
   /* CPF — shown separately, never in accessible capital */
   cpf: {
@@ -735,9 +755,16 @@ export interface FreedomScoreV2Result {
     otherLiabilities: number | null;
     /** Sum with missing components treated as 0; see `complete`. */
     totalNetWorth: number;
-    /** False when any component is missing (total is then a lower bound). */
+    /** False when any component is missing. */
     complete: boolean;
     missingComponents: string[];
+    /** Which way the total can move when missing components are
+     * added: missing asset components make it a "lower-bound",
+     * missing liabilities an "upper-bound", both missing "unknown",
+     * nothing missing "exact". Property equity is only counted as
+     * missing when a property was entered without a value/mortgage —
+     * an empty property list (a renter) is complete, not a bound. */
+    bound: "exact" | "lower-bound" | "upper-bound" | "unknown";
   };
 
   /* Freedom Number */
@@ -781,7 +808,9 @@ export interface FreedomScoreV2Result {
     /** Weighted sum of the calculable dimensions (missing ones contribute 0; weights NOT redistributed), rounded to the nearest integer. */
     total: number;
     band: ScoreBandV2;
-    /** True when any dimension is provisional or not-applicable. */
+    /** True exactly when the score is not definitive. Supplementary
+     * incomplete / not-applicable dimensions do not make a definitive
+     * score provisional. */
     provisional: boolean;
     /** True only when every required dimension is complete (see
      * `completeness`). A definitive score is final for the inputs
@@ -899,6 +928,10 @@ function moneyFieldErrors(
   if (value === null || value === undefined) return [];
   if (!Number.isFinite(value)) return [`${label} must be a number`];
   if (value < 0) return [`${label} must not be negative`];
+  if (value > MAX_MONEY_INPUT)
+    return [
+      `${label} is above the S$1 billion per-field limit these calculators accept`,
+    ];
   return [];
 }
 
@@ -953,7 +986,7 @@ export function validateFreedomScoreV2Inputs(
     )
   )
     errors.push(
-      `withdrawalRate must be one of ${WITHDRAWAL_RATE_OPTIONS.map((r) => `${r * 100}%`).join(", ")}`,
+      `withdrawalRate must be one of ${WITHDRAWAL_RATE_OPTIONS.map((r) => `${Number((r * 100).toFixed(1))}%`).join(", ")}`,
     );
 
   // Real return assumption.
@@ -1133,6 +1166,22 @@ export function accessibleInvestableAssetsV2(
   return sumProvided([liquidAssetsV2(inputs), listedInvestmentsV2(inputs)]);
 }
 
+/** Accessible capital net of non-property liabilities — the capital
+ * that can actually fund freedom. Property mortgages are NOT
+ * deducted here: they are already netted in property equity, and
+ * equity is not part of accessible capital, so deducting them again
+ * would double-count. Missing otherLiabilities is treated as S$0
+ * (callers surface that assumption); missing accessible capital
+ * stays missing. Can be negative when debts exceed accessible
+ * assets. */
+export function netAccessibleInvestableAssetsV2(
+  inputs: FreedomScoreV2Inputs,
+): number | null {
+  const accessible = accessibleInvestableAssetsV2(inputs);
+  if (!isProvided(accessible)) return null;
+  return accessible - (inputs.otherLiabilities ?? 0);
+}
+
 /** Total CPF balances (OA + SA + RA + MA); null when none provided. CPF is never accessible capital. */
 export function cpfTotalV2(inputs: FreedomScoreV2Inputs): number | null {
   return sumProvided([
@@ -1145,19 +1194,22 @@ export function cpfTotalV2(inputs: FreedomScoreV2Inputs): number | null {
 
 /** Classify one property: equity, annual net rental, net sale proceeds. */
 export function classifyPropertyV2(p: PropertyInput): PropertyResult {
+  // Missing mortgage is NOT a zero mortgage: equity is unknown until
+  // both figures are provided (enter S$0 for a mortgage-free home).
+  // Treating it as zero overstated net worth at the full value.
   const equity =
     isProvided(p.marketValue) && isProvided(p.mortgageOutstanding)
       ? p.marketValue - p.mortgageOutstanding
-      : isProvided(p.marketValue) && !isProvided(p.mortgageOutstanding)
-        ? p.marketValue
-        : null;
+      : null;
   const grossRent = annualise(p.monthlyGrossRent) ?? 0;
   const operating = annualise(p.monthlyOperatingExpenses) ?? 0;
   const annualNetRental = grossRent - operating;
   const netSaleProceeds =
-    p.salePlan && isProvided(p.salePlan.salePrice)
+    p.salePlan &&
+    isProvided(p.salePlan.salePrice) &&
+    isProvided(p.mortgageOutstanding)
       ? p.salePlan.salePrice -
-        (p.mortgageOutstanding ?? 0) -
+        p.mortgageOutstanding -
         (p.salePlan.transactionCosts ?? 0)
       : null;
   return {
@@ -1398,7 +1450,14 @@ export function freedomFiStatusV2(
   accessibleInvestableAssets: number | null,
   annualRetirementExpenses: number | null,
   withdrawalRate: WithdrawalRate,
+  otherLiabilities?: number | null,
 ): FreedomFiStatus {
+  // accessibleInvestableAssets here is NET of otherLiabilities when
+  // called from calculateFreedomScoreV2; the note keeps that visible.
+  const debtNote =
+    isProvided(otherLiabilities) && otherLiabilities > 0
+      ? ` Capital is net of ${formatSgd(otherLiabilities)} of other liabilities (non-property debt).`
+      : "";
   // Zero retirement spending is not calculable (no Freedom Number),
   // exactly like missing spending — never a S$0 target that reads as
   // achieved or building depending on the asset balance.
@@ -1438,7 +1497,7 @@ export function freedomFiStatusV2(
       freedomNumber,
       annualRetirementExpenses,
       approachingThreshold: FI_APPROACHING_THRESHOLD,
-      reason: `Accessible investable assets of ${formatSgd(accessibleInvestableAssets)} meet or exceed the Freedom Number of ${formatSgd(freedomNumber)} (Freedom Ratio ${freedomRatio.toFixed(2)}) under the selected withdrawal rate of ${(withdrawalRate * 100).toFixed(1)}%. This is subject to the assumptions entered — it describes the position today, not a guarantee.`,
+      reason: `Accessible investable assets of ${formatSgd(accessibleInvestableAssets)} meet or exceed the Freedom Number of ${formatSgd(freedomNumber)} (Freedom Ratio ${freedomRatio.toFixed(2)}) under the selected withdrawal rate of ${(withdrawalRate * 100).toFixed(1)}%. This is subject to the assumptions entered — it describes the position today, not a guarantee.${debtNote}`,
     };
   if (freedomRatio >= FI_APPROACHING_THRESHOLD)
     return {
@@ -1449,7 +1508,7 @@ export function freedomFiStatusV2(
       freedomNumber,
       annualRetirementExpenses,
       approachingThreshold: FI_APPROACHING_THRESHOLD,
-      reason: `Accessible investable assets of ${formatSgd(accessibleInvestableAssets)} cover ${formatRatioPercent(freedomRatio)}% of the Freedom Number of ${formatSgd(freedomNumber)} — at least half funded, but not yet reached.`,
+      reason: `Accessible investable assets of ${formatSgd(accessibleInvestableAssets)} cover ${formatRatioPercent(freedomRatio)}% of the Freedom Number of ${formatSgd(freedomNumber)} — at least half funded, but not yet reached.${debtNote}`,
     };
   return {
     status: "building",
@@ -1459,7 +1518,7 @@ export function freedomFiStatusV2(
     freedomNumber,
     annualRetirementExpenses,
     approachingThreshold: FI_APPROACHING_THRESHOLD,
-    reason: `Accessible investable assets of ${formatSgd(accessibleInvestableAssets)} cover ${formatRatioPercent(freedomRatio)}% of the Freedom Number of ${formatSgd(freedomNumber)} — less than half funded, so there is still a material gap to close.`,
+    reason: `Accessible investable assets of ${formatSgd(accessibleInvestableAssets)} cover ${formatRatioPercent(freedomRatio)}% of the Freedom Number of ${formatSgd(freedomNumber)} — less than half funded, so there is still a material gap to close.${debtNote}`,
   };
 }
 
@@ -1485,11 +1544,11 @@ export function freedomFiStatusV2(
  *   `supplementaryIncompleteDimensions` so the UI can still show it
  *   as incomplete.
  *
- * A definitive score is therefore final for the inputs given — it is
- * NOT the same as `score.provisional`, which stays true whenever ANY
- * dimension (including a supplementary or not-applicable one) is not
- * complete, preserving the v2 behaviour that a partial weighted sum is
- * a floor, not a validated score.
+ * A definitive score is therefore final for the inputs given, and
+ * `score.provisional` is exactly its negation — a score is never
+ * both provisional and definitive. Supplementary incomplete or
+ * not-applicable dimensions are listed separately and do not make a
+ * definitive score provisional.
  */
 export function definitiveScoreAssessment(
   inputs: FreedomScoreV2Inputs,
@@ -1681,13 +1740,23 @@ export function coastFiClassification(
   }
   if (projected.status === "projected") {
     if (projected.age !== null && projected.age <= inputs.targetFreedomAge) {
+      const saleNote = derived.propertyResults.some(
+        (pr) => isProvided(pr.netSaleProceeds) && isProvided(pr.plannedSaleAge),
+      )
+        ? " This includes the planned property sale proceeds at the planned age — without the sale the date would be later."
+        : "";
+      const cpfNote =
+        isProvided(inputs.cpf?.lifeMonthlyPayout) &&
+        isProvided(inputs.cpf?.lifeCommencementAge)
+          ? ` CPF LIFE payouts from age ${inputs.cpf.lifeCommencementAge} are included as future income.`
+          : "";
       return {
         id: "coast",
         label: "Coast FI",
         status: "achieved",
         coastAge: projected.age,
         projection: projected,
-        reason: `Coast FI is achieved — existing accessible assets grow to the Freedom Number by age ${projected.age} with no further contributions, at or before your target age of ${inputs.targetFreedomAge}.`,
+        reason: `Coast FI is achieved — existing accessible assets (net of other liabilities) grow to the Freedom Number by age ${projected.age} with no further contributions, at or before your target age of ${inputs.targetFreedomAge}.${saleNote}${cpfNote}`,
       };
     }
     return {
@@ -1764,10 +1833,27 @@ export function partialFiClassification(
   sustainablePassiveIncome: number | null,
   cpfLifeAnnualPayout: number | null,
   annualRetirementExpenses: number | null,
+  timing?: {
+    currentAge: number;
+    cpfLifeCommencementAge: number | null;
+  },
 ): PartialFi {
+  // CPF LIFE only counts toward TODAY's coverage once it is actually
+  // in payment. A future payout (commencement after the current
+  // age, or timing not provided) is reported separately in the
+  // reason — it must not make Partial FI "achieved" today.
+  const cpfLifeInPayment =
+    isProvided(cpfLifeAnnualPayout) &&
+    timing !== undefined &&
+    isProvided(timing.cpfLifeCommencementAge) &&
+    timing.cpfLifeCommencementAge <= timing.currentAge;
+  const futureCpfLife =
+    isProvided(cpfLifeAnnualPayout) && !cpfLifeInPayment
+      ? cpfLifeAnnualPayout
+      : null;
   const numerator = sumProvided([
     sustainablePassiveIncome,
-    cpfLifeAnnualPayout,
+    cpfLifeInPayment ? cpfLifeAnnualPayout : null,
   ]);
   const coverage =
     !isProvided(numerator) ||
@@ -1792,7 +1878,11 @@ export function partialFiClassification(
       status: "insufficient-information",
       coverage: null,
       band: null,
-      reason: `Partial FI cannot be assessed yet — ${missing.join(", ")} not provided.`,
+      reason: `Partial FI cannot be assessed yet — ${missing.join(", ")} not provided.${
+        isProvided(futureCpfLife)
+          ? ` Expected CPF LIFE of ${formatSgd(futureCpfLife)} a year is not counted until it is in payment.`
+          : ""
+      }`,
     };
   }
   const band = partialFiBandForCoverage(coverage);
@@ -1800,11 +1890,18 @@ export function partialFiClassification(
   const expenses = formatSgd(annualRetirementExpenses as number);
   const percent = formatRatioPercent(coverage);
   const composition =
-    isProvided(sustainablePassiveIncome) && isProvided(cpfLifeAnnualPayout)
-      ? ` (sustainable passive income ${formatSgd(sustainablePassiveIncome)} + expected CPF LIFE ${formatSgd(cpfLifeAnnualPayout)} a year)`
-      : isProvided(cpfLifeAnnualPayout)
-        ? ` (expected CPF LIFE ${formatSgd(cpfLifeAnnualPayout)} a year)`
+    isProvided(sustainablePassiveIncome) && cpfLifeInPayment
+      ? ` (sustainable passive income ${formatSgd(sustainablePassiveIncome)} + CPF LIFE in payment ${formatSgd(cpfLifeAnnualPayout as number)} a year)`
+      : cpfLifeInPayment
+        ? ` (CPF LIFE in payment ${formatSgd(cpfLifeAnnualPayout as number)} a year)`
         : ` (sustainable passive income ${formatSgd(sustainablePassiveIncome as number)} a year)`;
+  const futureNote = isProvided(futureCpfLife)
+    ? ` Expected CPF LIFE of ${formatSgd(futureCpfLife)} a year${
+        timing && isProvided(timing.cpfLifeCommencementAge)
+          ? ` from age ${timing.cpfLifeCommencementAge}`
+          : ""
+      } is not counted in today's coverage — it starts later.`
+    : "";
   if (coverage >= 1) {
     return {
       id: "partial",
@@ -1812,7 +1909,7 @@ export function partialFiClassification(
       status: "achieved",
       coverage,
       band,
-      reason: `Non-employment resources of ${total} a year${composition} cover ${percent}% of your annual retirement expenses of ${expenses} — your lifestyle is fully covered without employment income.`,
+      reason: `Non-employment resources of ${total} a year${composition} cover ${percent}% of your annual retirement expenses of ${expenses} — your lifestyle is fully covered without employment income.${futureNote}`,
     };
   }
   if (coverage > 0) {
@@ -1822,7 +1919,7 @@ export function partialFiClassification(
       status: "in-progress",
       coverage,
       band,
-      reason: `Non-employment resources of ${total} a year${composition} cover ${percent}% of your annual retirement expenses of ${expenses} — band ${band}.`,
+      reason: `Non-employment resources of ${total} a year${composition} cover ${percent}% of your annual retirement expenses of ${expenses} — band ${band}.${futureNote}`,
     };
   }
   return {
@@ -1831,7 +1928,7 @@ export function partialFiClassification(
     status: "not-yet-achieved",
     coverage,
     band,
-    reason: `No non-employment resources cover your annual retirement expenses of ${expenses} — band ${band}.`,
+    reason: `No non-employment resources cover your annual retirement expenses of ${expenses} — band ${band}.${futureNote}`,
   };
 }
 
@@ -2131,17 +2228,26 @@ export function scoreBandForV2(total: number): ScoreBandV2 {
 /**
  * Compute the five dimensions. Each returns a score, a status and the
  * list of missing inputs. Rules:
- * - financialProgress = MIN(accessible / freedomNumber × 100, 100).
+ * - financialProgress = MIN(netAccessible / freedomNumber × 100, 100),
+ *   where netAccessible is accessible capital minus otherLiabilities
+ *   (non-property debt). Complete only when BOTH asset groups
+ *   (liquid and listed) were answered — a cash-only sum is scored
+ *   but provisional, never "complete".
  * - passiveIncome = MIN(lifestyleCoverage × 100, 100); zero income with
  *   expenses provided scores 0 (complete); missing expenses or missing
  *   income inputs → provisional.
  * - resilience = MIN(emergencyFundMonths / 12 × 100, 100), liquid only.
- * - accumulation = MIN(MAX(savingsRate, 0) / 0.50 × 100, 100). Zero
- *   annual income → NOT-APPLICABLE ("financially independent / retired"),
- *   never auto-zeroed. Missing income or expenses → provisional.
+ * - accumulation = MIN(MAX(savingsRate, 0) / 0.50 × 100, 100), scaled
+ *   by min(1, income / ACCUMULATION_INCOME_PHASE_IN) so a token S$1
+ *   of income cannot earn the full dimension. Zero annual income →
+ *   NOT-APPLICABLE ("financially independent / retired"), never
+ *   auto-zeroed. Missing income or expenses → provisional.
  * - flexibility = MIN(MAX((passive + selected scenario income) /
- *   annualRetirementExpenses, 0) × 100, 100). Never described as a
- *   probability of success.
+ *   annualRetirementExpenses, 0) × 100, 100). A missing scenario
+ *   income is assumed to be S$0 (stated in the reason) so leaving it
+ *   blank and entering S$0 score identically; the dimension stays
+ *   provisional until a scenario figure is provided. Never described
+ *   as a probability of success.
  */
 export function dimensionScoresV2(
   inputs: FreedomScoreV2Inputs,
@@ -2153,6 +2259,14 @@ export function dimensionScoresV2(
     lifestyleCoverage: number | null;
     emergencyFundMonths: number | null;
     savingsRate: number | null;
+    /** Whether any liquid-asset field was provided. Defaults to
+     * "provided whenever accessible capital is" for direct callers. */
+    liquidProvided?: boolean;
+    /** Whether any listed-investment field was provided. */
+    listedProvided?: boolean;
+    /** Non-property liabilities deducted from accessible capital,
+     * or null when not provided (treated as S$0, disclosed). */
+    otherLiabilities?: number | null;
   },
 ): DimensionResult[] {
   const dimensions: DimensionResult[] = [];
@@ -2166,21 +2280,34 @@ export function dimensionScoresV2(
     !isProvided(inputs.annualRetirementExpenses) ||
     inputs.annualRetirementExpenses <= 0;
 
-  // 1 — Financial Progress (35%).
+  // 1 — Financial Progress (35%). derived.accessibleInvestableAssets
+  // is NET of otherLiabilities (see netAccessibleInvestableAssetsV2).
   const fpMissing: string[] = [];
+  const liquidProvided =
+    derived.liquidProvided ?? isProvided(derived.accessibleInvestableAssets);
+  const listedProvided =
+    derived.listedProvided ?? isProvided(derived.accessibleInvestableAssets);
   if (!isProvided(derived.accessibleInvestableAssets))
     fpMissing.push("liquid assets or listed investments");
+  else {
+    // A partial sum is scored, but it is not "complete": the missing
+    // group could only add capital. Enter S$0 to complete it.
+    if (!liquidProvided)
+      fpMissing.push("liquid assets total (enter S$0 if none)");
+    if (!listedProvided)
+      fpMissing.push("listed investments total (enter S$0 if none)");
+  }
   if (retirementSpendingUnusable) fpMissing.push(retirementSpendingMissing);
   else if (!isProvided(derived.freedomNumber))
     fpMissing.push(retirementSpendingMissing);
   let fpScore: number | null = null;
   if (
-    fpMissing.length === 0 &&
+    isProvided(derived.accessibleInvestableAssets) &&
     isProvided(derived.freedomNumber) &&
     derived.freedomNumber > 0
   ) {
     fpScore = clamp(
-      ((derived.accessibleInvestableAssets ?? 0) / derived.freedomNumber) * 100,
+      (derived.accessibleInvestableAssets / derived.freedomNumber) * 100,
       0,
       100,
     );
@@ -2188,6 +2315,12 @@ export function dimensionScoresV2(
   // Guard: a dimension is never "complete" with a null score.
   if (fpScore === null && fpMissing.length === 0)
     fpMissing.push(retirementSpendingMissing);
+  const fpDebtNote =
+    isProvided(derived.otherLiabilities) && derived.otherLiabilities > 0
+      ? ` Accessible capital is shown net of ${formatSgd(derived.otherLiabilities)} of other liabilities (non-property debt).`
+      : derived.otherLiabilities === null
+        ? " Other liabilities were not provided, so capital is shown before any non-property debt."
+        : "";
   dimensions.push({
     id: "financial-progress",
     label: "Financial Progress",
@@ -2199,9 +2332,11 @@ export function dimensionScoresV2(
       (fpScore ?? 0) * FREEDOM_SCORE_V2_WEIGHTS.financialProgress,
     missingInputs: fpMissing,
     reason:
-      fpMissing.length > 0
-        ? `Cannot be calculated yet — missing: ${fpMissing.join(", ")}.`
-        : null,
+      fpScore === null
+        ? `Cannot be calculated yet — missing: ${fpMissing.join(", ")}.${fpDebtNote}`
+        : fpMissing.length > 0
+          ? `Scored on the assets provided so far — still missing: ${fpMissing.join(", ")}.${fpDebtNote}`
+          : fpDebtNote.trim() || null,
   });
 
   // 2 — Passive Income (25%).
@@ -2282,11 +2417,22 @@ export function dimensionScoresV2(
     accStatus = "provisional";
     accReason = "Cannot be calculated yet — missing: annualCurrentExpenses.";
   } else if (isProvided(derived.savingsRate)) {
-    accScore = clamp(
-      (Math.max(derived.savingsRate, 0) / ACCUMULATION_REFERENCE_RATE) * 100,
-      0,
-      100,
+    // Phase-in: token income cannot earn the full dimension. The
+    // factor reaches 1 at ACCUMULATION_INCOME_PHASE_IN of annual
+    // income, so ordinary earners are scored exactly as before.
+    const phaseIn = Math.min(
+      1,
+      inputs.annualIncomeAfterTax / ACCUMULATION_INCOME_PHASE_IN,
     );
+    accScore =
+      clamp(
+        (Math.max(derived.savingsRate, 0) / ACCUMULATION_REFERENCE_RATE) *
+          100,
+        0,
+        100,
+      ) * phaseIn;
+    if (phaseIn < 1)
+      accReason = `Employment income of ${formatSgd(inputs.annualIncomeAfterTax)} a year is below the ${formatSgd(ACCUMULATION_INCOME_PHASE_IN)} phase-in, so this dimension is scaled to ${Math.round(phaseIn * 100)}% of its savings-rate score — a token income does not earn the full dimension.`;
   } else {
     accMissing.push("annualCurrentExpenses");
     accStatus = "provisional";
@@ -2320,15 +2466,19 @@ export function dimensionScoresV2(
     flexMissing.push(retirementSpendingMissing);
   let flexScore: number | null = null;
   if (
-    flexMissing.length === 0 &&
     isProvided(derived.sustainablePassiveIncome) &&
-    isProvided(selectedIncome) &&
     isProvided(inputs.annualRetirementExpenses) &&
     inputs.annualRetirementExpenses > 0
   ) {
     // MIN(MAX((passive + scenario income) / annualRetirementExpenses, 0) × 100, 100).
+    // A missing scenario income is assumed S$0 — the same score as
+    // entering S$0 — instead of contributing nothing until typed.
+    // The dimension stays provisional (flexMissing) until provided.
     flexScore = clamp(
-      (Math.max(derived.sustainablePassiveIncome + selectedIncome, 0) /
+      (Math.max(
+        derived.sustainablePassiveIncome + (selectedIncome ?? 0),
+        0,
+      ) /
         inputs.annualRetirementExpenses) *
         100,
       0,
@@ -2348,9 +2498,11 @@ export function dimensionScoresV2(
       (flexScore ?? 0) * FREEDOM_SCORE_V2_WEIGHTS.flexibility,
     missingInputs: flexMissing,
     reason:
-      flexMissing.length > 0
+      flexScore === null
         ? `Cannot be calculated yet — missing: ${flexMissing.join(", ")}.`
-        : null,
+        : !isProvided(selectedIncome)
+          ? "No scenario income was provided, so S$0 is assumed — the same score as entering S$0. Add a scenario figure to complete this dimension."
+          : null,
   });
 
   return dimensions;
@@ -2430,7 +2582,8 @@ export interface ProjectedFreedomAgeSimulation {
  *   portfolio growing at the real return can reach the Freedom
  *   Number with zero or negative annual flow, so the simulation
  *   always runs and only reports not-projected when the number is
- *   genuinely not reached by longevityAge - 1 (capped at 100).
+ *   genuinely not reached by the longevity age itself (capped at
+ *   100) — reaching it AT the longevity age counts.
  */
 function simulateProjectedFreedomAge(
   inputs: FreedomScoreV2Inputs,
@@ -2535,10 +2688,10 @@ function simulateProjectedFreedomAge(
   // (that is exactly the Coast FI case), and a later CPF LIFE payout
   // or property sale can rescue a declining path. The simulation
   // below decides — not-projected only when the Freedom Number is
-  // genuinely not reached by longevityAge - 1.
+  // genuinely not reached by the longevity age itself.
 
   const r = inputs.realReturnBeforeFreedom;
-  const lastAge = Math.min(inputs.longevityAge - 1, 100);
+  const lastAge = Math.min(inputs.longevityAge, 100);
   let portfolio = derived.accessibleInvestableAssets;
   for (let age = inputs.currentAge + 1; age <= lastAge; age += 1) {
     const cpfLifeThisYear =
@@ -2566,8 +2719,12 @@ function simulateProjectedFreedomAge(
       }
       addition = income - expenses;
     }
+    // No zero floor: a negative portfolio is net debt (starting
+    // capital net of other liabilities, or cumulative overspend).
+    // Flooring it at zero would forgive that debt in the projection;
+    // instead it compounds at the real return until contributions
+    // repay it.
     portfolio = portfolio * (1 + r) + addition;
-    if (portfolio < 0) portfolio = 0;
     for (const sale of saleProceeds) {
       if (sale.age === age) portfolio += sale.amount;
     }
@@ -2584,7 +2741,7 @@ function simulateProjectedFreedomAge(
       };
   }
   return notProjected(
-    `Not yet projected — the Freedom Number is not reached by age ${lastAge} (the year before your longevity age) under these assumptions.`,
+    `Not yet projected — the Freedom Number is not reached by age ${lastAge} (your longevity age) under these assumptions.`,
   );
 }
 
@@ -2630,9 +2787,9 @@ function simulateProjectedFreedomAge(
  * Returns "not yet projected" (age null) instead of inventing a number
  * when: the Freedom Number is missing, accessible capital is missing,
  * no real-return assumption was provided, or the simulation never
- * reaches the number by longevityAge - 1 (growth alone is simulated,
- * so zero or negative annual flow does not by itself block a
- * projection).
+ * reaches the number by the longevity age itself, capped at 100
+ * (growth alone is simulated, so zero or negative annual flow does
+ * not by itself block a projection).
  */
 export function projectedFreedomAgeV2(
   inputs: FreedomScoreV2Inputs,
@@ -2659,10 +2816,11 @@ export function projectedFreedomAgeV2(
  *
  * Overall score: weighted sum of the calculable dimensions, with
  * missing / not-applicable dimensions contributing 0 and their weights
- * NOT redistributed, rounded to the nearest integer. The result is
- * flagged provisional whenever any dimension is provisional or
- * not-applicable, with the missing inputs listed so the UI can offer
- * completion and recalculation. Calc-fix: `score.definitive` is true
+ * NOT redistributed, rounded to the nearest integer (flexibility with
+ * no scenario income is scored on passive income alone, as if S$0
+ * scenario income were entered). The result is flagged provisional
+ * exactly when it is not definitive, with the missing inputs listed
+ * so the UI can offer completion and recalculation. Calc-fix: `score.definitive` is true
  * only when every required dimension is complete (see
  * definitiveScoreAssessment); a non-definitive total must not be shown
  * as a final score. `fiStatus` assesses FI from assets only, and
@@ -2677,6 +2835,9 @@ export function calculateFreedomScoreV2(
   const liquid = liquidAssetsV2(inputs);
   const listed = listedInvestmentsV2(inputs);
   const accessible = accessibleInvestableAssetsV2(inputs);
+  // Capital measures use accessible capital NET of non-property
+  // liabilities, so borrowing to invest cannot raise the score.
+  const netAccessible = netAccessibleInvestableAssetsV2(inputs);
   const cpfTotal = cpfTotalV2(inputs);
   const propertyResults = inputs.properties.map(classifyPropertyV2);
   const sustainable = sustainablePassiveIncomeV2(inputs, propertyResults);
@@ -2757,11 +2918,51 @@ export function calculateFreedomScoreV2(
     otherAssets: inputs.otherAssets,
     otherLiabilities: inputs.otherLiabilities,
   };
+  const propertyEquityIncomplete = inputs.properties.some(
+    (pr, i) =>
+      (isProvided(pr.marketValue) || isProvided(pr.mortgageOutstanding)) &&
+      !isProvided(propertyResults[i].equity),
+  );
   const missingNetWorth = (
     Object.entries(netWorthComponents) as [string, number | null][]
   )
-    .filter(([, v]) => !isProvided(v))
+    .filter(([k, v]) => {
+      if (isProvided(v)) return false;
+      // No property figures entered at all is an answer (a renter —
+      // the wizard always shows one empty property row), not a
+      // missing component. A property with some figures but unknown
+      // equity (e.g. value without mortgage) IS missing.
+      if (
+        k === "propertyEquity" &&
+        !inputs.properties.some(
+          (pr) =>
+            isProvided(pr.marketValue) || isProvided(pr.mortgageOutstanding),
+        )
+      )
+        return false;
+      return true;
+    })
     .map(([k]) => k);
+  if (
+    propertyEquityIncomplete &&
+    !missingNetWorth.includes("propertyEquity")
+  )
+    missingNetWorth.push("propertyEquity");
+  const missingAssetComponent = missingNetWorth.some(
+    (k) => k !== "otherLiabilities",
+  );
+  const missingLiabilityComponent = missingNetWorth.includes(
+    "otherLiabilities",
+  );
+  const netWorthBound = (
+    missingNetWorth.length === 0
+      ? "exact"
+      : missingAssetComponent && missingLiabilityComponent
+        ? "unknown"
+        : missingLiabilityComponent
+          ? "upper-bound"
+          : "lower-bound"
+  ) as "exact" | "lower-bound" | "upper-bound" | "unknown";
   const totalNetWorth =
     (accessible ?? 0) +
     (cpfTotal ?? 0) +
@@ -2770,13 +2971,16 @@ export function calculateFreedomScoreV2(
     (inputs.otherLiabilities ?? 0);
 
   const dimensions = dimensionScoresV2(inputs, {
-    accessibleInvestableAssets: accessible,
+    accessibleInvestableAssets: netAccessible,
     liquidAssets: liquid,
     sustainablePassiveIncome: sustainable,
     freedomNumber: freedomNum,
     lifestyleCoverage,
     emergencyFundMonths: emergencyMonths,
     savingsRate,
+    liquidProvided: isProvided(liquid),
+    listedProvided: isProvided(listed),
+    otherLiabilities: inputs.otherLiabilities,
   });
 
   // Calc-fix: monthly cash flow — surplus vs the separate investment
@@ -2824,9 +3028,10 @@ export function calculateFreedomScoreV2(
 
   // Calc-fix: current FI status from assets only — never from flow.
   const fiStatus = freedomFiStatusV2(
-    accessible,
+    netAccessible,
     inputs.annualRetirementExpenses,
     inputs.withdrawalRate,
+    inputs.otherLiabilities,
   );
 
   // Calc-fix: definitive only when every required dimension is complete.
@@ -2844,8 +3049,11 @@ export function calculateFreedomScoreV2(
     0,
     100,
   );
-  const provisionalDimensions = dimensions.filter(
-    (d) => d.status !== "complete",
+  // Provisional is exactly "not definitive" — supplementary
+  // incomplete / not-applicable dimensions never contradict a
+  // definitive score.
+  const provisionalDimensions = dimensions.filter((d) =>
+    completeness.missingRequiredDimensions.includes(d.id),
   );
   const missingInputs = Array.from(
     new Set(dimensions.flatMap((d) => d.missingInputs)),
@@ -2867,7 +3075,7 @@ export function calculateFreedomScoreV2(
       : null;
 
   const projected = projectedFreedomAgeV2(inputs, {
-    accessibleInvestableAssets: accessible,
+    accessibleInvestableAssets: netAccessible,
     sustainablePassiveIncome: sustainable,
     freedomNumber: freedomNum,
     propertyResults,
@@ -2884,7 +3092,7 @@ export function calculateFreedomScoreV2(
     inputs.annualRetirementExpenses,
   );
   const coastFi = coastFiClassification(inputs, {
-    accessibleInvestableAssets: accessible,
+    accessibleInvestableAssets: netAccessible,
     sustainablePassiveIncome: sustainable,
     freedomNumber: freedomNum,
     propertyResults,
@@ -2893,6 +3101,10 @@ export function calculateFreedomScoreV2(
     sustainable,
     cpfLifeAnnual,
     inputs.annualRetirementExpenses,
+    {
+      currentAge: inputs.currentAge,
+      cpfLifeCommencementAge: inputs.cpf?.lifeCommencementAge ?? null,
+    },
   );
   const resilienceDimension = dimensions.find(
     (d) => d.id === "resilience",
@@ -2926,13 +3138,13 @@ export function calculateFreedomScoreV2(
     resilience: resilienceFi,
   };
   const freedomAgeScenarios = freedomAgeScenariosV2(inputs, {
-    accessibleInvestableAssets: accessible,
+    accessibleInvestableAssets: netAccessible,
     sustainablePassiveIncome: sustainable,
     freedomNumber: freedomNum,
     propertyResults,
   });
   const projectedWealthSeries = projectedWealthSeriesV2(inputs, {
-    accessibleInvestableAssets: accessible,
+    accessibleInvestableAssets: netAccessible,
     sustainablePassiveIncome: sustainable,
     freedomNumber: freedomNum,
     propertyResults,
@@ -2944,6 +3156,8 @@ export function calculateFreedomScoreV2(
     liquidAssets: liquid,
     listedInvestments: listed,
     accessibleInvestableAssets: accessible,
+    netAccessibleInvestableAssets: netAccessible,
+    otherLiabilitiesProvided: isProvided(inputs.otherLiabilities),
     cpf: {
       oa: inputs.cpf?.oa ?? null,
       sa: inputs.cpf?.sa ?? null,
@@ -2977,6 +3191,7 @@ export function calculateFreedomScoreV2(
       totalNetWorth,
       complete: missingNetWorth.length === 0,
       missingComponents: missingNetWorth,
+      bound: netWorthBound,
     },
     freedomNumber: {
       value: freedomNum,
@@ -3005,7 +3220,7 @@ export function calculateFreedomScoreV2(
     score: {
       total,
       band: scoreBandForV2(total),
-      provisional: provisionalDimensions.length > 0,
+      provisional: !completeness.definitive,
       definitive: completeness.definitive,
       completeness,
       provisionalDimensions: provisionalDimensions.map((d) => d.id),

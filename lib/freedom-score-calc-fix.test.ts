@@ -159,7 +159,7 @@ describe("scenario A: missing assets → Insufficient Information, no definitive
 });
 
 describe("scenario B: same inputs, S$100,000 assets → Building, not Achieved", () => {
-  const result = calculateFreedomScoreV2(abcInputs({ cash: 100_000 }));
+  const result = calculateFreedomScoreV2(abcInputs({ cash: 100_000, otherMarketableSecurities: 0 }));
 
   it("computes Financial Progress against the Freedom Number", () => {
     // 100,000 / 4,200,000 × 100 = 2.38.
@@ -176,9 +176,7 @@ describe("scenario B: same inputs, S$100,000 assets → Building, not Achieved",
     expect(result.savingsRate).toBeCloseTo(0.5, 10);
     expect(dimension(result, "accumulation").score).toBe(100);
     expect(result.fiStatus.status).toBe("building");
-    expect(result.fiStatus.label).toBe(
-      "Building Towards Financial Independence",
-    );
+    expect(result.fiStatus.label).toBe("Not Yet Achieved");
     expect(result.fiStatus.status).not.toBe("achieved");
   });
 
@@ -191,13 +189,13 @@ describe("scenario B: same inputs, S$100,000 assets → Building, not Achieved",
 });
 
 describe("scenario C: same inputs, S$5,000,000 assets → Achieved", () => {
-  const result = calculateFreedomScoreV2(abcInputs({ cash: 5_000_000 }));
+  const result = calculateFreedomScoreV2(abcInputs({ cash: 5_000_000, otherMarketableSecurities: 0 }));
 
   it("assesses the assets against the Freedom Number and finds them sufficient", () => {
     // 5,000,000 / 4,200,000 = 1.19 — above the Freedom Number.
     expect(result.fiStatus.freedomRatio).toBeCloseTo(1.1905, 3);
     expect(result.fiStatus.status).toBe("achieved");
-    expect(result.fiStatus.label).toBe("Financial Independence Achieved");
+    expect(result.fiStatus.label).toBe("Achieved");
     expect(dimension(result, "financial-progress").score).toBe(100);
   });
 
@@ -271,6 +269,7 @@ describe("scenario E: zero surplus, assets sufficient → FI does not need posit
       annualRetirementExpenses: 168_000,
       annualEssentialExpenses: 120_000,
       cash: 5_000_000,
+      otherMarketableSecurities: 0,
       bankInterest: 0,
       scenarioIncomes: { "complete-retirement": 0 },
     }),
@@ -420,7 +419,7 @@ describe("projected Freedom Age uses the contribution, not the surplus", () => {
     abcInputs({ cash: 100_000, monthlyInvestmentContribution: 14_000 }),
   );
   const withoutContribution = calculateFreedomScoreV2(
-    abcInputs({ cash: 100_000 }),
+    abcInputs({ cash: 100_000, otherMarketableSecurities: 0 }),
   );
 
   it("projects later when the stated contribution is smaller than the surplus", () => {
@@ -490,6 +489,7 @@ describe("score completeness and weights", () => {
         annualRetirementExpenses: 168_000,
         annualEssentialExpenses: 120_000,
         cash: 5_000_000,
+        otherMarketableSecurities: 0,
         bankInterest: 0,
         scenarioIncomes: { "complete-retirement": 0 },
       }),
@@ -581,7 +581,7 @@ describe("completeness percentage", () => {
   });
 
   it("is 75% in scenario B: passive income is the only missing required dimension", () => {
-    const result = calculateFreedomScoreV2(abcInputs({ cash: 100_000 }));
+    const result = calculateFreedomScoreV2(abcInputs({ cash: 100_000, otherMarketableSecurities: 0 }));
     expect(result.score.completeness.missingRequiredDimensions).toEqual([
       "passive-income",
     ]);
@@ -624,6 +624,7 @@ describe("completeness percentage", () => {
         annualRetirementExpenses: 168_000,
         annualEssentialExpenses: 120_000,
         cash: 5_000_000,
+        otherMarketableSecurities: 0,
         bankInterest: 0,
         scenarioIncomes: { "complete-retirement": 0 },
       }),

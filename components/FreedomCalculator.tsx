@@ -4,9 +4,7 @@
  * Freedom Calculator — v2 (Freedom Score v2).
  *
  * Four-screen lead-magnet flow + results (quick totals first, detail in disclosures), driven by the v2 engine
- * (lib/freedom-score-v2.ts). The v1 engine (lib/freedom-calculator.ts)
- * is untouched and no longer used by this component; its tests still
- * pass as a regression check.
+ * (lib/freedom-score-v2.ts).
  *
  * Missing vs zero: every optional money field is `number | null` in
  * form state. An empty field is null (not provided) and is NEVER
@@ -77,6 +75,7 @@ import {
   WITHDRAWAL_RATE_OPTIONS,
 } from "@/config/freedom-assumptions";
 import { buttonClasses } from "@/lib/button-classes";
+import { MAX_MONEY_INPUT } from "@/lib/money-limits";
 import {
   calculateFreedomScoreV2,
   FLEXIBILITY_SCENARIO_LABELS,
@@ -365,7 +364,7 @@ function NullableMoneyField({
       onChange(null);
       return;
     }
-    onChange(Math.max(0, parseDisplay(formatted)));
+    onChange(Math.min(MAX_MONEY_INPUT, Math.max(0, parseDisplay(formatted))));
   }
 
   function handleBlur() {
@@ -899,15 +898,15 @@ function stepForMissingInput(missing: string): Step {
 
 const DIMENSION_FORMULAS: Record<string, string> = {
   "financial-progress":
-    "Accessible investable assets ÷ Freedom Number × 100, capped at 100.",
+    "(Accessible investable assets − other liabilities) ÷ Freedom Number × 100, capped at 100. Non-property debt is subtracted, so borrowing to invest does not raise this score.",
   "passive-income":
     "Lifestyle coverage × 100, capped at 100 — lifestyle coverage is sustainable passive income ÷ annual retirement expenses.",
   resilience:
     "Emergency-fund months ÷ 12 × 100, capped at 100. Emergency-fund months are liquid assets ÷ monthly essential expenses (liquid assets only — never stocks or CPF).",
   accumulation:
-    "Savings rate ÷ 50% × 100, capped at 100. Savings rate is (annual income after tax − annual current expenses) ÷ annual income after tax. With no employment income this dimension does not apply.",
+    "Savings rate ÷ 50% × 100, capped at 100, phased in below S$12,000 of annual income. Savings rate is (annual income after tax − annual current expenses) ÷ annual income after tax. With no employment income this dimension does not apply.",
   flexibility:
-    "(Sustainable passive income + expected recurring income under your selected scenario) ÷ annual retirement expenses × 100, capped at 100. This is a coverage ratio, never a probability of success.",
+    "(Sustainable passive income + expected recurring income under your selected scenario) ÷ annual retirement expenses × 100, capped at 100. No scenario income entered counts as S$0. This is a coverage ratio, never a probability of success.",
 };
 
 /**
@@ -970,10 +969,10 @@ export function parseFreedomDraft(raw: string | null): {
 
   const finite = (v: unknown): number | null =>
     typeof v === "number" && Number.isFinite(v) ? v : null;
-  /** Money: a finite number >= 0, explicit null, or corrupt -> null. */
+  /** Money: finite, >= 0 and within the S$1bn cap, else null. */
   const money = (v: unknown): number | null => {
     const n = finite(v);
-    return n !== null && n >= 0 ? n : null;
+    return n !== null && n >= 0 && n <= MAX_MONEY_INPUT ? n : null;
   };
   const boundedInt = (
     v: unknown,
@@ -2048,7 +2047,7 @@ export default function FreedomCalculator() {
           : "Not yet projected"
       }`,
       `Accessible investable assets: ${formatSGD(results.accessibleInvestableAssets)}`,
-      `Net Worth: ${formatSGD(results.netWorth.totalNetWorth)}${results.netWorth.complete ? "" : " (lower bound — some components not provided)"}`,
+      `Net Worth: ${formatSGD(results.netWorth.totalNetWorth)}${results.netWorth.complete ? "" : ` (${results.netWorth.bound === "unknown" ? "direction unknown" : results.netWorth.bound.replace("-", " ")} — some components not provided)`}`,
       `Sustainable passive income: ${formatSGD(results.passiveIncome.sustainablePassiveIncome)} a year (self-reported)`,
       ...(form.primaryAspiration !== null
         ? [
@@ -2326,7 +2325,7 @@ export default function FreedomCalculator() {
                 {results.score.provisional ? " (provisional)" : ""}
               </strong>
               {results.score.provisional &&
-                " — it can only rise as you add more."}{" "}
+                " — it will move as you add more."}{" "}
               <button
                 type="button"
                 onClick={() => goTo("results")}
@@ -3167,7 +3166,7 @@ export default function FreedomCalculator() {
                   label="Other liabilities"
                   value={form.otherLiabilities}
                   onChange={(v) => set("otherLiabilities", v)}
-                  hint="Loans and debts not tied to a property above. Do not list a property mortgage here as well — it is already netted in the property equity."
+                  hint="Loans, cards and other debts not tied to a property above. Subtracted from your accessible capital in the score, so borrowing to invest does not raise it. Do not list a property mortgage here as well — it is already netted in the property equity."
                 />
                 <NullableMoneyField
                   id="monthly-debt"
@@ -3518,7 +3517,7 @@ export default function FreedomCalculator() {
                       clearCarried("nominalReturn");
                     }}
                     ariaLabel="Exact nominal return, percent"
-                    toDisplay={(v) => v * 100}
+                    toDisplay={(v) => Number((v * 100).toFixed(2))}
                     fromDisplay={(v) => v / 100}
                     min={0}
                   />
@@ -3802,14 +3801,14 @@ export default function FreedomCalculator() {
                       onClick={() => setStep(4)}
                       className="font-bold text-ivory underline underline-offset-2 hover:text-gold"
                     >
-                      Go to Step 5 →
+                      Go to the Confirm screen →
                     </button>
                   </p>
                 )}
                 {results.score.provisional && (
                   <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
                     <strong>Provisional score.</strong> Some information is
-                    still missing, so this is a floor — it can only rise as
+                    still missing, so this is not final — it will move as
                     you complete the missing inputs. The weights of the
                     missing parts are not redistributed. Assessment
                     completeness:{" "}
@@ -4434,8 +4433,8 @@ export default function FreedomCalculator() {
                       Provisional score — not final.
                     </strong>{" "}
                     A partial weighted score is never presented as final:
-                    the total above is a floor that can only rise as the
-                    missing information is completed. For a definitive
+                    the total above will move as the missing information
+                    is completed. For a definitive
                     score, these required dimensions still need
                     completing:{" "}
                     {results.score.completeness.missingRequiredDimensions
@@ -4538,7 +4537,11 @@ export default function FreedomCalculator() {
                     </dd>
                     {!results.netWorth.complete && (
                       <dd className="w-full text-slate">
-                        A lower bound — not provided:{" "}
+                        {results.netWorth.bound === "lower-bound"
+                          ? "A lower bound — adding the missing assets can only raise it. Not provided: "
+                          : results.netWorth.bound === "upper-bound"
+                            ? "An upper bound — adding the missing liabilities can only lower it. Not provided: "
+                            : "Some components are missing on both sides, so this could move either way. Not provided: "}
                         {results.netWorth.missingComponents
                           .map(humanizeMissing)
                           .join(", ")}.
@@ -4557,6 +4560,25 @@ export default function FreedomCalculator() {
                       {formatSGDOrDash(results.liquidAssets)} + listed
                       investments{" "}
                       {formatSGDOrDash(results.listedInvestments)}.
+                      {results.netWorth.otherLiabilities !== null &&
+                      results.netWorth.otherLiabilities > 0 ? (
+                        <>
+                          {" "}
+                          Net of other liabilities:{" "}
+                          <strong className="text-navy">
+                            {formatSGDOrDash(
+                              results.netAccessibleInvestableAssets,
+                            )}
+                          </strong>{" "}
+                          — the capital your score and Freedom Status use.
+                        </>
+                      ) : !results.otherLiabilitiesProvided ? (
+                        <>
+                          {" "}
+                          Other liabilities were not provided, so this is
+                          before any non-property debt.
+                        </>
+                      ) : null}
                     </dd>
                   </div>
                   <div className="flex flex-wrap justify-between gap-2 border-b border-sage/60 pb-3">
@@ -4977,8 +4999,8 @@ export default function FreedomCalculator() {
                   </li>
                   <li>
                     Projection runs from age {form.currentAge} to age{" "}
-                    {Math.min(form.longevityAge - 1, 100)} — it never tests
-                    the longevity age itself.
+                    {Math.min(form.longevityAge, 100)} — reaching your
+                    Freedom Number at the longevity age itself counts.
                   </li>
                 </ul>
                 <p className="mt-3 text-sm leading-relaxed text-slate">
@@ -5230,8 +5252,9 @@ export default function FreedomCalculator() {
                   </li>
                   <li>
                     Projection period: age {form.currentAge} to{" "}
-                    {Math.min(form.longevityAge - 1, 100)} (the longevity
-                    age itself is never tested). The projection does not
+                    {Math.min(form.longevityAge, 100)} (reaching the
+                    Freedom Number at the longevity age itself counts).
+                    The projection does not
                     model tax, changing income streams over time (other
                     than CPF LIFE commencement and planned property
                     sales), estate planning, or market volatility.{" "}

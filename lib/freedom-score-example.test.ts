@@ -31,9 +31,9 @@ describe("illustrative example consistency", () => {
     ).toEqual([
       "Financial Progress",
       "Passive Income",
-      "Financial Resilience",
-      "Wealth Accumulation",
-      "Lifestyle Flexibility",
+      "Resilience",
+      "Accumulation",
+      "Flexibility",
     ]);
     expect(
       FREEDOM_SCORE_EXAMPLE_DIMENSIONS.map((d) => d.weight),

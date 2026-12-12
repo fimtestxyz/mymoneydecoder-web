@@ -114,9 +114,12 @@ export default function FreedomScoreMethodologyPage() {
             <strong className="text-navy">
               Financial Progress — 35%, max 35 points.
             </strong>{" "}
-            Accessible investable assets against your Freedom Number.
-            Provisional when accessible assets or the Freedom Number is
-            missing; 0 and complete when assets are provided as zero.
+            Accessible investable assets, net of other liabilities
+            (non-property debt), against your Freedom Number.
+            Provisional when either asset group (liquid or listed) or
+            the Freedom Number is missing — a cash-only sum is scored
+            but provisional until investments are entered (S$0 counts);
+            0 and complete when both groups are provided as zero.
           </li>
           <li>
             <strong className="text-navy">
@@ -140,7 +143,8 @@ export default function FreedomScoreMethodologyPage() {
               Accumulation — 10%, max 10 points.
             </strong>{" "}
             Your savings rate against a 50% reference rate (full formula
-            below). Provisional when income or current spending is
+            below), phased in below S$12,000 of annual income.
+            Provisional when income or current spending is
             missing; not applicable — never zero — when annual income is
             exactly zero.
           </li>
@@ -149,9 +153,10 @@ export default function FreedomScoreMethodologyPage() {
               Flexibility — 10%, max 10 points.
             </strong>{" "}
             How much of your retirement spending recurring income covers
-            under your selected way of working. Provisional when passive
-            income, the selected scenario income or retirement spending
-            is missing; 0 and complete when there is no recurring income.
+            under your selected way of working. When no scenario income
+            is provided, S$0 is assumed — the same score as entering
+            S$0 — and the dimension stays provisional until a scenario
+            figure is entered.
           </li>
         </ul>
         <p className={formula}>
@@ -165,13 +170,18 @@ export default function FreedomScoreMethodologyPage() {
         <p className={formula}>
           Savings rate = ( annual income after tax − annual current
           expenses ) ÷ annual income after tax. Accumulation = min( max(
-          savings rate, 0 ) ÷ 0.50 × 100, 100 )
+          savings rate, 0 ) ÷ 0.50 × 100, 100 ) × min( 1, annual income
+          ÷ S$12,000 )
         </p>
         <p className={p}>
           A negative savings rate — spending more than after-tax income —
           is floored at 0 by the max(…, 0), so the dimension scores 0
           rather than going negative. A 50% savings rate earns the full
-          100 (10 points); a 25% rate earns 50 (5 points). When annual
+          100 (10 points); a 25% rate earns 50 (5 points). Employment
+          income below S$12,000 a year phases the dimension in linearly
+          — S$1 of income cannot earn the full 10 points, and there is
+          no cliff between S$0 income (not applicable) and a token
+          income. At or above S$12,000 the formula is unchanged. When annual
           income is exactly zero, accumulation is not applicable rather
           than zero: it is not scored, and its 10% weight is still not
           redistributed, so a fully covered retiree&apos;s overall score
@@ -181,10 +191,13 @@ export default function FreedomScoreMethodologyPage() {
           A dimension that cannot be calculated — because an input is
           missing — is labelled Not Assessed, contributes 0 to the total,
           and its weight is never redistributed to the other dimensions.
-          The overall score is then flagged provisional: it is a floor
-          that can only rise as the missing information is completed.
-          The one exception to provisional is accumulation at zero
-          income, which is not applicable instead (see above).
+          A dimension scored on partial inputs (cash entered,
+          investments blank) is provisional until the missing part is
+          entered. The overall score is provisional exactly when it is
+          not definitive — never both at once. Completing missing
+          information usually raises a provisional score, but not
+          always: adding other liabilities lowers it, because capital
+          is counted net of non-property debt.
         </p>
         <p className={p}>
           Missing is not the same as zero. A blank field means
@@ -219,8 +232,7 @@ export default function FreedomScoreMethodologyPage() {
           scenario; otherwise it is supplementary and does not block a
           definitive score. Any other total is{" "}
           <strong className="text-navy">provisional</strong> — a
-          partial weighted score, a floor that can only rise as the
-          missing information is completed, never presented as final
+          partial weighted score, never presented as final
           and never comparable with a definitive score. The results
           page shows which dimensions are complete, not assessed or not
           applicable, and what is still missing for a definitive score.
@@ -244,19 +256,21 @@ export default function FreedomScoreMethodologyPage() {
         </h2>
         <p className={p}>
           Your Current Freedom Status is assessed from your accessible
-          investable assets against your Freedom Number only — never
+          investable assets, net of other liabilities (non-property
+          debt), against your Freedom Number only — never
           from your savings rate, your surplus, or how fast you are
           accumulating. A high savings rate or a large surplus alone
           never counts as financial independence, and missing assets
           are never counted as zero.
         </p>
         <p className={formula}>
-          Freedom Ratio = accessible investable assets ÷ Freedom Number
+          Freedom Ratio = (accessible investable assets − other
+          liabilities) ÷ Freedom Number
         </p>
         <ul className={list}>
           <li>
             <strong className="text-navy">
-              Financial Independence Achieved — Freedom Ratio ≥ 1.
+              Achieved — Freedom Ratio ≥ 1.
             </strong>{" "}
             Accessible investable assets meet or exceed the Freedom
             Number under the selected withdrawal rate. This is subject
@@ -265,16 +279,14 @@ export default function FreedomScoreMethodologyPage() {
           </li>
           <li>
             <strong className="text-navy">
-              Approaching Financial Independence — Freedom Ratio ≥ 0.5
-              and below 1.
+              In Progress — Freedom Ratio ≥ 0.5 and below 1.
             </strong>{" "}
             At least half the Freedom Number is funded — a meaningful
             milestone — but the remaining gap is still material.
           </li>
           <li>
             <strong className="text-navy">
-              Building Towards Financial Independence — Freedom Ratio
-              below 0.5.
+              Not Yet Achieved — Freedom Ratio below 0.5.
             </strong>{" "}
             Less than half funded, including an explicit zero asset
             balance: a provided zero is a real answer, not missing.
@@ -303,20 +315,27 @@ export default function FreedomScoreMethodologyPage() {
           4. Financial progress — how close you are to your Freedom Number
         </h2>
         <p className={formula}>
-          Financial Progress = min( accessible investable assets ÷ Freedom
-          Number × 100, 100 )
+          Financial Progress = min( (accessible investable assets − other
+          liabilities) ÷ Freedom Number × 100, 100 )
         </p>
         <p className={p}>
           Accessible investable assets are liquid assets (cash, savings,
           fixed deposits and other liquid deposits) plus listed
           investments at current market value (Singapore stocks, overseas
           stocks, ETFs, REITs, bonds, unit trusts and other marketable
-          securities). Each sum is counted only when at least one of its
-          components was provided.
+          securities). Other liabilities — loans, cards and other
+          non-property debt — are subtracted, so borrowing to invest
+          does not raise the score. A property mortgage is not
+          subtracted here: it is already netted in property equity, and
+          equity is not accessible capital. If other liabilities were
+          not provided, capital is shown before non-property debt and
+          the results say so.
         </p>
         <p className={p}>
-          The Freedom Number is explained in section 8. If either figure
-          is missing, this dimension is provisional.
+          The Freedom Number is explained in section 8. This dimension
+          is complete only when both asset groups were answered — a
+          cash-only sum is scored, but provisional, until investments
+          are entered (S$0 counts as an answer).
         </p>
       </section>
 
@@ -373,8 +392,12 @@ export default function FreedomScoreMethodologyPage() {
         <p className={p}>
           CPF LIFE is a future recurring income stream, not a lump sum.
           The expected monthly payout is annualised and counted only from
-          its commencement age, and only inside the projected Freedom Age
-          simulation. Balances and the payout are never counted twice.
+          its commencement age inside the projected Freedom Age
+          simulation. In the Partial FI classification it counts toward
+          today&apos;s coverage only once it is actually in payment; a
+          future payout is named separately and never makes Partial FI
+          &ldquo;achieved&rdquo; today. Balances and the payout are
+          never counted twice.
         </p>
       </section>
 
@@ -386,9 +409,12 @@ export default function FreedomScoreMethodologyPage() {
           Property equity = market value − mortgage outstanding
         </p>
         <p className={p}>
-          When the mortgage is missing, equity is the market value
-          alone; when the market value is missing, equity is not
-          calculated at all — even if a mortgage was entered.
+          When either figure is missing, equity is not calculated —
+          a missing mortgage is not a zero mortgage (enter S$0 for a
+          mortgage-free home), so net worth never silently counts the
+          full market value. A property with no figures entered at
+          all is treated as no property, so renters are not
+          permanently &ldquo;incomplete&rdquo;.
         </p>
         <p className={p}>
           Owner-occupied equity is excluded from accessible capital: you
@@ -406,8 +432,12 @@ export default function FreedomScoreMethodologyPage() {
           liabilities. Mortgage liabilities are never double-counted:
           property equity is already net of each mortgage, and the
           mortgage is not also subtracted as a separate liability. When
-          any component is missing, the total is an honest lower bound,
-          labelled as such with the missing components listed.
+          a component is missing, the total is labelled by which way it
+          can move: missing asset components make it a lower bound,
+          missing liabilities make it an upper bound, and both missing
+          means the direction is unknown. An empty property list is an
+          answer — a renter has no property equity to add — not a
+          missing component.
         </p>
       </section>
 
@@ -444,8 +474,11 @@ export default function FreedomScoreMethodologyPage() {
           deposits — never stocks or CPF. Monthly debt payments are
           compared separately with monthly recurring household income
           (after-tax income plus sustainable passive income, divided by
-          12) as a debt-obligation indicator; it is shown alongside
-          resilience, not scored.
+          12) as a debt-obligation indicator. The ratio itself is not
+          one of the five scored dimensions, but it gates the
+          Work-optional FI classification: that verdict needs the ratio
+          below 40%, alongside a full resilience buffer and the
+          capital/age test.
         </p>
       </section>
 
@@ -465,7 +498,10 @@ export default function FreedomScoreMethodologyPage() {
           (scenario income plus passive income minus retirement
           spending), and whether it covers essential and lifestyle
           spending. The score uses the scenario you select; the others
-          are shown for comparison.
+          are shown for comparison. If no scenario income is provided,
+          S$0 is assumed — leaving it blank scores exactly the same as
+          entering S$0 — and the dimension stays provisional until a
+          figure is entered.
         </p>
         <p className={p}>
           Flexibility is a coverage ratio. It is never described as a
@@ -480,20 +516,23 @@ export default function FreedomScoreMethodologyPage() {
         <p className={formula}>
           Portfolio(age + 1) = portfolio(age) × (1 + real return) +
           annual amount invested(age), starting from accessible
-          investable assets at your current age
+          investable assets net of other liabilities at your current age
         </p>
         <p className={p}>
           The projection is a year-by-year simulation in today&apos;s
-          dollars, from your current age to the longevity age minus one
-          (capped at 100) — the longevity age itself is never tested.
+          dollars, from your current age to the longevity age itself
+          (capped at 100) — reaching the Freedom Number at the
+          longevity age counts.
           Each year, your accessible capital grows at the assumed real
           return and your annual amount invested is added: after-tax
           income plus sustainable passive income, plus the CPF LIFE
           annual payout from its commencement age only, minus current
           spending (or retirement spending when current spending was
           not provided). The annual amount invested is held constant in
-          real terms — it does not grow with salary — and the portfolio
-          is floored at zero each year. The first age at which the
+          real terms — it does not grow with salary. A negative
+          portfolio (net debt, or cumulative overspend) is not floored
+          at zero: it compounds until contributions repay it, so debt
+          is never forgiven inside the projection. The first age at which the
           portfolio reaches the Freedom Number is the projected Freedom
           Age. The Freedom Number here is the fixed multiple from
           section 8 — it does not shrink with age.
@@ -532,7 +571,7 @@ export default function FreedomScoreMethodologyPage() {
           was not provided, no real-return assumption was provided, the
           annual amount invested is not positive and no sale proceeds
           are planned, or the number is never reached by the longevity
-          age minus one. When starting capital is missing, the result
+          age itself. When starting capital is missing, the result
           carries the exact message: &ldquo;Unable to calculate
           projected Freedom Age — please provide current accessible
           investable assets&rdquo;.
@@ -558,16 +597,19 @@ export default function FreedomScoreMethodologyPage() {
           </li>
           <li>
             The projection&apos;s annual amount invested is held constant
-            in real terms — it does not grow with salary — and the
-            portfolio is floored at zero.
+            in real terms — it does not grow with salary — and a
+            negative portfolio compounds as net debt rather than being
+            floored at zero.
           </li>
           <li>
             All income figures are self-reported; the calculator cannot
             verify them.
           </li>
           <li>
-            A provisional overall score is a partial (floor) score, not a
-            like-for-like comparison with a complete score.
+            A provisional overall score is a partial score, not a
+            like-for-like comparison with a complete score. It usually
+            rises as missing information is completed, but adding debts
+            lowers it.
           </li>
           <li>
             The projected Freedom Age is &ldquo;not yet projected&rdquo;
@@ -576,7 +618,7 @@ export default function FreedomScoreMethodologyPage() {
             starting capital or a real-return assumption are missing,
             when nothing is being invested each year and no property
             sale is planned, or when the number is never reached by the
-            longevity age minus one.
+            longevity age itself.
           </li>
         </ul>
       </section>
@@ -595,8 +637,8 @@ export default function FreedomScoreMethodologyPage() {
           page alongside the number it produced, and the results page
           shows the Freedom Number at all four rates so you can see how
           the number moves. To change the rate for your own score, edit
-          it in Step 6 of the calculator — there is no live control on
-          the results page itself. The rate is your assumption, not a
+          it on the Confirm screen of the calculator — there is no live
+          control on the results page itself. The rate is your assumption, not a
           fact about markets.
         </p>
         <p className={p}>

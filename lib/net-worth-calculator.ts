@@ -21,8 +21,10 @@
  *   estimate. That limitation is stated on the results page.
  *
  * This is arithmetic on the user's own figures, not advice. All
- * outputs are illustrative estimates.
+ * outputs are illustrative estimates. Each field is capped at
+ * S$1 billion (lib/money-limits.ts) so arithmetic stays finite.
  */
+import { clampMoneyInput } from "./money-limits";
 
 export interface NetWorthInputs {
   /** Cash in bank accounts and savings, S$. */
@@ -59,8 +61,7 @@ export interface NetWorthResult {
   isEmpty: boolean;
 }
 
-const nonNegative = (value: number): number =>
-  Number.isFinite(value) ? Math.max(0, value) : 0;
+const nonNegative = clampMoneyInput;
 
 /** Sanitise raw inputs: reject impossible values, keep the engine total. */
 export function sanitizeNetWorthInputs(

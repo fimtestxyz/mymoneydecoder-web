@@ -17,11 +17,11 @@ import Link from "next/link";
  */
 
 const FREEDOM_SCORE_METHOD = [
-  "Five dimensions, each scored 0–100 and weighted into your total: Financial Progress 35%, Passive Income 25%, Financial Resilience 20%, Wealth Accumulation 10%, Lifestyle Flexibility 10%.",
+  "Five dimensions, each scored 0–100 and weighted into your total: Financial Progress 35%, Passive Income 25%, Resilience 20%, Accumulation 10%, Flexibility 10%.",
   "Your Freedom Number is your annual retirement spending divided by your withdrawal rate (for example S$60,000 a year ÷ 4% = S$1,500,000). The rate is an assumption you choose, not a guaranteed sustainable rate.",
-  "Accessible investable assets — cash and listed investments — are what can fund freedom. CPF counts toward net worth only, never as accessible capital; your home's equity is shown separately and is not counted as accessible capital.",
+  "Accessible investable assets — cash and listed investments, net of other liabilities (non-property debt) — are what can fund freedom, so borrowing to invest does not raise your score. CPF counts toward net worth only, never as accessible capital; your home's equity is shown separately and is not counted as accessible capital.",
   "Passive income counts only the sustainable part: return of capital is tracked separately and excluded, and every income figure is self-reported, never described as verified.",
-  "A dimension that cannot be calculated from what you entered is marked provisional and contributes 0 — its weight is never redistributed, so a partial score is a floor that can only rise as you complete your inputs.",
+  "A dimension that cannot be calculated from what you entered is marked provisional and contributes 0 — its weight is never redistributed. A provisional score is not final; completing the missing inputs usually raises it, but adding debts lowers it.",
 ];
 
 const FREEDOM_SCORE_LIMITS = [

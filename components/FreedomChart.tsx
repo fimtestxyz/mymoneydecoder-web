@@ -152,7 +152,7 @@ export default function FreedomChart({
       <figure className="mt-4">
         <p className="font-bold text-navy">Not calculable yet</p>
         <p className="mt-1 text-sm text-slate">
-          Add your assets in Step 6 to draw this chart.
+          Add your assets on the Your assets screen to draw this chart.
         </p>
       </figure>
     );
