@@ -572,7 +572,8 @@ export function ToolCta({
         {label}
       </Link>
       <p className="mt-3 text-sm text-slate/80">
-        Free · Private · Educational, not advice
+        Free · No sign-up · Your figures stay on your device ·
+        Educational, not advice
       </p>
     </aside>
   );
@@ -598,25 +599,31 @@ export function BlueprintPathwayCta({
   toolHref?: string;
   toolNote?: string;
 }) {
+  // Conversion hierarchy (2026-12-13): the free first tool is the
+  // primary action; Step 3 is the secondary link. Previously the
+  // gold button skipped straight to the Footprint while the score
+  // was a text link — the funnel asked for the biggest commitment
+  // first. Custom toolHref articles keep their own tool as primary.
+  const isScore = toolHref.startsWith("/tools/freedom-calculator");
   return (
     <aside
       className="my-10 overflow-hidden rounded-panel bg-navy px-5 py-8 text-ivory sm:px-8"
       aria-label={heading}
     >
       <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
-        Free tool now · Deeper plan later
+        {isScore ? "Step 2 first · Step 3 when you want the plan" : "Free tool first · Deeper plan later"}
       </p>
       <p className="mt-3 font-display text-3xl font-extrabold leading-tight">
         {heading}
       </p>
       <p className="mt-3 max-w-2xl leading-relaxed text-ivory/85">
-        Start free. When you want a deeper, personalised view of your
-        Freedom Date, CPF, housing and monthly gap, build your Freedom
-        Footprint — eight short steps to a dated plan.
+        {isScore
+          ? "Score where you stand first — about 2 minutes, no sign-up, your figures stay on your device. Then, if you want the detail, Step 3 turns that score into a dated plan."
+          : "Start with the free tool — no sign-up, your figures stay on your device. Then, if you want the detail, Step 3 turns the picture into a dated plan."}
       </p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <div className="rounded-card bg-ivory/10 px-4 py-4">
-          <p className="font-display font-extrabold">1 · {toolLabel}</p>
+          <p className="font-display font-extrabold">{isScore ? "Step 2" : "Start here"} · {toolLabel}</p>
           <p className="mt-1 text-sm leading-relaxed text-ivory/80">
             {toolNote}
           </p>
@@ -634,31 +641,50 @@ export function BlueprintPathwayCta({
             className="mt-3 inline-flex min-h-11 items-center font-display font-extrabold text-gold underline-offset-4 hover:underline"
             style={{ backgroundImage: "none" }}
           >
-            Start free →
+            {isScore ? "Start Step 2 →" : "Start free →"}
           </Link>
         </div>
         <div className="rounded-card bg-ivory/10 px-4 py-4">
-          <p className="font-display font-extrabold">2 · Freedom Footprint</p>
+          <p className="font-display font-extrabold">Step 3 · Freedom Footprint</p>
           <p className="mt-1 text-sm leading-relaxed text-ivory/80">
-            Eight short steps that turn your score into a plan with a
-            date on it. Free to use.
+            About 5–8 minutes, eight short steps: your score becomes
+            a plan with a date on it. Free to use.
           </p>
         </div>
       </div>
       <Link
-        href="/tools/freedom-blueprint"
+        href={toolHref}
         onClick={() =>
-          trackFreedomBlueprintClick({
-            article_slug: slug,
-            article_title: articleTitle,
-            cta_placement: "article-end-blueprint",
+          trackToolClick({
+            slug,
+            articleTitle,
+            href: toolHref,
+            label: toolLabel,
+            placement: "article-end-tool-primary",
           })
         }
         className={buttonClasses({ variant: "gold", size: "hero", fullWidth: true, className: "mt-6 transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-80" })}
         style={{ backgroundImage: "none" }}
       >
-        Explore the Freedom Footprint
+        {isScore ? "Score yourself — about 2 minutes" : `Start free: ${toolLabel}`}
       </Link>
+      <p className="mt-3 text-sm text-ivory/80">
+        {isScore ? "Already scored?" : "Want the dated plan?"}{" "}
+        <Link
+          href="/tools/freedom-blueprint"
+          onClick={() =>
+            trackFreedomBlueprintClick({
+              article_slug: slug,
+              article_title: articleTitle,
+              cta_placement: "article-end-blueprint",
+            })
+          }
+          className="inline-flex min-h-[44px] items-center font-semibold text-gold underline-offset-4 hover:underline"
+          style={{ backgroundImage: "none" }}
+        >
+          See your full plan (Step 3) →
+        </Link>
+      </p>
       <p className="mt-4 text-sm leading-relaxed text-ivory/70">
         Educational planning only — not personalised financial advice.
       </p>

@@ -139,7 +139,7 @@ export default function PrivacyControls({
             ? " Your entries are not saved on this device unless you switch on “Save my entries on this device” in the calculator above."
             : " They are not saved on this device."}
         {blueprintCarryforward &&
-          " When you tap “Continue to your Footprint” on the results page, your answers are also saved on this device for the Freedom Footprint."}
+          " When you tap “See my full plan — Step 3” on the results page, your answers are also saved on this device for the Freedom Footprint."}
       </p>
       <p className="mt-3 text-sm leading-relaxed text-slate sm:text-base">
         {stored === null || draftStored === null

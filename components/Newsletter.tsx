@@ -4,7 +4,7 @@ import { useState } from "react";
 import { trackNewsletterSignup } from "@/lib/analytics";
 import { buttonClasses } from "@/lib/button-classes";
 
-type Source = "homepage" | "article" | "my-story" | "contact" | "footer" | "blueprint";
+type Source = "homepage" | "article" | "my-story" | "contact" | "footer" | "blueprint" | "freedom-score";
 
 type Status =
   | { kind: "idle" }
@@ -38,7 +38,7 @@ export default function Newsletter({
   onSubmitClick,
 }: {
   source?: Source;
-  variant?: "default" | "compact" | "blueprint";
+  variant?: "default" | "compact" | "blueprint" | "score";
   /** Fired once when the form is submitted (after the consent guard). */
   onSubmitClick?: () => void;
 }) {
@@ -123,7 +123,7 @@ export default function Newsletter({
         >
           {status.kind === "loading"
             ? "Joining…"
-            : "Subscribe"}
+            : "Get the weekly email"}
         </button>
       </div>
       <label
@@ -183,6 +183,45 @@ export default function Newsletter({
         : "Thank you — please check your inbox and click the confirmation link; you are subscribed once you confirm."}
     </p>
   );
+
+  if (variant === "score") {
+    // Contextual capture at peak intent (2026-12-13): shown under
+    // the Full Freedom Score result, after the result and after
+    // the Step 3 CTA — result first, ask second. The copy ties to
+    // the score the reader just saw, but no score or figure is
+    // sent: the payload is email + coarse source label only, as
+    // with every variant. Footer newsletter is suppressed on this
+    // page so the ask appears once.
+    return (
+      <div className="mx-auto max-w-container-reading rounded-card border border-sage bg-ivory px-6 py-8 text-center sm:px-10">
+        <h2 className="font-display text-2xl font-extrabold leading-tight text-navy">
+          Keep moving your score.
+        </h2>
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
+          One Singapore money idea a week, the maths shown, nothing
+          to sell you — to move your number closer. Your score and
+          figures are never sent with this form; only your email.
+        </p>
+        {status.kind === "success" ? (
+          successNote
+        ) : (
+          <>
+            {form}
+            {status.kind === "error" && (
+              <p role="alert" className="mt-4 text-sm font-medium text-navy">
+                {status.message}
+              </p>
+            )}
+            {status.kind === "coming-soon" && (
+              <p role="status" className="mt-4 text-sm font-medium text-navy">
+                The newsletter is coming soon — please check back.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
 
   if (variant === "blueprint") {
     return (

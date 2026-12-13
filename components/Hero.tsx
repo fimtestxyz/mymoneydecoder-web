@@ -116,8 +116,9 @@ export default function Hero() {
               </TrackedCtaLink>
             </div>
             <p className="mt-4 text-sm text-ivory/75">
-              Free, no sign-up, about 2 minutes. Your figures never
-              leave your device.
+              Step 1 of 3 · Free, about 2 minutes. See your result
+              first — no email asked. Your figures never leave your
+              device.
             </p>
           </div>
 

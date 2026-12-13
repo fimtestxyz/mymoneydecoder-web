@@ -130,6 +130,7 @@ import FiProfileSection from "@/components/calculator/FiProfileSection";
 import ResultsInsights from "@/components/calculator/ResultsInsights";
 import { FullResultInsightsA } from "@/components/ResultInsightsA";
 import FreedomScoreShare from "@/components/FreedomScoreShare";
+import Newsletter from "@/components/Newsletter";
 import {
   humanizeMissing,
   keyFactorsFor,
@@ -5424,17 +5425,22 @@ export default function FreedomCalculator() {
 
               </Disclosure>
 
-              {/* Lead-gen CTA */}
+              {/* Lead-gen CTA — Step 3, the one primary next action
+                  after the result (2026-12-13: job-first label,
+                  time and value stated; progress framing). */}
               <div className="mt-4 rounded-card bg-navy px-6 py-8 text-center text-ivory">
-                <h3 className="font-display text-xl font-extrabold text-ivory">
-                  Want to turn your Full Freedom Score into a plan?
+                <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
+                  Step 2 done · Next, Step 3 of 3
+                </p>
+                <h3 className="mt-3 font-display text-xl font-extrabold text-ivory">
+                  Turn your score into a dated plan
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
-                  The Freedom Footprint builds on this score — your answers
-                  carry forward, so you don&apos;t re-enter them.
-                </p>
-                <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ivory/80">
-                  Save your answers on this device to continue to the Blueprint
+                  See your full plan (Freedom Footprint): a date to
+                  aim for, what to do first, and what changes if
+                  life does. About 5–8 minutes, 8 short steps —
+                  your answers carry forward on this device, so
+                  you don&apos;t re-enter them. No email asked.
                 </p>
                 <button
                   type="button"
@@ -5455,7 +5461,7 @@ export default function FreedomCalculator() {
                   }}
                   className={buttonClasses({ variant: "primary", size: "lg", className: "mt-5" })}
                 >
-                  Continue to your Footprint
+                  See my full plan — Step 3
                 </button>
                 {planNoteShown && (
                   <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
@@ -5464,6 +5470,13 @@ export default function FreedomCalculator() {
                     and enter them there.
                   </p>
                 )}
+              </div>
+
+              {/* Email capture after result + Step 3 ask, tied to
+                  the score context; no figures are sent (see
+                  Newsletter score variant). */}
+              <div className="mt-6">
+                <Newsletter source="freedom-score" variant="score" />
               </div>
 
               <Disclosure

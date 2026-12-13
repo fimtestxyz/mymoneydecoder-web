@@ -143,13 +143,13 @@ export default function FreedomBlueprintPage() {
           </div>
         </Disclosure>
 
-        <div id="blueprint-report-notify">
-          <Disclosure
-            title="Notify me when the Footprint Report launches"
-            detail="Optional email update — nothing is for sale yet"
-          >
-            <BlueprintNotifyMe />
-          </Disclosure>
+        {/* Conversion (2026-12-13): the notify-me capture was
+            collapsed inside a disclosure at the page foot — the
+            one email ask on this page, hidden. It now renders
+            openly after the journey strip; copy stays honest
+            that the report is not available yet. */}
+        <div id="blueprint-report-notify" className="mt-16">
+          <BlueprintNotifyMe />
         </div>
       </div>
     </div>

@@ -5,8 +5,9 @@ import Newsletter from "./Newsletter";
 
 /**
  * The footer's compact newsletter — on every page EXCEPT the
- * homepage (full Newsletter section above the footer) and the
- * Freedom Footprint page (its own notify-me form). End state:
+ * homepage (full Newsletter section above the footer), the
+ * Freedom Footprint page (its own notify-me form) and the Full
+ * Freedom Score page (contextual form under the result). End state:
  * exactly one signup form per page.
  *
  * A client component because usePathname is client-only (see
@@ -21,7 +22,11 @@ import Newsletter from "./Newsletter";
  */
 export default function FooterNewsletter() {
   const pathname = usePathname();
-  if (pathname === "/" || pathname === "/tools/freedom-blueprint")
+  if (
+    pathname === "/" ||
+    pathname === "/tools/freedom-blueprint" ||
+    pathname === "/tools/freedom-calculator"
+  )
     return null;
   return (
     <div className="mt-12 border-t border-ivory/15 pt-10">

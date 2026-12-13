@@ -1805,38 +1805,50 @@ export default function BasicFreedomCheck() {
 
                   </Disclosure>
 
-                  <div className="mt-12 border-t border-sage/80 pt-10">
-                    <h3 className="font-display text-2xl font-extrabold tracking-tight text-navy">
-                      Step 2 — Score yourself
-                    </h3>
-                    <p className="mt-3 leading-relaxed text-slate">
-                      One score from 0 to 100: how close you are, what
-                      is strong, what is missing. About 2 minutes. This
-                      is the check-up; the detailed plan is Step 3,
-                      after your score.
+                  {/* Conversion hierarchy (2026-12-13): Step 2 is the
+                      primary next action after a result; Step 3 is
+                      secondary below. Previously Step 2 was an
+                      outline button and Step 3 the big navy block,
+                      asking for the largest commitment first. */}
+                  <div className="mt-12 rounded-[28px] bg-navy px-6 py-10 text-center text-ivory sm:px-10 sm:py-12">
+                    <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
+                      Step 1 done · Next, Step 2 of 3
                     </p>
-                    <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                    <h3 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ivory">
+                      Score yourself
+                    </h3>
+                    <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
+                      You have your number. Now one score from 0 to
+                      100: how close you are, what is strong, what is
+                      missing — and the one lever that moves it most.
+                      About 2 minutes, your figures carry over, no
+                      email asked.
+                    </p>
+                    <div className="mt-6">
                       <button
                         type="button"
                         onClick={handleFullFreedomScoreClick}
-                        className={buttonClasses({ variant: "outline", size: "lg" })}
+                        className={buttonClasses({ variant: "gold", size: "lg", className: "min-h-[52px]" })}
                       >
-                        Take the Full Freedom Score
+                        Take the Full Freedom Score — about 2 minutes
                       </button>
-                      <Link
-                        href="/articles"
-                        className="text-base font-semibold text-emerald-dark hover:text-navy"
-                      >
-                        Read the articles →
-                      </Link>
+                      <p className="mt-3 text-sm text-ivory/70">
+                        Not now?{" "}
+                        <Link
+                          href="/articles"
+                          className="inline-flex min-h-[44px] items-center font-semibold text-gold hover:text-ivory"
+                        >
+                          Read the articles →
+                        </Link>
+                      </p>
                     </div>
                     {fullScoreNoteShown && (
-                      <p className="mt-4 rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
+                      <p className="mx-auto mt-4 max-w-md rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
                         We couldn&apos;t save your figures on this device,
                         so they won&apos;t carry forward —{" "}
                         <Link
                           href="/tools/freedom-calculator"
-                          className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                          className="font-bold text-gold underline underline-offset-2 hover:text-ivory"
                         >
                           open the Full Freedom Score
                         </Link>{" "}
@@ -1847,18 +1859,18 @@ export default function BasicFreedomCheck() {
                 </>
               )}
 
-              <div className="mt-12 rounded-[28px] bg-navy px-6 py-10 text-center text-ivory sm:px-10 sm:py-12">
-                <h3 className="font-display text-3xl font-extrabold tracking-tight text-ivory">
+              <div className="mt-8 rounded-card border border-sage bg-ivory px-6 py-8 text-center sm:px-10">
+                <h3 className="font-display text-2xl font-extrabold tracking-tight text-navy">
                   Step 3 — See your full plan
                 </h3>
-                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
                   After your Step 2 score, the Freedom Footprint turns
                   it into a dated plan: what to do first, and what
                   changes if life does. About 5–8 minutes, 8 short
                   steps. You can start here directly — your figures
                   below carry forward either way.
                 </p>
-                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
                   Your age, investable assets and assumptions carry
                   forward, along with any funding or lifestyle choice
                   above — so you don&apos;t re-enter them. Your
@@ -1868,7 +1880,7 @@ export default function BasicFreedomCheck() {
                 <button
                   type="button"
                   onClick={handleBlueprintClick}
-                  className={buttonClasses({ variant: "primary", size: "lg", className: "mt-6" })}
+                  className={buttonClasses({ variant: "outline", size: "lg", className: "mt-6" })}
                 >
                   See my full plan (Freedom Footprint)
                 </button>
