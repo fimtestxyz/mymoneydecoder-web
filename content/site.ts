@@ -9,6 +9,41 @@ export const TAGLINE = "Decode Money. Design Freedom.";
 export const SITE_DESCRIPTION =
   "The maths of enough, in Singapore — independent freedom planning for households past the basics, with no product commissions.";
 
+/**
+ * Editorial differentiation (2026-12-13) — the four claims that
+ * separate this publication from product-led finance content.
+ * Every claim is provable on the site today: the editorial policy
+ * states no payment for coverage, no sponsored articles and no
+ * affiliate or referral links; articles work in CPF/HDB/SRS/T-bill
+ * and middle-pay terms; paper-vs-spendable separation is the
+ * first-million thesis; "Last verified" renders only where a
+ * genuine check happened (lib/mdx.ts). One source of truth, reused
+ * on the homepage strip, About, article bylines and pillar hubs —
+ * change it here, never per surface.
+ */
+export const EDITORIAL_PROMISE = [
+  {
+    title: "Nothing to sell you",
+    line: "No product commissions. No affiliate links. No sponsored articles.",
+  },
+  {
+    title: "Singapore maths",
+    line: "CPF, HDB, SRS, T-bills and middle pay — not imported rules of thumb.",
+  },
+  {
+    title: "Paper vs spendable",
+    line: "We separate your home and CPF from money you can actually spend.",
+  },
+  {
+    title: "Honest dates",
+    line: "Figures link to sources. “Last verified” appears only when we really checked.",
+  },
+] as const;
+
+/** One-line form of the promise, for bylines and pillar hubs. */
+export const EDITORIAL_PROMISE_LINE =
+  "Singapore maths, plain words, nothing to sell you — no product commissions or affiliate links, figures linked to sources, examples labelled, not promised.";
+
 export type PillarSlug =
   | "wealth-foundations"
   | "wealth-building"

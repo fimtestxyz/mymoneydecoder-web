@@ -1,5 +1,6 @@
 import Hero from "@/components/Hero";
 import HomepageStepsBanner from "@/components/HomepageStepsBanner";
+import EditorialPromise from "@/components/EditorialPromise";
 import HomepageViewTracker from "@/components/HomepageViewTracker";
 import BasicFreedomCheck from "@/components/BasicFreedomCheck";
 import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
@@ -65,6 +66,9 @@ export default function HomePage() {
           pillar card grid left the homepage as competing
           messages; their claims/links are folded into the stages. */}
       <Hero />
+      {/* Differentiation before the journey: why trust the maths
+          that follows (2026-12-13). */}
+      <EditorialPromise />
       <HomepageStepsBanner />
       <BasicFreedomCheck />
       <FeaturedArticles />

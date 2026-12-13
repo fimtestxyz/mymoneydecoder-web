@@ -15,6 +15,7 @@ import {
 } from "@/components/icons";
 import type { Pillar, PillarSlug } from "@/content/site";
 import {
+  EDITORIAL_PROMISE_LINE,
   PILLAR_FAQS,
   PILLAR_INTROS,
   PILLARS,
@@ -83,6 +84,9 @@ export default function PillarHub({ pillar }: { pillar: Pillar }) {
           {intro.title}
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-slate">{intro.intro}</p>
+        <p className="mt-3 text-sm leading-relaxed text-slate/80">
+          {EDITORIAL_PROMISE_LINE}
+        </p>
       </header>
 
       {articles.length > 0 ? (

@@ -227,8 +227,8 @@ export default function Newsletter({
           Get one email a week.
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
-          Practical wealth insights and educational perspectives. No noise,
-          no hype. Unsubscribe anytime.
+          One Singapore money idea a week, the maths shown, nothing to
+          sell you. No product pitches. Unsubscribe anytime.
         </p>
         {status.kind === "success" ? (
           successNote
@@ -261,8 +261,9 @@ export default function Newsletter({
           One email a week.
         </h2>
         <p className="mx-auto mt-4 max-w-xl leading-relaxed text-slate">
-          One short email each week. One idea, in plain words, to
-          move your number closer. No noise, no hype.
+          One short email each week. One Singapore money idea, in plain
+          words, the maths shown — to move your number closer. Nothing
+          to sell you: no product pitches, no affiliate links.
         </p>
 
         {status.kind === "success" ? (

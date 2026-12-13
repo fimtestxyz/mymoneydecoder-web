@@ -25,8 +25,8 @@ export default function Footer() {
             </p>
             <p className="mt-3 text-sm leading-relaxed text-ivory/80">
               Plain-words money writing for Singapore households past
-              the basics. The maths of enough, with no product
-              commissions.
+              the basics. The maths of enough — nothing to sell you: no
+              product commissions, no affiliate links.
             </p>
             {/* Official MyMoneyDecoder social profiles from
                 content/socials.json (Instagram + YouTube). The founder's

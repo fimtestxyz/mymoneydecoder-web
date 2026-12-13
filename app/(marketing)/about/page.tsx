@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { PILLARS, SITE_URL, TAGLINE, type PillarSlug } from "@/content/site";
+import {
+  EDITORIAL_PROMISE,
+  PILLARS,
+  SITE_URL,
+  TAGLINE,
+  type PillarSlug,
+} from "@/content/site";
 import { aboutPageJsonLd, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import {
   FlagIcon,
@@ -50,7 +56,7 @@ export const metadata = pageMetadata({
   absoluteTitle:
     "About MyMoneyDecoder — Wealth Intelligence & Financial Freedom",
   description:
-    "Discover MyMoneyDecoder, a Singapore wealth intelligence platform covering wealth building, FIRE, optimisation and preservation, with practical insights and tools.",
+    "The maths of enough, in Singapore: how much Singapore households past the basics need for work to become a choice. Nothing to sell you — no product commissions or affiliate links.",
   path: "/about",
 });
 
@@ -83,14 +89,14 @@ export default function AboutPage() {
           About MyMoneyDecoder
         </p>
         <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-5xl">
-          Financial freedom is personal. Understanding it shouldn&rsquo;t be
-          complicated.
+          How much is enough? Answered with Singapore maths, nothing to
+          sell you.
         </h1>
         <p className="mt-6 text-lg leading-relaxed text-slate">
           MyMoneyDecoder is for Singapore households past the basics —
-          people with a surplus to optimise, asking how much is enough
-          for work to become a choice. The maths of enough, with no
-          product commissions.
+          people with money left over each month, asking when work can
+          become a choice, not a must. Not retire-early hype. Not
+          product advice. The maths of enough, in plain words.
         </p>
         <p className="mt-8 font-display text-xl font-extrabold tracking-wide text-emerald-dark">
           {TAGLINE}
@@ -110,34 +116,46 @@ export default function AboutPage() {
             Why MyMoneyDecoder Exists
           </h2>
           <div className="mt-6 space-y-5 text-lg leading-relaxed text-slate">
-            <p>Building wealth is only part of the journey.</p>
             <p>
-              People also need to understand how their assets work together,
-              whether their financial resources support their desired
-              lifestyle, how to manage risks and how to make better decisions
-              as their circumstances evolve.
+              Most money content exists to sell something: a product, a
+              course, a sign-up. The maths bends towards the sale.
             </p>
             <p>
-              Yet financial information is often fragmented across different
-              sources, products and opinions.
-            </p>
-            <p>
-              MyMoneyDecoder was created to bring these ideas together
-              through practical financial insights, structured frameworks
-              and interactive tools.
-            </p>
-            <p>
-              Our aim is to make complex wealth concepts easier to understand
-              and apply — particularly within the Singapore financial
-              landscape.
-            </p>
-            <p>
-              We believe financial freedom should not be defined by a single
-              number, retirement age or investment strategy. It should
-              reflect an individual&rsquo;s circumstances, priorities and
-              desired way of life.
+              This publication has nothing to sell you, so the maths has
+              to stand on its own. That is the whole editorial model —
+              and it changes what we write:
             </p>
           </div>
+          <ul className="mt-8 space-y-5">
+            {EDITORIAL_PROMISE.map((item) => (
+              <li key={item.title} className="border-l-2 border-gold/70 pl-4">
+                <p className="font-display text-lg font-bold text-navy">
+                  {item.title}
+                </p>
+                <p className="mt-1 leading-relaxed text-slate">{item.line}</p>
+              </li>
+            ))}
+            <li className="border-l-2 border-gold/70 pl-4">
+              <p className="font-display text-lg font-bold text-navy">
+                Calculators that end in actions
+              </p>
+              <p className="mt-1 leading-relaxed text-slate">
+                Free, no sign-up, your figures stay on your device. Every
+                result names your top lever and the next steps — never a
+                bare number.
+              </p>
+            </li>
+            <li className="border-l-2 border-gold/70 pl-4">
+              <p className="font-display text-lg font-bold text-navy">
+                Work-optional, not retire-early hype
+              </p>
+              <p className="mt-1 leading-relaxed text-slate">
+                The goal is a Tuesday where work is a choice. We count
+                paper wealth — home and CPF — separately from spendable
+                money, because only one of them pays for that Tuesday.
+              </p>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -413,7 +431,7 @@ export default function AboutPage() {
               href="/articles"
               className={buttonClasses({ variant: "secondaryDark", size: "lg" })}
             >
-              Explore Wealth Insights
+              Read the articles
             </Link>
           </div>
         </div>

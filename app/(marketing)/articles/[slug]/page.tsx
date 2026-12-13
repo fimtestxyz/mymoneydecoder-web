@@ -48,7 +48,7 @@ import {
   InflationExplorer,
   RetirementChecksAndActions,
 } from "@/components/retirement-freedom-article/interactive";
-import { PILLARS, SITE_URL } from "@/content/site";
+import { EDITORIAL_PROMISE_LINE, PILLARS, SITE_URL } from "@/content/site";
 import {
   getAllArticles,
   getArticleBySlug,
@@ -259,6 +259,12 @@ export default async function ArticlePage({
           )}
           {" · "}
           {article.readingTimeMinutes} min read
+        </p>
+        {/* Editorial differentiation, standard on every article
+            (2026-12-13): the trust line sits with the byline, where
+            readers decide whether to believe the figures. */}
+        <p className="mt-2 text-sm leading-relaxed text-slate/80">
+          {EDITORIAL_PROMISE_LINE}
         </p>
         {article.correctionNote && (
           <p className="mt-2 text-sm text-slate/80">
