@@ -1341,12 +1341,12 @@ export default function BasicFreedomCheck() {
                         Still to find, estimated
                       </dt>
                       <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
-                        {result.wealthGap === 0
+                        {(result.wealthGap ?? 0) < 1
                           ? "S$0"
                           : formatSgd(result.wealthGap ?? 0)}
                       </dd>
                       <dd className="mt-2 text-sm leading-relaxed text-slate">
-                        {result.wealthGap === 0
+                        {(result.wealthGap ?? 0) < 1
                           ? "Your existing assets already cover your estimated Freedom Number."
                           : "How much more you would need today to reach your number, before any future growth."}
                       </dd>
@@ -1880,12 +1880,29 @@ export default function BasicFreedomCheck() {
                 <button
                   type="button"
                   onClick={handleBlueprintClick}
-                  className={buttonClasses({ variant: "outline", size: "lg", className: "mt-6" })}
+                  disabled={result.freedomNumber === null}
+                  aria-describedby={
+                    result.freedomNumber === null
+                      ? "bfc-step3-unavailable"
+                      : undefined
+                  }
+                  className={buttonClasses({ variant: "outline", size: "lg", className: "mt-6 disabled:cursor-not-allowed disabled:opacity-50" })}
                 >
                   See my full plan (Freedom Footprint)
                 </button>
+                {result.freedomNumber === null && (
+                  <p
+                    id="bfc-step3-unavailable"
+                    className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate"
+                  >
+                    Add a monthly amount above S$0 for &ldquo;Your
+                    month, once work is optional&rdquo; and recalculate
+                    first — without it there is no Freedom Number to
+                    carry into your full plan.
+                  </p>
+                )}
                 {blueprintNoteShown && (
-                  <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
+                  <p className="mx-auto mt-4 max-w-md rounded-lg bg-white px-4 py-3 text-sm leading-relaxed text-navy">
                     We couldn&apos;t save your answers on this device,
                     so they won&apos;t carry forward — you can still
                     start the Footprint and enter them there.

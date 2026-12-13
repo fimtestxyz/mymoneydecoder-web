@@ -46,7 +46,11 @@ import {
   type ExportSpec,
 } from "@/components/CalculatorExport";
 import { buttonClasses } from "@/lib/button-classes";
-import { fireInsights, fireScenario } from "@/lib/result-insights-b";
+import {
+  fireInsights,
+  fireScenario,
+  fireWhatIfSliderMax,
+} from "@/lib/result-insights-b";
 import {
   NextActions,
   TopLeverPanel,
@@ -358,6 +362,17 @@ export default function FireCalculator() {
   const longerLever = insights.levers.find((l) => l.id === "work-longer");
   const perHundredMonthly =
     withdrawalRate > 0 ? (100 * 12) / withdrawalRate : null;
+  // What-if sliders scale to the recommended action amounts, so
+  // "try it on the slider" can always reach the figure the next
+  // actions name (the old fixed S$2,000 cap often could not).
+  const extraMonthlySliderMax = fireWhatIfSliderMax(
+    insights.extraMonthlyToCloseGap,
+    whatIfExtraMonthly,
+  );
+  const spendCutSliderMax = fireWhatIfSliderMax(
+    Math.ceil(insights.spendCutMonthlyToCloseGap),
+    whatIfSpendCutMonthly,
+  );
 
   const stepNumber = step === "results" ? 5 : step;
 
@@ -880,7 +895,7 @@ export default function FireCalculator() {
               label="Invest extra each month"
               valueDisplay={`${formatSGD(whatIfExtraMonthly)}/mo`}
               min={0}
-              max={2000}
+              max={extraMonthlySliderMax}
               step={100}
               value={whatIfExtraMonthly}
               onChange={setWhatIfExtraMonthly}
@@ -890,7 +905,7 @@ export default function FireCalculator() {
               label="Spend less each month in retirement"
               valueDisplay={`${formatSGD(whatIfSpendCutMonthly)}/mo`}
               min={0}
-              max={2000}
+              max={spendCutSliderMax}
               step={100}
               value={whatIfSpendCutMonthly}
               onChange={setWhatIfSpendCutMonthly}
@@ -910,22 +925,35 @@ export default function FireCalculator() {
 
           <NextActions
             actions={[
-              results.gap > 0 && insights.extraMonthlyToCloseGap !== null
+              // Branch on the gap first: extraMonthly is also null
+              // when no investing time remains (e.g. age 80, target
+              // 80) with a gap still open, and that must never read
+              // as "covered / protect the plan".
+              results.gap <= 0
                 ? {
-                    title: `Close the gap by age ${targetFireAge}: invest about ${formatSGD(insights.extraMonthlyToCloseGap)} more a month`,
-                    detail: `On top of your current ${formatSGD(annualInvestment)} a year, that is what the projection needs to reach ${formatSGD(results.number)} by age ${targetFireAge} at your assumed ${formatPct(expectedReturn)} return. Try it on the slider above to see the Freedom Age move.`,
-                    href: "/articles/how-much-wealth-retire-singapore",
-                    linkLabel: "How much wealth do you need to retire in Singapore?",
-                  }
-                : {
                     title: `You are ${formatFundedPercent(results.funded)} funded — protect the plan, not just the number`,
                     detail: `Your projected portfolio at age ${targetFireAge} is ${formatSGD(portfolioAtTarget)} against a Freedom Number of ${formatSGD(results.number)}. The question shifts from reaching the number to what the money is for.`,
                     href: "/articles/when-you-have-enough-money-what-are-you-optimising-for",
                     linkLabel: "When you have enough money, what are you optimising for?",
-                  },
+                  }
+                : insights.extraMonthlyToCloseGap !== null
+                  ? {
+                      title: `Close the gap by age ${targetFireAge}: invest about ${formatSGD(insights.extraMonthlyToCloseGap)} more a month`,
+                      detail: `On top of your current ${formatSGD(annualInvestment)} a year, that is what the projection needs to reach ${formatSGD(results.number)} by age ${targetFireAge} at your assumed ${formatPct(expectedReturn)} return. Try it on the slider above to see the Freedom Age move.`,
+                      href: "/articles/how-much-wealth-retire-singapore",
+                      linkLabel: "How much wealth do you need to retire in Singapore?",
+                    }
+                  : {
+                      title: `No investing time remains before age ${targetFireAge}: the gap is ${formatSGD(results.gap)}`,
+                      detail: `Your projected portfolio at age ${targetFireAge} is ${formatSGD(portfolioAtTarget)} against a Freedom Number of ${formatSGD(results.number)}, and extra monthly investing cannot close that by an age that has already arrived. The remaining levers are spending less in retirement (below), a later target age, or a lump sum added today.`,
+                      href: "/articles/how-much-wealth-retire-singapore",
+                      linkLabel: "How much wealth do you need to retire in Singapore?",
+                    },
               results.gap > 0
                 ? {
-                    title: `Or trim the target: spending ${formatSGD(insights.spendCutMonthlyToCloseGap)} less a month in retirement closes the same gap`,
+                    // Ceil, never round down: the named cut must
+                    // actually close the gap, not fall a dollar short.
+                    title: `Or trim the target: spending ${formatSGD(Math.ceil(insights.spendCutMonthlyToCloseGap))} less a month in retirement closes the same gap`,
                     detail: `That brings the Freedom Number down to your projected ${formatSGD(portfolioAtTarget)} at age ${targetFireAge}, with no extra investing. Which lifestyle that buys is the real decision.`,
                     href: "/articles/fat-fire-vs-lean-fire",
                     linkLabel: "Fat FIRE vs Lean FIRE: what each lifestyle costs",
@@ -976,7 +1004,8 @@ export default function FireCalculator() {
             <h3 className="sr-only">Portfolio by age</h3>
             <p className="mt-1 text-sm text-slate">
               Projected in today&apos;s dollars, at your assumed return and
-              inflation.
+              inflation. Contributions stop once the Freedom Number is
+              reached; after that the line grows by return alone.
             </p>
             <FireChart
               series={results.series}

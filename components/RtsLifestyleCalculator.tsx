@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { rtsInsights, rtsOutcome } from "@/lib/result-insights-c";
+import { MAX_MONEY_INPUT } from "@/lib/money-limits";
 import {
   NextActions,
   TopLeverCard,
@@ -76,6 +77,18 @@ export function rtsJbMonthlyDisplay(jbMonthly: number): {
   return { display: Math.max(0, jbMonthly), floored: jbMonthly < 0 };
 }
 
+/**
+ * Break-even JB-rent sentence. When the break-even rent is below
+ * S$0, even free JB rent cannot offset the commute — saying rent
+ * must "fall to S$0 to break even" would be false.
+ */
+export function rtsBreakevenJbRentNote(breakevenJbRent: number): string {
+  if (!Number.isFinite(breakevenJbRent) || breakevenJbRent < 0) {
+    return "Even at S$0 JB rent, the commute alone costs more than your Singapore rent at this fare, so no JB rent can break even.";
+  }
+  return `JB rent would need to fall to about ${fmtSGD(breakevenJbRent)} a month to break even at your fare.`;
+}
+
 function clamp(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return min;
   return Math.min(max, Math.max(min, value));
@@ -88,6 +101,7 @@ function SliderField({
   value,
   min,
   max,
+  inputMax,
   step,
   display,
   onChange,
@@ -98,10 +112,13 @@ function SliderField({
   value: number;
   min: number;
   max: number;
+  /** Number-box cap; defaults to the slider max. Money fields pass the S$1bn sanity cap so typing is never the limit. */
+  inputMax?: number;
   step: number;
   display: string;
   onChange: (value: number) => void;
 }) {
+  const numberMax = inputMax ?? max;
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
@@ -127,12 +144,14 @@ function SliderField({
           type="number"
           inputMode="decimal"
           min={min}
-          max={max}
+          max={numberMax}
           step={step}
           value={value}
-          onChange={(e) => onChange(clamp(Number(e.target.value), min, max))}
+          onChange={(e) =>
+            onChange(clamp(Number(e.target.value), min, numberMax))
+          }
           aria-label={`${label} (number)`}
-          className="h-11 w-24 shrink-0 rounded-lg border border-sage bg-white px-2 py-2 text-center text-base text-navy focus:border-emerald-dark focus:outline-none"
+          className="h-11 w-32 shrink-0 rounded-lg border border-sage bg-white px-2 py-2 text-center text-base text-navy focus:border-emerald-dark focus:outline-none"
         />
       </div>
     </div>
@@ -235,7 +254,8 @@ export default function RtsLifestyleCalculator() {
           label="Rent in Singapore (a month)"
           value={sgRent}
           min={0}
-          max={6000}
+          max={Math.max(6000, Math.ceil(sgRent / 50) * 50)}
+          inputMax={MAX_MONEY_INPUT}
           step={50}
           display={fmtSGD(sgRent)}
           onChange={setSgRent}
@@ -246,7 +266,8 @@ export default function RtsLifestyleCalculator() {
           hint="Asking rents near Bukit Chagar; convert your own listing if you have one."
           value={jbRent}
           min={0}
-          max={3000}
+          max={Math.max(3000, Math.ceil(jbRent / 25) * 25)}
+          inputMax={MAX_MONEY_INPUT}
           step={25}
           display={fmtSGD(jbRent)}
           onChange={setJbRent}
@@ -278,7 +299,8 @@ export default function RtsLifestyleCalculator() {
           hint="Your figure, not ours. One Dec 2026 comparison found a JB grocery basket 28–48% cheaper — enter what that is worth to your household."
           value={weekendSaving}
           min={0}
-          max={1000}
+          max={Math.max(1000, Math.ceil(weekendSaving / 25) * 25)}
+          inputMax={MAX_MONEY_INPUT}
           step={25}
           display={fmtSGD(weekendSaving)}
           onChange={setWeekendSaving}
@@ -390,9 +412,8 @@ export default function RtsLifestyleCalculator() {
               ? " — far above the S$5–S$7 ministerial estimate, so the rent gap, not the fare, decides this."
               : breakeven >= 5
                 ? " — inside the S$5–S$7 ministerial estimate, so the announced fare genuinely decides this. No fare has been announced yet."
-                : " — below the S$5–S$7 ministerial estimate, so at any fare in that range the JB month is the dearer one on these rents. JB rent would need to fall to about " +
-                  fmtSGD(Math.max(0, insights.breakevenJbRent)) +
-                  " to break even at your fare."}
+                : " — below the S$5–S$7 ministerial estimate, so at any fare in that range the JB month is the dearer one on these rents. " +
+                  rtsBreakevenJbRentNote(insights.breakevenJbRent)}
           </p>
         )}
       </TopLeverCard>
@@ -459,9 +480,11 @@ export default function RtsLifestyleCalculator() {
           {
             title: "Sanity-check the rent gap with real listings",
             detail:
-              breakeven !== null && breakeven < 5
-                ? `On your inputs JB rent needs to be about ${fmtSGD(Math.max(0, insights.breakevenJbRent))}/month or less to break even — compare that with actual asking rents, not the defaults.`
-                : `Your break-even JB rent at this fare is about ${fmtSGD(Math.max(0, insights.breakevenJbRent))}/month — any real listing below that keeps the month cheaper.`,
+              insights.breakevenJbRent < 0
+                ? `${rtsBreakevenJbRentNote(insights.breakevenJbRent)} Compare actual asking rents, not the defaults — and check whether fewer commute days or a higher Singapore rent changes the picture.`
+                : breakeven !== null && breakeven < 5
+                  ? `On your inputs JB rent needs to be about ${fmtSGD(insights.breakevenJbRent)}/month or less to break even — compare that with actual asking rents, not the defaults.`
+                  : `Your break-even JB rent at this fare is about ${fmtSGD(insights.breakevenJbRent)}/month — any real listing below that keeps the month cheaper.`,
             href: "/articles/how-much-wealth-retire-singapore",
             linkLabel: "How much wealth is enough?",
           },

@@ -139,6 +139,7 @@ import {
 import { resultsMoveLinksFor } from "@/lib/freedom-score-results-links";
 import {
   formatCoverage as formatCoverageRaw,
+  formatFreedomRatio,
   formatMonths,
   formatPct as formatPctRaw,
   formatSGD as formatSGDRaw,
@@ -2040,7 +2041,7 @@ export default function FreedomCalculator() {
           ]
         : []),
       `Freedom Number: ${formatSGD(results.freedomNumber.value)} (withdrawal rate ${formatPct(results.freedomNumber.withdrawalRate)} — an assumption, not a guarantee)`,
-      `Current Freedom Status: ${results.fiStatus.label}${results.fiStatus.freedomRatio !== null ? ` (Freedom Ratio ${results.fiStatus.freedomRatio.toFixed(2)})` : ""} — assessed from accessible assets against the Freedom Number, never from the savings rate`,
+      `Current Freedom Status: ${results.fiStatus.label}${results.fiStatus.freedomRatio !== null ? ` (Freedom Ratio ${formatFreedomRatio(results.fiStatus.freedomRatio)})` : ""} — assessed from accessible assets against the Freedom Number, never from the savings rate`,
       `Savings rate: ${results.savingsRate !== null ? formatPct(results.savingsRate) : "not calculable yet"} (surplus ÷ income); monthly surplus ${formatSGD(results.flow.monthlySurplus)}, annual surplus ${formatSGD(results.flow.annualSurplus)}`,
       `Monthly investment contribution: ${formatSGD(results.flow.monthlyInvestmentContribution)}${results.flow.contributionMismatch.explanation !== null ? ` — ${results.flow.contributionMismatch.explanation}` : " (not provided — the projection uses the surplus instead)"}`,
       `Projected Freedom Age: ${
@@ -3990,7 +3991,7 @@ export default function FreedomCalculator() {
                 {results.fiStatus.freedomRatio !== null && (
                   <p className="mt-1 text-sm leading-relaxed text-slate">
                     Freedom Ratio{" "}
-                    {results.fiStatus.freedomRatio.toFixed(2)} — your
+                    {formatFreedomRatio(results.fiStatus.freedomRatio)} — your
                     accessible investable assets are{" "}
                     {formatCoverage(results.fiStatus.freedomRatio)} of
                     your Freedom Number.
@@ -4059,9 +4060,11 @@ export default function FreedomCalculator() {
                     Complete your score
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
-                    These inputs are still missing. Completing them can only
-                    raise your score — missing parts contribute 0 today and
-                    their weights are never redistributed.
+                    These inputs are still missing. Completing them will
+                    move your score — up or down. Missing parts contribute
+                    0 today and their weights are never redistributed, but
+                    a completed part can also reveal a weakness, such as
+                    debts you had not entered.
                   </p>
                   <ul className="mt-3 space-y-2">
                     {results.score.missingInputs.map((m) => {

@@ -16,8 +16,26 @@ import { NextActions, TopLeverCard } from "@/components/ResultInsightsC";
  * analytics, no storage.
  */
 
-const PRESETS = [
-  { label: "Middle pay, save 30%: S$1,575/mo", monthly: 1575 },
+export interface FirstMillionPreset {
+  label: string;
+  monthly: number;
+  /** Full article-example presets also set age/start/growth. */
+  age?: number;
+  startingAmount?: number;
+  returnPct?: number;
+}
+
+export const PRESETS: FirstMillionPreset[] = [
+  {
+    // Reproduces the article table exactly: age 30, from S$0,
+    // S$1,575/mo at 5% example growth -> 25.9 years, age ~56.
+    label:
+      "Article example: age 30, from S$0, middle pay save 30% (S$1,575/mo, 5% growth)",
+    monthly: 1575,
+    age: 30,
+    startingAmount: 0,
+    returnPct: 5,
+  },
   { label: "S$2,000/mo", monthly: 2000 },
   { label: "S$3,000/mo", monthly: 3000 },
   { label: "S$5,000/mo", monthly: 5000 },
@@ -31,7 +49,13 @@ function fmtSGD(value: number): string {
   return `${sign}S$${Math.abs(Math.round(value)).toLocaleString("en-SG")}`;
 }
 
-function fmtYears(years: number): string {
+/** Horizons past this are shown in plain capped words, never as an exact absurd figure. */
+export const FIRST_MILLION_HORIZON_CAP_YEARS = 60;
+
+export function fmtYears(years: number): string {
+  if (!Number.isFinite(years) || years > FIRST_MILLION_HORIZON_CAP_YEARS) {
+    return "more than 60 years";
+  }
   if (years < 1) {
     const months = years * 12;
     if (months < 1) return "less than a month";
@@ -39,6 +63,51 @@ function fmtYears(years: number): string {
     return `about ${rounded} ${rounded === 1 ? "month" : "months"}`;
   }
   return `${years.toFixed(1)} years`;
+}
+
+/** Lever duration in the same capped plain words as the headline. */
+export function fmtLeverYearsEarlier(years: number): string {
+  if (!Number.isFinite(years) || years > FIRST_MILLION_HORIZON_CAP_YEARS) {
+    return "more than 60 years";
+  }
+  return `${years.toFixed(1)} years`;
+}
+
+/**
+ * Arrival calendar year from the current year (not a hardcoded
+ * article year). Null past the horizon cap, where an exact year
+ * would be absurd.
+ */
+export function firstMillionArrivalYear(
+  years: number | null,
+  currentYear: number = new Date().getFullYear(),
+): number | null {
+  if (years === null || !Number.isFinite(years)) return null;
+  if (years > FIRST_MILLION_HORIZON_CAP_YEARS) return null;
+  return currentYear + Math.round(years);
+}
+
+/**
+ * Why S$1m is never reached, stated from the actual inputs.
+ * The engine returns no date only when nothing is being added
+ * and nothing (or nothing growing) is already there.
+ */
+export function firstMillionNeverCopy(inputs: {
+  startingAmount: number;
+  monthly: number;
+  returnPct: number;
+}): string {
+  const { startingAmount, monthly, returnPct } = inputs;
+  if (monthly <= 0 && startingAmount > 0 && returnPct <= 0) {
+    return `You have ${fmtSGD(startingAmount)} invested, but you save S$0 each month and growth is 0%, so it stays at ${fmtSGD(startingAmount)} and never reaches S$1 million. Move the monthly saving slider, or choose an example growth rate above 0%. Saving is what starts the clock.`;
+  }
+  if (monthly <= 0 && startingAmount <= 0 && returnPct > 0) {
+    return `You save S$0 each month and have nothing invested yet, so even example growth of ${returnPct.toFixed(1)}% a year has nothing to grow — your money will never reach S$1 million. Move the monthly saving slider. Saving is what starts the clock.`;
+  }
+  if (monthly <= 0 && startingAmount <= 0) {
+    return "You save S$0 each month, have nothing invested yet, and growth is also 0%. So your money will never reach S$1 million. Move the monthly saving slider. Saving is what starts the clock.";
+  }
+  return `On these numbers — ${fmtSGD(startingAmount)} invested, ${fmtSGD(monthly)} saved each month, ${returnPct.toFixed(1)}% example growth — S$1 million is never reached. Move the monthly saving slider. Saving is what starts the clock.`;
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -131,10 +200,9 @@ export default function FirstMillionCalculator() {
 
   const contributionShare = Math.round((result.contributions / 1_000_000) * 100);
   const growthShare = 100 - contributionShare;
-  const arrivalYear =
-    result.years === null
-      ? null
-      : 2026 + Math.round(result.years); // article year; avoids unstable prerender clock
+  const arrivalYear = firstMillionArrivalYear(result.years);
+  const pastHorizonCap =
+    result.years !== null && result.years > FIRST_MILLION_HORIZON_CAP_YEARS;
 
   return (
     <section
@@ -156,21 +224,36 @@ export default function FirstMillionCalculator() {
         role="group"
         aria-label="Monthly investing preset"
       >
-        {PRESETS.map((preset) => (
+        {PRESETS.map((preset) => {
+          const pressed =
+            monthly === preset.monthly &&
+            (preset.age === undefined || age === preset.age) &&
+            (preset.startingAmount === undefined ||
+              startingAmount === preset.startingAmount) &&
+            (preset.returnPct === undefined || returnPct === preset.returnPct);
+          return (
           <button
-            key={preset.monthly}
+            key={preset.label}
             type="button"
-            onClick={() => setMonthly(preset.monthly)}
-            aria-pressed={monthly === preset.monthly}
+            onClick={() => {
+              setMonthly(preset.monthly);
+              if (preset.age !== undefined) setAge(preset.age);
+              if (preset.startingAmount !== undefined)
+                setStartingAmount(preset.startingAmount);
+              if (preset.returnPct !== undefined)
+                setReturnPct(preset.returnPct);
+            }}
+            aria-pressed={pressed}
             className={`min-h-11 rounded-full border px-4 py-2.5 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
-              monthly === preset.monthly
+              pressed
                 ? "border-navy bg-navy text-ivory"
                 : "border-sage bg-white text-navy hover:border-emerald-dark hover:text-emerald-dark"
             }`}
           >
             {preset.label}
           </button>
-        ))}
+          );
+        })}
         <button
           type="button"
           onClick={() => {
@@ -261,9 +344,7 @@ export default function FirstMillionCalculator() {
               No date yet
             </p>
             <p className="mt-2 leading-relaxed text-ivory/85">
-              You save S$0 each month. Growth is also 0%. So your
-              money will never reach S$1 million. Move the monthly
-              saving slider. Saving is what starts the clock.
+              {firstMillionNeverCopy({ startingAmount, monthly, returnPct })}
             </p>
           </>
         ) : (
@@ -275,9 +356,19 @@ export default function FirstMillionCalculator() {
               {fmtYears(result.years)}
             </p>
             <p className="mt-1 text-ivory/85 tabular-nums">
-              Age {Math.round(result.ageAtMillion ?? age)}
-              {arrivalYear !== null && <> · around {arrivalYear}</>} ·
-              using example growth of {returnPct.toFixed(1)}% a year.
+              {pastHorizonCap ? (
+                <>
+                  That is more than 60 years from now — too far out
+                  for an exact age or year to mean anything. Saving
+                  more each month is what brings it into reach.
+                </>
+              ) : (
+                <>
+                  Age {Math.round(result.ageAtMillion ?? age)}
+                  {arrivalYear !== null && <> · around {arrivalYear}</>}.
+                </>
+              )}{" "}
+              Using example growth of {returnPct.toFixed(1)}% a year.
               This is not promised. Tax and fees are not counted.
             </p>
             <div
@@ -318,12 +409,15 @@ export default function FirstMillionCalculator() {
 
       {result.leverYearsEarlier !== null && result.leverYearsEarlier > 0.05 && (
         <TopLeverCard
-          title={`Save S$500 more each month — reach it about ${result.leverYearsEarlier.toFixed(1)} years sooner`}
+          title={`Save S$500 more each month — reach it ${result.leverYearsEarlier > FIRST_MILLION_HORIZON_CAP_YEARS ? "more than 60 years" : `about ${fmtLeverYearsEarlier(result.leverYearsEarlier)}`} sooner`}
         >
           <p>
             With your numbers, saving more helps most. Save S$500
-            more each month, and you reach S$1 million about{" "}
-            {result.leverYearsEarlier.toFixed(1)} years sooner. This
+            more each month, and you reach S$1 million{" "}
+            {result.leverYearsEarlier > FIRST_MILLION_HORIZON_CAP_YEARS
+              ? "more than 60 years"
+              : `about ${fmtLeverYearsEarlier(result.leverYearsEarlier)}`}{" "}
+            sooner. This
             uses the same example growth of {returnPct.toFixed(1)}%
             a year. It is not promised. Think of it this way:
             invest your bonus. Do not spend it. Or wait before you

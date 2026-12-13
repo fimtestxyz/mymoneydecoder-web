@@ -57,11 +57,23 @@ export function formatSgd(value: number): string {
     : `S$${rounded.toLocaleString("en-SG")}`;
 }
 
+/**
+ * A fraction as a percent with the precision it needs, max 2dp,
+ * trailing zeros trimmed: 0.04 -> "4%", 0.025 -> "2.5%",
+ * 0.0355 -> "3.55%", 0.0004 -> "0.04%" (never a misleading "0%"
+ * for a tiny but non-zero rate). A non-zero rate below 0.005%
+ * rounds to 0 at 2dp, so it reads "<0.01%" (">-0.01%" when
+ * negative) rather than claiming to be exactly zero.
+ */
+function formatPercentFraction(value: number): string {
+  const pct = Number((value * 100).toFixed(2));
+  if (pct === 0 && value !== 0) return value > 0 ? "<0.01%" : ">-0.01%";
+  return `${pct.toString()}%`;
+}
+
 /** "4%" — the rate as a percent label for the selector buttons. */
 export function formatWithdrawalRate(rate: number): string {
-  // One decimal, trailing ".0" trimmed: 0.025 -> "2.5%", 0.04 -> "4%".
-  // (Math.round would turn 2.5% into "3%".)
-  return `${Number((rate * 100).toFixed(1)).toString()}%`;
+  return formatPercentFraction(rate);
 }
 
 /**
@@ -98,10 +110,30 @@ export function formatCoverage(ratio: number | null | undefined): string {
   return `${ratio < 1 ? Math.min(99, Math.round(ratio * 100)) : Math.round(ratio * 100)}%`;
 }
 
-/** A ratio as a percent ("4%", "2.5%") — the rate itself, never null. */
+/**
+ * A ratio as a percent ("4%", "2.5%", "3.55%", "0.04%") — the rate
+ * itself, never null. Up to 2dp, trailing zeros trimmed, so a tiny
+ * rate never reads as "0%" and 3.55% is not flattened to "3.5%".
+ */
 export function formatPct(value: number): string {
-  const pct = value * 100;
-  return `${pct.toFixed(pct % 1 === 0 ? 0 : 1)}%`;
+  return formatPercentFraction(value);
+}
+
+/**
+ * A Freedom Ratio to 2dp, capped at 0.99 until it reaches 1 — a
+ * ratio of 0.996 must not read "1.00" beside a 99% coverage figure.
+ */
+export function formatFreedomRatio(ratio: number): string {
+  return (ratio < 1 ? Math.min(ratio, 0.99) : ratio).toFixed(2);
+}
+
+/**
+ * A component score out of 100 for display: capped at 99 until it
+ * reaches 100, so 99.6 never rounds up to a "100 / 100" not yet
+ * earned.
+ */
+export function displayComponentScore(score: number): number {
+  return score < 100 ? Math.min(99, Math.round(score)) : Math.round(score);
 }
 
 /** A month count to one decimal ("100.0 months"), or an em dash. */

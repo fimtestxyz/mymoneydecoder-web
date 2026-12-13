@@ -74,6 +74,10 @@ import { BlueprintResultInsightsA } from "@/components/ResultInsightsA";
 import Reveal from "@/components/Reveal";
 import Disclosure from "@/components/calculator/Disclosure";
 import { buttonClasses } from "@/lib/button-classes";
+import {
+  displayComponentScore,
+  formatPct as formatPctShared,
+} from "@/lib/freedom-number";
 
 export const STEP_LABELS = [
   "Profile",
@@ -95,8 +99,7 @@ function formatSGD(value: number): string {
 }
 
 function formatPct(value: number): string {
-  const pct = value * 100;
-  return `${pct.toFixed(pct % 1 === 0 ? 0 : 1)}%`;
+  return formatPctShared(value);
 }
 
 const inputClass =
@@ -118,7 +121,11 @@ function Section({
 }) {
   return (
     <section aria-labelledby={id} className="mt-8">
-      <h2 id={id} className="font-display text-2xl font-extrabold text-navy">
+      <h2
+        id={id}
+        tabIndex={-1}
+        className="font-display text-2xl font-extrabold text-navy outline-none"
+      >
         {title}
       </h2>
       {intro ? (
@@ -347,6 +354,9 @@ export default function BlueprintQuestionnaire() {
     typeof window === "undefined" ? null : nowAsOf(),
   );
   const [stepErrors, setStepErrors] = useState<QuestionnaireError[]>([]);
+  // Two-tap inline confirm for "Delete my draft" (no window.confirm
+  // pattern exists in this codebase): first tap arms, second deletes.
+  const [confirmDeleteDraft, setConfirmDeleteDraft] = useState(false);
   const [showStepErrors, setShowStepErrors] = useState(false);
   const [carried, setCarried] = useState<Set<string>>(new Set());
   const startedTracked = useRef(false);
@@ -424,6 +434,25 @@ export default function BlueprintQuestionnaire() {
       JSON.stringify({ ...draft, carriedFields: [...carried], step }),
     );
   }, [draft, carried, loaded, step]);
+
+  // Step change: start the new step at the top and move focus to
+  // its heading, so a long previous step does not leave the reader
+  // stranded mid-page. The first loaded step (fresh or restored
+  // from a draft) is not a change, so entry never steals focus.
+  const previousStepRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!loaded) return;
+    if (previousStepRef.current === null) {
+      previousStepRef.current = step;
+      return;
+    }
+    if (previousStepRef.current === step) return;
+    previousStepRef.current = step;
+    window.scrollTo({ top: 0, behavior: "auto" });
+    document
+      .getElementById(step === REVIEW_STEP ? "review-heading" : `step-${step}-heading`)
+      ?.focus({ preventScroll: true });
+  }, [loaded, step]);
 
   // Analytics: started once, on questionnaire mount.
   useEffect(() => {
@@ -515,6 +544,7 @@ export default function BlueprintQuestionnaire() {
     setStepErrors([]);
     setShowStepErrors(false);
     reviewedTracked.current = false;
+    setConfirmDeleteDraft(false);
     setStep(1);
   }
 
@@ -2105,7 +2135,7 @@ export default function BlueprintQuestionnaire() {
                               </span>
                             </span>
                             <strong className="text-navy">
-                              {Math.round(component.score)} / 100
+                              {displayComponentScore(component.score)} / 100
                             </strong>
                           </li>
                         ))}
@@ -2251,13 +2281,35 @@ export default function BlueprintQuestionnaire() {
           Once you tick the consent box, your answers are saved on
           this device only.
         </p>
-        <button
-          type="button"
-          onClick={startFresh}
-          className="rounded-full border border-sage bg-white px-5 py-2.5 text-sm font-bold text-navy pressable hover:border-error hover:text-error"
-        >
-          Delete my draft
-        </button>
+        {confirmDeleteDraft ? (
+          <span className="flex flex-wrap items-center justify-center gap-2">
+            <span className="text-sm font-bold text-navy" role="alert">
+              Delete your saved answers? This cannot be undone.
+            </span>
+            <button
+              type="button"
+              onClick={startFresh}
+              className="rounded-full border border-error bg-white px-5 py-2.5 text-sm font-bold text-error pressable"
+            >
+              Yes, delete my draft
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteDraft(false)}
+              className="rounded-full border border-sage bg-white px-5 py-2.5 text-sm font-bold text-navy pressable"
+            >
+              Keep my draft
+            </button>
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmDeleteDraft(true)}
+            className="rounded-full border border-sage bg-white px-5 py-2.5 text-sm font-bold text-navy pressable hover:border-error hover:text-error"
+          >
+            Delete my draft
+          </button>
+        )}
       </div>
     </div>
   );

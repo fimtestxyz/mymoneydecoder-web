@@ -74,6 +74,25 @@ const VERDICTS = {
   },
 } as const;
 
+/**
+ * With S$0 monthly expenses entered, engine reasons that quote a
+ * "3 months of expenses (S$0)" buffer or a "bridge of S$0" are
+ * nonsense. Replace those sentences with the actual problem:
+ * the expenses figure is missing, so the buffer cannot be checked.
+ */
+export function srsDisplayReasons(
+  reasons: string[],
+  monthlyExpenses: number,
+): string[] {
+  if (monthlyExpenses > 0) return reasons;
+  return reasons.map((reason) =>
+    reason.includes("3 months of expenses (S$0)") ||
+    reason.includes("bridge of S$0")
+      ? "You entered S$0 monthly expenses, so the expenses buffer and the bridge to 64 cannot be checked — enter your real monthly expenses to see whether this lock-in strains your liquidity."
+      : reason,
+  );
+}
+
 function SliderField({
   id,
   label,
@@ -271,8 +290,8 @@ export default function SrsCalculator() {
             id="srs-age"
             label="Your age"
             value={age}
-            min={25}
-            max={60}
+            min={18}
+            max={70}
             step={1}
             display={`${age}`}
             onChange={setAge}
@@ -388,8 +407,8 @@ export default function SrsCalculator() {
             id="srs-fire-age"
             label="Target FIRE age"
             value={targetFireAge}
-            min={35}
-            max={70}
+            min={30}
+            max={75}
             step={1}
             display={`${targetFireAge}`}
             onChange={setTargetFireAge}
@@ -462,11 +481,25 @@ export default function SrsCalculator() {
                 Liquidity impact
               </p>
               <p className="mt-2 font-display text-xl font-extrabold text-navy">
-                {result.monthsOfExpenses.toFixed(1)} months
+                {monthlyExpenses > 0
+                  ? `${result.monthsOfExpenses.toFixed(1)} months`
+                  : "Not checked"}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-slate">
-                of expenses locked away ({fmtPct(result.pctOfInvestable)}{" "}
-                of your investable assets).{" "}
+                {monthlyExpenses > 0 ? (
+                  <>
+                    of expenses locked away ({fmtPct(result.pctOfInvestable)}{" "}
+                    of your investable assets).{" "}
+                  </>
+                ) : (
+                  <>
+                    You entered S$0 monthly expenses, so months of
+                    expenses cannot be worked out — enter your real
+                    monthly expenses. This contribution is{" "}
+                    {fmtPct(result.pctOfInvestable)} of your investable
+                    assets.{" "}
+                  </>
+                )}
                 {fmtSgd(Math.max(0, result.remainingInvestable))} stays
                 invested and accessible.
               </p>
@@ -509,7 +542,7 @@ export default function SrsCalculator() {
                 ` — about ${fmtSgd(result.suggestedPartial)}`}
             </p>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate">
-              {result.reasons.map((reason) => (
+              {srsDisplayReasons(result.reasons, monthlyExpenses).map((reason) => (
                 <li key={reason}>{reason}</li>
               ))}
             </ul>
@@ -635,9 +668,11 @@ export default function SrsCalculator() {
               {
                 title: "Check the bridge to 64 stays funded",
                 detail:
-                  result.bridgeYears > 0
-                    ? `Stopping work at ${targetFireAge} needs about ${fmtSgd(result.bridgeCost)} of accessible money for ${result.bridgeYears} years; after this contribution ${fmtSgd(Math.max(0, result.remainingInvestable))} stays accessible.`
-                    : `Your target age is at or after 64, so no bridge is needed — ${fmtSgd(Math.max(0, result.remainingInvestable))} stays accessible after this contribution.`,
+                  result.bridgeYears > 0 && monthlyExpenses <= 0
+                    ? `Stopping work at ${targetFireAge} needs accessible money for ${result.bridgeYears} years until 64, but with S$0 monthly expenses entered that bridge cannot be sized — enter your real monthly expenses. After this contribution ${fmtSgd(Math.max(0, result.remainingInvestable))} stays accessible.`
+                    : result.bridgeYears > 0
+                      ? `Stopping work at ${targetFireAge} needs about ${fmtSgd(result.bridgeCost)} of accessible money for ${result.bridgeYears} years; after this contribution ${fmtSgd(Math.max(0, result.remainingInvestable))} stays accessible.`
+                      : `Your target age is at or after 64, so no bridge is needed — ${fmtSgd(Math.max(0, result.remainingInvestable))} stays accessible after this contribution.`,
                 href: "/tools/net-worth",
                 linkLabel: "Net worth calculator",
               },

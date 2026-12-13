@@ -60,8 +60,29 @@ export interface RtsOutcome {
  * inline (commuters = 1 reproduces the original figures to the
  * dollar; pinned by test against the family/solo presets).
  */
-export function rtsOutcome(inputs: RtsInputs): RtsOutcome {
-  const commuters = inputs.commuters ?? 1;
+/** Non-finite or negative inputs sanitise to 0 — never a NaN result. */
+function nonNegativeFinite(value: number): number {
+  return Number.isFinite(value) ? Math.max(0, value) : 0;
+}
+
+function sanitizeRtsInputs(inputs: RtsInputs): Required<RtsInputs> {
+  return {
+    sgRent: nonNegativeFinite(inputs.sgRent),
+    jbRent: nonNegativeFinite(inputs.jbRent),
+    fare: nonNegativeFinite(inputs.fare),
+    days: nonNegativeFinite(inputs.days),
+    weekendSaving: nonNegativeFinite(inputs.weekendSaving),
+    // A non-finite commuter count falls back to the 1-commuter model.
+    commuters:
+      inputs.commuters === undefined || !Number.isFinite(inputs.commuters)
+        ? 1
+        : Math.max(0, inputs.commuters),
+  };
+}
+
+export function rtsOutcome(rawInputs: RtsInputs): RtsOutcome {
+  const inputs = sanitizeRtsInputs(rawInputs);
+  const commuters = inputs.commuters;
   const commute = inputs.fare * 2 * inputs.days * commuters;
   const sgMonthly = inputs.sgRent;
   const jbMonthly = inputs.jbRent + commute - inputs.weekendSaving;
@@ -116,9 +137,10 @@ export interface RtsInsights {
  * the S$5–S$7 estimate range), JB rent S$100, two fewer commute
  * days, S$100 more weekend saving.
  */
-export function rtsInsights(inputs: RtsInputs): RtsInsights {
+export function rtsInsights(rawInputs: RtsInputs): RtsInsights {
+  const inputs = sanitizeRtsInputs(rawInputs);
   const base = rtsOutcome(inputs);
-  const commuters = inputs.commuters ?? 1;
+  const commuters = inputs.commuters;
   const step = (id: RtsLeverId, modified: RtsInputs): RtsLever => {
     const deltaMonthly = rtsOutcome(modified).monthlySaving - base.monthlySaving;
     return { id, deltaMonthly, deltaFreedom: deltaMonthly * 12 * 25 };
@@ -365,6 +387,12 @@ export interface CashInsights {
   benchmarkRate: number;
   /** Extra S$/yr from shifting 10 points out of the drag bucket. */
   shiftTenPointsDelta: number;
+  /**
+   * Points actually shifted by that scenario — less than 10 when
+   * the drag bucket holds less than 10 points. Copy must use this,
+   * not a hardcoded "10 points".
+   */
+  shiftedPoints: number;
   shiftTenPointsFrom: CashCategoryId | null;
   shiftTenPointsTo: CashCategoryId | null;
   /** Accessible/near-access money left after that 10-point shift. */
@@ -389,6 +417,7 @@ export function cashInsights(
     dragId: base.largestDrag?.id ?? null,
     benchmarkRate: base.largestDrag?.benchmarkRate ?? 0,
     shiftTenPointsDelta: shift.deltaAnnual,
+    shiftedPoints: shift.shiftedPoints,
     shiftTenPointsFrom: shift.fromId,
     shiftTenPointsTo: shift.toId,
     accessibleAfterShift: shift.outcome.accessibleNow,

@@ -205,6 +205,26 @@ export function fireInsights(raw: FireInputs): FireInsights {
   };
 }
 
+/**
+ * What-if slider maximum for a recommended monthly amount: at
+ * least the base range, at least the recommended action amount
+ * (rounded up to the slider step so it is exactly reachable),
+ * and at least the current slider value so a shrinking
+ * recommendation never clamps a value the reader already set.
+ */
+export function fireWhatIfSliderMax(
+  recommendedMonthly: number | null,
+  currentValue: number,
+  baseMax = 2_000,
+  step = 100,
+): number {
+  const recommended =
+    recommendedMonthly !== null && Number.isFinite(recommendedMonthly)
+      ? Math.ceil(Math.max(0, recommendedMonthly) / step) * step
+      : 0;
+  return Math.max(baseMax, recommended, Math.max(0, currentValue));
+}
+
 export interface FireWhatIf {
   /** Extra investing, S$/month (≥ 0 in the UI). */
   extraMonthly: number;
@@ -350,7 +370,14 @@ export function passiveInsights(raw: PassiveIncomeInputs): PassiveInsights {
       PASSIVE_LEVER_MONTHLY,
       false,
     ),
-  ].sort((a, b) => (b.coverageGainPp ?? -Infinity) - (a.coverageGainPp ?? -Infinity));
+    // A null gain here means the lever removes the whole need
+    // (need ≤ S$500 cut to 0, so coverage itself is undefined) —
+    // that covers everything, so it ranks first, not last. The UI
+    // labels it "covers the whole need" instead of a points gain.
+  ].sort((a, b) => {
+    if (a.coverageGainPp === null && b.coverageGainPp === null) return 0;
+    return (b.coverageGainPp ?? Infinity) - (a.coverageGainPp ?? Infinity);
+  });
 
   const remainingNeed =
     inputs.monthlyIncomeNeed - inputs.otherMonthlyPassiveIncome;

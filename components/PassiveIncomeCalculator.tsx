@@ -280,6 +280,13 @@ export default function PassiveIncomeCalculator() {
   const coverage = result.coveragePercent;
   const gapOrSurplus = result.monthlyGapOrSurplus;
   const needEntered = monthlyIncomeNeed > 0;
+  // A null coverage gain means the lever removes the whole need
+  // (need ≤ S$500), so there is no points figure to show — label
+  // it, never render "+undefined points".
+  const gainLabel = (gainPp: number | null): string =>
+    gainPp === null
+      ? "covers the whole need"
+      : `+${gainPp.toFixed(1)} points`;
 
   return (
     <section aria-labelledby="passive-income-heading">
@@ -496,7 +503,9 @@ export default function PassiveIncomeCalculator() {
             <dd className="mt-1 text-sm text-slate">
               {result.yearsCovered === null
                 ? needEntered
-                  ? "Your yield alone covers your needs, so the portfolio is never drawn down."
+                  ? otherMonthlyPassiveIncome >= monthlyIncomeNeed
+                    ? "Your other passive income alone covers your monthly need, so the portfolio is never drawn down."
+                    : "Your yield alone covers your needs, so the portfolio is never drawn down."
                   : "Enter a monthly income need to see this."
                 : result.yearsCovered > 50
                   ? "Near the point where yield alone covers your needs — the exact figure swings wildly with small changes, so it is shown as 50+ rather than a precise-looking number."
@@ -511,7 +520,9 @@ export default function PassiveIncomeCalculator() {
             title={
               result.fullyCovered
                 ? `Covered — with ${formatSGD(gapOrSurplus)} a month to spare`
-                : `${insights.topLever.label} lifts coverage most: +${insights.topLever.coverageGainPp?.toFixed(1)} points`
+                : insights.topLever.coverageGainPp === null
+                  ? `${insights.topLever.label} covers the whole need`
+                  : `${insights.topLever.label} lifts coverage most: ${gainLabel(insights.topLever.coverageGainPp)}`
             }
           >
             <p>
@@ -524,7 +535,7 @@ export default function PassiveIncomeCalculator() {
               {insights.levers
                 .map(
                   (l) =>
-                    `${l.label.toLowerCase()} (+${l.coverageGainPp?.toFixed(1)} points)`,
+                    `${l.label.toLowerCase()} (${gainLabel(l.coverageGainPp)})`,
                 )
                 .join("; ")}
               .
@@ -596,19 +607,29 @@ export default function PassiveIncomeCalculator() {
         {needEntered && (
           <NextActions
             actions={[
-              !result.fullyCovered && insights.portfolioShortfall !== null
+              // Branch on fullyCovered first: a null shortfall also
+              // occurs at a 0% yield when needs are NOT covered, and
+              // that case must never read as "needs are covered".
+              result.fullyCovered
                 ? {
-                    title: `Full coverage at a ${formatPct(annualYield)} yield takes about ${formatSGD(insights.portfolioShortfall)} more portfolio`,
-                    detail: `That is the distance from your ${formatSGD(investablePortfolio)} to the ${formatSGD(result.portfolioNeededForFullCoverage ?? 0)} that would cover your ${formatSGD(monthlyIncomeNeed)} monthly need from yield alone. Arithmetic on your assumptions, not a target or recommendation.`,
-                    href: "/articles/how-to-optimise-500k-cash-singapore",
-                    linkLabel: "How to optimise S$500k cash in Singapore",
-                  }
-                : {
                     title: `Your needs are covered — check how much room you have`,
                     detail: `Coverage is ${coverage !== null ? formatCoveragePercent(coverage) : "—"} with a ${formatSGD(Math.abs(gapOrSurplus))} monthly ${gapOrSurplus >= 0 ? "surplus" : "gap"}. Drag the yield slider down above: if coverage holds at a lower assumed yield, the plan is sturdier than one good year.`,
                     href: "/articles/financially-independent-without-a-salary",
                     linkLabel: "Financially independent without a salary",
-                  },
+                  }
+                : insights.portfolioShortfall !== null
+                  ? {
+                      title: `Full coverage at a ${formatPct(annualYield)} yield takes about ${formatSGD(insights.portfolioShortfall)} more portfolio`,
+                      detail: `That is the distance from your ${formatSGD(investablePortfolio)} to the ${formatSGD(result.portfolioNeededForFullCoverage ?? 0)} that would cover your ${formatSGD(monthlyIncomeNeed)} monthly need from yield alone. Arithmetic on your assumptions, not a target or recommendation.`,
+                      href: "/articles/how-to-optimise-500k-cash-singapore",
+                      linkLabel: "How to optimise S$500k cash in Singapore",
+                    }
+                  : {
+                      title: `At a ${formatPct(annualYield)} yield, no portfolio size covers the ${formatSGD(Math.abs(gapOrSurplus))} monthly gap`,
+                      detail: `Coverage is ${coverage !== null ? formatCoveragePercent(coverage) : "—"} of your ${formatSGD(monthlyIncomeNeed)} monthly need. At a 0% yield a bigger portfolio produces no more income, so the levers are a higher assumed yield, more other passive income, or a smaller need — try them above.`,
+                      href: "/articles/financially-independent-without-a-salary",
+                      linkLabel: "Financially independent without a salary",
+                    },
               !result.fullyCovered
                 ? {
                     title: `Or shrink the need: ${formatSGD(insights.needCutToCover)} less a month is fully covered today`,

@@ -107,6 +107,13 @@ export function freedomNumber(
  * Year-by-year portfolio projection from the current age up to `toAge`
  * (inclusive), in today's dollars. The first point is the current age
  * with the current assets.
+ *
+ * This is the chart series: contributions stop once the portfolio
+ * reaches the Freedom Number (the stated assumption is investing
+ * every year until retirement), so past the Freedom Age the line
+ * grows by return alone. portfolioAtAge deliberately keeps
+ * contributing — it measures the gap / solves for extra investing
+ * at the target age, where stopping early would change the answer.
  */
 export function projectPortfolio(
   raw: FireInputs,
@@ -115,11 +122,15 @@ export function projectPortfolio(
   const inputs = sanitizeFireInputs(raw);
   const horizon = finiteOr(toAge, inputs.currentAge);
   const r = realReturn(inputs.expectedReturn, inputs.inflation);
+  const target = freedomNumber(inputs.annualSpending, inputs.withdrawalRate);
   const points: YearPoint[] = [];
   let portfolio = inputs.investableAssets;
+  let reached = portfolio >= target;
   points.push({ age: inputs.currentAge, portfolio });
   for (let age = inputs.currentAge + 1; age <= horizon; age += 1) {
-    portfolio = portfolio * (1 + r) + inputs.annualInvestment;
+    portfolio =
+      portfolio * (1 + r) + (reached ? 0 : inputs.annualInvestment);
+    if (portfolio >= target) reached = true;
     points.push({ age, portfolio });
   }
   return points;

@@ -68,6 +68,12 @@ function fmtSGD(value: number): string {
 
 const labelClass = "font-display text-base font-bold text-navy";
 
+/** Shifted points for copy: whole points plain, fractions at 1dp. */
+export function fmtShiftedPoints(points: number): string {
+  if (!Number.isFinite(points)) return "0";
+  return Number.isInteger(points) ? String(points) : points.toFixed(1);
+}
+
 export default function CashAllocationPlanner({
   articleSlug = "cash-allocation-planner",
 }: {
@@ -426,7 +432,9 @@ export default function CashAllocationPlanner({
                 your assumed rates while your highest assumed cash rate is{" "}
                 {insights.benchmarkRate.toFixed(2)}% — a gap worth about{" "}
                 {fmtSGD(insights.dragAnnual)}/yr on the money sitting
-                there. Shifting 10 points ({fmtSGD(result.totalAmount / 10)})
+                there. Shifting {fmtShiftedPoints(insights.shiftedPoints)}{" "}
+                points (
+                {fmtSGD((result.totalAmount * insights.shiftedPoints) / 100)})
                 toward the higher assumed rate would add about{" "}
                 {fmtSGD(insights.shiftTenPointsDelta)}/yr and leave{" "}
                 {fmtSGD(insights.accessibleAfterShift)} accessible or
@@ -490,7 +498,7 @@ export default function CashAllocationPlanner({
               insights.dragId
                 ? {
                     title: `Decide if the ${fmtSGD(insights.dragAnnual)}/yr drag is buying liquidity you need`,
-                    detail: `A 10-point shift adds about ${fmtSGD(insights.shiftTenPointsDelta)}/yr on assumed rates and leaves ${fmtSGD(insights.accessibleAfterShift)} accessible. If that still covers your emergency months, the drag is a choice, not a necessity.`,
+                    detail: `A ${fmtShiftedPoints(insights.shiftedPoints)}-point shift (${fmtSGD((result.totalAmount * insights.shiftedPoints) / 100)}) adds about ${fmtSGD(insights.shiftTenPointsDelta)}/yr on assumed rates and leaves ${fmtSGD(insights.accessibleAfterShift)} accessible. If that still covers your emergency months, the drag is a choice, not a necessity.`,
                     href: "/articles/emergency-fund-size-singapore",
                     linkLabel: "Emergency fund sizing",
                   }

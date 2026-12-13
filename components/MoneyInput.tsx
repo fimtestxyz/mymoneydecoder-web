@@ -10,7 +10,10 @@ import { MAX_MONEY_INPUT } from "@/lib/money-limits";
  *   and are not this component.
  * - Thousands separators appear as the user types (caret-safe), decimals
  *   are untouched ("5.5" stays "5.5", "5." stays "5."), and blur formats
- *   as a backstop for pasted text.
+ *   as a backstop. Entry is strict (see parseMoneyText): digits, commas,
+ *   spaces, an "S$" prefix and one decimal point are accepted; anything
+ *   else rejects the whole edit and restores the previous display, so a
+ *   paste like "1e6" or "5k" never silently becomes a different number.
  * - The × sits inside the right end of the field and shows only while
  *   the field has a value. One tap empties the display, resets the value
  *   to 0 (the engine-neutral value), and focuses the field so the user
@@ -44,9 +47,35 @@ export function fmtInput(value: number | string): string {
   return m[1] + intPart + (m[3] !== undefined ? "." + m[3] : "");
 }
 
+/**
+ * Strict money-text grammar: optional surrounding spaces, an
+ * optional "S$" prefix, an optional leading minus, digits with
+ * thousands commas / spaces, and at most one decimal point.
+ * Anything else ("1e6", "5k", "1.2.3", a stray minus or a unicode
+ * minus) is invalid as a whole — it must never be stripped down
+ * into a different, plausible-looking number. Partial entry that
+ * is on the way to a number ("", "-", ".", "-.", "S$", "5.") is
+ * valid and parses to 0 / its integer part. Returns null for
+ * invalid text so callers can reject the edit outright.
+ */
+const MONEY_TEXT_RE =
+  /^\s*(?:S\$\s*)?-?(?:\d[\d, ]*)?(?:\.\d*)?\s*$/i;
+
+export function parseMoneyText(text: string): number | null {
+  const raw = String(text ?? "");
+  if (!MONEY_TEXT_RE.test(raw)) return null;
+  const clean = raw.replace(/S\$/i, "").replace(/[\s,]/g, "");
+  if (clean === "" || clean === "-" || clean === "." || clean === "-.") {
+    return 0;
+  }
+  const n = Number(clean);
+  return Number.isFinite(n) ? n : null;
+}
+
 export function parseDisplay(text: string): number {
-  const n = parseFloat(String(text || "").replace(/[^0-9.\-]/g, ""));
-  return Number.isFinite(n) ? n : 0;
+  // Strict: invalid text parses to 0 (the blank-equivalent), never
+  // to a mangled number such as "1e6" -> 16 or "1.2.3" -> 1.2.
+  return parseMoneyText(text) ?? 0;
 }
 
 function numbersEqual(a: number, b: number): boolean {
@@ -142,7 +171,21 @@ export default function MoneyInput({
     const input = e.target;
     const raw = input.value;
     const caret = input.selectionStart ?? raw.length;
-    const clean = raw.replace(/[^0-9.\-]/g, "");
+    const parsed = parseMoneyText(raw);
+    if (parsed === null) {
+      // Reject the edit as a whole (typed or pasted): restore the
+      // previous valid display and leave the value untouched, so
+      // invalid text can never silently become a different number.
+      input.value = text;
+      try {
+        const pos = Math.min(caret, text.length);
+        input.setSelectionRange(pos, pos);
+      } catch {
+        /* selection APIs are best-effort here */
+      }
+      return;
+    }
+    const clean = raw.replace(/S\$/i, "").replace(/[\s,]/g, "");
     const formatted = fmtInput(clean);
     if (formatted !== raw) {
       // Caret: count typed (non-comma) characters before the caret in
@@ -163,15 +206,23 @@ export default function MoneyInput({
       }
     }
     setText(formatted);
+    // Negative entry floors at `min` (default 0) exactly as before;
+    // the leading minus is part of the grammar, so "-5" can never
+    // flip sign into +5.
     onChange(
-      Math.min(MAX_MONEY_INPUT, Math.max(min, fromDisplay(parseDisplay(formatted)))),
+      Math.min(MAX_MONEY_INPUT, Math.max(min, fromDisplay(parsed))),
     );
   }
 
   function handleBlur() {
     const input = inputRef.current;
     if (!input) return;
-    const formatted = fmtInput(input.value.replace(/[^0-9.\-]/g, ""));
+    const formatted =
+      parseMoneyText(input.value) === null
+        ? fmtInput(toDisplay(value))
+        : fmtInput(
+            input.value.replace(/S\$/i, "").replace(/[\s,]/g, ""),
+          );
     if (formatted !== input.value) input.value = formatted;
     setText(formatted);
     onBlur?.();

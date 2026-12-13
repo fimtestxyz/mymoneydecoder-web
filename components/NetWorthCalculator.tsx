@@ -22,6 +22,7 @@ import CalculatorField from "@/components/calculator/CalculatorField";
 import Disclosure from "@/components/calculator/Disclosure";
 import { buttonClasses } from "@/lib/button-classes";
 import { netWorthInsights, netWorthScenario } from "@/lib/result-insights-b";
+import { clampMoneyInput } from "@/lib/money-limits";
 import {
   NextActions,
   TopLeverPanel,
@@ -93,19 +94,40 @@ function readDraft(): Draft | null {
   try {
     const raw = window.localStorage.getItem(NET_WORTH_DRAFT_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<Draft>;
-    const numeric = (v: unknown): number =>
-      typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : 0;
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return null;
+    }
+    const draft = parsed as Partial<Draft>;
+    // Restore only a draft the reader actually opted into saving,
+    // with the full numeric shape — anything else (a stale or
+    // hand-edited entry, missing/string fields) reads as no draft
+    // rather than silently restoring zeroes or partial figures.
+    if (draft.saveDraft !== true) return null;
+    const fields = [
+      draft.cashSavings,
+      draft.cpf,
+      draft.investments,
+      draft.propertyValue,
+      draft.otherAssets,
+      draft.homeLoan,
+      draft.otherLoans,
+      draft.creditCardDebt,
+    ];
+    if (fields.some((v) => typeof v !== "number")) return null;
+    // Clamp restored money to the shared S$1bn input cap (and
+    // floor negatives / non-finite to 0), so a corrupted draft
+    // cannot restore a figure no typed entry could produce.
     return {
-      cashSavings: numeric(parsed.cashSavings),
-      cpf: numeric(parsed.cpf),
-      investments: numeric(parsed.investments),
-      propertyValue: numeric(parsed.propertyValue),
-      otherAssets: numeric(parsed.otherAssets),
-      homeLoan: numeric(parsed.homeLoan),
-      otherLoans: numeric(parsed.otherLoans),
-      creditCardDebt: numeric(parsed.creditCardDebt),
-      saveDraft: parsed.saveDraft === true,
+      cashSavings: clampMoneyInput(draft.cashSavings as number),
+      cpf: clampMoneyInput(draft.cpf as number),
+      investments: clampMoneyInput(draft.investments as number),
+      propertyValue: clampMoneyInput(draft.propertyValue as number),
+      otherAssets: clampMoneyInput(draft.otherAssets as number),
+      homeLoan: clampMoneyInput(draft.homeLoan as number),
+      otherLoans: clampMoneyInput(draft.otherLoans as number),
+      creditCardDebt: clampMoneyInput(draft.creditCardDebt as number),
+      saveDraft: true,
     };
   } catch {
     return null;

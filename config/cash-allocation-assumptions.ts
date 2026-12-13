@@ -77,10 +77,16 @@ export const CASH_ALLOCATION_CATEGORIES: CashAllocationCategory[] = [
   },
 ];
 
-/** Bounds for the total-cash input, in S$. */
+/**
+ * Bounds for the total-cash input, in S$. The max is the shared
+ * S$1bn sanity cap (lib/money-limits MAX_MONEY_INPUT), not a
+ * household limit — typed totals above the old S$10m cap are
+ * honoured, and only absurd values are clamped to keep the
+ * arithmetic finite.
+ */
 export const AMOUNT_LIMITS = {
   min: 0,
-  max: 10_000_000,
+  max: 1_000_000_000,
 } as const;
 
 /** Bounds for each percentage input. */

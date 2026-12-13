@@ -1366,8 +1366,12 @@ export function monthlySurplusV2(
 
 const formatSgd = (value: number): string => {
   const rounded = Math.round(value);
-  // Normalise -0 (e.g. S$-0.4 rounds to -0) so it never shows "S$-0".
-  return `S$${(rounded === 0 ? 0 : rounded).toLocaleString("en-SG")}`;
+  // Sign before the currency ("-S$400,000", never "S$-400,000" when
+  // debts exceed assets). Normalise -0 (e.g. -0.4 rounds to -0) so
+  // it never shows "-S$0".
+  return rounded < 0
+    ? `-S$${Math.abs(rounded).toLocaleString("en-SG")}`
+    : `S$${rounded.toLocaleString("en-SG")}`;
 };
 
 /**

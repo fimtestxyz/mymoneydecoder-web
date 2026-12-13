@@ -40,6 +40,8 @@
  * outputs are illustrative estimates.
  */
 
+import { clampMoneyInput } from "./money-limits";
+
 export interface PassiveIncomeInputs {
   /** Investable portfolio value, S$. */
   investablePortfolio: number;
@@ -65,8 +67,9 @@ export interface PassiveIncomeResult {
   fullyCovered: boolean;
   /**
    * Years the portfolio could cover the monthly need if income
-   * stopped, at the stated yield. Null when the yield alone covers
-   * the need (indefinite) or when there is no need to cover.
+   * stopped, at the stated yield. Null when the yield alone or
+   * other passive income covers the need (indefinite), or when
+   * there is no need to cover.
    */
   yearsCovered: number | null;
   /**
@@ -134,7 +137,17 @@ export function sanitizePassiveDraft(
     return null;
   }
   const clean = sanitizePassiveIncomeInputs(draft as PassiveIncomeInputs);
-  return { ...clean, annualYield: clampPassiveYield(clean.annualYield, maxYield) };
+  // Money fields clamp to the shared S$1bn input cap: a stored
+  // 1e308 draft must not restore a figure no typed entry could
+  // produce (and that would overflow downstream arithmetic).
+  return {
+    investablePortfolio: clampMoneyInput(clean.investablePortfolio),
+    annualYield: clampPassiveYield(clean.annualYield, maxYield),
+    otherMonthlyPassiveIncome: clampMoneyInput(
+      clean.otherMonthlyPassiveIncome,
+    ),
+    monthlyIncomeNeed: clampMoneyInput(clean.monthlyIncomeNeed),
+  };
 }
 
 /**
@@ -181,14 +194,20 @@ export function monthlyGapOrSurplus(raw: PassiveIncomeInputs): number {
 
 /**
  * Years the portfolio could cover the monthly need if income
- * stopped, at the stated yield. Null when the yield alone covers
- * the need (the portfolio is never drawn down) or when the need
- * is 0. Returns 0 when there is no portfolio to draw on.
+ * stopped, at the stated yield. Null when the yield alone or
+ * other passive income covers the need (the portfolio is never
+ * drawn down) or when the need is 0. Returns 0 when there is no
+ * portfolio to draw on and nothing else covers the need.
  */
 export function yearsCovered(raw: PassiveIncomeInputs): number | null {
   const inputs = sanitizePassiveIncomeInputs(raw);
   const annualNeed = inputs.monthlyIncomeNeed * 12;
   if (annualNeed <= 0) return null;
+  // Other passive income alone meeting the need is indefinite
+  // coverage, even with an empty portfolio — never "0.0 years".
+  if (inputs.otherMonthlyPassiveIncome >= inputs.monthlyIncomeNeed) {
+    return null;
+  }
   const annualYieldIncome = inputs.investablePortfolio * inputs.annualYield;
   if (annualYieldIncome >= annualNeed) return null;
   if (inputs.investablePortfolio <= 0) return 0;

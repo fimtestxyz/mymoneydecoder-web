@@ -58,6 +58,10 @@ export default function FreedomNumberExplorer() {
   const [whatIfRate, setWhatIfRate] = useState<number>(
     FREEDOM_NUMBER_EXAMPLE_WITHDRAWAL_RATE,
   );
+  // Until the reader moves the what-if rate themselves, it tracks
+  // the main rate, so the scenario never silently compares against
+  // a stale rate. Moving it (or Reset, which re-syncs) flips this.
+  const [whatIfRateMoved, setWhatIfRateMoved] = useState(false);
   const usedTracked = useRef(false);
 
   const markUsed = () => {
@@ -70,8 +74,9 @@ export default function FreedomNumberExplorer() {
     // No per-keystroke floor: flooring here corrupts fresh entry (the
     // first digit below the minimum snaps the display back and the
     // remaining digits append to it). The value is stored exactly as
-    // typed; the 0 floor is enforced at the formula boundary and on
-    // blur instead. The slider shows the clamped value.
+    // typed (no blur floor either: typing S$500 stays S$500); the
+    // 0 floor is enforced at the formula boundary. The slider
+    // shows the clamped value.
     setMonthlyExpenses(Math.max(value, 0));
     markUsed();
     trackFreedomNumberExplorerChange("monthly_expenses");
@@ -79,6 +84,7 @@ export default function FreedomNumberExplorer() {
 
   const changeRate = (rate: WithdrawalRate) => {
     setWithdrawalRate(rate);
+    if (!whatIfRateMoved) setWhatIfRate(rate);
     markUsed();
     trackFreedomNumberExplorerChange("withdrawal_rate");
   };
@@ -120,11 +126,6 @@ export default function FreedomNumberExplorer() {
               id="explorer-expenses-input"
               value={monthlyExpenses}
               onChange={changeExpenses}
-              onBlur={() =>
-                setMonthlyExpenses((v) =>
-                  Math.max(v, FREEDOM_NUMBER_EXPENSES_MIN),
-                )
-              }
               ariaLabel="Monthly retirement expenses"
               className="relative w-32 shrink-0"
               inputClassName="w-full rounded-lg border border-sage bg-white px-3 py-1.5 pr-9 text-right text-base font-bold text-navy focus:border-emerald-dark focus:outline-none"
@@ -146,7 +147,8 @@ export default function FreedomNumberExplorer() {
             className="fire-slider mt-2 w-full"
           />
           <p className="mt-1 text-xs text-slate/80">
-            S$1,000 – S$20,000 a month. Type any amount in the box.
+            Slider S$1,000 – S$20,000 a month. Type any amount in the box —
+            it stays exactly as typed.
           </p>
         </div>
 
@@ -232,6 +234,7 @@ export default function FreedomNumberExplorer() {
         onReset={() => {
           setWhatIfSpendDelta(0);
           setWhatIfRate(withdrawalRate);
+          setWhatIfRateMoved(false);
         }}
       >
         <WhatIfSlider
@@ -252,7 +255,10 @@ export default function FreedomNumberExplorer() {
           max={0.04}
           step={0.005}
           value={whatIfRate}
-          onChange={setWhatIfRate}
+          onChange={(rate) => {
+            setWhatIfRate(rate);
+            setWhatIfRateMoved(true);
+          }}
           hint="A lower rate is the more conservative assumption — it needs more assets for the same spending."
         />
       </WhatIfPanel>
