@@ -50,25 +50,41 @@ const PILLAR_ICONS: Record<
  * understand. Wording follows the pillar hub intros
  * (PILLAR_INTROS in content/site.ts), shortened for a card.
  */
+/**
+ * Plain job title per pillar (2026-12-13): the pillar names are
+ * technical ("Optimisation", "Preservation", "FIRE"), so the card
+ * leads with what the topic does for you, proper name above it —
+ * same pattern as the journey steps. URLs and pillar_click events
+ * are unchanged.
+ */
+const PILLAR_PLAIN_TITLES: Record<PillarSlug, string> = {
+  "wealth-foundations": "Start with the basics",
+  "wealth-building": "Grow your money",
+  "fire-and-freedom": "Make work optional",
+  "wealth-optimisation": "Make your money work harder",
+  "wealth-preservation": "Protect what you have",
+  "life-and-money": "Spend it on a life you like",
+};
+
 const PILLAR_UNDERSTAND_LINES: Record<PillarSlug, string> = {
   "wealth-foundations":
-    "Know your numbers, keep a cash buffer, and let CPF do its quiet work underneath.",
+    "Know your numbers. Keep cash aside for surprises. Understand CPF, your retirement base.",
   "wealth-building":
-    "How money actually grows here — earning, saving, investing, and time doing the heavy lifting.",
+    "Earning, saving and investing. Time does the heavy lifting.",
   "fire-and-freedom":
-    "What work-optional really costs, from Lean to Fat — and which month you actually want.",
+    "FIRE means work becomes a choice. What that costs, from a lean month to a generous one.",
   "wealth-optimisation":
-    "Make what you have work harder: idle cash and portfolio roles, explained plainly.",
+    "Cash sitting idle, and what each investment is for. Explained plainly.",
   "wealth-preservation":
-    "Protect what you have built — who decides, who receives, and which rules apply.",
+    "Who decides, who receives, and which rules apply if life changes.",
   "life-and-money":
-    "What the money is for: family, place, legacy, and a week you would choose again.",
+    "Family, place, and a week you would choose again. What the money is for.",
 };
 
 /** One starting read per pillar (must belong to that pillar). */
 const START_WITH_SLUGS: Record<PillarSlug, string> = {
   "wealth-foundations": "wealth-foundations-five-numbers",
-  "wealth-building": "how-much-wealth-retire-singapore",
+  "wealth-building": "how-singaporeans-make-first-million",
   "fire-and-freedom": "do-you-really-need-3-million-to-retire-singapore",
   "wealth-optimisation": "how-to-optimise-500k-cash-singapore",
   "wealth-preservation": "wealth-questions-high-earners-dont-ask-early-enough",
@@ -94,6 +110,7 @@ export default function FeaturedArticles() {
       startArticle,
       Icon: PILLAR_ICONS[slug],
       line: PILLAR_UNDERSTAND_LINES[slug],
+      plainTitle: PILLAR_PLAIN_TITLES[slug],
     };
   });
 
@@ -112,16 +129,16 @@ export default function FeaturedArticles() {
           id="understand-heading"
           className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl"
         >
-          Six pillars behind your number
+          Six topics behind your number
         </h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-slate">
-          Your Freedom Number rests on six things. Pick the one that
-          feels shakiest — each pillar explains it in plain words,
-          and every figure links to its source.
+          Your number rests on six things. Pick the one that feels
+          shakiest. Each topic is explained in plain words, and
+          every figure links to its source.
         </p>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {pillars.map(
-            ({ pillar, slug, position, articleCount, startArticle, Icon, line }) => (
+            ({ pillar, slug, position, articleCount, startArticle, Icon, line, plainTitle }) => (
               <article
                 key={slug}
                 className={`flex flex-col p-6 ${interactiveCardClasses}`}
@@ -137,7 +154,7 @@ export default function FeaturedArticles() {
                   </span>
                 </div>
                 <p className="mt-4 font-display text-sm font-bold text-gold-dark">
-                  Pillar {pillar.number}
+                  Topic {pillar.number} · {pillar.title}
                 </p>
                 <h3 className="mt-1 font-display text-xl font-bold leading-snug text-navy">
                   <TrackedLink
@@ -151,7 +168,7 @@ export default function FeaturedArticles() {
                     ]}
                     className="inline-flex min-h-[44px] items-center hover:text-emerald-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-dark focus-visible:ring-offset-2"
                   >
-                    {pillar.title}
+                    {plainTitle}
                   </TrackedLink>
                 </h3>
                 <p className="mt-1 flex-1 text-sm leading-relaxed text-slate">

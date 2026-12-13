@@ -24,9 +24,9 @@ export default function Footer() {
               {TAGLINE}
             </p>
             <p className="mt-3 text-sm leading-relaxed text-ivory/80">
-              A wealth intelligence publication and educational resource for
-              affluent professionals and high-net-worth individuals in
-              Singapore.
+              Plain-words money writing for Singapore households past
+              the basics. The maths of enough, with no product
+              commissions.
             </p>
             {/* Official MyMoneyDecoder social profiles from
                 content/socials.json (Instagram + YouTube). The founder's

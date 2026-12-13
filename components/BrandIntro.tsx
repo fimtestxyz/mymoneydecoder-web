@@ -39,9 +39,9 @@ export default function BrandIntro() {
             choice.
           </p>
           <p className="mt-4 text-base leading-relaxed text-ivory/70">
-            I have spent 20 years in banking, digital banking, wealth
-            analytics and financial data. I do not earn product
-            commissions, so the maths here has to stand on its own.
+            I have spent 20 years in banking and financial data. I do
+            not earn product commissions, so the maths here has to
+            stand on its own.
           </p>
         </div>
       </div>

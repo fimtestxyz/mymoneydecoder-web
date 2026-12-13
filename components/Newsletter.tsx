@@ -154,8 +154,8 @@ export default function Newsletter({
             </>
           ) : (
             <>
-              I agree to receive MyMoneyDecoder&apos;s weekly email
-              newsletter — practical wealth insights and site updates. You
+              I agree to receive MyMoneyDecoder&apos;s weekly email —
+              one money idea a week, plus site updates. You
               will get a confirmation email first — your subscription is
               only active once you confirm. Unsubscribe anytime.
             </>
@@ -261,9 +261,8 @@ export default function Newsletter({
           One email a week.
         </h2>
         <p className="mx-auto mt-4 max-w-xl leading-relaxed text-slate">
-          One short email each week for households past the basics —
-          what changed, what it means for your number, and what to do
-          about it. No noise, no hype.
+          One short email each week. One idea, in plain words, to
+          move your number closer. No noise, no hype.
         </p>
 
         {status.kind === "success" ? (

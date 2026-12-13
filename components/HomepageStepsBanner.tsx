@@ -24,7 +24,7 @@ const STEPS = [
   {
     number: "02",
     name: "Understand",
-    descriptor: "Six pillars, plain words",
+    descriptor: "Six topics, plain words",
     href: "#understand",
   },
   {
@@ -36,7 +36,7 @@ const STEPS = [
   {
     number: "04",
     name: "Improve",
-    descriptor: "One email a week",
+    descriptor: "One short email a week",
     href: "#improve",
   },
 ] as const;
@@ -46,8 +46,8 @@ export default function HomepageStepsBanner() {
     <nav aria-label="The four steps" className="border-b border-sage bg-white">
       <div className="mx-auto max-w-container-standard px-4 py-5 sm:px-6 sm:py-6">
         <p className="text-center text-[13px] font-semibold text-slate">
-          Four steps, in order. Start at the top — each one builds on
-          the last.
+          Four steps. Start at the top. Each step builds on the
+          last.
         </p>
         <ol className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 lg:grid-cols-4 lg:gap-x-0">
           {STEPS.map((step, index) => (

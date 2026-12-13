@@ -99,9 +99,10 @@ export default function Hero() {
               How much is enough for work to become optional?
             </p>
             <p className="mt-4 max-w-md text-lg leading-relaxed text-ivory/85 sm:mt-6 lg:mt-7">
-              We help Singapore households past the basics work out
-              how much is enough — so work becomes a choice, not a
-              must. No product commissions.
+              We work out your Freedom Number: the lump sum that
+              could cover your month, so work becomes a choice, not
+              a must. For Singapore households past the basics. No
+              product commissions.
             </p>
             <div className="mt-6 sm:mt-8 lg:mt-9">
               <TrackedCtaLink
@@ -111,7 +112,7 @@ export default function Hero() {
                 location="hero"
                 className={buttonClasses({ variant: "premium", size: "xl", fullWidth: true, className: "min-h-[52px] shadow-premium sm:w-auto" })}
               >
-                See my Basic Freedom Score
+                See my number
               </TrackedCtaLink>
             </div>
             <p className="mt-4 text-sm text-ivory/75">
@@ -121,24 +122,26 @@ export default function Hero() {
           </div>
 
           <div
-            aria-label="Illustrative Freedom Number example"
+            aria-label="Example Freedom Number"
             className="self-end border-t border-gold/60 bg-navy/45 px-5 py-6 backdrop-blur-[3px] sm:px-6 lg:mb-2"
           >
             <p className="text-[13px] font-semibold uppercase tracking-eyebrow text-ivory/70">
-              Illustrative
+              Example only
             </p>
             <p className="mt-5 text-base leading-relaxed text-ivory/85">
               If your month costs{" "}
-              <span className="text-ivory">S$5,000</span>, then at a
-              4% withdrawal rate you would need about
+              <span className="text-ivory">S$5,000</span>, and you
+              take out 4% of your savings each year, you would need
+              about
             </p>
             <p className="mt-3 whitespace-nowrap font-display text-5xl font-normal tracking-tight text-ivory sm:text-6xl">
               S$1,500,000
             </p>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/75">
-              Yet the average retiree household spent S$2,349 a month
-              in 2023. Your right number starts with your month, not
-              a headline.
+              That 4% is a common rule of thumb, not a promise. For
+              scale, the average retired household spent S$2,349 a
+              month in 2023 (SingStat). Your number starts with your
+              month, not a headline.
             </p>
           </div>
         </div>

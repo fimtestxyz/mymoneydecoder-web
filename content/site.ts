@@ -82,11 +82,11 @@ export const PILLARS: Pillar[] = [
  * short forms (§2.2/§3.4) — canonical for this enhancement.
  */
 export const NAV_LINKS = [
-  { label: "Discover Your Freedom", href: "/tools/freedom-calculator" },
-  { label: "Wealth Insights", href: "/articles" },
-  { label: "Wealth Tools", href: "/tools" },
-  { label: "FIRE & Freedom", href: "/fire-and-freedom" },
-  { label: "About MyMoneyDecoder", href: "/about" },
+  { label: "Score yourself", href: "/tools/freedom-calculator" },
+  { label: "Articles", href: "/articles" },
+  { label: "Calculators", href: "/tools" },
+  { label: "Make work optional", href: "/fire-and-freedom" },
+  { label: "About", href: "/about" },
 ] as const;
 
 /**
@@ -97,7 +97,7 @@ export const NAV_LINKS = [
  * other pages (see components/Nav.tsx).
  */
 export const NAV_CTA = {
-  label: "Start Your Basic Freedom Score",
+  label: "See my number",
   href: "/#basic-freedom-check",
 } as const;
 
@@ -194,15 +194,15 @@ export const FOOTER_COLUMNS = [
   {
     heading: "Publication",
     links: [
-      { label: "Tools & Calculators", href: "/tools" },
-      { label: "Wealth Insights", href: "/articles" },
-      { label: "About MyMoneyDecoder", href: "/about" },
-      { label: "Our Framework", href: "/pillars" },
+      { label: "Calculators", href: "/tools" },
+      { label: "Articles", href: "/articles" },
+      { label: "About", href: "/about" },
+      { label: "Six topics", href: "/pillars" },
       { label: "Contact", href: "/contact" },
     ],
   },
   {
-    heading: "Pillars",
+    heading: "Topics",
     links: [
       { label: "Wealth Foundations", href: "/wealth-foundations" },
       { label: "Wealth Building", href: "/wealth-building" },
@@ -219,7 +219,7 @@ export const FOOTER_COLUMNS = [
       { label: "Terms of Use", href: "/legal/terms" },
       { label: "Financial Disclaimer", href: "/legal/disclaimer" },
       { label: "Editorial Policy", href: "/legal/editorial-policy" },
-      { label: "Methodology", href: "/freedom-score-methodology" },
+      { label: "How the score works", href: "/freedom-score-methodology" },
     ],
   },
 ] as const;

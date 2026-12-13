@@ -37,7 +37,7 @@ export default function MobileCheckBar() {
           location="mobile-bar"
           className={buttonClasses({ variant: "premium", size: "md", className: "min-h-[48px] flex-1" })}
         >
-          See my Basic Freedom Score
+          See my number
         </TrackedCtaLink>
         <button
           type="button"

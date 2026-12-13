@@ -79,11 +79,11 @@ const INPUT_CLASS =
 
 /** Labels for the incompleteness summary: the error names the field. */
 const FIELD_LABELS: Record<BasicFreedomCheckField, string> = {
-  age: "Current age",
-  monthlySavingsSurplus: "Monthly savings surplus",
-  investableAssets: "Existing investable assets",
-  monthlyRetirementExpenses: "Desired monthly lifestyle expenses",
-  withdrawalRate: "Withdrawal rate",
+  age: "Your age",
+  monthlySavingsSurplus: "Left over each month",
+  investableAssets: "Money you can invest",
+  monthlyRetirementExpenses: "Your month, once work is optional",
+  withdrawalRate: "Taken out each year",
   annualReturn: "Investment return",
   inflation: "Inflation",
 };
@@ -293,7 +293,7 @@ const FREEDOM_STATUS_LABELS: Record<FreedomFiStatus["status"], string> = {
   achieved: "Financial Freedom Achieved.",
   approaching: "Approaching Financial Freedom.",
   building: "Building Financial Freedom.",
-  "insufficient-information": "Insufficient Information",
+  "insufficient-information": "Not enough figures yet",
 };
 
 /**
@@ -312,10 +312,10 @@ function keyInsightFor(
 ): string {
   const ratio = result.fiProgressRatio;
   if (ratio !== null && ratio >= 1) {
-    return "Your existing assets already cover your estimated Freedom Number — what matters next is keeping the surplus going and the assumptions honest.";
+    return "What you have already covers your estimated number. What matters next: keep putting money aside, and keep the guesses honest.";
   }
   if (snapshot.monthlySavingsSurplus === 0) {
-    return "Your monthly surplus is S$0, so nothing new is being added — only your existing assets grow, which makes your surplus the biggest lever on your timeline.";
+    return "You are putting aside S$0 a month, so nothing new is being added. Only growth is working. What you put aside each month is your biggest lever.";
   }
   if (ratio !== null && ratio >= 0.5) {
     return `Your existing assets cover ${progressPercent(ratio)}% of your estimated Freedom Number — more than half the target — so your assets are the main driver, with your ${formatSgd(snapshot.monthlySavingsSurplus)} monthly surplus closing the rest.`;
@@ -877,7 +877,7 @@ export default function BasicFreedomCheck() {
         <div className="rounded-[28px] bg-white px-5 py-10 shadow-card sm:px-10 sm:py-section">
           <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
-            01 · Discover — Step 1 of 3 · Basic Freedom Score
+            01 · Discover — Step 1 of 3
           </p>
           <h2
             id="basic-freedom-check-heading"
@@ -886,12 +886,14 @@ export default function BasicFreedomCheck() {
             How close are you already?
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate">
-            Four rough figures — that is all it takes to see your
-            Freedom Number, and how far you are from it.
+            Four rough figures. That is all it takes to see your
+            Freedom Number — the lump sum that could cover your
+            month — and how close you are.
           </p>
           <p className="mt-4 text-sm text-slate">
-            Inputs stay on your device; results are measured in bands,
-            never exact figures. Educational only, not financial advice.
+            Your figures stay on this device. Analytics sees only
+            rough bands, never exact figures. For learning only, not
+            financial advice.
           </p>
           </div>
 
@@ -901,7 +903,7 @@ export default function BasicFreedomCheck() {
                 Your starting point
               </h3>
               <p className="mt-1 text-sm text-slate">
-                All four are required.
+                All four are needed. Rough figures are fine.
               </p>
               {/* Single column on phones, 2×2 from sm up. The 2×2-on-mobile
                   layout (PR #20) left a 7-digit value invisible on
@@ -915,8 +917,9 @@ export default function BasicFreedomCheck() {
               <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
                 <CalculatorField
                   id="bfc-age"
-                  label="Current age"
-                  tooltipTerm="Current age"
+                  label="Your age"
+                  description="Today. We look ahead from here to age 65."
+                  tooltipTerm="Your age"
                   tooltip="Your age today. The projection runs from now until age 65."
                   error={errors.age}
                 >
@@ -934,7 +937,7 @@ export default function BasicFreedomCheck() {
                       noteInput("age");
                       markStale();
                     }}
-                    aria-label="Current age"
+                    aria-label="Your age"
                     aria-describedby={describedByFor(
                       "bfc-age",
                       false,
@@ -947,7 +950,8 @@ export default function BasicFreedomCheck() {
                 </CalculatorField>
                 <MoneyField
                   id="bfc-assets"
-                  label="Investable assets"
+                  label="Money you can invest"
+                  description="Savings and investments, minus card and loan debts. Leave out the home you live in."
                   tooltipTerm="Investable assets"
                   tooltip="Include existing investments and other assets intended to fund financial independence, minus loans, cards and other non-property debts. Do not include your primary residence or its mortgage, and do not include mortgage cash reserves unless you choose to count them."
                   value={investableAssets}
@@ -960,7 +964,8 @@ export default function BasicFreedomCheck() {
                 />
                 <MoneyField
                   id="bfc-surplus"
-                  label="Monthly surplus"
+                  label="Left over each month"
+                  description="Income minus spending. What you could put aside or invest."
                   tooltipTerm="Monthly savings surplus"
                   tooltip="Your monthly income less your monthly spending — what you could invest. This is not your salary or your total monthly income."
                   value={monthlySavingsSurplus}
@@ -973,9 +978,10 @@ export default function BasicFreedomCheck() {
                 />
                 <MoneyField
                   id="bfc-expenses"
-                  label="Monthly expenses"
+                  label="Your month, once work is optional"
+                  description="What one month would cost you then. This sets your number."
                   tooltipTerm="Monthly lifestyle expenses"
-                  tooltip="Your estimated monthly expenses once you are financially independent. This sets your indicative Freedom Number."
+                  tooltip="Your estimated monthly expenses once work is optional. This sets your Freedom Number."
                   value={monthlyRetirementExpenses}
                   onChange={(value) => {
                     setMonthlyRetirementExpenses(value);
@@ -1020,13 +1026,14 @@ export default function BasicFreedomCheck() {
               >
                 <span className="min-w-0">
                   <span className="block font-display text-lg font-extrabold leading-snug text-navy">
-                    Advanced assumptions{" "}
+                    The guesses behind the maths{" "}
                     <span className="font-normal text-slate">(optional)</span>
                   </span>
                   <span className="mt-0.5 block text-sm leading-snug text-slate">
-                    {formatWithdrawalRate(withdrawalRate)} withdrawal ·{" "}
-                    {formatWithdrawalRate(annualReturn)} return ·{" "}
-                    {formatWithdrawalRate(inflation)} inflation
+                    Take out {formatWithdrawalRate(withdrawalRate)} a
+                    year · growth {formatWithdrawalRate(annualReturn)} a
+                    year · prices up {formatWithdrawalRate(inflation)} a
+                    year
                   </span>
                 </span>
                 <span
@@ -1053,9 +1060,8 @@ export default function BasicFreedomCheck() {
               {assumptionsOpen && (
                 <div id="bfc-assumptions-panel" className="pb-7 pt-1">
                   <p className="text-sm leading-relaxed text-slate">
-                    These are illustrative assumptions, not guaranteed
-                    returns. Change any of them and the results change
-                    with it.
+                    These are example guesses, not promises. Change any
+                    of them and the answer changes with it.
                   </p>
                   {/* Single column on mobile when expanded; three
                       across from sm up. No description lines — the
@@ -1063,7 +1069,8 @@ export default function BasicFreedomCheck() {
                   <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
                     <PercentField
                       id="bfc-withdrawal-rate"
-                      label="Withdrawal rate"
+                      label="Taken out each year"
+                      description="Share of your savings you would spend each year."
                       tooltipTerm="Withdrawal rate"
                       tooltip="The share of your Freedom Number you would draw each year in retirement. An assumption you choose — not a guaranteed sustainable rate. A lower rate gives a larger Freedom Number."
                       value={withdrawalRate}
@@ -1075,7 +1082,8 @@ export default function BasicFreedomCheck() {
                     />
                     <PercentField
                       id="bfc-annual-return"
-                      label="Investment return"
+                      label="Growth each year"
+                      description="How fast your money might grow. An example, not a forecast."
                       tooltipTerm="Investment return"
                       tooltip="The annual return used to project your wealth. An assumption, not a forecast — markets do not grow in a straight line."
                       value={annualReturn}
@@ -1087,7 +1095,8 @@ export default function BasicFreedomCheck() {
                     />
                     <PercentField
                       id="bfc-inflation"
-                      label="Inflation"
+                      label="Prices rising each year"
+                      description="Inflation: how fast prices go up, shrinking what money buys."
                       tooltipTerm="Inflation"
                       tooltip="The annual rise in prices. Inflation reduces what future dollars can buy, so the projection is shown both in nominal dollars and in today's dollars."
                       value={inflation}
@@ -1109,7 +1118,7 @@ export default function BasicFreedomCheck() {
                   className="mb-6 rounded-xl border border-gold/60 bg-ivory p-5"
                 >
                   <p className="font-display text-base font-bold text-navy">
-                    We can&apos;t calculate your Freedom Number yet
+                    We can&apos;t work out your number yet
                   </p>
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate">
                     {submitError.map((message) => (
@@ -1137,7 +1146,7 @@ export default function BasicFreedomCheck() {
                   ? "Calculating…"
                   : calculated
                     ? "Recalculate"
-                    : "See my Basic Freedom Score"}
+                    : "See my number"}
               </button>
               <p className="mt-1 text-center text-sm leading-relaxed text-slate">
                 Your figures are saved only on this device — never sent.
@@ -1185,16 +1194,16 @@ export default function BasicFreedomCheck() {
                 Your results
               </p>
               <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
-                Your indicative Freedom Number
+                Your estimated Freedom Number
               </h2>
               <p className="mt-2 text-sm text-slate">
-                An estimate for education — not a plan and not advice.
+                An estimate for learning. Not a plan, and not advice.
               </p>
               <div className="mt-6 sm:mt-10">
                 {result.freedomNumber === null ? (
                   <div>
                     <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
-                      Your freedom status
+                      Where you stand
                     </p>
                     <p className="mt-1 font-display text-3xl font-extrabold text-navy">
                       Insufficient Information
@@ -1286,7 +1295,7 @@ export default function BasicFreedomCheck() {
                         </svg>
                         <div>
                           <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
-                            Your freedom status
+                            Where you stand
                           </p>
                           <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
                             {freedomStatusLabel}
@@ -1306,21 +1315,22 @@ export default function BasicFreedomCheck() {
                     <dl className="grid gap-10 sm:grid-cols-2 sm:gap-x-8">
                     <div className="sm:col-span-2">
                       <dt className="font-display text-base font-bold text-navy">
-                        Your estimated Freedom Number
+                        Your Freedom Number, estimated
                       </dt>
                       <dd className="mt-1 whitespace-nowrap font-display text-[2.25rem] font-extrabold leading-none tracking-tight text-navy tabular-nums min-[400px]:text-[2.5rem] sm:text-6xl">
                         {formatSgd(result.freedomNumber)}
                       </dd>
                       <dd className="mt-2 text-sm leading-relaxed text-slate">
-                        Based on annual lifestyle expenses of{" "}
-                        {formatSgd(result.annualRetirementExpenses)} at a{" "}
-                        {formatWithdrawalRate(snapshot.withdrawalRate)}{" "}
-                        withdrawal rate.
+                        Based on spending{" "}
+                        {formatSgd(result.annualRetirementExpenses)} a
+                        year, taking out{" "}
+                        {formatWithdrawalRate(snapshot.withdrawalRate)} of
+                        your savings each year.
                       </dd>
                     </div>
                     <div className="border-t border-sage/80 pt-6">
                       <dt className="font-display text-base font-bold text-navy">
-                        Your current investable assets
+                        Money you can invest today
                       </dt>
                       <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
                         {formatSgd(snapshot.investableAssets)}
@@ -1328,7 +1338,7 @@ export default function BasicFreedomCheck() {
                     </div>
                     <div className="border-t border-sage/80 pt-6">
                       <dt className="font-display text-base font-bold text-navy">
-                        Your estimated wealth gap
+                        Still to find, estimated
                       </dt>
                       <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
                         {result.wealthGap === 0
@@ -1338,7 +1348,7 @@ export default function BasicFreedomCheck() {
                       <dd className="mt-2 text-sm leading-relaxed text-slate">
                         {result.wealthGap === 0
                           ? "Your existing assets already cover your estimated Freedom Number."
-                          : "The additional wealth the check estimates you would need, at today's figures, to reach your Freedom Number — before any future growth."}
+                          : "How much more you would need today to reach your number, before any future growth."}
                       </dd>
                     </div>
                   </dl>
@@ -1382,13 +1392,13 @@ export default function BasicFreedomCheck() {
                   result.fiProgressRatio !== null && (
                     <div className="mb-10">
                       <ResultsBar
-                        label="Your current FI progress"
+                        label="How close you are"
                         ratio={
                           result.fiProgressRatio < 1
                             ? Math.min(result.fiProgressRatio, 0.99)
                             : 1
                         }
-                        caption="of your indicative Freedom Number"
+                        caption="of your estimated number"
                       />
                       {result.fiProgressRatio >= 1 && (
                         <p className="mt-2 text-sm leading-relaxed text-slate">
@@ -1402,7 +1412,7 @@ export default function BasicFreedomCheck() {
                   {snapshot.age >= BASIC_FREEDOM_CHECK_RETIREMENT_AGE ? (
                     <>
                       <p className="font-display text-base font-bold text-navy">
-                        Your investable assets today
+                        Money you can invest today
                       </p>
                       <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
                         {formatSgd(snapshot.investableAssets)}
@@ -1442,7 +1452,7 @@ export default function BasicFreedomCheck() {
 
                 <div className="mt-10">
                   <p className="font-display text-base font-bold text-navy">
-                    Illustrative age you could reach your Freedom Number
+                    Age you could reach your number, estimated
                   </p>
                   {result.projectedFreedom !== null ? (
                     result.projectedFreedom.monthsToFreedom === 0 ? (
@@ -1800,10 +1810,10 @@ export default function BasicFreedomCheck() {
                       Step 2 — Score yourself
                     </h3>
                     <p className="mt-3 leading-relaxed text-slate">
-                      The Full Freedom Score checks five dimensions and
-                      gives you one score from 0 to 100 — about 2
-                      minutes. This is the check-up; the detailed plan
-                      is Step 3, after your score.
+                      One score from 0 to 100: how close you are, what
+                      is strong, what is missing. About 2 minutes. This
+                      is the check-up; the detailed plan is Step 3,
+                      after your score.
                     </p>
                     <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
                       <button
@@ -1817,7 +1827,7 @@ export default function BasicFreedomCheck() {
                         href="/articles"
                         className="text-base font-semibold text-emerald-dark hover:text-navy"
                       >
-                        Read Wealth Insights →
+                        Read the articles →
                       </Link>
                     </div>
                     {fullScoreNoteShown && (
