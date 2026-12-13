@@ -30,7 +30,7 @@ const STEPS = [
   {
     number: "03",
     name: "Plan",
-    descriptor: "Score it, date it",
+    descriptor: "Score it, then plan it",
     href: "#freedom-journey",
   },
   {

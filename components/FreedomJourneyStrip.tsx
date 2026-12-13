@@ -2,32 +2,45 @@ import Link from "next/link";
 import TrackedLink from "@/components/TrackedLink";
 import { buttonClasses } from "@/lib/button-classes";
 
+/**
+ * Job-first labels (2026-12-13): the three proper names all read
+ * "Freedom + noun", and Step 2 already promises a number and an
+ * age, so "Full Freedom Score" vs "Freedom Footprint" did not say
+ * which does what. The card title now states the job in plain
+ * words — See your number → Score yourself → See your full plan —
+ * with the proper name kept underneath for recognition, search
+ * and the canonical CTA. URLs, events and calculator_type are
+ * unchanged; this is display copy only.
+ */
 const STEPS = [
   {
     step: "Step 1",
-    time: "2 minutes · 4 figures",
-    title: "Basic Freedom Score",
+    time: "About 2 minutes · 4 figures",
+    title: "See your number",
+    name: "Basic Freedom Score",
     description:
-      "Your Freedom Number: the lump sum that could cover your spending, and how much of it you already have.",
+      "A quick first look: the lump sum that could cover your spending, and how much of it you already have.",
     cta: "Start with the quick check →",
     href: "/#basic-freedom-check",
   },
   {
     step: "Step 2",
     time: "About 2 minutes · 4 screens",
-    title: "Full Freedom Score",
+    title: "Score yourself",
+    name: "Full Freedom Score",
     description:
-      "One score from 0 to 100, your Freedom Number, and the age you could get there — plus what's still missing.",
+      "The check-up: one score from 0 to 100 across five checks, plus what's strong and what's missing. A score, not yet a plan.",
     cta: "Take the Full Freedom Score →",
     href: "/tools/freedom-calculator",
   },
   {
     step: "Step 3",
-    time: "8 short steps",
-    title: "Freedom Footprint",
+    time: "About 5–8 minutes · 8 short steps",
+    title: "See your full plan",
+    name: "Freedom Footprint",
     description:
-      "Your score becomes a plan with a date on it: what to do first, and what changes if life does.",
-    cta: "Build your footprint →",
+      "The detailed plan, after your score: a date to aim for, what to do first, and what changes if life does.",
+    cta: "See your full plan →",
     href: "/tools/freedom-blueprint",
   },
 ] as const;
@@ -83,9 +96,10 @@ export default function FreedomJourneyStrip({
             Turn your number into a plan
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-slate">
-            You have a number. Now score it, put a date on it, and
-            see what to do first. Your figures carry over — no typing
-            twice.
+            Two different jobs, in order. First score where you stand
+            (Step 2, about 2 minutes). Then, if you want the detail,
+            see your full plan (Step 3, about 5–8 minutes). Your
+            figures carry over — no typing twice.
           </p>
           <ol className="mx-auto mt-10 grid max-w-2xl gap-8 sm:grid-cols-2 sm:gap-6">
             {planSteps.map((step) => (
@@ -99,6 +113,9 @@ export default function FreedomJourneyStrip({
                 <h3 className="mt-2 font-display text-xl font-extrabold leading-tight text-navy">
                   {step.title}
                 </h3>
+                <p className="mt-1 text-xs font-semibold uppercase tracking-eyebrow text-gold-dark">
+                  {step.name}
+                </p>
                 <p className="mt-2 text-sm leading-relaxed text-slate">
                   {step.description}
                 </p>
@@ -125,7 +142,7 @@ export default function FreedomJourneyStrip({
                 className: "min-h-[52px]",
               })}
             >
-              Take the Full Freedom Score
+              Take the Full Freedom Score — about 2 minutes
             </TrackedLink>
             <p className="mt-3 text-sm text-slate">
               Then{" "}
@@ -140,7 +157,7 @@ export default function FreedomJourneyStrip({
                 ]}
                 className="inline-flex min-h-[44px] items-center font-semibold text-emerald-dark hover:text-navy"
               >
-                build your Freedom Footprint →
+                see your full plan (Freedom Footprint) →
               </TrackedLink>
             </p>
           </div>
@@ -199,9 +216,9 @@ export default function FreedomJourneyStrip({
             Your freedom, in three steps
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-slate">
-            Start with a number. Then a score. Then a plan. Each step
-            carries your figures forward — you never type the same
-            numbers twice.
+            See your number. Then score yourself. Then see your full
+            plan. Each step carries your figures forward — you never
+            type the same numbers twice.
           </p>
           <ol className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-6">
             {STEPS.map((step, index) => {
@@ -215,6 +232,9 @@ export default function FreedomJourneyStrip({
                   <h3 className="mt-2 font-display text-xl font-extrabold leading-tight text-navy">
                     {step.title}
                   </h3>
+                  <p className="mt-1 text-xs font-semibold uppercase tracking-eyebrow text-gold-dark">
+                    {step.name}
+                  </p>
                   <p className="mt-2 text-sm leading-relaxed text-slate">
                     {step.description}
                   </p>

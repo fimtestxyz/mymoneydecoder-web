@@ -1797,11 +1797,13 @@ export default function BasicFreedomCheck() {
 
                   <div className="mt-12 border-t border-sage/80 pt-10">
                     <h3 className="font-display text-2xl font-extrabold tracking-tight text-navy">
-                      Want a more complete picture of your financial freedom?
+                      Step 2 — Score yourself
                     </h3>
                     <p className="mt-3 leading-relaxed text-slate">
-                      Take the Full Freedom Score to understand your wealth
-                      position across five dimensions.
+                      The Full Freedom Score checks five dimensions and
+                      gives you one score from 0 to 100 — about 2
+                      minutes. This is the check-up; the detailed plan
+                      is Step 3, after your score.
                     </p>
                     <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
                       <button
@@ -1837,14 +1839,14 @@ export default function BasicFreedomCheck() {
 
               <div className="mt-12 rounded-[28px] bg-navy px-6 py-10 text-center text-ivory sm:px-10 sm:py-12">
                 <h3 className="font-display text-3xl font-extrabold tracking-tight text-ivory">
-                  Ready to Build Your Financial Freedom Plan?
+                  Step 3 — See your full plan
                 </h3>
                 <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
-                  Your quick check is done. Here&apos;s the fuller
-                  picture. Explore your financial position, projected
-                  financial independence timeline, passive income
-                  sustainability and opportunities to accelerate your
-                  journey.
+                  After your Step 2 score, the Freedom Footprint turns
+                  it into a dated plan: what to do first, and what
+                  changes if life does. About 5–8 minutes, 8 short
+                  steps. You can start here directly — your figures
+                  below carry forward either way.
                 </p>
                 <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
                   Your age, investable assets and assumptions carry
@@ -1858,7 +1860,7 @@ export default function BasicFreedomCheck() {
                   onClick={handleBlueprintClick}
                   className={buttonClasses({ variant: "primary", size: "lg", className: "mt-6" })}
                 >
-                  Build My Freedom Footprint
+                  See my full plan (Freedom Footprint)
                 </button>
                 {blueprintNoteShown && (
                   <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">

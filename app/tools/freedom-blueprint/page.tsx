@@ -45,7 +45,7 @@ export default function FreedomBlueprintPage() {
         eyebrow="Tools · Freedom Footprint"
         beforeTitle={(
           <p className="mt-3 text-sm text-slate">
-          Step 3 of 3 — Freedom Footprint ·{" "}
+          Step 3 of 3 — See your full plan (Freedom Footprint) ·{" "}
           <Link
             href="/#freedom-journey"
             className="font-semibold text-emerald-dark hover:text-navy"
@@ -54,12 +54,14 @@ export default function FreedomBlueprintPage() {
           </Link>
         </p>
         )}
-        title="Turn your Full Freedom Score into a plan"
-        lede="Eight short steps about your money, your household and your
-          assumptions."
+        title="Turn your score into a full plan"
+        lede="Step 2 scored where you stand. This step turns that score
+          into a dated plan — what to do first, and what changes if
+          life does."
       >
         <p className="mt-3 text-sm text-slate">
-          Free · Saved on this device · Educational, not advice
+          About 5–8 minutes · 8 short steps · Free · Saved on this
+          device · Educational, not advice
         </p>
       </PageHeader>
 

@@ -63,7 +63,7 @@ export default function FreedomCalculatorPage() {
         eyebrow="Tools · Full Freedom Score"
         beforeTitle={(
           <p className="mt-3 text-sm text-slate">
-          Step 2 of 3 — Full Freedom Score ·{" "}
+          Step 2 of 3 — Score yourself (Full Freedom Score) ·{" "}
           <Link
             href="/#freedom-journey"
             className="font-semibold text-emerald-dark hover:text-navy"

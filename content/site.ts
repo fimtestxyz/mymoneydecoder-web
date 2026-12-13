@@ -125,7 +125,7 @@ export const TOOLS: Tool[] = [
   },
   {
     title: "Full Freedom Score",
-    description: "Predict your Freedom Number and Freedom Age, with a Full Freedom Score across five checks — about 2 minutes.",
+    description: "Step 2 — score yourself: one score from 0 to 100 across five checks, plus your Freedom Number and Freedom Age. About 2 minutes. A score, not yet a plan.",
     href: "/tools/freedom-calculator",
     pillar: "fire-and-freedom",
   },
@@ -144,7 +144,7 @@ export const TOOLS: Tool[] = [
   {
     title: "Freedom Footprint",
     description:
-      "An 8-step questionnaire that turns your Full Freedom Score into a plan with a date on it, with a full review of your inputs and assumptions. Free, illustrative and educational. Not financial advice.",
+      "Step 3 — see your full plan: turns your score into a dated plan with what to do first. About 5–8 minutes, 8 short steps. Free, illustrative and educational. Not financial advice.",
     href: "/tools/freedom-blueprint",
     pillar: "life-and-money",
   },
