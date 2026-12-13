@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1280" role="img" aria-label="The wealth ladder: S$1 million pays about S$2,917 a month, S$3 million about S$8,750, S$5 million about S$14,583, at an example 3.5% withdrawal, standing on a CPF LIFE foundation of about S$3,680 a month for a couple at the 2027 Full Retirement Sum.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#10233E"/>
+      <stop offset="1" stop-color="#0A182C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1280" fill="url(#bg)"/>
+  <g font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
+    <!-- Header -->
+    <rect x="110" y="64" width="105" height="12" fill="#C5A66A"/>
+    <text x="110" y="132" font-size="34" font-weight="bold" letter-spacing="3" fill="#C5A66A">SINGAPORE HOUSEHOLD PORTFOLIO · 2027</text>
+    <text x="110" y="238" font-size="84" font-weight="bold" fill="#F7F6F1">The wealth ladder</text>
+    <text x="110" y="300" font-size="36" fill="#DCE9E1">Home excluded · example withdrawal 3.5% a year, not guaranteed</text>
+
+    <!-- Step 1: Rich -->
+    <path d="M110 628 a18 18 0 0 1 18-18 h400 a18 18 0 0 1 18 18 v452 h-436 z" fill="#106042"/>
+    <circle cx="328" cy="668" r="30" fill="#F7F6F1"/>
+    <text x="328" y="681" font-size="36" font-weight="bold" fill="#0A182C" text-anchor="middle">1</text>
+    <text x="328" y="758" font-size="34" font-weight="bold" letter-spacing="4" fill="#F7F6F1" text-anchor="middle">RICH</text>
+    <text x="328" y="832" font-size="52" font-weight="bold" fill="#F7F6F1" text-anchor="middle">S$1 million</text>
+    <text x="328" y="916" font-size="60" font-weight="bold" fill="#F7F6F1" text-anchor="middle">S$2,917/mo</text>
+    <text x="328" y="984" font-size="33" fill="#F7F6F1" text-anchor="middle">Work becomes</text>
+    <text x="328" y="1028" font-size="33" fill="#F7F6F1" text-anchor="middle">negotiable</text>
+
+    <!-- Step 2: Richer -->
+    <path d="M582 518 a18 18 0 0 1 18-18 h400 a18 18 0 0 1 18 18 v562 h-436 z" fill="#18865B"/>
+    <circle cx="800" cy="558" r="30" fill="#F7F6F1"/>
+    <text x="800" y="571" font-size="36" font-weight="bold" fill="#0A182C" text-anchor="middle">2</text>
+    <text x="800" y="648" font-size="34" font-weight="bold" letter-spacing="4" fill="#F7F6F1" text-anchor="middle">RICHER</text>
+    <text x="800" y="722" font-size="52" font-weight="bold" fill="#F7F6F1" text-anchor="middle">S$3 million</text>
+    <text x="800" y="806" font-size="60" font-weight="bold" fill="#F7F6F1" text-anchor="middle">S$8,750/mo</text>
+    <text x="800" y="874" font-size="33" fill="#F7F6F1" text-anchor="middle">Work becomes</text>
+    <text x="800" y="918" font-size="33" fill="#F7F6F1" text-anchor="middle">optional</text>
+
+    <!-- Step 3: Richest -->
+    <path d="M1054 408 a18 18 0 0 1 18-18 h400 a18 18 0 0 1 18 18 v672 h-436 z" fill="#C5A66A"/>
+    <circle cx="1272" cy="448" r="30" fill="#0A182C"/>
+    <text x="1272" y="461" font-size="36" font-weight="bold" fill="#C5A66A" text-anchor="middle">3</text>
+    <text x="1272" y="538" font-size="34" font-weight="bold" letter-spacing="4" fill="#0A182C" text-anchor="middle">RICHEST</text>
+    <text x="1272" y="612" font-size="52" font-weight="bold" fill="#0A182C" text-anchor="middle">S$5 million</text>
+    <text x="1272" y="696" font-size="56" font-weight="bold" fill="#0A182C" text-anchor="middle">S$14,583/mo</text>
+    <text x="1272" y="764" font-size="33" fill="#0A182C" text-anchor="middle">Money stops being the</text>
+    <text x="1272" y="808" font-size="33" fill="#0A182C" text-anchor="middle">constraint</text>
+
+    <!-- Foundation: CPF LIFE floor -->
+    <rect x="110" y="1080" width="1380" height="92" rx="18" fill="#F7F6F1" fill-opacity="0.11" stroke="#C5A66A" stroke-width="2"/>
+    <text x="800" y="1139" font-size="34" font-weight="bold" fill="#F7F6F1" text-anchor="middle">CPF LIFE floor from 65 · couple at 2027 Full Retirement Sum ≈ S$3,680/mo for life</text>
+
+    <!-- Footer -->
+    <text x="110" y="1246" font-size="30" fill="#DCE9E1">Examples, not promises · CPF LIFE estimates may adjust</text>
+    <text x="1490" y="1246" font-size="36" font-weight="bold" text-anchor="end"><tspan fill="#F7F6F1">my money </tspan><tspan fill="#4AC794">decoder</tspan></text>
+  </g>
+</svg>
