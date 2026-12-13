@@ -3,42 +3,39 @@ import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
 import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
-import TrackedLink, {
-  type TrackedClickEvent,
-} from "@/components/TrackedLink";
-import { PILLARS, TOOLS } from "@/content/site";
+import TrackedLink from "@/components/TrackedLink";
+import { EDITORIAL_PROMISE_LINE, SIDE_TOOL_GROUPS } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
-  title: "Singapore Wealth Tools & Calculators",
+  title: "Calculators — See Your Number, Score Yourself, Plan",
   description:
-    "Free Singapore calculators for households past the basics: predict your Freedom Number and Freedom Age, plan FIRE, decode net worth and passive income. Educational — not financial advice.",
+    "Free Singapore calculators, nothing to sell you: see your Freedom Number, score yourself in about 2 minutes, see your full plan — plus side calculators for net worth, work-optional dates, SRS, cash and living in Johor Bahru. Educational, not financial advice.",
   path: "/tools",
 });
 
 /**
- * Tools index — the one tool list, shared with the homepage Tools
- * section (components/Tools.tsx renders the same TOOLS array).
- * Served by the Next.js app, so the current header, footer, legal
- * links and cookie banner apply (root layout).
- *
- * Presentation: a compact hero and a quiet list; privacy and the
- * full disclaimer sit in a disclosure below (still in the DOM),
- * with a short educational cue kept visible.
+ * Tools index — the simplified roadmap (2026-12-13). One main
+ * path first (the three steps, FreedomJourneyStrip), then side
+ * calculators grouped by job, one question and one link each.
+ * Steps 2–3 are not repeated in a list below, and the article
+ * calculators are listed where they live. Every URL and
+ * wealth_tool_click event from the old list is preserved; the
+ * Full Freedom Score click now fires from the Step 2 card.
  */
 export default function ToolsPage() {
   return (
     <div className="mx-auto max-w-container-reading px-4 py-10 sm:px-6 sm:py-16">
-      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }]} />
+      <BreadcrumbJsonLd trail={[{ name: "Calculators", path: "/tools" }]} />
       <PageHeader
         variant="tool"
-        eyebrow="Tools &amp; Calculators"
-        title="Your wealth. Your numbers. Your freedom."
-        lede="Start with your Freedom Score — about 2 minutes. Five free tools, built for Singapore households past the basics."
+        eyebrow="Calculators"
+        title="Start with three steps. Everything else is optional."
+        lede="See your number, score yourself, then see your full plan. Free, figures stay on your device, nothing to sell you."
       >
         <p className="mt-3 text-sm text-slate">
-          Free · Private · Educational, not advice
+          {EDITORIAL_PROMISE_LINE}
         </p>
       </PageHeader>
 
@@ -46,55 +43,53 @@ export default function ToolsPage() {
         <FreedomJourneyStrip embedded />
       </div>
 
-      <div className="mt-12 divide-y divide-sage/80 border-y border-sage/80">
-        {TOOLS.map((tool) => {
-          const pillar =
-            PILLARS.find((p) => p.slug === tool.pillar)?.title ?? "";
-          // Every tool link click fires wealth_tool_click; the
-          // Full Freedom Score link also fires
-          // full_freedom_score_click (§6.4).
-          const events: TrackedClickEvent[] = [
-            {
-              event: "wealth_tool_click",
-              tool: tool.href.replace("/tools/", ""),
-              location: "tools-page",
-            },
-          ];
-          if (tool.href === "/tools/freedom-calculator") {
-            events.push({
-              event: "full_freedom_score_click",
-              location: "tools-page",
-            });
-          }
-          return (
-            <article key={tool.href} className="py-6 sm:py-7">
-              <p className="text-xs font-bold uppercase tracking-eyebrow text-gold-dark">
-                {pillar}
-              </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight text-navy">
-                <TrackedLink
-                  href={tool.href}
-                  events={events}
-                  className="hover:text-emerald-dark"
-                >
-                  {tool.title}
-                </TrackedLink>
-              </h2>
-              <p className="mt-2 max-w-2xl leading-relaxed text-slate">
-                {tool.description}
-              </p>
-              <TrackedLink
-                href={tool.href}
-                events={events}
-                className="mt-3 inline-block text-sm font-semibold text-emerald-dark hover:text-navy"
-                ariaLabel={`Open ${tool.title}`}
-              >
-                Open →
-              </TrackedLink>
-            </article>
-          );
-        })}
-      </div>
+      <section aria-labelledby="side-calculators-heading" className="mt-14">
+        <h2
+          id="side-calculators-heading"
+          className="font-display text-2xl font-extrabold leading-tight text-navy sm:text-3xl"
+        >
+          Side calculators — one question each
+        </h2>
+        <p className="mt-2 max-w-2xl leading-relaxed text-slate">
+          Skip these until a question is actually yours. Each answers
+          one thing, in minutes, and ends in actions — never a bare
+          number.
+        </p>
+
+        {SIDE_TOOL_GROUPS.map((group) => (
+          <div key={group.heading} className="mt-10">
+            <h3 className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
+              {group.heading}
+            </h3>
+            <p className="mt-1 text-sm text-slate">{group.line}</p>
+            <div className="mt-3 divide-y divide-sage/80 border-y border-sage/80">
+              {group.tools.map((tool) => (
+                <article key={tool.href} className="py-5">
+                  <h4 className="font-display text-xl font-extrabold leading-tight text-navy">
+                    <TrackedLink
+                      href={tool.href}
+                      events={[
+                        {
+                          event: "wealth_tool_click",
+                          tool: tool.tool,
+                          location: "tools-page",
+                        },
+                      ]}
+                      className="inline-flex min-h-[44px] items-center hover:text-emerald-dark"
+                    >
+                      {tool.job}
+                    </TrackedLink>
+                  </h4>
+                  <p className="mt-1 text-sm text-slate">
+                    {tool.title} · {tool.time}
+                    {tool.inArticle ? " · inside the article" : ""}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
 
       <Disclosure
         title="Privacy and important information"

@@ -22,6 +22,7 @@ const STEPS = [
       "A quick first look: the lump sum that could cover your spending, and how much of it you already have.",
     cta: "Start with the quick check →",
     href: "/#basic-freedom-check",
+    tool: null,
   },
   {
     step: "Step 2",
@@ -32,6 +33,7 @@ const STEPS = [
       "The check-up: one score from 0 to 100 — how close you are, what is strong, what is missing. A score, not yet a plan.",
     cta: "Take the Full Freedom Score →",
     href: "/tools/freedom-calculator",
+    tool: "freedom-calculator",
   },
   {
     step: "Step 3",
@@ -42,6 +44,7 @@ const STEPS = [
       "The detailed plan, after your score: a date to aim for, what to do first, and what changes if life does.",
     cta: "See your full plan →",
     href: "/tools/freedom-blueprint",
+    tool: "freedom-blueprint",
   },
 ] as const;
 
@@ -162,7 +165,7 @@ export default function FreedomJourneyStrip({
             </p>
           </div>
           <p className="mt-6 text-center text-sm text-slate">
-            Prefer to explore on your own?{" "}
+            Side calculators, one question each:{" "}
             <TrackedLink
               href="/tools/fire"
               events={[
@@ -190,6 +193,27 @@ export default function FreedomJourneyStrip({
             >
               Income without working calculator
             </TrackedLink>
+            {" · "}
+            <TrackedLink
+              href="/tools/net-worth"
+              events={[
+                {
+                  event: "wealth_tool_click",
+                  tool: "net-worth",
+                  location: "homepage-plan",
+                },
+              ]}
+              className="inline-flex min-h-[44px] items-center font-medium text-emerald-dark hover:text-navy"
+            >
+              What am I worth?
+            </TrackedLink>
+            {" · "}
+            <Link
+              href="/tools"
+              className="inline-flex min-h-[44px] items-center font-semibold text-emerald-dark hover:text-navy"
+            >
+              All calculators →
+            </Link>
           </p>
           <p className="mx-auto mt-4 max-w-xl text-center text-xs leading-relaxed text-slate/80">
             Your figures stay on your device. Analytics sees only
@@ -243,12 +267,31 @@ export default function FreedomJourneyStrip({
                       <span aria-hidden="true">●</span> You are here
                     </p>
                   ) : (
-                    <Link
+                    <TrackedLink
                       href={step.href}
-                      className="mt-3 inline-block text-sm font-semibold text-emerald-dark hover:text-navy"
+                      events={
+                        step.tool
+                          ? [
+                              {
+                                event: "wealth_tool_click" as const,
+                                tool: step.tool,
+                                location: "journey-strip",
+                              },
+                              ...(step.tool === "freedom-calculator"
+                                ? [
+                                    {
+                                      event: "full_freedom_score_click" as const,
+                                      location: "journey-strip",
+                                    },
+                                  ]
+                                : []),
+                            ]
+                          : []
+                      }
+                      className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-emerald-dark hover:text-navy"
                     >
                       {step.cta}
-                    </Link>
+                    </TrackedLink>
                   )}
                 </li>
               );

@@ -145,36 +145,22 @@ export interface Tool {
 }
 
 /**
- * Live calculators, shown on the /tools page (the homepage Tools
- * section shows the four FEATURED_TOOLS below instead). Each links
- * to its page on this site (app/tools/*) — the five Next.js tools
- * live today, in display order. Descriptions are the approved
- * one-line summaries for each tool.
+ * The tools roadmap, simplified (2026-12-13). One main path —
+ * See your number → Score yourself → See your full plan, owned by
+ * FreedomJourneyStrip — then side calculators grouped by the job
+ * they do, one question each. Before this, /tools showed the
+ * three steps and then repeated Steps 2–3 in a five-tool list led
+ * by a side calculator, and the four article calculators were
+ * invisible from the index. No live URL or analytics event
+ * changed; overlapping tools are demoted to
+ * side quests with their difference stated, not merged away.
  */
 export const TOOLS: Tool[] = [
-  {
-    title: "Net Worth Decoder",
-    description: "See your total, investable and liquid wealth.",
-    href: "/tools/net-worth",
-    pillar: "wealth-foundations",
-  },
   {
     title: "Full Freedom Score",
     description: "Step 2 — score yourself: one score from 0 to 100 across five checks, plus your Freedom Number and Freedom Age. About 2 minutes. A score, not yet a plan.",
     href: "/tools/freedom-calculator",
     pillar: "fire-and-freedom",
-  },
-  {
-    title: "FIRE & Freedom Planner",
-    description: "Estimate your Freedom Number and the timeline to reach it.",
-    href: "/tools/fire",
-    pillar: "fire-and-freedom",
-  },
-  {
-    title: "Passive Income Calculator",
-    description: "See if your investments can cover your income needs.",
-    href: "/tools/passive-income",
-    pillar: "wealth-optimisation",
   },
   {
     title: "Freedom Footprint",
@@ -183,45 +169,122 @@ export const TOOLS: Tool[] = [
     href: "/tools/freedom-blueprint",
     pillar: "life-and-money",
   },
-];
-
-/**
- * The four featured tools on the homepage (Homepage Final Requirements
- * §5) — exactly these four, all live. "FIRE & Freedom Planner" is the
- * FIRE & Freedom Planner and "Freedom Footprint" is the plan tool,
- * per the freedom framework (Basic → Full → Footprint, 2026-12-11);
- * the card labels are the framework names and the links are the live
- * tools. Net Worth Decoder left this featured set — it stays live on
- * the /tools index (TOOLS above) and on its own page. Descriptions
- * are one-line summaries.
- */
-export const FEATURED_TOOLS: Tool[] = [
   {
-    title: "Full Freedom Score",
-    description:
-      "Understand your financial freedom readiness across five dimensions. About 2 minutes.",
-    href: "/tools/freedom-calculator",
-    pillar: "fire-and-freedom",
+    title: "Net Worth Decoder",
+    description: "What you own, what you owe — and how much of it you can actually spend.",
+    href: "/tools/net-worth",
+    pillar: "wealth-foundations",
   },
   {
     title: "FIRE & Freedom Planner",
-    description: "Estimate your Freedom Number and the timeline to reach it.",
+    description: "The deeper maths behind Step 1: your number, and the year you might reach it.",
     href: "/tools/fire",
     pillar: "fire-and-freedom",
   },
   {
     title: "Passive Income Calculator",
-    description:
-      "Understand how your passive income supports your lifestyle.",
+    description: "Could your investments pay your monthly spending?",
     href: "/tools/passive-income",
     pillar: "wealth-optimisation",
   },
+];
+
+export interface SideTool {
+  /** Proper name, kept for recognition and search. */
+  title: string;
+  /** The one question it answers, in plain words. */
+  job: string;
+  href: string;
+  /** Analytics tool slug for wealth_tool_click. */
+  tool: string;
+  time: string;
+  /** Set when the calculator lives inside an article. */
+  inArticle?: boolean;
+}
+
+export interface SideToolGroup {
+  heading: string;
+  line: string;
+  tools: SideTool[];
+}
+
+/**
+ * Side calculators — optional, one question each, grouped by job.
+ * The main three steps are deliberately absent: they are the
+ * roadmap above, not items in a list. Article calculators link to
+ * their anchor inside the article, where the figures are explained.
+ */
+export const SIDE_TOOL_GROUPS: SideToolGroup[] = [
   {
-    title: "Freedom Footprint",
-    description:
-      "Turn your Full Freedom Score into a plan and project your wealth to your Freedom Age.",
-    href: "/tools/freedom-blueprint",
-    pillar: "life-and-money",
+    heading: "Know where you stand",
+    line: "Paper wealth versus money you can spend.",
+    tools: [
+      {
+        title: "Net Worth Decoder",
+        job: "What am I worth — and how much can I actually spend?",
+        href: "/tools/net-worth",
+        tool: "net-worth",
+        time: "About 3 minutes",
+      },
+    ],
+  },
+  {
+    heading: "When work becomes optional",
+    line: "Deeper versions of the Step 1 maths, for one question at a time.",
+    tools: [
+      {
+        title: "Work-optional planner (FIRE)",
+        job: "When could work become a choice?",
+        href: "/tools/fire",
+        tool: "fire",
+        time: "About 3 minutes",
+      },
+      {
+        title: "Income without working calculator",
+        job: "Could my investments pay my month?",
+        href: "/tools/passive-income",
+        tool: "passive-income",
+        time: "About 2 minutes",
+      },
+    ],
+  },
+  {
+    heading: "Singapore decisions",
+    line: "Calculators inside the articles, where the figures are explained and sourced.",
+    tools: [
+      {
+        title: "First S$1 million calculator",
+        job: "On middle pay, when does the spendable million arrive?",
+        href: "/articles/how-singaporeans-make-first-million#first-million-calculator",
+        tool: "first-million-calculator",
+        time: "About 1 minute",
+        inArticle: true,
+      },
+      {
+        title: "S$500k cash planner",
+        job: "Where should spare cash sit, and what does idle cash cost?",
+        href: "/articles/how-to-optimise-500k-cash-singapore#cash-optimiser",
+        tool: "cash-optimiser",
+        time: "About 2 minutes",
+        inArticle: true,
+      },
+      {
+        title: "SRS tax calculator",
+        job: "How much tax could an SRS top-up save me?",
+        href: "/articles/srs-singapore-2026#srs-calculator-heading",
+        tool: "srs-calculator",
+        time: "About 3 minutes",
+        inArticle: true,
+      },
+      {
+        title: "Living in Johor Bahru calculator",
+        job: "What would the RTS Link do to my monthly spending?",
+        href: "/articles/rts-link-what-it-means-for-your-money#rts-lifestyle-calculator",
+        tool: "rts-lifestyle-calculator",
+        time: "About 2 minutes",
+        inArticle: true,
+      },
+    ],
   },
 ];
 
@@ -258,23 +321,6 @@ export const FOOTER_COLUMNS = [
     ],
   },
 ] as const;
-
-export interface RoadmapTool {
-  title: string;
-}
-
-/**
- * The roadmap — tools still to come, shown as a single line under
- * the live tools on the homepage. Titles only, and never a live
- * pillar name: Wealth Foundations, Wealth Building, FIRE & Freedom,
- * Wealth Optimisation, Wealth Preservation, Life & Money are all
- * live pillars and must not appear here.
- */
-export const ROADMAP_TOOLS: RoadmapTool[] = [
-  { title: "Portfolio Intelligence" },
-  { title: "Insurance & Protection" },
-  { title: "Banking & Product Comparisons" },
-];
 
 /** Contact email for the site — shown on /contact as a mailto link. */
 export const CONTACT_EMAIL = "mymoneydecoder@gmail.com";
