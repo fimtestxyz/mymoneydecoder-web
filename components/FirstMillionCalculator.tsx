@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { firstMillionOutcome } from "@/lib/first-million-calculator";
 import { MAX_MONEY_INPUT } from "@/lib/money-limits";
 import { NextActions, TopLeverCard } from "@/components/ResultInsightsC";
@@ -80,7 +80,7 @@ export function fmtLeverYearsEarlier(years: number): string {
  */
 export function firstMillionArrivalYear(
   years: number | null,
-  currentYear: number = new Date().getFullYear(),
+  currentYear: number,
 ): number | null {
   if (years === null || !Number.isFinite(years)) return null;
   if (years > FIRST_MILLION_HORIZON_CAP_YEARS) return null;
@@ -200,7 +200,9 @@ export default function FirstMillionCalculator() {
 
   const contributionShare = Math.round((result.contributions / 1_000_000) * 100);
   const growthShare = 100 - contributionShare;
-  const arrivalYear = firstMillionArrivalYear(result.years);
+  const [currentYear, setCurrentYear] = useState<number | null>(null);
+  useEffect(() => { setCurrentYear(new Date().getFullYear()); }, []);
+  const arrivalYear = currentYear === null ? null : firstMillionArrivalYear(result.years, currentYear);
   const pastHorizonCap =
     result.years !== null && result.years > FIRST_MILLION_HORIZON_CAP_YEARS;
 
