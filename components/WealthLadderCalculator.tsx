@@ -314,12 +314,12 @@ export default function WealthLadderCalculator() {
 
       {result.lever !== null && (
         <TopLeverCard
-          title={`Save S$500 more each month — reach ${result.lever.label.toLowerCase()} about ${fmtLadderYears(result.lever.yearsEarlier)} sooner`}
+          title={`Save S$500 more each month — reach ${result.lever.label.toLowerCase()} ${fmtLadderYears(result.lever.yearsEarlier)} sooner`}
         >
           <p>
             With your numbers, saving more helps most on the next rung.
             Save S$500 more each month and you reach the{" "}
-            {result.lever.label.toLowerCase()} rung about{" "}
+            {result.lever.label.toLowerCase()} rung{" "}
             {fmtLadderYears(result.lever.yearsEarlier)} sooner, at the
             same example growth of {returnPct.toFixed(1)}% a year. It is
             not promised. Bank pay rises and bonuses before lifestyle
