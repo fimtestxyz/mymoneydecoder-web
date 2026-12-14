@@ -877,7 +877,7 @@ export default function BasicFreedomCheck() {
         <div className="rounded-[28px] bg-white px-5 py-10 shadow-card sm:px-10 sm:py-section">
           <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
-            01 · Discover — Step 1 of 3
+            01 · Discover
           </p>
           <h2
             id="basic-freedom-check-heading"
@@ -1812,7 +1812,7 @@ export default function BasicFreedomCheck() {
                       asking for the largest commitment first. */}
                   <div className="mt-12 rounded-[28px] bg-navy px-6 py-10 text-center text-ivory sm:px-10 sm:py-12">
                     <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
-                      Step 1 done · Next, Step 2 of 3
+                      Your number, scored
                     </p>
                     <h3 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ivory">
                       Score yourself
@@ -1861,11 +1861,10 @@ export default function BasicFreedomCheck() {
 
               <div className="mt-8 rounded-card border border-sage bg-ivory px-6 py-8 text-center sm:px-10">
                 <h3 className="font-display text-2xl font-extrabold tracking-tight text-navy">
-                  Step 3 — See your full plan
+                  See your full plan
                 </h3>
                 <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
-                  After your Step 2 score, the Freedom Footprint turns
-                  it into a dated plan: what to do first, and what
+                  The Freedom Footprint turns your score into a dated plan: what to do first, and what
                   changes if life does. About 5–8 minutes, 8 short
                   steps. You can start here directly — your figures
                   below carry forward either way.

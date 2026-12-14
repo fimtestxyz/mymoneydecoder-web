@@ -75,13 +75,13 @@ export default function FreedomJourneyStrip({
   embedded?: boolean;
 }) {
 
-  // Homepage Plan stage (2026-12-12): the page arc is Discover →
-  // Understand → Plan → Improve, one action per stage. Step 1 is
-  // the Basic check above, so Plan shows only Steps 2–3, one
-  // primary CTA, and the two non-journey tools demoted to text
-  // links (their wealth_tool_click events are preserved).
+  // Homepage Plan stage: the page arc is Discover → Understand →
+  // Plan → Improve, one action per stage. The Step 2/3 cards
+  // were removed 2026-12-14 (confusing); Plan is now one plain
+  // invitation to the Full Freedom Score, the Freedom Footprint
+  // as a secondary link, and the side calculators as text links
+  // (their wealth_tool_click events are preserved).
   if (currentStep === 1) {
-    const planSteps = STEPS.slice(1);
     return (
       <section
         id="freedom-journey"
@@ -99,32 +99,11 @@ export default function FreedomJourneyStrip({
             Turn your number into a plan
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-slate">
-            Two different jobs, in order. First, score where you
-            stand (Step 2, about 2 minutes). Then, if you want the
-            detail, see your full plan (Step 3, about 5–8 minutes).
-            Your figures carry over. No typing twice.
+            You have your number. The Full Freedom Score shows how
+            close you are, what is strong and what is missing — one
+            score from 0 to 100, about 2 minutes. Your figures
+            carry over. No typing twice.
           </p>
-          <ol className="mx-auto mt-10 grid max-w-2xl gap-8 sm:grid-cols-2 sm:gap-6">
-            {planSteps.map((step) => (
-              <li
-                key={step.title}
-                className="rounded-card border border-sage bg-ivory p-5 shadow-card"
-              >
-                <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
-                  {step.step} · {step.time}
-                </p>
-                <h3 className="mt-2 font-display text-xl font-extrabold leading-tight text-navy">
-                  {step.title}
-                </h3>
-                <p className="mt-1 text-xs font-semibold uppercase tracking-eyebrow text-gold-dark">
-                  {step.name}
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-slate">
-                  {step.description}
-                </p>
-              </li>
-            ))}
-          </ol>
           <div className="mt-8 text-center">
             <TrackedLink
               href="/tools/freedom-calculator"
