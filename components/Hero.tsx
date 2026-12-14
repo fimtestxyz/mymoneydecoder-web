@@ -139,10 +139,8 @@ export default function Hero() {
               S$1,500,000
             </p>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/75">
-              That 4% is a common rule of thumb, not a promise. For
-              scale, the average retired household spent S$2,349 a
-              month in 2023 (SingStat). Your number starts with your
-              month, not a headline.
+              That 4% is a common rule of thumb, not a promise. Your
+              number starts with your month, not a headline.
             </p>
           </div>
         </div>
