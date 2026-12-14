@@ -30,7 +30,7 @@ export const PRESETS: FirstMillionPreset[] = [
     // Reproduces the article table exactly: age 30, from S$0,
     // S$1,575/mo at 5% example growth -> 25.9 years, age ~56.
     label:
-      "Article example: age 30, from S$0, middle pay save 30% (S$1,575/mo, 5% growth)",
+      "Article example: age 30, from S$0, median pay save 30% (S$1,575/mo, 5% growth)",
     monthly: 1575,
     age: 30,
     startingAmount: 0,

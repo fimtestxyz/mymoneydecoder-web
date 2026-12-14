@@ -15,7 +15,7 @@ export const SITE_DESCRIPTION =
  * Every claim is provable on the site today: the editorial policy
  * states no payment for coverage, no sponsored articles and no
  * affiliate or referral links; articles work in CPF/HDB/SRS/T-bill
- * and middle-pay terms; paper-vs-spendable separation is the
+ * and median-pay terms; paper-vs-spendable separation is the
  * first-million thesis; "Last verified" renders only where a
  * genuine check happened (lib/mdx.ts). One source of truth, reused
  * on the homepage strip, About, article bylines and pillar hubs —
@@ -28,7 +28,7 @@ export const EDITORIAL_PROMISE = [
   },
   {
     title: "Singapore maths",
-    line: "CPF, HDB, SRS, T-bills and middle pay — not imported rules of thumb.",
+    line: "CPF, HDB, SRS, T-bills and median pay — not imported rules of thumb.",
   },
   {
     title: "Paper vs spendable",
@@ -254,7 +254,7 @@ export const SIDE_TOOL_GROUPS: SideToolGroup[] = [
     tools: [
       {
         title: "First S$1 million calculator",
-        job: "On middle pay, when does the spendable million arrive?",
+        job: "On median pay, when does the spendable million arrive?",
         href: "/articles/how-singaporeans-make-first-million#first-million-calculator",
         tool: "first-million-calculator",
         time: "About 1 minute",

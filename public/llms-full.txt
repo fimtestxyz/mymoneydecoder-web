@@ -30,7 +30,7 @@
 
 ## Articles
 
-- [Your First S$1 Million Is Probably Paper — Here's the Spendable One](https://mymoneydecoder.com/articles/how-singaporeans-make-first-million) — Wealth Building, published 2026-12-12, updated 2026-12-12
+- [Your First S$1 Million Is Probably Paper — Here's the Spendable One](https://mymoneydecoder.com/articles/how-singaporeans-make-first-million) — Wealth Building, published 2026-12-12, updated 2026-12-14
 - [The RTS Link: What Five Minutes to Johor Bahru Means for Your Money](https://mymoneydecoder.com/articles/rts-link-what-it-means-for-your-money) — Life & Money, published 2026-12-11, updated 2026-12-11
 - [Do You Really Need S$3 Million to Retire in Singapore?](https://mymoneydecoder.com/articles/do-you-really-need-3-million-to-retire-singapore) — FIRE & Freedom, published 2026-12-09, updated 2026-12-10
 - [How to Optimise S$500,000 Cash in Singapore: Latest Rates Compared (Dec 2026)](https://mymoneydecoder.com/articles/how-to-optimise-500k-cash-singapore) — Wealth Optimisation, published 2026-12-04, updated 2026-12-11
@@ -56,23 +56,23 @@
 
 # Your First S$1 Million Is Probably Paper — Here's the Spendable One
 
-> Your first S$1 million is probably paper, locked in home and CPF. On middle pay, saving 30% from 30 can build the spendable one by about 56.
+> Your first S$1 million is probably paper, locked in home and CPF. On median pay, saving 30% from 30 can build the spendable one by about 56.
 
 - URL: https://mymoneydecoder.com/articles/how-singaporeans-make-first-million
 - Pillar: Wealth Building
-- Published: 2026-12-12 | Updated: 2026-12-12
+- Published: 2026-12-12 | Updated: 2026-12-14
 - Tags: Wealth Building, First Million, CPF, Saving, Investing, Singapore
 
 Key takeaways: Your first million is probably paper
 - S$733/mo: Paper million: only about S$220k is money you can spend
 - S$3,333/mo: Spendable million: the full S$1m is money you can use
-- Age 56 → 47: One middle pay vs two, save 30% from 30, example 5% growth
+- Age 56 → 47: One median pay vs two, save 30% from 30, example 5% growth
 - +S$500/mo: Reach a spendable million about 1.7 years sooner at example 5% growth
-Split: 2023 average for all households (MOF). Middle pay: MOM, June 2026. Growth is an example, not a promise. Tax and fees are not counted.
+Split: 2023 average for all households (MOF). Median pay: MOM, June 2026. Growth is an example, not a promise. Tax and fees are not counted.
 
 Your first S$1 million is probably paper. Most Singapore millionaires cannot spend theirs. It sits in flat and CPF — looks like freedom, acts like furniture.
 
-Can middle pay build the spendable one? In June 2026, middle full-time pay was [S$6,021 a month with employer CPF, or S$5,250 before it](https://www.mom.gov.sg/newsroom/press-releases/2026/1127-labour-force-in-singapore-advance-release-2026) (MOM). Save 30% from age 30, at example 5% growth, not promised: spendable million at about **56**. Two middle pays saving 30%: about **47**.
+Can median pay build the spendable one? Median means half earn more, half earn less. In June 2026, median full-time pay was [S$6,021 a month with employer CPF, or S$5,250 before it](https://www.mom.gov.sg/newsroom/press-releases/2026/1127-labour-force-in-singapore-advance-release-2026) (MOM). Save 30% from age 30, at example 5% growth, not promised: spendable million at about **56**. Two median pays saving 30%: about **47**.
 
 Here's how to build money you can use, not [whether S$1 million is enough to retire on](/articles/is-one-million-enough-early-retirement-singapore). For learning only, not advice. No product pushed.
 
@@ -114,20 +114,20 @@ Growth can earn more growth. This is compounding. It is slow at first. S$3,000 a
 
 Money left over is your surplus — the fuel.
 
-**Example: middle pay.** In June 2026, middle full-time pay was [S$6,021 a month with employer CPF, or S$5,250 before it](https://www.mom.gov.sg/newsroom/press-releases/2026/1127-labour-force-in-singapore-advance-release-2026) (MOM). After your own 20% CPF, cash is about S$4,200, before tax. CPF is still your money — but paper money, for later.
+**Example: median pay.** In June 2026, median full-time pay was [S$6,021 a month with employer CPF, or S$5,250 before it](https://www.mom.gov.sg/newsroom/press-releases/2026/1127-labour-force-in-singapore-advance-release-2026) (MOM). After your own 20% CPF, cash is about S$4,200, before tax. CPF is still your money — but paper money, for later.
 
 Save part of the S$5,250, from zero, at example 5% growth, not promised:
 
 | Who | Save and invest | Reach S$1m |
 | --- | --- | --- |
-| One middle pay, save 20% | S$1,050/mo | 32.1 years |
-| One middle pay, save 30% | S$1,575/mo | 25.9 years |
-| One middle pay, save 40% | S$2,100/mo | 21.9 years |
-| Two middle pays, save 30% | S$3,150/mo | 16.9 years |
+| One median pay, save 20% | S$1,050/mo | 32.1 years |
+| One median pay, save 30% | S$1,575/mo | 25.9 years |
+| One median pay, save 40% | S$2,100/mo | 21.9 years |
+| Two median pays, save 30% | S$3,150/mo | 16.9 years |
 
-Start at 30, save 30% of one middle pay: million at about **56**. Start at 35: about **61**. To reach it by 50 from 30, save about S$2,433 a month — 46% of pay. Hard alone. **Two middle pays change the game:** save 30%, start at 30, arrive at about **47**.
+Start at 30, save 30% of one median pay: million at about **56**. Start at 35: about **61**. To reach it by 50 from 30, save about S$2,433 a month — 46% of pay. Hard alone. **Two median pays change the game:** save 30%, start at 30, arrive at about **47**.
 
-Middle household income was [S$12,446 in 2025](https://www.singstat.gov.sg/files/b0eafa31-0ac6-4684-b2cd-4a264ce8d820.pdf) (SingStat), including employer CPF. Not all is saveable cash.
+Median household income was [S$12,446 in 2025](https://www.singstat.gov.sg/files/b0eafa31-0ac6-4684-b2cd-4a264ce8d820.pdf) (SingStat), including employer CPF. Not all is saveable cash.
 
 **Save S$500 more each month: arrive about 1.7 years sooner.** Start five years late and the same date needs about S$4,800 a month, not S$3,000.
 
@@ -167,7 +167,7 @@ Do not count CPF twice. Do not move OA to SA before buying. Do not top up SRS in
 
 <ArticleDetail title="Sources and method" detail="How we checked these numbers">
 
-Checked 12 Dec 2026: MOM middle pay June 2026 (S$6,021 with employer CPF; S$5,250 before it; cash about S$4,200 after own 20% CPF, before tax, age 55 and below), MOF split (latest official; shared Feb 2026 from the 2023 survey, next survey 2028), Henley count as at Dec 2024 (2025 report), SingStat 2025, CPF/IRAS/HDB rules. S$780k/S$220k is the average split on S$1m — an example, not your split. S$733 vs S$3,333 takes out 4% a year, not a promise. Other sums grow monthly from zero unless stated; tax/fees not counted. Words later made simpler, title aligned, middle-pay example moved up; numbers unchanged.
+Checked 12 Dec 2026: MOM median pay June 2026 (S$6,021 with employer CPF; S$5,250 before it; cash about S$4,200 after own 20% CPF, before tax, age 55 and below), MOF split (latest official; shared Feb 2026 from the 2023 survey, next survey 2028), Henley count as at Dec 2024 (2025 report), SingStat 2025, CPF/IRAS/HDB rules. S$780k/S$220k is the average split on S$1m — an example, not your split. S$733 vs S$3,333 takes out 4% a year, not a promise. Other sums grow monthly from zero unless stated; tax/fees not counted. Words later made simpler, title aligned, median-pay example moved up; numbers unchanged.
 
 </ArticleDetail>
 
@@ -1280,7 +1280,7 @@ Benchmarks stop us guessing in a vacuum. In 2023, the average resident household
 
 Median monthly household income from work was **[S$12,446 a month](https://www.singstat.gov.sg/files/b0eafa31-0ac6-4684-b2cd-4a264ce8d820.pdf)** in preliminary 2025 data, including employer CPF contributions, or [S$4,160](https://www.singstat.gov.sg/files/b0eafa31-0ac6-4684-b2cd-4a264ce8d820.pdf) per household member.
 
-Averages and medians are not targets. Your rent, mortgage, family support and health needs may look nothing like the middle household. Use them only to ask: are we broadly in line, or is our month very different — and do we know why?
+Averages and medians are not targets. Your rent, mortgage, family support and health needs may look nothing like the median household. Use them only to ask: are we broadly in line, or is our month very different — and do we know why?
 
 <SgBars eyebrow="Singapore benchmarks" title="A month in Singapore, in context" scene="home" data='{"items":[{"label":"Average household spending, 2023","value":5931,"display":"S$5,931/mo"},{"label":"Average retiree household spending, 2023","value":2349,"display":"S$2,349/mo"},{"label":"CPF LIFE estimate, Full Retirement Sum","value":1780,"display":"S$1,780/mo"}],"basket":["Home","Kopi & food","MRT","Family"]}' footnote="Averages are not targets. Spending: SingStat Household Expenditure Survey 2023. CPF LIFE: estimated male Standard Plan payout from 65 for members turning 55 in 2026; may adjust. Source: CPF Board." />
 
