@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "@/content/site";
 export const metadata = pageMetadata({
   title: "Privacy Policy",
   description:
-    "How MyMoneyDecoder handles data: analytics and your cookie choice, calculators that keep your inputs in your browser, a newsletter list held by Kit, comments, and your rights.",
+    "How MyMoneyDecoder handles data: analytics, cookie choice, calculators that keep inputs in your browser, newsletter and your rights.",
   path: "/legal/privacy",
 });
 

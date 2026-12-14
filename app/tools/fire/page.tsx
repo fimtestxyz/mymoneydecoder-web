@@ -13,7 +13,7 @@ import { PageHeader } from "@/components/PageHeader";
 export const metadata = pageMetadata({
   title: "FIRE Calculator Singapore — Freedom Planner",
   description:
-    "FIRE calculator for Singapore: estimate your Freedom Number, Freedom Age and the timeline to reach it — illustrative, educational, your own assumptions. Not financial advice.",
+    "FIRE calculator for Singapore: estimate your Freedom Number, Freedom Age and timeline — your own assumptions. Educational, not financial advice.",
   path: "/tools/fire",
 });
 
@@ -35,7 +35,7 @@ export default function FireCalculatorPage() {
               name: "FIRE & Freedom Planner",
               url: `${SITE_URL}/tools/fire`,
               description:
-                "FIRE calculator for Singapore: estimate your Freedom Number, Freedom Age and the timeline to reach it — illustrative, educational, your own assumptions. Not financial advice.",
+                "FIRE calculator for Singapore: estimate your Freedom Number, Freedom Age and timeline — your own assumptions. Educational, not financial advice.",
             }),
           ),
         }}

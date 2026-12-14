@@ -50,13 +50,13 @@ const PILLAR_ICONS: Record<
 };
 
 export const metadata = pageMetadata({
-  title: "About MyMoneyDecoder — Wealth Intelligence & Financial Freedom",
+  title: "About MyMoneyDecoder — Financial Freedom",
   // Absolute: the title already carries the brand, so the layout
   // template must not append "— MyMoneyDecoder" a second time.
   absoluteTitle:
-    "About MyMoneyDecoder — Wealth Intelligence & Financial Freedom",
+    "About MyMoneyDecoder — Financial Freedom",
   description:
-    "The maths of enough, in Singapore: how much Singapore households past the basics need for work to become a choice. Nothing to sell you — no product commissions or affiliate links.",
+    "The maths of enough, in Singapore: how much households past the basics need for work to become a choice. No product commissions or affiliate links.",
   path: "/about",
 });
 

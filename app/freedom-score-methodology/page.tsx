@@ -11,7 +11,7 @@ import { Eyebrow } from "@/components/PageHeader";
 export const metadata = pageMetadata({
   title: "How We Calculate Your Full Freedom Score",
   description:
-    "How the Full Freedom Score is calculated: five dimensions and weights, the Freedom Number, CPF and property treatment, assumptions and limitations. Not financial advice.",
+    "How the Full Freedom Score is calculated: five dimensions, weights, CPF and property treatment, assumptions and limits. Not financial advice.",
   path: "/freedom-score-methodology",
 });
 
