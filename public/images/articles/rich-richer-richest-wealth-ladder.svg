@@ -45,7 +45,7 @@
 
     <!-- Foundation: CPF LIFE floor -->
     <rect x="110" y="1080" width="1380" height="92" rx="18" fill="#F7F6F1" fill-opacity="0.11" stroke="#C5A66A" stroke-width="2"/>
-    <text x="800" y="1139" font-size="34" font-weight="bold" fill="#F7F6F1" text-anchor="middle">CPF LIFE floor from 65 · couple at 2027 Full Retirement Sum ≈ S$3,680/mo for life</text>
+    <text x="800" y="1137" font-size="30" font-weight="bold" fill="#F7F6F1" text-anchor="middle">CPF LIFE floor · couple at 2027 Full Retirement Sum ≈ S$3,680/mo for life</text>
 
     <!-- Footer -->
     <text x="110" y="1246" font-size="30" fill="#DCE9E1">Examples, not promises · CPF LIFE estimates may adjust</text>
