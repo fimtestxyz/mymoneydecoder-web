@@ -6,9 +6,9 @@
  * target monthly income need at a chosen yield, and what
  * does each S$100,000 pay at that yield? Capital needed is
  * annual income divided by yield — at example yields from
- * the article (SSB about 2.2%, STI ETF about 3.3%, a blended
+ * the article (SSB about 2.2%, STI ETF about 3.6%, a blended
  * 4%, S-REIT ETF about 5.9%), S$1,000/mo needs about
- * S$545,000, S$364,000, S$300,000 and S$203,000.
+ * S$545,000, S$331,000, S$300,000 and S$203,000.
  *
  * The yield is an illustrative assumption chosen by the
  * reader, never a promise: dividends and distributions can
@@ -27,7 +27,7 @@ export interface PassiveIncomePreset {
 /** Article-example yields, labelled with their Dec 2026 source. */
 export const PASSIVE_INCOME_PRESETS: PassiveIncomePreset[] = [
   { label: "SSB about 2.2%", yieldPct: 2.2 },
-  { label: "STI ETF about 3.3%", yieldPct: 3.3 },
+  { label: "STI ETF about 3.6%", yieldPct: 3.6 },
   { label: "Blended 4%", yieldPct: 4 },
   { label: "S-REIT ETF about 5.9%", yieldPct: 5.9 },
 ];
