@@ -21,7 +21,7 @@ export default function Footer() {
             {/* The original logo, on a white card because the artwork
                 was designed on white and the footer is navy. */}
             <div className="inline-block rounded-xl bg-white p-4">
-              <Logo className="h-14 w-auto" />
+              <Logo className="h-14 w-auto" sizes="110px" />
             </div>
             <p className="mt-4 font-display text-lg font-semibold text-gold">
               {TAGLINE}

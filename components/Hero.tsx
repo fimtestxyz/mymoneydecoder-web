@@ -57,13 +57,49 @@ export default function Hero() {
           (dedicated silhouette + sunrise crop, no dark overlay)
           fading into navy, with the words on solid navy below.
           Desktop keeps the full-bleed cinematic background. */}
+      {/*
+        The hero is the homepage LCP element, so it — not the logo —
+        gets the image preload (mobile audit 2026-12-15, Medium 8).
+        Art direction means two crops, so the preloads are
+        media-scoped: each device preloads only its own crop, with
+        the same srcset/sizes the <picture> below will pick from.
+        React hoists these <link> tags into <head>.
+      */}
+      <link
+        rel="preload"
+        as="image"
+        media="(min-width: 1024px)"
+        imageSrcSet={desktopSrcSet}
+        imageSizes={common.sizes}
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        media="(max-width: 1023px)"
+        imageSrcSet={mobileSrcSet}
+        imageSizes={common.sizes}
+        fetchPriority="high"
+      />
       <div className="relative h-[min(62vw,270px)] sm:h-[340px] lg:absolute lg:inset-0 lg:h-auto">
         <picture className="absolute inset-0 block">
-          <source media="(min-width: 1024px)" srcSet={desktopSrcSet} />
-          <source media="(max-width: 1023px)" srcSet={mobileSrcSet} />
+          <source
+            media="(min-width: 1024px)"
+            srcSet={desktopSrcSet}
+            sizes={common.sizes}
+          />
+          <source
+            media="(max-width: 1023px)"
+            srcSet={mobileSrcSet}
+            sizes={common.sizes}
+          />
           <img
             {...mobileImgProps}
             alt={common.alt}
+            // getImageProps defaults to loading="lazy", which
+            // contradicts fetchPriority and can delay the LCP
+            // image; the hero is above the fold on every device.
+            loading="eager"
             fetchPriority="high"
             className="h-full w-full object-cover object-[center_38%] lg:object-[55%_center]"
           />

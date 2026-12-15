@@ -54,7 +54,7 @@ export default function ArticleHeroImage({
       aria-label={`Branded placeholder for the hero image of “${alt}” — photography to be supplied`}
     >
       <div className="absolute inset-0 bg-linear-to-br from-navy via-navy to-emerald opacity-90" />
-      <Emblem className="relative h-14 w-14" />
+      <Emblem className="relative h-14 w-14" sizes="56px" />
       <p className="relative px-6 text-center font-display text-sm font-semibold uppercase tracking-widest text-ivory/80">
         {article.pillar.replaceAll("-", " ")}
       </p>
