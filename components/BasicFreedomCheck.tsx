@@ -1317,7 +1317,7 @@ export default function BasicFreedomCheck() {
                       <dt className="font-display text-base font-bold text-navy">
                         Your Freedom Number, estimated
                       </dt>
-                      <dd className="mt-1 whitespace-nowrap font-display text-[2.25rem] font-extrabold leading-none tracking-tight text-navy tabular-nums min-[400px]:text-[2.5rem] sm:text-6xl">
+                      <dd className="mt-1 whitespace-nowrap font-display text-[clamp(1.75rem,9vw,2.5rem)] font-extrabold leading-none tracking-tight text-navy tabular-nums sm:text-6xl">
                         {formatSgd(result.freedomNumber)}
                       </dd>
                       <dd className="mt-2 text-sm leading-relaxed text-slate">

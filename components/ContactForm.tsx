@@ -60,7 +60,7 @@ export default function ContactForm() {
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="Your name"
-          className="mt-2 w-full rounded-xl border border-sage bg-white px-4 py-3 font-normal text-navy placeholder:text-slate/75 focus:border-gold focus:outline-none"
+          className="mt-2 w-full rounded-xl border border-sage bg-white px-4 py-3 text-base font-normal text-navy placeholder:text-slate/75 focus:border-gold focus:outline-none"
         />
       </label>
       <label className="mt-4 block text-sm font-bold text-navy">
@@ -71,7 +71,7 @@ export default function ContactForm() {
           placeholder="What would you like to ask or tell us?"
           rows={5}
           required
-          className="mt-2 w-full rounded-xl border border-sage bg-white px-4 py-3 font-normal text-navy placeholder:text-slate/75 focus:border-gold focus:outline-none"
+          className="mt-2 w-full rounded-xl border border-sage bg-white px-4 py-3 text-base font-normal text-navy placeholder:text-slate/75 focus:border-gold focus:outline-none"
         />
       </label>
       <button

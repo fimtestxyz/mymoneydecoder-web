@@ -33,6 +33,11 @@
 }
 
 body {
+  /* Guard against stray horizontal overflow (e.g. nowrap display
+     figures) causing sideways scroll on phones. `clip` rather than
+     `hidden`: it creates no scroll container, so the sticky header
+     keeps working. */
+  overflow-x: clip;
   background-color: var(--color-ivory);
   color: var(--color-slate);
   font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;

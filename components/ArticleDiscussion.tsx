@@ -261,7 +261,7 @@ export default function ArticleDiscussion({
                 onFocus={onFirstFocus}
                 placeholder="How should your comment be signed?"
                 disabled={status.kind === "loading"}
-                className="mt-1.5 w-full rounded-lg border border-sage bg-white px-4 py-3 text-sm text-navy placeholder:text-slate/75 focus:border-emerald-dark focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-sage bg-white px-4 py-3 text-base text-navy placeholder:text-slate/75 focus:border-emerald-dark focus:outline-none"
               />
             </div>
             <div>
@@ -281,7 +281,7 @@ export default function ArticleDiscussion({
                 onFocus={onFirstFocus}
                 placeholder="Only if you would like a reply"
                 disabled={status.kind === "loading"}
-                className="mt-1.5 w-full rounded-lg border border-sage bg-white px-4 py-3 text-sm text-navy placeholder:text-slate/75 focus:border-emerald-dark focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-sage bg-white px-4 py-3 text-base text-navy placeholder:text-slate/75 focus:border-emerald-dark focus:outline-none"
               />
             </div>
           </div>
@@ -304,7 +304,7 @@ export default function ArticleDiscussion({
               onFocus={onFirstFocus}
               placeholder="Share your experience or perspective…"
               disabled={status.kind === "loading"}
-              className="mt-1.5 w-full resize-y rounded-lg border border-sage bg-white px-4 py-3 text-sm leading-relaxed text-navy placeholder:text-slate/75 focus:border-emerald-dark focus:outline-none"
+              className="mt-1.5 w-full resize-y rounded-lg border border-sage bg-white px-4 py-3 text-base leading-relaxed text-navy placeholder:text-slate/75 focus:border-emerald-dark focus:outline-none"
             />
             <p className="mt-1 text-right text-xs text-slate/80">
               {text.length}/2000

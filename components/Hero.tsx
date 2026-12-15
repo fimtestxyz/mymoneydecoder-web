@@ -135,7 +135,7 @@ export default function Hero() {
               take out 4% of your savings each year, you would need
               about
             </p>
-            <p className="mt-3 whitespace-nowrap font-display text-5xl font-normal tracking-tight text-ivory sm:text-6xl">
+            <p className="mt-3 whitespace-nowrap font-display text-[clamp(2rem,11vw,3rem)] font-normal tracking-tight text-ivory sm:text-6xl">
               S$1,500,000
             </p>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/75">

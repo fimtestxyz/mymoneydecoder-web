@@ -572,7 +572,7 @@ export default function NetWorthCalculator() {
             <p className="text-xs font-bold uppercase tracking-eyebrow text-ivory/70">
               Your net worth
             </p>
-            <p className="mt-3 whitespace-nowrap font-display text-[2.5rem] font-extrabold leading-none tracking-tight tabular-nums min-[400px]:text-5xl sm:text-6xl">
+            <p className="mt-3 whitespace-nowrap font-display text-[clamp(1.625rem,9.5vw,2.5rem)] font-extrabold leading-none tracking-tight tabular-nums sm:text-6xl">
               {formatSGD(results.netWorth)}
             </p>
             <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ivory/80">
