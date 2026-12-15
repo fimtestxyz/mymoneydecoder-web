@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { SIDE_TOOL_GROUPS, TOOLS } from "@/content/site";
+import {
+  PILLARS,
+  PILLAR_FAQS,
+  PILLAR_START_HERE,
+  SIDE_TOOL_GROUPS,
+  TOOLS,
+} from "@/content/site";
 
 /**
  * Simplified tools roadmap (2026-12-13): one main path (the three
@@ -41,5 +47,48 @@ describe("tools roadmap", () => {
       "/tools/fire",
       "/tools/passive-income",
     ]);
+  });
+});
+
+/**
+ * Pillar "Start here" paths (Journey Phase 3A, 2026-12-15): every
+ * pillar gets one numbered path of 3–4 steps in reading order,
+ * ending in a live tool. Article steps must be unique across
+ * pillars (an article belongs to one pillar, so it can only be on
+ * that pillar's path); tool steps may only point at live TOOLS.
+ */
+describe("pillar start-here paths", () => {
+  it("every pillar has a 3–4 step path ending in a live tool", () => {
+    const liveHrefs = new Set(TOOLS.map((t) => t.href));
+    for (const pillar of PILLARS) {
+      const steps = PILLAR_START_HERE[pillar.slug];
+      expect(steps.length).toBeGreaterThanOrEqual(3);
+      expect(steps.length).toBeLessThanOrEqual(4);
+      expect(steps[0].kind).toBe("article");
+      expect(steps[steps.length - 1].kind).toBe("tool");
+      for (const step of steps) {
+        expect(step.why.split(/\s+/).length).toBeLessThanOrEqual(12);
+        if (step.kind === "tool") {
+          expect(liveHrefs.has(step.href)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("article steps never repeat across pillars", () => {
+    const slugs = PILLARS.flatMap((pillar) =>
+      PILLAR_START_HERE[pillar.slug]
+        .filter((step) => step.kind === "article")
+        .map((step) => (step.kind === "article" ? step.slug : "")),
+    );
+    expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
+  it("pillar FAQ answers stay trimmed (Phase 3A copy cut)", () => {
+    for (const pillar of PILLARS) {
+      for (const faq of PILLAR_FAQS[pillar.slug]) {
+        expect(faq.answer.split(/\s+/).length).toBeLessThanOrEqual(40);
+      }
+    }
   });
 });

@@ -1,73 +1,46 @@
 import Link from "next/link";
 import ArticleCard from "@/components/ArticleCard";
-import ArticleHeroImage from "@/components/ArticleHeroImage";
 import SeeTheMaths from "@/components/FireVisuals";
 import ReadingProgress from "@/components/ReadingProgress";
 import Reveal from "@/components/Reveal";
-import TrackedLink from "@/components/TrackedLink";
-import NextSteps from "@/components/calculator/NextSteps";
 import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
+import PillarStartHere, {
+  OtherPillars,
+  PillarFaqs,
+  pillarPathArticleSlugs,
+} from "@/components/PillarStartHere";
 import type { Pillar, PillarSlug } from "@/content/site";
-import {
-  PILLAR_FAQS,
-  PILLAR_INTROS,
-  PILLARS,
-  SITE_URL,
-  TOOLS,
-} from "@/content/site";
+import { PILLAR_FAQS, PILLAR_INTROS, SITE_URL } from "@/content/site";
 import { getArticlesByPillar } from "@/lib/mdx";
 import { breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
 import { buttonClasses } from "@/lib/button-classes";
-import { interactiveCardClasses } from "@/components/Card";
 
 /**
  * FireAndFreedomHub — bespoke pillar page for /fire-and-freedom.
  *
  * The other five pillars keep the shared PillarHub template; this one
  * is its own page because FIRE & Freedom is the home of the freedom
- * journey. Structure: premium navy hero (question-led) → the three
- * journey steps → "See the maths" visuals (the 25× rule drawn out,
- * Lean vs Fat priced — figures verified in
- * components/FireVisuals.tsx) → Start here featured article + the
- * rest of the reading → the FIRE & Freedom Planner → related pillars
- * → FAQ → next steps. Copy rules: the hero question is the site's
- * standing hook; the journey section renders the shared
- * FreedomJourneyStrip so the journey reads the same everywhere;
- * the pillar intro and FAQs are
- * the PILLAR_INTROS / PILLAR_FAQS data, unchanged.
+ * journey. Journey Phase 3A (2026-12-15) gives it the same hierarchy
+ * as every pillar: premium navy hero (question-led) → highlighted
+ * numbered "Start here" path (question the number → choose the
+ * month → test S$1m → run the planner) → "See the maths" visuals
+ * (the 25× rule drawn out, Lean vs Fat priced — figures verified in
+ * components/FireVisuals.tsx) → "More in FIRE & Freedom" with every
+ * article not on the path → compact other topics → collapsible FAQ
+ * → the shared three-step journey strip as the single closing exit.
+ * The strip used to sit under the hero, duplicating its CTAs; the
+ * supporting-tools and NextSteps sections duplicated the path's
+ * final tool step. Copy rules: the hero question is the site's
+ * standing hook; the pillar intro and FAQs are the PILLAR_INTROS /
+ * PILLAR_FAQS data.
  */
-
-/** The article that continues the hero question — it challenges the 25× rule. */
-const FEATURED_SLUG = "problem-with-chasing-a-number-financial-freedom";
-
-function formatDate(isoDate: string): string {
-  return new Date(`${isoDate}T00:00:00+08:00`).toLocaleDateString("en-SG", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Singapore",
-  });
-}
 
 export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
   const intro = PILLAR_INTROS[pillar.slug as PillarSlug];
   const faqs = PILLAR_FAQS[pillar.slug as PillarSlug];
   const articles = getArticlesByPillar(pillar.slug as PillarSlug);
-  const tools = TOOLS.filter((tool) => tool.pillar === pillar.slug);
-  const relatedPillars = PILLARS.filter((other) => other.slug !== pillar.slug);
-  // The pillar's most relevant tool for the next-action section — the
-  // Full Freedom Score itself is the second link, so this picks the
-  // FIRE & Freedom Planner instead (same rule as PillarHub).
-  const nextTool =
-    tools.find((tool) => tool.href !== "/tools/freedom-calculator") ??
-    tools[0];
-  // The planner is the only pillar tool that is not one of the three
-  // journey steps; it gets its own supporting-tools row below.
-  const planner = tools.find((tool) => tool.href === "/tools/fire");
-  const featured =
-    articles.find((article) => article.slug === FEATURED_SLUG) ??
-    articles[0];
-  const rest = articles.filter((article) => article.slug !== featured.slug);
+  const pathSlugs = pillarPathArticleSlugs(pillar.slug as PillarSlug);
+  const more = articles.filter((article) => !pathSlugs.has(article.slug));
 
   return (
     <div>
@@ -130,225 +103,47 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
       </section>
 
       <div className="mx-auto max-w-container-standard px-4 py-section sm:px-6">
-        {/* 2 — The journey: the shared strip, so the copy can
-            never diverge from the homepage / tools version. */}
-        <FreedomJourneyStrip embedded />
+        {/* 2 — Start here: the numbered reading path, ending in the
+            FIRE & Freedom Planner. */}
+        <div className="-mt-12">
+          <PillarStartHere pillar={pillar} articles={articles} />
+        </div>
 
         {/* 3 — See the maths: the 25× rule drawn out, then Lean vs
             Fat priced. Show, don't just tell — every figure is
             verified in components/FireVisuals.tsx. */}
         <SeeTheMaths />
 
-        {/* 4 — Reading: one article first, then the rest. The featured
-            article continues the hero question — it challenges the
-            25× rule the number is usually built on. */}
-        <section aria-labelledby="reading-heading" className="mt-16">
-          <Reveal variant="wipe">
-            <h2
-              id="reading-heading"
-              className="font-display text-2xl font-extrabold text-navy"
-            >
-              Start here
-            </h2>
-            <p className="mt-3 max-w-2xl text-lg leading-relaxed text-slate">
-              Six pieces, written for Singapore — start with the one
-              that questions the number itself.
-            </p>
-          </Reveal>
-          <Reveal delay={80}>
-            <article className={`group mt-6 grid overflow-hidden md:grid-cols-2 ${interactiveCardClasses}`}>
-              <TrackedLink
-                href={`/articles/${featured.slug}`}
-                events={[
-                  {
-                    event: "article_click",
-                    article_slug: featured.slug,
-                    article_title: featured.title,
-                    location: "article-card",
-                  },
-                ]}
-                ariaLabel={featured.title}
-                className="block p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-inset md:p-4"
+        {/* 4 — Every article not on the path, so no link is lost. */}
+        {more.length > 0 && (
+          <section aria-labelledby="more-articles-heading" className="mt-16">
+            <Reveal variant="wipe">
+              <h2
+                id="more-articles-heading"
+                className="font-display text-2xl font-extrabold text-navy"
               >
-                <ArticleHeroImage
-                  article={featured}
-                  imageClassName="transition-transform duration-300 group-hover:scale-105"
-                />
-              </TrackedLink>
-              <div className="flex flex-col p-6 sm:p-8">
-                <p className="text-[13px] font-bold uppercase tracking-widest text-emerald-dark">
-                  Start here
-                </p>
-                <h3 className="mt-2 font-display text-2xl font-bold leading-snug text-navy">
-                  <TrackedLink
-                    href={`/articles/${featured.slug}`}
-                    events={[
-                      {
-                        event: "article_click",
-                        article_slug: featured.slug,
-                        article_title: featured.title,
-                        location: "article-card",
-                      },
-                    ]}
-                    className="rounded-sm hover:text-emerald-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
-                  >
-                    {featured.cardTitle ?? featured.title}
-                  </TrackedLink>
-                </h3>
-                <p className="mt-3 flex-1 leading-relaxed text-slate">
-                  {featured.cardDescription ?? featured.description}
-                </p>
-                <p className="mt-4 flex items-center justify-between text-[13px] text-slate">
-                  <span>
-                    <time dateTime={featured.publishedAt}>
-                      {formatDate(featured.publishedAt)}
-                    </time>
-                    {" · "}
-                    {featured.readingTimeMinutes} min read
-                  </span>
-                  <span aria-hidden="true" className="font-bold text-emerald-dark">
-                    Read →
-                  </span>
-                </p>
-              </div>
-            </article>
-          </Reveal>
-          {rest.length > 0 && (
-            <Reveal className="mt-6">
+                More in {pillar.title}
+              </h2>
+            </Reveal>
+            <Reveal delay={80} className="mt-6">
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {rest.map((article) => (
+                {more.map((article) => (
                   <ArticleCard key={article.slug} article={article} />
                 ))}
               </div>
             </Reveal>
-          )}
-        </section>
-
-        {/* 5 — Supporting tools: the planner is the one pillar tool
-            that is not a journey step. */}
-        {planner && (
-          <section aria-labelledby="supporting-tools-heading" className="mt-16">
-            <Reveal variant="wipe">
-              <h2
-                id="supporting-tools-heading"
-                className="font-display text-2xl font-extrabold text-navy"
-              >
-                Supporting tools
-              </h2>
-            </Reveal>
-            <Reveal delay={80}>
-              <article className="mt-6">
-                <Link
-                  href={planner.href}
-                  className={`group flex flex-col gap-2 p-6 sm:flex-row sm:items-center sm:justify-between ${interactiveCardClasses}`}
-                >
-                  <span>
-                    <span className="block font-display text-xl font-bold text-navy transition-colors group-hover:text-emerald-dark">
-                      {planner.title}
-                    </span>
-                    <span className="mt-1 block text-sm leading-relaxed text-slate">
-                      {planner.description}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-sm font-semibold text-emerald-dark group-hover:text-navy">
-                    Use the tool →
-                  </span>
-                </Link>
-              </article>
-            </Reveal>
           </section>
         )}
 
-        {/* 6 — Related pillars (same as PillarHub). */}
-        <section aria-labelledby="related-pillars-heading" className="mt-16">
-          <Reveal variant="wipe">
-            <h2
-              id="related-pillars-heading"
-              className="font-display text-2xl font-extrabold text-navy"
-            >
-              Related pillars
-            </h2>
-          </Reveal>
-          <Reveal delay={80}>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {relatedPillars.map((other) => (
-                <TrackedLink
-                  key={other.slug}
-                  href={other.href}
-                  events={[
-                    {
-                      event: "pillar_click",
-                      pillar: other.slug,
-                      location: "pillar-hub-related-pillars",
-                    },
-                  ]}
-                  className={`group block p-5 ${interactiveCardClasses}`}
-                >
-                  <p className="font-display text-sm font-bold text-emerald-dark">
-                    {other.number}
-                  </p>
-                  <p className="mt-1 font-display text-lg font-bold leading-snug text-navy group-hover:text-emerald-dark">
-                    {other.title}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-slate">
-                    {other.description}
-                  </p>
-                </TrackedLink>
-              ))}
-            </div>
-          </Reveal>
-        </section>
+        <OtherPillars pillar={pillar} />
 
-        {/* 7 — FAQ (same questions and answers as PillarHub). */}
-        <section aria-labelledby="faq-heading" className="mt-16 max-w-container-reading">
-          <Reveal variant="wipe">
-            <h2
-              id="faq-heading"
-              className="font-display text-2xl font-extrabold text-navy"
-            >
-              Frequently asked questions
-            </h2>
-          </Reveal>
-          <Reveal delay={80}>
-            <dl className="mt-6 space-y-6">
-              {faqs.map((faq) => (
-                <div key={faq.question}>
-                  <dt className="font-display text-lg font-bold text-navy">
-                    {faq.question}
-                  </dt>
-                  <dd className="mt-1 leading-relaxed text-slate">
-                    {faq.answer}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-        </section>
+        <PillarFaqs pillar={pillar} />
 
-        <div className="mt-6 max-w-container-reading">
-          <NextSteps
-            location="pillar-next-steps"
-            links={[
-              nextTool
-                ? {
-                    href: nextTool.href,
-                    title: nextTool.title,
-                    description: nextTool.description,
-                  }
-                : {
-                    href: "/tools",
-                    title: "Browse all calculators",
-                    description:
-                      "Net Worth Decoder, FIRE & Freedom Planner, Passive Income Calculator and more.",
-                  },
-              {
-                href: "/tools/freedom-calculator",
-                title: "Take the Full Freedom Score",
-                description:
-                  "See your score across five dimensions — and what is still missing.",
-              },
-            ]}
-          />
+        {/* 5 — The journey: the shared strip as the single closing
+            exit, so the copy can never diverge from the homepage /
+            tools version. */}
+        <div className="mt-16 max-w-container-reading">
+          <FreedomJourneyStrip embedded />
         </div>
       </div>
     </div>
