@@ -5,10 +5,12 @@ import Newsletter from "./Newsletter";
 
 /**
  * The footer's compact newsletter — on every page EXCEPT the
- * homepage (full Newsletter section above the footer), the
- * Freedom Footprint page (its own notify-me form) and the Full
- * Freedom Score page (contextual form under the result). End state:
- * exactly one signup form per page.
+ * homepage (contextual Newsletter ask above the footer), the
+ * About page (early in-page ask with the sample issue, Journey
+ * Phase 3B), the Freedom Footprint page (its own notify-me
+ * form) and the Full Freedom Score page (contextual form under
+ * the result). End state: exactly one signup form per page.
+ * The footer ask itself stays a one-liner (compact variant).
  *
  * A client component because usePathname is client-only (see
  * node_modules/next/dist/docs/01-app/03-api-reference/04-functions/use-pathname.md);
@@ -24,6 +26,7 @@ export default function FooterNewsletter() {
   const pathname = usePathname();
   if (
     pathname === "/" ||
+    pathname === "/about" ||
     pathname === "/tools/freedom-blueprint" ||
     pathname === "/tools/freedom-calculator"
   )

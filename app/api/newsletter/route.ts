@@ -77,6 +77,7 @@ const SOURCES = new Set([
   "contact",
   "footer",
   "blueprint",
+  "about",
 ]);
 
 export async function POST(request: Request) {
