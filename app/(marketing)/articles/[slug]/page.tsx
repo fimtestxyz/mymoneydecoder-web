@@ -14,6 +14,7 @@ import EditorialTransparency from "@/components/EditorialTransparency";
 import FaqSection from "@/components/FaqSection";
 import ArticlePayoffPanel from "@/components/ArticlePayoffPanel";
 import ArticleShareButton from "@/components/ArticleShareButton";
+import ArticleStickyCta from "@/components/ArticleStickyCta";
 import ArticleAnalytics from "@/components/ArticleAnalytics";
 import ArticleKeyTakeawaysVisual from "@/components/ArticleKeyTakeawaysVisual";
 import {
@@ -435,6 +436,15 @@ export default async function ArticlePage({
     <ArticleShareButton
       title={article.title}
       url={`${SITE_URL}/articles/${article.slug}`}
+      articleSlug={article.slug}
+      articleCategory={article.pillar}
+    />
+    {/* Sticky mini-CTA (Journey Phase 4) — article pages only, so it
+        never renders on the homepage or overlaps its bottom bar.
+        Keyed by slug so article-to-article navigation resets its
+        scroll state; session dismissal persists across articles. */}
+    <ArticleStickyCta
+      key={article.slug}
       articleSlug={article.slug}
       articleCategory={article.pillar}
     />
