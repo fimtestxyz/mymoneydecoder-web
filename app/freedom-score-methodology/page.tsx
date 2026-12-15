@@ -106,7 +106,9 @@ export default function FreedomScoreMethodologyPage() {
         </h2>
         <p className={p}>
           The overall score is the weighted sum of five dimensions, each
-          scored 0–100. Each dimension&apos;s maximum contribution to the
+          scored 0–100. Every dimension is bounded between 0 and 100:
+          net debt or a negative ratio cannot push a dimension below
+          zero, and no dimension can exceed 100. Each dimension&apos;s maximum contribution to the
           total is its weight × 100 points:
         </p>
         <ul className={list}>
@@ -315,8 +317,8 @@ export default function FreedomScoreMethodologyPage() {
           4. Financial progress — how close you are to your Freedom Number
         </h2>
         <p className={formula}>
-          Financial Progress = min( (accessible investable assets − other
-          liabilities) ÷ Freedom Number × 100, 100 )
+          Financial Progress = min( max( (accessible investable assets −
+          other liabilities) ÷ Freedom Number × 100, 0 ), 100 )
         </p>
         <p className={p}>
           Accessible investable assets are liquid assets (cash, savings,
@@ -368,8 +370,8 @@ export default function FreedomScoreMethodologyPage() {
           re-enter the same amount as monthly debt payments.
         </p>
         <p className={formula}>
-          Passive Income dimension = min( lifestyle coverage × 100, 100
-          ), where lifestyle coverage = sustainable passive income ÷
+          Passive Income dimension = min( max( lifestyle coverage × 100,
+          0 ), 100 ), where lifestyle coverage = sustainable passive income ÷
           annual retirement expenses. Essential coverage = sustainable
           passive income ÷ annual essential expenses.
         </p>
@@ -396,7 +398,11 @@ export default function FreedomScoreMethodologyPage() {
           simulation. In the Partial FI classification it counts toward
           today&apos;s coverage only once it is actually in payment; a
           future payout is named separately and never makes Partial FI
-          &ldquo;achieved&rdquo; today. Balances and the payout are
+          &ldquo;achieved&rdquo; today. Partial FI itself is a
+          milestone band, not a pass/fail verdict: coverage of
+          lifestyle expenses by sustainable passive income plus any
+          CPF LIFE payout already in payment, banded as under 25%,
+          25–50%, 50–75%, 75–100%, or 100% or more. Balances and the payout are
           never counted twice.
         </p>
       </section>
@@ -465,7 +471,7 @@ export default function FreedomScoreMethodologyPage() {
         </h2>
         <p className={formula}>
           Emergency-fund months = liquid assets ÷ monthly essential
-          expenses. Resilience = min( emergency-fund months ÷ 12 × 100,
+          expenses. Resilience = min( max( emergency-fund months ÷ 12 × 100, 0 ),
           100 )
         </p>
         <p className={p}>
@@ -477,8 +483,11 @@ export default function FreedomScoreMethodologyPage() {
           12) as a debt-obligation indicator. The ratio itself is not
           one of the five scored dimensions, but it gates the
           Work-optional FI classification: that verdict needs the ratio
-          below 40%, alongside a full resilience buffer and the
-          capital/age test.
+          below 40%, alongside a full resilience buffer (12 months of essential
+          spending, a Resilience score of 100) and the capital/age
+          test (capital-based FI achieved, or a projected Freedom
+          Age at or before your target age). All three legs must
+          pass; any one failing fails the classification.
         </p>
       </section>
 

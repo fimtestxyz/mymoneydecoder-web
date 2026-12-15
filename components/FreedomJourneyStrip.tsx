@@ -26,7 +26,7 @@ const STEPS = [
   },
   {
     step: "Step 2",
-    time: "About 2 minutes · 4 screens",
+    time: "About 2 minutes · 7 sections, 4 screens",
     title: "Score yourself",
     name: "Full Freedom Score",
     description:
