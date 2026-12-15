@@ -48,7 +48,18 @@ export const metadata: Metadata = {
     images: ["/api/og"],
   },
   icons: {
-    icon: [{ url: "/favicon.png", type: "image/png" }],
+    // Right-sized favicons: /favicon.png is a 512x512, ~100KB PNG
+    // and stays only as the manifest's 512 icon. The 32/48px files
+    // and the 180px apple-touch-icon are decoded from
+    // assets/icons/*.png.b64 into public/ by the prebuild step
+    // (scripts/decode-thumbnails.mjs) — see that file for why.
+    icon: [
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 

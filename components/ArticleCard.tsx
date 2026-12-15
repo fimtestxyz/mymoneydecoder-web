@@ -108,6 +108,18 @@ export default function ArticleCard({
   const hero = (
     <ArticleHeroImage
       inCard
+      // Card grids are 1 column on phones, 2 from sm/md, 3 from lg
+      // (FeaturedArticles, ArticlesIndex, PillarHub, Keep reading),
+      // so the thumbnail slot is full-width only on phones. The wide
+      // variant is full-width on phones, half the card from md.
+      // The ArticleHeroImage default (100vw / 768px) is for the
+      // full-width article hero and over-fetched ~2x in grids
+      // (mobile audit 2026-12-15, Medium 8).
+      sizes={
+        variant === "wide"
+          ? "(max-width: 768px) 100vw, 50vw"
+          : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+      }
       article={article}
       altOverride={display?.imageAlt}
       imageClassName={

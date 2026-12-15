@@ -22,7 +22,7 @@ export default function BrandIntro() {
     <section id="improve" aria-labelledby="brand-intro-heading" className="scroll-mt-24 bg-navy text-ivory">
       <div className="mx-auto max-w-container-standard px-4 py-section sm:px-6 sm:py-16">
         <div className="mx-auto max-w-container-reading text-center">
-          <Emblem light className="mx-auto mb-6 h-12 w-auto" />
+          <Emblem light className="mx-auto mb-6 h-12 w-auto" sizes="78px" />
           <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
             Every week
           </p>

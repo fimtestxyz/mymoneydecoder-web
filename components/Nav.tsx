@@ -117,10 +117,10 @@ export default function Nav() {
           className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-dark focus-visible:ring-offset-2"
         >
           <span className="hidden sm:inline-flex">
-            <Logo className="h-11 w-auto" />
+            <Logo className="h-11 w-auto" sizes="86px" />
           </span>
           <span className="inline-flex sm:hidden">
-            <Logo compact className="h-9 w-auto" />
+            <Logo compact className="h-9 w-auto" sizes="58px" />
           </span>
         </Link>
 
