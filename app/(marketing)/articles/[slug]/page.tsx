@@ -8,6 +8,7 @@ import CashRateComparison from "@/components/CashRateComparison";
 import RtsLifestyleCalculator from "@/components/RtsLifestyleCalculator";
 import FirstMillionCalculator from "@/components/FirstMillionCalculator";
 import WealthLadderCalculator from "@/components/WealthLadderCalculator";
+import PassiveIncomeTargetCalculator from "@/components/PassiveIncomeTargetCalculator";
 import Disclaimer from "@/components/Disclaimer";
 import EditorialTransparency from "@/components/EditorialTransparency";
 import FaqSection from "@/components/FaqSection";
@@ -113,6 +114,7 @@ const mdxComponents = {
   RtsLifestyleCalculator,
   FirstMillionCalculator,
   WealthLadderCalculator,
+  PassiveIncomeTargetCalculator,
   SalaryVsIncomeVisual,
   SrsCalculator,
   a: ({ href, children }: { href?: string; children?: React.ReactNode }) => {
