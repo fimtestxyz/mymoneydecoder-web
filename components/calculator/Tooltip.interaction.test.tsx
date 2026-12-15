@@ -138,7 +138,7 @@ describe("Tooltip interaction", () => {
       media: query,
       addEventListener: () => {},
       removeEventListener: () => {},
-    })) as typeof window.matchMedia;
+    })) as unknown as typeof window.matchMedia;
     try {
       const trigger = renderTooltip();
       // iOS Safari fires mouseenter on tap, with no mouseleave.
