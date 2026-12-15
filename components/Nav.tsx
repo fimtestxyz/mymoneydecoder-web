@@ -85,6 +85,7 @@ export default function Nav() {
   };
 
   return (
+    <>
     <header
       className={`sticky top-0 z-50 border-b bg-ivory/90 backdrop-blur-md transition-shadow duration-300 ${
         scrolled
@@ -178,12 +179,17 @@ export default function Nav() {
           </button>
         </div>
       </nav>
+    </header>
 
-      {/* Mobile full-screen menu */}
+      {/* Mobile full-screen menu — rendered OUTSIDE the sticky header:
+          its backdrop-blur creates a containing block for fixed
+          descendants, which trapped/clipped this panel inside the
+          72px bar. As a fragment sibling it positions against the
+          viewport; z-40 keeps it below the z-50 header. */}
       {open && (
         <div
           id="mobile-menu"
-          className="fixed inset-0 top-[72px] z-40 overflow-y-auto bg-navy lg:hidden"
+          className="fixed inset-x-0 bottom-0 top-[72px] z-40 overflow-y-auto bg-navy lg:hidden"
         >
           <nav
             aria-label="Mobile navigation"
@@ -262,6 +268,6 @@ export default function Nav() {
           </nav>
         </div>
       )}
-    </header>
+    </>
   );
 }
