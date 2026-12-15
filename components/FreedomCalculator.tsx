@@ -2347,7 +2347,7 @@ export default function FreedomCalculator() {
             Your Freedom Score, in about 2 minutes
           </h2>
           <p className="mt-2 text-base text-slate">
-            Four short screens. Rough figures are fine — refine later.
+            Seven short sections across four screens. Rough figures are fine — refine later.
             Blank never means zero.
           </p>
           {(carried.size > 0 || carriedBasicResults !== null) && (

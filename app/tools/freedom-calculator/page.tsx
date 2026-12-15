@@ -111,7 +111,7 @@ export default function FreedomCalculatorPage() {
       >
         <Disclosure title="What you'll enter" className="border-t-0">
           <p className="max-w-2xl text-sm leading-relaxed text-slate">
-            Four short screens of totals first; detail only if you want it.
+            Seven short sections across four screens, totals first; detail only if you want it.
             Leave anything blank — blank never means zero.
           </p>
           <ol className="mt-4 divide-y divide-sage/70">
