@@ -329,33 +329,84 @@ export const PILLAR_INTROS: Record<PillarSlug, { title: string; intro: string }>
   "wealth-foundations": {
     title: "Wealth Foundations",
     intro:
-      "Before portfolios and planning, the foundations: knowing the numbers, a cash buffer, CPF as the base layer, and protection against the events that undo plans. The unglamorous work that makes everything else possible.",
+      "Know your numbers, hold a cash buffer, treat CPF as the base layer, and protect against events that undo plans — the unglamorous work everything else stands on.",
   },
   "wealth-building": {
     title: "Wealth Building",
     intro:
-      "How wealth is actually built in Singapore — earning, saving, investing and compounding. Clear, sourced explanations of the systems behind the numbers. Educational reading, not advice.",
+      "How wealth is built in Singapore — earning, saving, investing and compounding, explained with sourced maths. Educational reading, not advice.",
   },
   "fire-and-freedom": {
     title: "FIRE & Freedom",
     intro:
-      "Financial independence, explored as a lifestyle choice — Lean FIRE, Fat FIRE, and everything in between. What the numbers mean, and what freedom costs.",
+      "Financial independence as a lifestyle choice — Lean FIRE, Fat FIRE and everything between. What the numbers mean, and what freedom costs.",
   },
   "wealth-optimisation": {
     title: "Wealth Optimisation",
     intro:
-      "Portfolios, asset allocation and wealth efficiency, explained from first principles. How different approaches work, and what to watch for.",
+      "Portfolios, asset allocation and wealth efficiency from first principles — how approaches work, and what to watch for.",
   },
   "wealth-preservation": {
     title: "Wealth Preservation",
     intro:
-      "Protecting what has been built — risk, succession and planning for generations. The quiet half of wealth, given the attention it deserves.",
+      "Protecting what you have built — risk, succession and planning for the next generation. The quiet half of wealth.",
   },
   "life-and-money": {
     title: "Life & Money",
     intro:
-      "Wealth in service of a life — lifestyle design, legacy planning and the question underneath every number: what is the money for? Educational reading, not advice.",
+      "Wealth in service of a life — lifestyle design, legacy, and the question under every number: what is the money for?",
   },
+};
+
+/**
+ * "Start here" path per pillar (Journey Phase 3A, 2026-12-15): the
+ * recommended reading order, foundations first, ending in the one
+ * live tool that acts on it. Article steps reference existing
+ * pillar articles by slug (titles/descriptions come from
+ * frontmatter, never duplicated here); tool steps reference live
+ * TOOLS hrefs only. Every pillar article not on the path still
+ * renders below it under "More in …", so no article link is lost.
+ */
+export type PillarStartStep =
+  | { kind: "article"; slug: string; why: string }
+  | { kind: "tool"; href: string; why: string };
+
+export const PILLAR_START_HERE: Record<PillarSlug, PillarStartStep[]> = {
+  "wealth-foundations": [
+    { kind: "article", slug: "wealth-foundations-five-numbers", why: "Start with the five numbers every plan stands on." },
+    { kind: "article", slug: "emergency-fund-size-singapore", why: "Size your cash buffer to essential spending." },
+    { kind: "tool", href: "/tools/net-worth", why: "See what you own, owe — and can actually spend." },
+    { kind: "tool", href: "/tools/freedom-calculator", why: "Score the whole picture across five checks." },
+  ],
+  "wealth-building": [
+    { kind: "article", slug: "how-much-wealth-retire-singapore", why: "Benchmark the month before chasing a headline." },
+    { kind: "article", slug: "how-singaporeans-make-first-million", why: "Paper vs spendable — and how the first million is built." },
+    { kind: "article", slug: "rich-richer-richest-singapore-2027", why: "Then S$3m and S$5m: compounding, then the portfolio as engine." },
+    { kind: "tool", href: "/tools/fire", why: "Put a date on your number." },
+  ],
+  "fire-and-freedom": [
+    { kind: "article", slug: "problem-with-chasing-a-number-financial-freedom", why: "Question the 25× rule before you trust it." },
+    { kind: "article", slug: "fat-fire-vs-lean-fire", why: "Choose the month you are actually building towards." },
+    { kind: "article", slug: "is-one-million-enough-early-retirement-singapore", why: "Test whether S$1m bridges to CPF LIFE." },
+    { kind: "tool", href: "/tools/fire", why: "Run your own number and year." },
+  ],
+  "wealth-optimisation": [
+    { kind: "article", slug: "multi-asset-portfolio-construction", why: "Give each asset a role before picking products." },
+    { kind: "article", slug: "how-to-optimise-500k-cash-singapore", why: "Stop idle cash quietly losing ground." },
+    { kind: "article", slug: "srs-singapore-2026", why: "Weigh the tax saving against locked-up liquidity." },
+    { kind: "tool", href: "/tools/passive-income", why: "Check the income your portfolio could pay." },
+  ],
+  "wealth-preservation": [
+    { kind: "article", slug: "wealth-questions-high-earners-dont-ask-early-enough", why: "Who decides, who receives, which country's rules?" },
+    { kind: "tool", href: "/tools/net-worth", why: "List what there is to protect — spendable vs paper." },
+    { kind: "tool", href: "/tools/freedom-calculator", why: "Find the gaps across five checks." },
+  ],
+  "life-and-money": [
+    { kind: "article", slug: "lifestyle-and-legacy-planning", why: "Price the life first, then plan the legacy." },
+    { kind: "article", slug: "continue-working-after-financial-independence", why: "Work after FI as a choice, not a habit." },
+    { kind: "article", slug: "financially-independent-without-a-salary", why: "The practical side: banks, mortgages, no payslip." },
+    { kind: "tool", href: "/tools/freedom-blueprint", why: "Turn the life you priced into a dated plan." },
+  ],
 };
 
 /**
@@ -370,102 +421,102 @@ export const PILLAR_FAQS: Record<
     {
       question: "What are wealth foundations?",
       answer:
-        "The basics every plan stands on: knowing income, spending, assets and liabilities; a cash buffer for emergencies; CPF as a base layer; and protection against events that undo plans.",
+        "Knowing income, spending, assets and liabilities; a cash buffer; CPF as base layer; protection against events that undo plans.",
     },
     {
       question: "How large should an emergency fund be?",
       answer:
-        "A common framing is three to six months of essential spending in cash, held separately from investments. The right size depends on income stability and dependants.",
+        "Three to six months of essential spending in cash, held separately from investments. Income stability and dependants move the right size.",
     },
     {
       question: "Why does CPF matter for foundations?",
       answer:
-        "CPF is the base layer of retirement income for most Singaporeans — CPF LIFE payouts from 65 — so understanding balances and the Full Retirement Sum is part of knowing where you stand.",
+        "CPF LIFE payouts from 65 form the base layer for most Singaporeans — so balances and the Full Retirement Sum are part of knowing where you stand.",
     },
   ],
   "wealth-building": [
     {
       question: "How does compounding actually work?",
       answer:
-        "Compounding is growth on growth: returns earned in one year themselves earn returns in later years. The effect is small at first and large over decades, which is why time in the market matters more than timing it. Figures in our articles are illustrative, based on stated assumptions.",
+        "Growth on growth: returns themselves earn returns in later years. Small at first, large over decades — time in the market beats timing it. Article figures are illustrative, on stated assumptions.",
     },
     {
       question: "Where should I start building wealth?",
       answer:
-        "Start with the foundations: know your numbers, hold a cash buffer, and understand CPF as the base layer. Then invest regularly into a diversified portfolio you can hold through market cycles — the right mix depends on your goals and risk tolerance.",
+        "Foundations first — know your numbers, hold a cash buffer, understand CPF. Then invest regularly in a diversified portfolio you can hold through cycles; the mix depends on goals and risk tolerance.",
     },
     {
       question: "Where do the figures in articles come from?",
       answer:
-        "Figures are checked against their cited sources at the time of writing — for example the CPF Board, IRAS and MAS — and the source is linked in the article so readers can verify it.",
+        "Checked against cited sources at writing — CPF Board, IRAS, MAS — and linked in the article so you can verify them.",
     },
   ],
   "fire-and-freedom": [
     {
       question: "What is FIRE?",
       answer:
-        "FIRE stands for Financial Independence, Retire Early — the idea of building enough wealth that work becomes a choice rather than a necessity.",
+        "Financial Independence, Retire Early — building enough wealth that work becomes a choice, not a necessity.",
     },
     {
       question: "What is the difference between Lean FIRE and Fat FIRE?",
       answer:
-        "Both aim for financial independence. On this site, Lean FIRE means spending about S$60,000 a year (S$5,000 a month, roughly S$1.5 million at 25×), while Fat FIRE means about S$240,000 a year (roughly S$6 million), with more buffer. Comfortable sits between at S$120,000 a year. Illustrative, not targets.",
+        "Lean FIRE: about S$60,000 a year (S$5,000 a month, roughly S$1.5 million at 25×). Fat FIRE: about S$240,000 a year (roughly S$6 million). Comfortable sits between at S$120,000. Illustrative, not targets.",
     },
     {
       question: "Does FIRE mean stopping work entirely?",
       answer:
-        "Not necessarily. For many people, financial independence means the freedom to choose work, not the absence of it.",
+        "Not necessarily — for many, independence means choosing work, not ending it.",
     },
   ],
   "wealth-optimisation": [
     {
       question: "What does diversification mean?",
       answer:
-        "Diversification means spreading wealth across different asset classes and geographies so that no single holding dominates the outcome.",
+        "Spreading wealth across asset classes and geographies so no single holding dominates the outcome.",
     },
     {
       question: "What is asset allocation?",
       answer:
-        "Asset allocation is the mix of asset classes — such as equities, bonds and cash — inside a portfolio, and how that mix changes over time.",
+        "The mix of equities, bonds, cash and other asset classes in a portfolio — and how it changes over time.",
     },
     {
       question: "Why does rebalancing matter?",
       answer:
-        "As markets move, a portfolio drifts from its intended mix. Rebalancing is the process of reviewing that mix and restoring it, on a schedule the investor chooses.",
+        "Markets move a portfolio from its intended mix; rebalancing reviews and restores it, on a schedule you choose.",
     },
   ],
   "wealth-preservation": [
     {
       question: "What is wealth preservation?",
       answer:
-        "Wealth preservation is the work of protecting what has been built — managing risk, planning for succession, and thinking about the generations after you.",
+        "Protecting what you have built — managing risk, planning succession, thinking about generations after you.",
     },
     {
       question: "What is succession planning?",
       answer:
-        "Succession planning is deciding, in advance, how wealth passes to the next generation — through wills, trusts and clear records — so the transfer reflects the owner's wishes.",
+        "Deciding in advance how wealth passes on — wills, trusts, clear records — so the transfer reflects your wishes.",
     },
     {
       question: "Is preservation only for the very wealthy?",
       answer:
-        "No. Anyone with assets, dependants or a business has something worth protecting, whatever the size.",
+        "No — anyone with assets, dependants or a business has something worth protecting.",
     },
   ],
   "life-and-money": [
     {
       question: "What is lifestyle planning?",
       answer:
-        "Designing the life wealth is meant to support — where to live, how to spend time, what work means — before choosing the numbers that fund it.",
+        "Designing the life wealth supports — where to live, how to spend time, what work means — before choosing numbers to fund it.",
     },
     {
       question: "What is legacy planning?",
       answer:
-        "Deciding, in advance, what wealth should do after you — for family, for causes, for the next generation — and putting the structures in place while you can.",
+        "Deciding what wealth should do after you — family, causes, next generation — and setting up structures while you can.",
     },
     {
       question: "Is legacy planning only about money?",
       answer:
-        "No. It also covers values, stories and guidance — what the next generation inherits beyond the balance sheet.",
+        "No — values, stories and guidance are part of what the next generation inherits.",
     },
   ],
 };
