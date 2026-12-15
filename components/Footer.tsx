@@ -10,8 +10,11 @@ export default function Footer() {
   // Update at the start of each year.
   const year = 2026;
 
+  // `site-footer` is the marker globals.css pads at the bottom
+  // while a fixed bottom bar/pill is on screen, so the bar never
+  // covers the disclaimer / Cookie settings lines.
   return (
-    <footer className="bg-navy text-ivory">
+    <footer className="site-footer bg-navy text-ivory">
       <div className="mx-auto max-w-container-standard px-4 py-12 sm:px-6">
         <div className="flex flex-col gap-10 md:flex-row md:justify-between">
           <div className="max-w-sm">

@@ -27,7 +27,12 @@ import { trackEvent } from "@/lib/analytics";
  *   is forgotten when the tab/session ends. Nothing else is stored.
  * - Positioned bottom-left with room reserved on the right so it
  *   never covers the floating share button (bottom-right, z-40);
- *   bottom offset includes the device safe-area inset. It is a
+ *   bottom offset includes the device safe-area inset and the
+ *   consent-banner height var, so on a first visit it sits above
+ *   the banner (z-50) instead of entirely underneath it — the
+ *   same offset MobileCheckBar / the articles pill / share FAB
+ *   already use. The `article-sticky-cta` class is the marker
+ *   globals.css uses to pad the footer end clear of this pill. It is a
  *   compact pill, not a full-width bar, so article text and the
  *   table of contents stay usable around it.
  * - Entrance is a short fade/rise under `motion-safe:` only;
@@ -101,8 +106,11 @@ export default function ArticleStickyCta({
     <div
       role="region"
       aria-label="See your freedom number"
-      className="fixed left-4 right-24 z-30 sm:left-6 sm:right-auto sm:max-w-md motion-safe:animate-[article-sticky-cta-in_300ms_ease-out] motion-reduce:transition-none"
-      style={{ bottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }}
+      className="article-sticky-cta fixed left-4 right-24 z-30 sm:left-6 sm:right-auto sm:max-w-md motion-safe:animate-[article-sticky-cta-in_300ms_ease-out] motion-reduce:transition-none"
+      style={{
+        bottom:
+          "calc(1rem + env(safe-area-inset-bottom, 0px) + var(--consent-banner-height, 0px))",
+      }}
     >
       <style>{`@keyframes article-sticky-cta-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } } @media (prefers-reduced-motion: reduce) { @keyframes article-sticky-cta-in { from { opacity: 1; transform: none; } to { opacity: 1; transform: none; } } }`}</style>
       <div className="flex items-center gap-3 rounded-full border border-gold/40 bg-navy py-2 pl-4 pr-2 shadow-xl">

@@ -11,8 +11,10 @@ import { buttonClasses } from "@/lib/button-classes";
  * Check. It appears only after the visitor scrolls past the hero
  * (~600px) so it never duplicates the hero CTA in the first
  * viewport, and it is dismissible for the session (useState only
- * — no storage). The homepage renders a spacer of the same height
- * below it so the bar never covers footer content.
+ * — no storage). The `mobile-check-bar` class is the marker
+ * globals.css uses to pad the footer end clear of the bar while
+ * it is on screen (a spacer inside the page sits before the
+ * footer, so it cannot protect the footer's last lines).
  */
 export default function MobileCheckBar() {
   const [visible, setVisible] = useState(false);
@@ -28,7 +30,7 @@ export default function MobileCheckBar() {
   if (dismissed || !visible) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-[var(--consent-banner-height,0px)] z-50 md:hidden">
+    <div className="mobile-check-bar fixed inset-x-0 bottom-[var(--consent-banner-height,0px)] z-50 md:hidden">
       <div className="flex items-center gap-3 border-t border-ivory/15 bg-navy px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(16,35,62,0.35)]">
         <TrackedCtaLink
           href="#basic-freedom-check"

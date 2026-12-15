@@ -52,9 +52,10 @@ export const metadata = pageMetadata({
  * (showSample — layout only, same form and payload); the
  * footer compact ask stays a one-liner.
  *
- * The MobileCheckBar is the persistent CTA on phones; the spacer
- * below it mirrors the bar's height so it never covers footer
- * content.
+ * The MobileCheckBar is the persistent CTA on phones; while it
+ * is on screen, globals.css pads the footer end clear of it
+ * (a spacer here would sit before the footer and could not
+ * protect the footer's last lines).
  */
 export default function HomePage() {
   return (
@@ -92,9 +93,6 @@ export default function HomePage() {
       <FeaturedArticles />
       <FreedomJourneyStrip currentStep={1} />
       <BrandIntro />
-      {/* Spacer mirroring the MobileCheckBar height (bar + safe
-          area) so the bar never covers footer content on phones. */}
-      <div aria-hidden="true" className="h-[calc(5rem+env(safe-area-inset-bottom))] md:hidden" />
       <MobileCheckBar />
     </>
   );
