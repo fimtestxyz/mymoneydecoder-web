@@ -42,7 +42,7 @@ export const EDITORIAL_PROMISE = [
 
 /** One-line form of the promise, for bylines and pillar hubs. */
 export const EDITORIAL_PROMISE_LINE =
-  "Singapore maths, plain words, nothing to sell you — no product commissions or affiliate links, figures linked to sources, examples labelled, not promised.";
+  "Singapore maths, plain words, nothing to sell you — no commissions or affiliate links, figures sourced, examples labelled.";
 
 export type PillarSlug =
   | "wealth-foundations"

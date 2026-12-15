@@ -145,19 +145,16 @@ export default function Newsletter({
         <span>
           {variant === "blueprint" ? (
             <>
-              I agree to receive email from MyMoneyDecoder about the
-              Footprint Report launch and the weekly newsletter. This form
-              joins the same mailing list as the newsletter, so you will
-              receive both. You will get a confirmation email first — your
-              subscription is only active once you confirm. Unsubscribe
-              anytime.
+              I agree to email about the Footprint Report launch and the
+              weekly newsletter — same mailing list, so you will receive
+              both; confirmation email first, active only once you confirm.
+              Unsubscribe anytime.
             </>
           ) : (
             <>
-              I agree to receive MyMoneyDecoder&apos;s weekly email —
-              one money idea a week, plus site updates. You
-              will get a confirmation email first — your subscription is
-              only active once you confirm. Unsubscribe anytime.
+              I agree to MyMoneyDecoder&apos;s weekly email — one money
+              idea a week, plus site updates; confirmation email first,
+              active only once you confirm. Unsubscribe anytime.
             </>
           )}{" "}
           See the{" "}
@@ -198,9 +195,9 @@ export default function Newsletter({
           Keep moving your score.
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
-          One Singapore money idea a week, the maths shown, nothing
-          to sell you — to move your number closer. Your score and
-          figures are never sent with this form; only your email.
+          One idea a week to move this number — Singapore maths,
+          nothing to sell you. Your score and figures are never sent
+          with this form; only your email.
         </p>
         {status.kind === "success" ? (
           successNote
@@ -263,11 +260,10 @@ export default function Newsletter({
     return (
       <div className="mx-auto max-w-container-reading text-center">
         <h2 className="font-display text-2xl font-extrabold leading-tight text-ivory">
-          Get one email a week.
+          One email a week.
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
-          One Singapore money idea a week, the maths shown, nothing to
-          sell you. No product pitches. Unsubscribe anytime.
+          One Singapore money idea, maths shown, nothing to sell you.
         </p>
         {status.kind === "success" ? (
           successNote
@@ -300,9 +296,8 @@ export default function Newsletter({
           One email a week.
         </h2>
         <p className="mx-auto mt-4 max-w-xl leading-relaxed text-slate">
-          One short email each week. One Singapore money idea, in plain
-          words, the maths shown — to move your number closer. Nothing
-          to sell you: no product pitches, no affiliate links.
+          One Singapore money idea, in plain words, maths shown — to
+          move your number closer. Nothing to sell you.
         </p>
 
         {status.kind === "success" ? (
@@ -322,9 +317,6 @@ export default function Newsletter({
             )}
           </>
         )}
-        <p className="mt-4 text-xs text-slate/80">
-          Unsubscribe anytime.
-        </p>
       </div>
     </section>
   );
