@@ -96,20 +96,40 @@ body {
   }
 }
 
-/* FIRE calculator sliders — large touch targets (34px thumb) for
-   mobile use. Thumb colour comes from the brand tokens. */
+/* Calculator sliders — 44px touch row (mobile audit 2026-12-15,
+   Medium 7): the input box itself is 44px tall so the whole row is
+   tappable/draggable, while the painted track stays 8px via the
+   track pseudo-elements and the thumb stays 34px. Every range input
+   on the site uses .fire-slider, so this one rule gives all of them
+   the 44px hit row without touching calculator markup or logic.
+   Thumb colour comes from the brand tokens. */
 .fire-slider {
   -webkit-appearance: none;
   appearance: none;
+  height: 44px;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.fire-slider::-webkit-slider-runnable-track {
   height: 8px;
   border-radius: 9999px;
   background: var(--color-sage);
-  outline: none;
+}
+
+.fire-slider::-moz-range-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-sage);
 }
 
 .fire-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
+  /* Centre the 34px thumb on the 8px track: (8 - 34) / 2. */
+  margin-top: -13px;
   width: 34px;
   height: 34px;
   border-radius: 50%;

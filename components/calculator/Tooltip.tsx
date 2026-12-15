@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 /**
  * Tooltip — the shared plain-language explainer for calculator inputs
@@ -11,8 +11,9 @@ import { useEffect, useId, useRef, useState } from "react";
  * the term it explains, so it works by keyboard and touch as well as
  * hover. It opens on hover; a click while hovering pins it open (a
  * further click while still hovering closes it again), and it closes
- * when the pointer leaves (unless pinned), on Escape, or when focus
- * leaves. Keyboard users never hover, so Enter keeps its plain toggle.
+ * when the pointer leaves (unless pinned), on Escape, when focus
+ * leaves, or on a tap/click anywhere outside it. Keyboard users
+ * never hover, so Enter keeps its plain toggle.
  *
  * Hover and click share one open state, so they must not fight each
  * other: a real mouse click's pointer moves over the trigger first,
@@ -39,10 +40,54 @@ import { useEffect, useId, useRef, useState } from "react";
  * computable from the trigger rect alone, before the popup renders
  * — no measurement flash. The shift is re-computed on resize while
  * the popup is open (e.g. rotating the phone with a tooltip showing).
+ *
+ * Mobile touch pass (audit 2026-12-15, Medium 4):
+ *
+ * - 44px hit area: the button is h-11 w-11 around the same 20px
+ *   visual "?". Negative margins (-my-3 -mr-6) cancel the extra
+ *   layout size, so label rows keep their exact height and width —
+ *   the hit area overlaps the space around the "?" instead of
+ *   pushing fields around.
+ * - No iOS sticky-hover pin: hover-open only applies on devices
+ *   that can really hover ((hover: hover) and (pointer: fine)).
+ *   iOS Safari synthesises mouseenter on tap and never sends the
+ *   matching mouseleave, which used to leave the popup pinned open
+ *   with hoverOpen stuck true; touch now takes the plain click
+ *   toggle path, and an outside tap closes it.
+ * - Outside-tap close: a document pointerdown outside the trigger
+ *   closes and unpins (also covers the pinned desktop case).
+ * - Flip up near the viewport bottom: after the popup renders, its
+ *   measured height is compared with the space below/above the
+ *   trigger (useLayoutEffect, so the flip happens before paint);
+ *   when it would not fit below and there is more room above, it
+ *   opens above the trigger instead of covering the input and
+ *   running off-screen.
+ * - pointer-events-none on the popup: the explanation is text only,
+ *   so taps pass through it to whatever is underneath — it can no
+ *   longer block the input below or the right-column "?" at ~540px.
  */
 
 const POPUP_WIDTH = 256; // w-64
 const VIEWPORT_MARGIN = 16;
+const POPUP_GAP = 8; // mt-2 / mb-2
+
+// Layout effect on the client (flip before paint), plain effect
+// during SSR so prerendering logs no useLayoutEffect warning.
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+/** True only where hover is a real, leave-able state (mouse/trackpad). */
+function canHover(): boolean {
+  if (typeof window === "undefined") return false;
+  // Environments without matchMedia (jsdom tests) keep the desktop
+  // hover behaviour the interaction tests simulate.
+  if (typeof window.matchMedia !== "function") return true;
+  try {
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  } catch {
+    return true;
+  }
+}
 
 export default function Tooltip({
   term,
@@ -55,15 +100,17 @@ export default function Tooltip({
 }) {
   const [open, setOpen] = useState(false);
   const [shift, setShift] = useState(0);
+  const [placement, setPlacement] = useState<"below" | "above">("below");
   const tooltipId = useId();
-  const triggerRef = useRef<HTMLSpanElement>(null);
+  const rootRef = useRef<HTMLSpanElement>(null);
+  const popupRef = useRef<HTMLSpanElement>(null);
   // Whether the pointer is over the trigger; hover opens the popup.
   const hoverOpen = useRef(false);
   // Whether a click while hovering pinned the popup open.
   const pinned = useRef(false);
 
   const computeShift = (): number => {
-    const trigger = triggerRef.current;
+    const trigger = rootRef.current;
     if (!trigger || typeof window === "undefined") return 0;
     const vw = window.innerWidth;
     const width = Math.min(POPUP_WIDTH, vw - VIEWPORT_MARGIN * 2);
@@ -74,17 +121,31 @@ export default function Tooltip({
     return desiredLeft - left;
   };
 
+  const closePopup = () => {
+    pinned.current = false;
+    hoverOpen.current = false;
+    setOpen(false);
+  };
+
   const openPopup = () => {
     setShift(computeShift());
+    // Start below; the layout effect flips it up before paint when
+    // there is not enough room under the trigger.
+    setPlacement("below");
     setOpen(true);
   };
 
   const handleMouseEnter = () => {
+    // Touch devices synthesise mouseenter on tap with no matching
+    // mouseleave (iOS sticky hover) — never hover-open there; the
+    // click that follows toggles instead.
+    if (!canHover()) return;
     hoverOpen.current = true;
     openPopup();
   };
 
   const handleMouseLeave = () => {
+    if (!canHover()) return;
     hoverOpen.current = false;
     if (!pinned.current) setOpen(false);
   };
@@ -98,32 +159,72 @@ export default function Tooltip({
       pinned.current = !pinned.current;
       setOpen(pinned.current);
     } else if (!open) {
-      // No hover involved (keyboard Enter, touch without hover):
-      // plain toggle, opening with the viewport clamp applied.
+      // No hover involved (keyboard Enter, touch): plain toggle,
+      // opening with the viewport clamp applied.
       openPopup();
     } else {
-      setOpen(false);
+      closePopup();
     }
   };
 
   const handleBlur = () => {
-    pinned.current = false;
-    setOpen(false);
+    closePopup();
   };
 
-  // Re-clamp if the viewport changes size while the popup is open.
-  useEffect(() => {
+  // Flip up when the popup would run past the viewport bottom and
+  // there is more room above the trigger. Runs before paint, so the
+  // visitor never sees the below position flash. Also re-clamps the
+  // horizontal shift from the trigger's real position.
+  useIsomorphicLayoutEffect(() => {
     if (!open) return;
-    const onResize = () => setShift(computeShift());
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    setShift(computeShift());
+    const trigger = rootRef.current;
+    const popup = popupRef.current;
+    if (!trigger || !popup || typeof window === "undefined") return;
+    const rect = trigger.getBoundingClientRect();
+    const needed = popup.offsetHeight + POPUP_GAP;
+    const spaceBelow = window.innerHeight - rect.bottom - VIEWPORT_MARGIN;
+    const spaceAbove = rect.top - VIEWPORT_MARGIN;
+    setPlacement(
+      needed > spaceBelow && spaceAbove > spaceBelow ? "above" : "below",
+    );
     // computeShift only reads a ref and window; re-running on `open`
     // alone is enough.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open ]);
 
+  // Outside tap/click closes (and unpins); Escape closes even when
+  // focus has moved away from the trigger while pinned. Re-clamp on
+  // resize (e.g. rotating the phone with a tooltip showing).
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (
+        rootRef.current &&
+        event.target instanceof Node &&
+        !rootRef.current.contains(event.target)
+      ) {
+        closePopup();
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closePopup();
+    };
+    const onResize = () => setShift(computeShift());
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
+    // computeShift/closePopup only read refs and set state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open ]);
+
   return (
-    <span ref={triggerRef} className="relative inline-block">
+    <span ref={rootRef} className="relative inline-block">
       <button
         type="button"
         aria-expanded={open}
@@ -133,22 +234,28 @@ export default function Tooltip({
         onMouseLeave={handleMouseLeave}
         onBlur={handleBlur}
         onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            pinned.current = false;
-            setOpen(false);
-          }
+          if (event.key === "Escape") closePopup();
         }}
-        className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full border border-emerald align-middle font-display text-xs font-extrabold text-emerald-dark hover:bg-emerald-dark hover:text-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald"
+        className="group ml-1 -my-3 -mr-6 inline-flex h-11 w-11 items-center justify-center align-middle focus:outline-none"
       >
-        <span aria-hidden="true">?</span>
+        {/* The 20px visual "?" inside the 44px hit area. */}
+        <span
+          aria-hidden="true"
+          className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-emerald font-display text-xs font-extrabold text-emerald-dark group-focus-visible:ring-2 group-focus-visible:ring-emerald [@media(hover:hover)]:group-hover:bg-emerald-dark [@media(hover:hover)]:group-hover:text-ivory"
+        >
+          ?
+        </span>
         <span className="sr-only">What is {term}?</span>
       </button>
       {open && (
         <span
+          ref={popupRef}
           role="tooltip"
           id={tooltipId}
           style={{ transform: `translateX(${shift}px)` }}
-          className="absolute left-0 top-full z-10 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-sage bg-white px-4 py-3 text-left text-sm font-normal leading-relaxed text-slate shadow-lg"
+          className={`pointer-events-none absolute left-0 z-20 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-sage bg-white px-4 py-3 text-left text-sm font-normal leading-relaxed text-slate shadow-lg ${
+            placement === "above" ? "bottom-full mb-2" : "top-full mt-2"
+          }`}
         >
           {children}
         </span>

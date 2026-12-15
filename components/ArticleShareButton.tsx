@@ -130,7 +130,7 @@ export default function ArticleShareButton({
             rel="noopener noreferrer"
             onClick={() => fireShare("linkedin")}
             aria-label={`Share ${title} on LinkedIn`}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
           >
             <LinkedInIcon className="h-5 w-5 shrink-0" />
             LinkedIn
@@ -141,7 +141,7 @@ export default function ArticleShareButton({
             rel="noopener noreferrer"
             onClick={() => fireShare("whatsapp")}
             aria-label={`Share ${title} on WhatsApp`}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
           >
             <MessageIcon className="h-5 w-5 shrink-0" />
             WhatsApp
@@ -152,7 +152,7 @@ export default function ArticleShareButton({
             rel="noopener noreferrer"
             onClick={() => fireShare("facebook")}
             aria-label={`Share ${title} on Facebook`}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
           >
             <FacebookIcon className="h-5 w-5 shrink-0" />
             Facebook
@@ -163,7 +163,7 @@ export default function ArticleShareButton({
             rel="noopener noreferrer"
             onClick={() => fireShare("x")}
             aria-label={`Share ${title} on X`}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
           >
             <XIcon className="h-5 w-5 shrink-0" />
             X
@@ -174,7 +174,7 @@ export default function ArticleShareButton({
             rel="noopener noreferrer"
             onClick={() => fireShare("threads")}
             aria-label={`Share ${title} on Threads`}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
           >
             <ThreadsIcon className="h-5 w-5 shrink-0" />
             Threads
@@ -188,7 +188,7 @@ export default function ArticleShareButton({
                 ? "Copied — paste it in Xiaohongshu"
                 : `Share ${title} on Xiaohongshu`
             }
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
           >
             <XiaohongshuIcon className="h-5 w-5 shrink-0" />
             {xhsCopied ? "Copied — paste in Xiaohongshu" : "Xiaohongshu"}
@@ -197,7 +197,7 @@ export default function ArticleShareButton({
             type="button"
             onClick={copyLink}
             aria-live="polite"
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
           >
             <CopyIcon className="h-5 w-5 shrink-0" />
             {copied ? "Copied!" : "Copy link"}

@@ -60,15 +60,15 @@ function useHeadings(): TocEntry[] {
 function TocList({ entries }: { entries: TocEntry[] }) {
   if (entries.length === 0) return null;
   return (
-    <ol className="mt-3 space-y-2 text-sm leading-snug">
+    <ol className="mt-1 space-y-0 text-sm leading-snug">
       {entries.map((entry, index) => (
-        <li key={entry.id} className="flex gap-2.5">
-          <span className="font-display font-bold text-gold-dark">
+        <li key={entry.id} className="flex items-start gap-2.5">
+          <span className="py-2.5 font-display font-bold text-gold-dark">
             {String(index + 1).padStart(2, "0")}
           </span>
           <a
             href={`#${entry.id}`}
-            className="text-slate hover:text-emerald-dark"
+            className="flex min-h-11 flex-1 items-center py-2.5 text-slate hover:text-emerald-dark"
           >
             {entry.text}
           </a>
@@ -114,7 +114,7 @@ export default function TableOfContents({
 
   return (
     <details className="group mt-8 rounded-xl border border-sage bg-white px-5 py-4 lg:hidden">
-      <summary className="flex cursor-pointer list-none items-center justify-between font-display text-base font-bold text-navy">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-display text-base font-bold text-navy">
         In this article
         <span
           aria-hidden="true"

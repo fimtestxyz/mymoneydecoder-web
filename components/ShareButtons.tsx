@@ -223,7 +223,7 @@ export default function ShareButtons({
         rel="noopener noreferrer"
         onClick={() => fireShare("linkedin")}
         aria-label={`Share ${title} on LinkedIn`}
-        className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
       >
         <LinkedInIcon className="h-4 w-4 shrink-0" />
         LinkedIn
@@ -234,7 +234,7 @@ export default function ShareButtons({
         rel="noopener noreferrer"
         onClick={() => fireShare("whatsapp")}
         aria-label={`Share ${title} on WhatsApp`}
-        className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
       >
         <MessageIcon className="h-4 w-4 shrink-0 text-emerald-dark" />
         WhatsApp
@@ -245,7 +245,7 @@ export default function ShareButtons({
         rel="noopener noreferrer"
         onClick={() => fireShare("facebook")}
         aria-label={`Share ${title} on Facebook`}
-        className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
       >
         <FacebookIcon className="h-4 w-4 shrink-0" />
         Facebook
@@ -256,7 +256,7 @@ export default function ShareButtons({
         rel="noopener noreferrer"
         onClick={() => fireShare("x")}
         aria-label={`Share ${title} on X`}
-        className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
       >
         <XIcon className="h-4 w-4 shrink-0" />
         X
@@ -267,7 +267,7 @@ export default function ShareButtons({
         rel="noopener noreferrer"
         onClick={() => fireShare("threads")}
         aria-label={`Share ${title} on Threads`}
-        className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
       >
         <ThreadsIcon className="h-4 w-4 shrink-0" />
         Threads
@@ -281,7 +281,7 @@ export default function ShareButtons({
             ? "Copied — paste it in Xiaohongshu"
             : `Share ${title} on Xiaohongshu`
         }
-        className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
       >
         <XiaohongshuIcon className="h-4 w-4 shrink-0" />
         {xhsCopied ? "Copied — paste in Xiaohongshu" : "Xiaohongshu"}
@@ -290,7 +290,7 @@ export default function ShareButtons({
         type="button"
         onClick={copyLink}
         aria-live="polite"
-        className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
       >
         <CopyIcon className="h-4 w-4 shrink-0" />
         {copied ? "Copied!" : "Copy link"}
