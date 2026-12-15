@@ -3,13 +3,8 @@ import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
 import TrackedLink from "@/components/TrackedLink";
-import {
-  EDITORIAL_PROMISE_LINE,
-  SIDE_TOOL_GROUPS,
-  type SideTool,
-} from "@/content/site";
+import { SIDE_TOOL_GROUPS, type SideTool } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
-import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
   title: "Singapore Financial Freedom Calculators",
@@ -19,16 +14,12 @@ export const metadata = pageMetadata({
 });
 
 /**
- * Tools index — grouped by journey step (Journey Phase 2, 2026-12-15).
- * The three steps come first, in order — See your number → Score
- * yourself → See your full plan — each with its main calculator and
- * any deeper standalone calculators that belong to that step. The
- * remaining calculators live inside articles and are labelled as
- * extras, not standalone tool pages. Only the five tool pages and
- * the homepage check are live standalone tools; nothing planned or
- * unfinished is listed as available. Every URL and wealth_tool_click
- * event from the previous layout is preserved, including the Step
- * 2/3 journey-strip events.
+ * Tools index — visual-first redesign (owner: "Too wordy", 2026-12-15).
+ * Three journey steps as visual columns with a connecting stepper;
+ * every tool is an icon card: name, one short line, time chip, arrow.
+ * All 10 entries, honest labels, URLs and analytics events preserved
+ * from the Phase 2 layout. Only live tools are presented as live;
+ * the Blueprint report is labelled coming later.
  */
 const SIDE_TOOLS: Record<string, SideTool> = Object.fromEntries(
   SIDE_TOOL_GROUPS.flatMap((group) =>
@@ -36,186 +27,335 @@ const SIDE_TOOLS: Record<string, SideTool> = Object.fromEntries(
   ),
 );
 
-const STEPS = [
+type Card = {
+  title: string;
+  line: string;
+  href: string;
+  tool: string | null;
+  time: string;
+  tag?: string;
+  icon: string;
+};
+
+const STEPS: {
+  n: number;
+  title: string;
+  main: Card;
+  deeper: Card[];
+}[] = [
   {
-    step: "Step 1",
+    n: 1,
     title: "See your number",
-    line: "Start here: the lump sum that could cover your spending, and how much of it you already have.",
     main: {
       title: "Basic Freedom Score",
-      job: "Start with the quick check — four figures, about 2 minutes",
+      line: "Four figures. Your Freedom Number.",
       href: "/#basic-freedom-check",
       tool: null,
-      label: "On the homepage",
+      time: "2 min",
+      tag: "Homepage",
+      icon: "target",
     },
-    deeper: ["net-worth", "fire", "passive-income"],
+    deeper: [
+      {
+        title: "Net Worth Decoder",
+        line: "Paper wealth vs spendable money.",
+        href: "/tools/net-worth",
+        tool: "net-worth",
+        time: "3 min",
+        icon: "scale",
+      },
+      {
+        title: "Work-optional planner",
+        line: "When could work become optional?",
+        href: "/tools/fire",
+        tool: "fire",
+        time: "3 min",
+        icon: "calendar",
+      },
+      {
+        title: "Income without working",
+        line: "Could investments pay your month?",
+        href: "/tools/passive-income",
+        tool: "passive-income",
+        time: "2 min",
+        icon: "coins",
+      },
+    ],
   },
   {
-    step: "Step 2",
+    n: 2,
     title: "Score yourself",
-    line: "The check-up: one score from 0 to 100 — how close you are, what is strong, what is missing. Your Step 1 figures carry over.",
     main: {
       title: "Full Freedom Score",
-      job: "Take the Full Freedom Score — about 2 minutes",
+      line: "One score. Strengths and gaps.",
       href: "/tools/freedom-calculator",
       tool: "freedom-calculator",
-      label: "Standalone calculator page",
+      time: "2 min",
+      icon: "gauge",
     },
     deeper: [],
   },
   {
-    step: "Step 3",
+    n: 3,
     title: "See your full plan",
-    line: "The detailed plan, after your score: a date to aim for, what to do first, and what changes if life does.",
     main: {
       title: "Freedom Footprint",
-      job: "See your full plan — eight short steps, about 5–8 minutes",
+      line: "Your dated plan, step by step.",
       href: "/tools/freedom-blueprint",
       tool: "freedom-blueprint",
-      label:
-        "Free questionnaire today · downloadable report coming later, not available yet",
+      time: "5–8 min",
+      tag: "Report coming later",
+      icon: "map",
     },
     deeper: [],
   },
-] as const;
+];
 
-const EXTRAS = [
-  "first-million-calculator",
-  "cash-optimiser",
-  "srs-calculator",
-  "rts-lifestyle-calculator",
-] as const;
+const EXTRAS: Card[] = [
+  {
+    title: "First S$1 million",
+    line: "When does the million arrive?",
+    href: SIDE_TOOLS["first-million-calculator"].href,
+    tool: "first-million-calculator",
+    time: "1 min",
+    tag: "In article",
+    icon: "flag",
+  },
+  {
+    title: "S$500k cash planner",
+    line: "Where should spare cash sit?",
+    href: SIDE_TOOLS["cash-optimiser"].href,
+    tool: "cash-optimiser",
+    time: "2 min",
+    tag: "In article",
+    icon: "cash",
+  },
+  {
+    title: "SRS tax calculator",
+    line: "Tax saved by topping up?",
+    href: SIDE_TOOLS["srs-calculator"].href,
+    tool: "srs-calculator",
+    time: "3 min",
+    tag: "In article",
+    icon: "receipt",
+  },
+  {
+    title: "Living in Johor Bahru",
+    line: "RTS Link: spending impact?",
+    href: SIDE_TOOLS["rts-lifestyle-calculator"].href,
+    tool: "rts-lifestyle-calculator",
+    time: "2 min",
+    tag: "In article",
+    icon: "train",
+  },
+];
 
-function ToolRow({
-  tool,
-  label,
-}: {
-  tool: SideTool;
-  label: string;
-}) {
+const ICON_PATHS: Record<string, string> = {
+  target:
+    "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-4.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0-3a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
+  scale:
+    "M12 3v3m0 0-6 1.5L3.5 13a3.5 3.5 0 0 0 5 0L6 7.5M12 6l6 1.5 2.5 5.5a3.5 3.5 0 0 1-5 0L18 7.5M12 6v12m-4 3h8",
+  calendar:
+    "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-1 5h16M8 3v4m8-4v4m-8 7 2.5 2.5L15 12",
+  coins:
+    "M9 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm6 6a6 6 0 1 0 0-12m-6 0v.01M9 6v6m-1.5-4.5c.8-.8 2.2-.8 3 0",
+  gauge: "M4 15a8 8 0 1 1 16 0M12 15l4-5m-8 9h8",
+  map: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14",
+  flag: "M5 21V4m0 1h11l-2.5 3.5L16 12H5",
+  cash: "M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7Zm9 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+  receipt: "M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3Zm3 5h6m-6 4h6m-6 4h4",
+  train:
+    "M6 4h12a2 2 0 0 1 2 2v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a2 2 0 0 1 2-2Zm-2 8h16M8 21l2-4m6 4-2-4M8.5 14.5h.01M15.5 14.5h.01",
+};
+
+function Icon({ name, className }: { name: string; className?: string }) {
   return (
-    <article className="py-5">
-      <h4 className="font-display text-xl font-extrabold leading-tight text-navy">
-        <TrackedLink
-          href={tool.href}
-          events={[
-            {
-              event: "wealth_tool_click",
-              tool: tool.tool,
-              location: "tools-page",
-            },
-          ]}
-          className="inline-flex min-h-[44px] items-center hover:text-emerald-dark"
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d={ICON_PATHS[name]} />
+    </svg>
+  );
+}
+
+function ToolCard({
+  card,
+  location,
+  featured = false,
+}: {
+  card: Card;
+  location: "tools-page" | "journey-strip";
+  featured?: boolean;
+}) {
+  const events = card.tool
+    ? [
+        {
+          event: "wealth_tool_click" as const,
+          tool: card.tool,
+          location,
+        },
+        ...(card.tool === "freedom-calculator"
+          ? [
+              {
+                event: "full_freedom_score_click" as const,
+                location: "journey-strip" as const,
+              },
+            ]
+          : []),
+      ]
+    : [];
+  return (
+    <TrackedLink
+      href={card.href}
+      events={events}
+      aria-label={`${card.title} — ${card.line} (${card.time})`}
+      className={`group flex min-h-[44px] items-center gap-4 rounded-3xl border p-5 transition hover:-translate-y-0.5 ${
+        featured
+          ? "border-navy bg-navy text-white shadow-card"
+          : "border-sage/80 bg-white text-navy hover:border-gold"
+      }`}
+    >
+      <span
+        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
+          featured ? "bg-white/10 text-gold" : "bg-sage/40 text-emerald-dark"
+        }`}
+      >
+        <Icon name={card.icon} className="h-6 w-6" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-lg font-extrabold leading-tight">
+          {card.title}
+        </span>
+        <span
+          className={`mt-0.5 block text-sm leading-snug ${
+            featured ? "text-white/80" : "text-slate"
+          }`}
         >
-          {tool.job}
-        </TrackedLink>
-      </h4>
-      <p className="mt-1 text-sm text-slate">
-        {tool.title} · {tool.time} · {label}
-      </p>
-    </article>
+          {card.line}
+        </span>
+        <span className="mt-2 flex flex-wrap gap-1.5">
+          <span
+            className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+              featured
+                ? "bg-gold text-navy"
+                : "bg-sage/50 text-emerald-dark"
+            }`}
+          >
+            {card.time}
+          </span>
+          {card.tag ? (
+            <span
+              className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                featured
+                  ? "bg-white/15 text-white"
+                  : "bg-ivory text-slate"
+              }`}
+            >
+              {card.tag}
+            </span>
+          ) : null}
+        </span>
+      </span>
+      <span
+        aria-hidden="true"
+        className={`shrink-0 text-xl font-bold transition group-hover:translate-x-1 ${
+          featured ? "text-gold" : "text-emerald-dark"
+        }`}
+      >
+        →
+      </span>
+    </TrackedLink>
   );
 }
 
 export default function ToolsPage() {
   return (
-    <div className="mx-auto max-w-container-reading px-4 py-10 sm:px-6 sm:py-16">
+    <div className="mx-auto max-w-container-standard px-4 py-10 sm:px-6 sm:py-14">
       <BreadcrumbJsonLd trail={[{ name: "Calculators", path: "/tools" }]} />
-      <PageHeader
-        variant="tool"
-        eyebrow="Calculators"
-        title="Your freedom, in three steps"
-        lede="See your number, score yourself, then see your full plan — in that order. Free, figures stay on your device, nothing to sell you."
-      >
-        <p className="mt-3 text-sm text-slate">
-          {EDITORIAL_PROMISE_LINE}
-        </p>
-      </PageHeader>
 
-      {STEPS.map((step) => (
-        <section
-          key={step.step}
-          aria-labelledby={`tools-${step.step.replace(" ", "-").toLowerCase()}-heading`}
-          className="mt-14"
-        >
-          <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
-            {step.step}
-          </p>
-          <h2
-            id={`tools-${step.step.replace(" ", "-").toLowerCase()}-heading`}
-            className="mt-1 font-display text-2xl font-extrabold leading-tight text-navy sm:text-3xl"
-          >
-            {step.title}
-          </h2>
-          <p className="mt-2 max-w-2xl leading-relaxed text-slate">
-            {step.line}
-          </p>
-          <div className="mt-4 divide-y divide-sage/80 border-y border-sage/80">
-            <article className="py-5">
-              <h3 className="font-display text-xl font-extrabold leading-tight text-navy">
-                <TrackedLink
-                  href={step.main.href}
-                  events={
-                    step.main.tool
-                      ? [
-                          {
-                            event: "wealth_tool_click" as const,
-                            tool: step.main.tool,
-                            location: "journey-strip",
-                          },
-                          ...(step.main.tool === "freedom-calculator"
-                            ? [
-                                {
-                                  event: "full_freedom_score_click" as const,
-                                  location: "journey-strip",
-                                },
-                              ]
-                            : []),
-                        ]
-                      : []
-                  }
-                  className="inline-flex min-h-[44px] items-center hover:text-emerald-dark"
+      <header className="text-center">
+        <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
+          Calculators
+        </p>
+        <h1 className="mt-2 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
+          Your freedom, in three steps
+        </h1>
+        <p className="mt-3 text-base text-slate">
+          Free. Private. Nothing to sell you.
+        </p>
+
+        <nav aria-label="Journey steps" className="mx-auto mt-8 max-w-xl">
+          <ol className="relative flex items-start justify-between">
+            <span
+              aria-hidden="true"
+              className="absolute left-[16%] right-[16%] top-5 h-0.5 bg-sage"
+            />
+            {STEPS.map((step) => (
+              <li key={step.n} className="relative z-10 w-1/3">
+                <a
+                  href={`#tools-step-${step.n}`}
+                  className="group flex flex-col items-center gap-2"
                 >
-                  {step.main.job}
-                </TrackedLink>
-              </h3>
-              <p className="mt-1 text-sm text-slate">
-                {step.main.title} · {step.main.label}
-              </p>
-            </article>
-            {step.deeper.map((slug) => (
-              <ToolRow
-                key={slug}
-                tool={SIDE_TOOLS[slug]}
-                label="Standalone calculator page · go deeper on this step"
-              />
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy font-display text-base font-extrabold text-gold ring-4 ring-ivory transition group-hover:bg-emerald-dark">
+                    {step.n}
+                  </span>
+                  <span className="px-1 text-sm font-bold leading-tight text-navy">
+                    {step.title}
+                  </span>
+                </a>
+              </li>
             ))}
-          </div>
-        </section>
-      ))}
+          </ol>
+        </nav>
+      </header>
+
+      <div className="mt-12 grid gap-10 lg:grid-cols-3 lg:gap-6">
+        {STEPS.map((step) => (
+          <section
+            key={step.n}
+            id={`tools-step-${step.n}`}
+            aria-labelledby={`tools-step-${step.n}-heading`}
+            className="scroll-mt-24"
+          >
+            <h2
+              id={`tools-step-${step.n}-heading`}
+              className="flex items-center gap-3 font-display text-2xl font-extrabold leading-tight text-navy"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold font-display text-base font-extrabold text-navy"
+              >
+                {step.n}
+              </span>
+              {step.title}
+            </h2>
+            <div className="mt-4 grid gap-3">
+              <ToolCard card={step.main} location="journey-strip" featured />
+              {step.deeper.map((card) => (
+                <ToolCard key={card.tool} card={card} location="tools-page" />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
 
       <section aria-labelledby="tools-extras-heading" className="mt-14">
-        <p className="text-xs font-bold uppercase tracking-eyebrow text-gold-dark">
-          Extras
-        </p>
         <h2
           id="tools-extras-heading"
-          className="mt-1 font-display text-2xl font-extrabold leading-tight text-navy sm:text-3xl"
+          className="font-display text-2xl font-extrabold leading-tight text-navy"
         >
-          Singapore decisions, inside the articles
+          Inside the articles
         </h2>
-        <p className="mt-2 max-w-2xl leading-relaxed text-slate">
-          These calculators live inside articles, where the figures are
-          explained and sourced — they are not standalone tool pages.
-          Open one when its question is actually yours.
-        </p>
-        <div className="mt-4 divide-y divide-sage/80 border-y border-sage/80">
-          {EXTRAS.map((slug) => (
-            <ToolRow
-              key={slug}
-              tool={SIDE_TOOLS[slug]}
-              label="Calculator inside the article"
-            />
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {EXTRAS.map((card) => (
+            <ToolCard key={card.tool} card={card} location="tools-page" />
           ))}
         </div>
       </section>
@@ -226,15 +366,14 @@ export default function ToolsPage() {
         className="mt-10"
       >
         <p className="max-w-2xl text-sm leading-relaxed text-slate">
-Your inputs stay in your browser and are never sent to us, and your
+          Your inputs stay in your browser and are never sent to us, and your
           typed figures, name and email are never included in analytics.
           Analytics records usage events (such as starting and finishing a
           tool) and, for some calculators, a banded result — such as a
-          score band or a broad range, never exact figures. Accepting analytics cookies ties that record to a
- cookie identifier; if you decline, Google may still receive limited
-          cookieless signals, and Vercel Analytics records page views
-          either way. See
-          our{" "}
+          score band or a broad range, never exact figures. Accepting
+          analytics cookies ties that record to a cookie identifier; if you
+          decline, Google may still receive limited cookieless signals, and
+          Vercel Analytics records page views either way. See our{" "}
           <Link
             href="/legal/privacy"
             className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
@@ -244,8 +383,8 @@ Your inputs stay in your browser and are never sent to us, and your
           .
         </p>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate">
-          Some tools save a draft on this device so you can come back to
-          it; you can delete saved inputs any time.
+          Some tools save a draft on this device so you can come back to it;
+          you can delete saved inputs any time.
         </p>
         <div className="mt-6">
           <Disclaimer plain />
