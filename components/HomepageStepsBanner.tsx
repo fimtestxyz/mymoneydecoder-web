@@ -1,89 +1,131 @@
+import TrackedLink from "@/components/TrackedLink";
+
 /**
- * HomepageStepsBanner — the four steps, up front (2026-12-12).
+ * HomepageJourneyStepper — the one journey language (Journey
+ * Phase 1, 2026-12-15). Retires the homepage "Four steps"
+ * Discover/Understand/Plan/Improve banner in favour of the same
+ * three steps /tools already uses: See your number → Score
+ * yourself → See your full plan. Titles, proper names and times
+ * match FreedomJourneyStrip's STEPS so the two never drift in
+ * wording; this is the compact stepper visual, not the card
+ * strip (the Step 2/3 cards were removed 2026-12-14 as
+ * confusing — this stays a one-line orientation marker).
  *
- * Sits directly under the hero, before the Basic Freedom Check,
- * so a first-time visitor sees the whole journey — Discover →
- * Understand → Plan → Improve — before being asked for a single
- * figure. It replaces the small arc line that used to sit inside
- * the hero. Orientation only: no CTA of its own, each step is a
- * quiet anchor to its stage section further down the page, so
- * the banner doubles as navigation.
+ * Placement: below the Basic Freedom Check (and its contextual
+ * newsletter ask) and the trust strip, so nothing stands between
+ * the hero and the first input. Step 1 is where the visitor
+ * already is, so it renders as a "You are here" marker instead
+ * of a link back up the page; Steps 2-3 link onward with the
+ * same wealth_tool_click events as the journey strip.
  *
- * Mobile-first: 2×2 grid on phones (four across would squeeze
- * each step to ~90px and wrap the descriptors awkwardly), one
- * row of four from lg up with chevron connectors. Numbers match
- * the 01–04 stage eyebrows on the sections below.
+ * The file keeps its HomepageStepsBanner name so this change
+ * stays a content swap with no deletions; the export is renamed
+ * for what it now is.
  */
 const STEPS = [
   {
-    number: "01",
-    name: "Discover",
-    descriptor: "See your number",
+    number: "1",
+    step: "Step 1",
+    time: "About 2 minutes · 4 figures",
+    title: "See your number",
+    name: "Basic Freedom Score",
     href: "#basic-freedom-check",
+    tool: "basic-freedom-check",
   },
   {
-    number: "02",
-    name: "Understand",
-    descriptor: "Six topics, plain words",
-    href: "#understand",
+    number: "2",
+    step: "Step 2",
+    time: "About 2 minutes",
+    title: "Score yourself",
+    name: "Full Freedom Score",
+    href: "/tools/freedom-calculator",
+    tool: "freedom-calculator",
   },
   {
-    number: "03",
-    name: "Plan",
-    descriptor: "Score it, then plan it",
-    href: "#freedom-journey",
-  },
-  {
-    number: "04",
-    name: "Improve",
-    descriptor: "One short email a week",
-    href: "#improve",
+    number: "3",
+    step: "Step 3",
+    time: "About 5–8 minutes",
+    title: "See your full plan",
+    name: "Freedom Footprint",
+    href: "/tools/freedom-blueprint",
+    tool: "freedom-blueprint",
   },
 ] as const;
 
-export default function HomepageStepsBanner() {
+export default function HomepageJourneyStepper() {
   return (
-    <nav aria-label="The four steps" className="border-b border-sage bg-white">
-      <div className="mx-auto max-w-container-standard px-4 py-5 sm:px-6 sm:py-6">
-        <p className="text-center text-[13px] font-semibold text-slate">
-          Four steps. Start at the top. Each step builds on the
-          last.
-        </p>
-        <ol className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 lg:grid-cols-4 lg:gap-x-0">
-          {STEPS.map((step, index) => (
-            <li key={step.number} className="relative">
-              {/* Connector chevron between steps, wide screens only. */}
-              {index > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -left-2 top-1/2 hidden -translate-y-1/2 text-lg font-semibold text-gold-dark lg:block"
-                >
-                  →
-                </span>
-              )}
-              <a
-                href={step.href}
-                className="group flex min-h-[44px] items-center gap-3 rounded-card px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-dark focus-visible:ring-offset-2 lg:justify-center"
+    <section
+      aria-labelledby="homepage-journey-heading"
+      className="border-b border-sage bg-white"
+    >
+      <div className="mx-auto max-w-container-standard px-5 py-10 sm:px-6 sm:py-12">
+        <h2
+          id="homepage-journey-heading"
+          className="text-center font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl"
+        >
+          Your freedom, in three steps
+        </h2>
+        <ol className="relative mx-auto mt-8 grid max-w-3xl gap-6 sm:grid-cols-3 sm:gap-4">
+          {/* Connector line behind the step circles, wide screens. */}
+          <span
+            aria-hidden="true"
+            className="absolute left-[16%] right-[16%] top-5 hidden h-px bg-gold/60 sm:block"
+          />
+          {STEPS.map((step) => (
+            <li
+              key={step.number}
+              className="relative flex items-start gap-3 sm:flex-col sm:items-center sm:text-center"
+            >
+              <span
+                aria-hidden="true"
+                className="z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy font-display text-base font-bold text-gold ring-4 ring-white"
               >
-                <span
-                  aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy font-display text-sm font-bold text-gold"
-                >
-                  {step.number}
+                {step.number}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[11px] font-bold uppercase tracking-eyebrow text-emerald-dark">
+                  {step.step} · {step.time}
                 </span>
-                <span className="min-w-0">
-                  <span className="block font-display text-base font-extrabold leading-tight text-navy group-hover:text-emerald-dark">
-                    {step.name}
+                {step.number === "1" ? (
+                  <span className="mt-1 block font-display text-lg font-extrabold leading-tight text-navy">
+                    {step.title}
                   </span>
-                  <span className="block text-[13px] leading-snug text-slate">
-                    {step.descriptor}
-                  </span>
+                ) : (
+                  <TrackedLink
+                    href={step.href}
+                    events={[
+                      {
+                        event: "wealth_tool_click" as const,
+                        tool: step.tool,
+                        location: "homepage-stepper",
+                      },
+                      ...(step.tool === "freedom-calculator"
+                        ? [
+                            {
+                              event: "full_freedom_score_click" as const,
+                              location: "homepage-stepper",
+                            },
+                          ]
+                        : []),
+                    ]}
+                    className="mt-1 inline-flex min-h-[44px] items-center font-display text-lg font-extrabold leading-tight text-navy hover:text-emerald-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-dark focus-visible:ring-offset-2 sm:min-h-0"
+                  >
+                    {step.title} →
+                  </TrackedLink>
+                )}
+                <span className="mt-0.5 block text-xs font-semibold uppercase tracking-eyebrow text-gold-dark">
+                  {step.name}
                 </span>
-              </a>
+                {step.number === "1" && (
+                  <span className="mt-1 block text-sm font-semibold text-emerald-dark">
+                    <span aria-hidden="true">●</span> You are here
+                  </span>
+                )}
+              </span>
             </li>
           ))}
         </ol>
       </div>
-    </nav>
+    </section>
   );
 }

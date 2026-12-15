@@ -123,7 +123,7 @@ export default function FeaturedArticles() {
       <FeaturedSectionViewTracker />
       <div className="mx-auto max-w-container-standard px-4 py-section sm:px-6 sm:py-16">
         <p className="text-[13px] font-bold uppercase tracking-eyebrow text-emerald-dark">
-          02 · Understand
+          Understand
         </p>
         <h2
           id="understand-heading"

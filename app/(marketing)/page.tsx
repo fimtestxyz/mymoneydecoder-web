@@ -1,5 +1,5 @@
 import Hero from "@/components/Hero";
-import HomepageStepsBanner from "@/components/HomepageStepsBanner";
+import HomepageJourneyStepper from "@/components/HomepageStepsBanner";
 import EditorialPromise from "@/components/EditorialPromise";
 import HomepageViewTracker from "@/components/HomepageViewTracker";
 import BasicFreedomCheck from "@/components/BasicFreedomCheck";
@@ -27,20 +27,31 @@ export const metadata = pageMetadata({
 });
 
 /**
- * Homepage — one arc (2026-12-12): Discover (Hero + Basic
- * Freedom Check, Step 1) → Understand (the six pillars, one
- * starting read each) → Plan (FreedomJourneyStrip Steps 2–3, canonical CTA
- * "Take the Full Freedom Score") → Improve (BrandIntro +
- * Newsletter). One primary action per stage; the TrustStrip,
- * four tool cards and pillar card grid were removed as competing
- * messages, their claims and links folded into the stages.
+ * Homepage — calculator-first spine (Journey Phase 1,
+ * 2026-12-15): Hero → Basic Freedom Check immediately (Step 1,
+ * "See your number") → contextual newsletter ask → trust strip
+ * ("Not another finance blog") → the three-step stepper (the
+ * same journey language as /tools; the old homepage "Four
+ * steps" Discover/Understand/Plan/Improve banner is retired) →
+ * the six pillars as Understand content → Plan invitation
+ * (FreedomJourneyStrip Steps 2-3, canonical CTA "Take the Full
+ * Freedom Score") → BrandIntro. Explanation now follows the
+ * first result instead of standing before the first input.
+ *
+ * The contextual newsletter ask reuses the Newsletter "score"
+ * variant directly below the check section (not inside the
+ * result, which would mean editing the check component): the
+ * result renders inside the check above it, so the ask still
+ * lands after the result in reading order. It replaces the old
+ * bottom-of-page default newsletter section — one contextual
+ * ask on the page, plus the footer compact form. The payload
+ * is email + the coarse "homepage" source label only; no
+ * figures are sent. Shows only when SHOW_NEWSLETTER_ON_HOMEPAGE
+ * is true (config/site.ts).
  *
  * The MobileCheckBar is the persistent CTA on phones; the spacer
  * below it mirrors the bar's height so it never covers footer
  * content.
- *
- * The Newsletter section shows only when SHOW_NEWSLETTER_ON_HOMEPAGE
- * is true (config/site.ts).
  */
 export default function HomePage() {
   return (
@@ -58,22 +69,26 @@ export default function HomePage() {
           __html: JSON.stringify(websiteJsonLd()),
         }}
       />
-      {/* One arc, one action per stage (2026-12-12):
-          Discover (hero + Basic check) → Understand (six pillars)
-          → Plan (Steps 2–3) → Improve (brand +
-          newsletter). TrustStrip, the four tool cards and the
-          pillar card grid left the homepage as competing
-          messages; their claims/links are folded into the stages. */}
+      {/* Calculator-first (Journey Phase 1, 2026-12-15): the
+          check sits immediately after the hero; trust copy,
+          the three-step stepper and the pillars follow the
+          first result instead of preceding the first input. */}
       <Hero />
-      {/* Differentiation before the journey: why trust the maths
-          that follows (2026-12-13). */}
-      <EditorialPromise />
-      <HomepageStepsBanner />
       <BasicFreedomCheck />
+      {SHOW_NEWSLETTER_ON_HOMEPAGE && (
+        <section aria-label="Weekly email" className="bg-white">
+          <div className="mx-auto max-w-container-reading px-4 py-12 sm:px-6">
+            <Newsletter source="homepage" variant="score" />
+          </div>
+        </section>
+      )}
+      {/* Differentiation after the check: why trust the maths
+          you just saw (moved below the check, Journey Phase 1). */}
+      <EditorialPromise />
+      <HomepageJourneyStepper />
       <FeaturedArticles />
       <FreedomJourneyStrip currentStep={1} />
       <BrandIntro />
-      {SHOW_NEWSLETTER_ON_HOMEPAGE && <Newsletter source="homepage" />}
       {/* Spacer mirroring the MobileCheckBar height (bar + safe
           area) so the bar never covers footer content on phones. */}
       <div aria-hidden="true" className="h-[calc(5rem+env(safe-area-inset-bottom))] md:hidden" />
