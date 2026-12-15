@@ -178,8 +178,8 @@ export default function FreedomScoreMethodologyPage() {
           shows the indicators of financial independence under your own
           assumptions — it does not guarantee retirement.
         </p>
-        <div className="mt-4 overflow-hidden rounded-card border border-sage">
-          <table className="w-full text-left text-sm">
+        <div className="mt-4 overflow-x-auto rounded-card border border-sage">
+          <table className="w-full min-w-[28rem] text-left text-sm">
             <caption className="bg-ivory px-4 py-2.5 text-left text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
               Score bands
             </caption>
@@ -745,8 +745,8 @@ export default function FreedomScoreMethodologyPage() {
           more capital for the same spending — and a higher rate asks for less.
           The rate is your assumption, not a fact about markets.
         </p>
-        <div className="mt-4 overflow-hidden rounded-card border border-sage">
-          <table className="w-full text-left text-sm">
+        <div className="mt-4 overflow-x-auto rounded-card border border-sage">
+          <table className="w-full min-w-[28rem] text-left text-sm">
             <caption className="bg-ivory px-4 py-2.5 text-left text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
               Freedom Number by withdrawal rate
             </caption>
