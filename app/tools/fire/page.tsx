@@ -153,7 +153,7 @@ export default function FireCalculatorPage() {
             >
               Morningstar (2025)
             </a>{" "}
-            (3.7% base case, 30-year, 90% success). Expected return
+            (3.9% base case, 30-year, 90% success). Expected return
             and inflation are your own long-run assumptions, not
             forecasts — Singapore CPI history is published by{" "}
             <a
