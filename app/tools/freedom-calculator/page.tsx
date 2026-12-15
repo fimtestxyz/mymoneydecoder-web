@@ -104,12 +104,16 @@ export default function FreedomCalculatorPage() {
         <FreedomJourneyStrip currentStep={2} embedded />
       </div>
 
-      <Disclosure
-        title="More information"
-        detail="Inputs, method, questions and privacy"
-        className="mt-16"
-      >
-        <Disclosure title="What you'll enter" className="border-t-0">
+      <section aria-label="More about the Full Freedom Score" className="mt-16">
+        <h2 className="font-display text-2xl font-extrabold leading-tight text-navy">
+          More about the Full Freedom Score
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate">
+          Open only what you need — each section below stays collapsed
+          until you choose it.
+        </p>
+        <div className="mt-6">
+        <Disclosure title="What you'll enter">
           <p className="max-w-2xl text-sm leading-relaxed text-slate">
             Seven short sections across four screens, totals first; detail only if you want it.
             Leave anything blank — blank never means zero.
@@ -221,7 +225,8 @@ export default function FreedomCalculatorPage() {
         <Disclosure title="Disclaimer">
           <Disclaimer plain />
         </Disclosure>
-      </Disclosure>
+        </div>
+      </section>
     </div>
   );
 }
