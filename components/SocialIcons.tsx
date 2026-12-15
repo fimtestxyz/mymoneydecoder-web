@@ -196,7 +196,7 @@ export default function SocialIcons({
   if (profiles.length === 0) return null;
 
   return (
-    <ul aria-label="Social media" className="mt-4 flex items-center gap-4">
+    <ul aria-label="Social media" className="mt-2 flex items-center gap-2">
       {profiles.map(({ key, label, url }) => (
         <li key={key}>
           <a
@@ -205,7 +205,7 @@ export default function SocialIcons({
             rel="me noopener noreferrer"
             aria-label={`MyMoneyDecoder on ${label}`}
             title={`MyMoneyDecoder on ${label}`}
-            className="text-ivory/70 transition-opacity hover:opacity-80"
+            className="flex h-11 w-11 items-center justify-center text-ivory/70 transition-opacity hover:opacity-80"
           >
             <svg
               role="img"

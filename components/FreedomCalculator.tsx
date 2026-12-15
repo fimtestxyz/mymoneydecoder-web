@@ -426,7 +426,7 @@ function NullableMoneyField({
           aria-label={label}
           aria-describedby={describedBy === "" ? undefined : describedBy}
           aria-invalid={error !== undefined}
-          className={`${inputClass} pl-12 pr-11`}
+          className={`${inputClass} pl-12 pr-14`}
         />
         {text !== "" && (
           <button
@@ -434,7 +434,7 @@ function NullableMoneyField({
             onClick={handleClear}
             aria-label={`Clear ${label}`}
             title="Clear this value"
-            className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-sage/70 text-lg leading-none text-slate hover:bg-sage hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-sage/70 text-xl leading-none text-slate hover:bg-sage hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
           >
             ×
           </button>

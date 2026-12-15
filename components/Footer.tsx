@@ -39,12 +39,12 @@ export default function Footer() {
                 <h2 className="font-display text-sm font-bold uppercase tracking-wider text-gold">
                   {column.heading}
                 </h2>
-                <ul className="mt-4 space-y-2.5">
+                <ul className="mt-2 space-y-0">
                   {column.links.map((link) => (
                     <li key={link.label}>
                       <Link
                         href={link.href}
-                        className="text-sm text-ivory/80 transition-colors hover:text-ivory"
+                        className="inline-flex min-h-11 items-center py-2 text-sm text-ivory/80 transition-colors hover:text-ivory"
                       >
                         {link.label}
                       </Link>
@@ -64,7 +64,7 @@ export default function Footer() {
             advice; not licensed by MAS.{" "}
             <Link
               href="/legal/disclaimer"
-              className="underline underline-offset-2 hover:text-ivory"
+              className="-mx-1 -my-3 inline-block px-1 py-3 underline underline-offset-2 hover:text-ivory"
             >
               Financial Disclaimer
             </Link>

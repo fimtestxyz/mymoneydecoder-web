@@ -120,4 +120,48 @@ describe("Tooltip interaction", () => {
     fireEvent.click(trigger);
     expect(tooltipIsOpen()).toBe(true);
   });
+
+  it("closes on an outside tap/click (mobile audit 2026-12-15)", () => {
+    const trigger = renderTooltip();
+    fireEvent.click(trigger);
+    expect(tooltipIsOpen()).toBe(true);
+
+    fireEvent.pointerDown(document.body);
+    expect(tooltipIsOpen()).toBe(false);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("touch: synthesised hover does not pin it open (iOS sticky hover)", () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as typeof window.matchMedia;
+    try {
+      const trigger = renderTooltip();
+      // iOS Safari fires mouseenter on tap, with no mouseleave.
+      fireEvent.mouseEnter(trigger);
+      expect(tooltipIsOpen()).toBe(false);
+      // The tap's click toggles it open...
+      fireEvent.click(trigger);
+      expect(tooltipIsOpen()).toBe(true);
+      // ...and a second tap toggles it shut again (not pinned).
+      fireEvent.click(trigger);
+      expect(tooltipIsOpen()).toBe(false);
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
+  it("trigger is a 44px hit area and the popup lets taps through", () => {
+    const trigger = renderTooltip();
+    expect(trigger.className).toContain("h-11");
+    expect(trigger.className).toContain("w-11");
+    fireEvent.click(trigger);
+    expect(screen.getByRole("tooltip").className).toContain(
+      "pointer-events-none",
+    );
+  });
 });
