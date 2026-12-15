@@ -1,37 +1,57 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
 import { NAV_CTA, NAV_LINKS, PILLARS } from "@/content/site";
 import { buttonClasses } from "@/lib/button-classes";
 
-function linkClassName(active: boolean) {
-  return `text-sm font-medium transition-colors hover:text-emerald-dark ${
-    active ? "text-emerald-dark" : "text-navy"
-  }`;
-}
-
 /**
- * Main navigation (Website Enhancement spec §2.1) — the five labels,
- * plus the distinct "Start Your Free Freedom Check" CTA. The CTA
- * scrolls to the Basic Freedom Check on the homepage itself
- * ("#basic-freedom-check") and links to "/#basic-freedom-check"
- * from every other page. The six pillars and every calculator stay
- * out of the main nav as separate links; the pillars live in the
- * homepage pillar grid and at /pillars. No dropdowns. The logo is
- * the home link.
+ * Main navigation — premium menu bar (2026-12-15 redesign).
+ *
+ * Desktop: logo left, the five journey links centred in a soft pill
+ * track with a filled active state, one gold "See my number" CTA
+ * right. The bar is sticky ivory with backdrop blur and gains a
+ * soft shadow once the page scrolls.
+ *
+ * Mobile (< lg): logo, CTA and a hamburger that opens a full-screen
+ * navy menu — large tap targets, the journey links first, the six
+ * topic hubs grouped below, and the CTA prominent at the bottom.
+ * Escape closes it; choosing a link closes it.
+ *
+ * Destinations unchanged: Score yourself, Articles, Calculators,
+ * Make work optional, About MyMoneyDecoder, plus the homepage
+ * Basic Freedom Check CTA ("#basic-freedom-check" on the homepage
+ * itself, "/#basic-freedom-check" elsewhere). No analytics events
+ * fire from the nav.
  */
 export default function Nav() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
-  // The nav CTA is the homepage anchor: a plain "#…" href on the
-  // homepage itself (smooth scroll, no redirect — see the
-  // scroll-behavior rule in app/globals.css), the full "/#…" path
-  // from anywhere else.
   const ctaHref = pathname === "/" ? "#basic-freedom-check" : NAV_CTA.href;
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
 
   const isActive = (href: string): boolean => {
     if (href === "/tools/freedom-calculator") {
@@ -47,8 +67,6 @@ export default function Nav() {
       );
     }
     if (href === "/articles") {
-      // Wealth Insights also covers the pillar hubs and /pillars —
-      // they are the reading side of the site.
       return (
         pathname === "/articles" ||
         pathname.startsWith("/articles/") ||
@@ -67,82 +85,182 @@ export default function Nav() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-sage bg-ivory/95 backdrop-blur">
+    <header
+      className={`sticky top-0 z-50 border-b bg-ivory/90 backdrop-blur-md transition-shadow duration-300 ${
+        scrolled
+          ? "border-navy/10 shadow-[0_8px_30px_rgba(16,35,62,0.08)]"
+          : "border-transparent"
+      }`}
+    >
       <nav
         aria-label="Main navigation"
-        className="mx-auto flex h-16 max-w-container-standard items-center justify-between gap-4 px-4 sm:px-6"
+        className="mx-auto flex h-[72px] max-w-container-standard items-center justify-between gap-4 px-4 sm:px-6"
       >
-        <Link href="/" aria-label="MyMoneyDecoder — home" onClick={() => setOpen(false)}>
-          {/* Full logo on desktop, emblem only on mobile */}
+        <Link
+          href="/"
+          aria-label="MyMoneyDecoder — home"
+          onClick={() => setOpen(false)}
+          className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-dark focus-visible:ring-offset-2"
+        >
           <span className="hidden sm:inline-flex">
-            <Logo />
+            <Logo className="h-11 w-auto" />
           </span>
           <span className="inline-flex sm:hidden">
-            <Logo compact />
+            <Logo compact className="h-9 w-auto" />
           </span>
         </Link>
 
-        <ul className="hidden items-center gap-7 md:flex">
-          {NAV_LINKS.map((link) => (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                aria-current={isActive(link.href) ? "page" : undefined}
-                className={linkClassName(isActive(link.href))}
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
+        {/* Desktop pill track */}
+        <ul className="hidden items-center gap-1 rounded-full border border-navy/10 bg-white/70 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] lg:flex">
+          {NAV_LINKS.map((link) => {
+            const active = isActive(link.href);
+            return (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-dark ${
+                    active
+                      ? "bg-navy text-ivory shadow-sm"
+                      : "text-navy/80 hover:bg-sage/70 hover:text-navy"
+                  }`}
+                >
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full bg-gold"
+                    />
+                  )}
+                  {link.label}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2.5">
           <Link
             href={ctaHref}
-            className={buttonClasses({ variant: "primary", size: "sm", className: "max-sm:hidden" })}
+            className={buttonClasses({
+              variant: "gold",
+              size: "sm",
+              className: "max-sm:hidden shadow-sm",
+            })}
           >
             {NAV_CTA.label}
+            <span aria-hidden="true">→</span>
           </Link>
           <button
             type="button"
-            className="min-h-11 rounded-md border border-sage px-3 py-2 text-sm font-medium text-navy md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((value) => !value)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-navy/15 bg-white/80 text-navy transition-colors hover:bg-sage/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-dark lg:hidden"
           >
-            {open ? "Close" : "Menu"}
+            <span aria-hidden="true" className="relative block h-3.5 w-5">
+              <span
+                className={`absolute left-0 top-0 h-0.5 w-full rounded bg-current transition-transform duration-300 ${
+                  open ? "translate-y-[6px] rotate-45" : ""
+                }`}
+              />
+              <span
+                className={`absolute left-0 top-[6px] h-0.5 w-full rounded bg-current transition-opacity duration-300 ${
+                  open ? "opacity-0" : ""
+                }`}
+              />
+              <span
+                className={`absolute bottom-0 left-0 h-0.5 w-full rounded bg-current transition-transform duration-300 ${
+                  open ? "-translate-y-[6px] -rotate-45" : ""
+                }`}
+              />
+            </span>
           </button>
         </div>
       </nav>
 
+      {/* Mobile full-screen menu */}
       {open && (
-        <nav aria-label="Mobile navigation" id="mobile-menu" className="border-t border-sage md:hidden">
-          <ul className="mx-auto max-w-container-standard px-4 py-3 sm:px-6">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href} className="border-b border-sage">
-                <Link
-                  href={link.href}
-                  aria-current={isActive(link.href) ? "page" : undefined}
-                  className={`block py-3 text-base font-medium ${
-                    isActive(link.href) ? "text-emerald-dark" : "text-navy"
-                  }`}
-                  onClick={() => setOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-            <li className="py-3">
+        <div
+          id="mobile-menu"
+          className="fixed inset-0 top-[72px] z-40 overflow-y-auto bg-navy lg:hidden"
+        >
+          <nav
+            aria-label="Mobile navigation"
+            className="mx-auto flex min-h-full max-w-container-standard flex-col px-6 pb-10 pt-6"
+          >
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">
+              Your freedom, in three steps
+            </p>
+            <ul className="mt-4">
+              {NAV_LINKS.map((link) => {
+                const active = isActive(link.href);
+                return (
+                  <li key={link.href} className="border-b border-ivory/10">
+                    <Link
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setOpen(false)}
+                      className={`flex min-h-[56px] items-center justify-between py-3 font-display text-2xl font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                        active ? "text-gold" : "text-ivory hover:text-gold"
+                      }`}
+                    >
+                      {link.label}
+                      <span aria-hidden="true" className="text-lg text-ivory/50">
+                        →
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <p className="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-gold">
+              Topics
+            </p>
+            <ul className="mt-3 grid grid-cols-2 gap-2.5">
+              {PILLARS.map((pillar) => (
+                <li key={pillar.slug}>
+                  <Link
+                    href={pillar.href}
+                    aria-current={
+                      pathname === pillar.href ? "page" : undefined
+                    }
+                    onClick={() => setOpen(false)}
+                    className={`flex min-h-[52px] items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                      pathname === pillar.href
+                        ? "border-gold/60 bg-ivory/10 text-gold"
+                        : "border-ivory/15 bg-ivory/5 text-ivory hover:border-gold/40 hover:text-gold"
+                    }`}
+                  >
+                    <span aria-hidden="true" className="text-xs font-bold text-gold">
+                      {pillar.number}
+                    </span>
+                    {pillar.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-auto pt-10">
               <Link
                 href={ctaHref}
-                className={buttonClasses({ variant: "primary", size: "sm" })}
                 onClick={() => setOpen(false)}
+                className={buttonClasses({
+                  variant: "gold",
+                  size: "lg",
+                  fullWidth: true,
+                })}
               >
                 {NAV_CTA.label}
+                <span aria-hidden="true">→</span>
               </Link>
-            </li>
-          </ul>
-        </nav>
+              <p className="mt-3 text-center text-sm text-ivory/60">
+                Free · 2 minutes · Nothing to sell you
+              </p>
+            </div>
+          </nav>
+        </div>
       )}
     </header>
   );

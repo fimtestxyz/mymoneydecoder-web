@@ -110,7 +110,7 @@ export const PILLARS: Pillar[] = [
  * to an existing route, verified: Discover Your Freedom → the Full
  * Freedom Score calculator; Wealth Insights → the articles index; Wealth
  * Tools → the tools index; FIRE & Freedom → the FIRE & Freedom
- * pillar hub; About → /about. No dropdowns: the five flat links keep
+ * pillar hub; About MyMoneyDecoder → /about. No dropdowns: the five flat links keep
  * the nav (and the mobile menu) clean. The six pillars and every
  * calculator stay out of the main nav as separate links; the logo
  * is the home link. The pillar descriptions above are the spec's
@@ -121,7 +121,7 @@ export const NAV_LINKS = [
   { label: "Articles", href: "/articles" },
   { label: "Calculators", href: "/tools" },
   { label: "Make work optional", href: "/fire-and-freedom" },
-  { label: "About", href: "/about" },
+  { label: "About MyMoneyDecoder", href: "/about" },
 ] as const;
 
 /**
