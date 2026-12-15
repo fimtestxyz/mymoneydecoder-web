@@ -24,9 +24,8 @@ export default function Footer() {
               {TAGLINE}
             </p>
             <p className="mt-3 text-sm leading-relaxed text-ivory/80">
-              Plain-words money writing for Singapore households past
-              the basics. The maths of enough — nothing to sell you: no
-              product commissions, no affiliate links.
+              Plain-words money writing for Singapore households.
+              Nothing to sell you — no commissions, no affiliate links.
             </p>
             {/* Official MyMoneyDecoder social profiles from
                 content/socials.json (Instagram + YouTube). The founder's
@@ -61,10 +60,14 @@ export default function Footer() {
 
         <div className="mt-10 border-t border-ivory/15 pt-6 text-xs leading-relaxed text-ivory/60">
           <p>
-            © {year} {SITE_NAME}. All rights reserved. Content on this site is
-            general educational information and is not financial advice.
-            MyMoneyDecoder is not licensed by the Monetary Authority of
-            Singapore (MAS) and does not provide financial advice.
+            © {year} {SITE_NAME}. Educational only, not financial
+            advice; not licensed by MAS.{" "}
+            <Link
+              href="/legal/disclaimer"
+              className="underline underline-offset-2 hover:text-ivory"
+            >
+              Financial Disclaimer
+            </Link>
           </p>
           <p className="mt-2">
             <CookieSettingsButton />
