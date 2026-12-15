@@ -723,7 +723,7 @@ export default function FreedomScoreMethodologyPage() {
           >
             Morningstar (2025), The State of Retirement Income
           </a>{" "}
-          (3.7% base case, 30-year, 90% success). The rate you choose
+          (3.9% base case, 30-year, 90% success). The rate you choose
           is an assumption, not a guarantee — see section 13.
         </p>
         <p className={p}>
