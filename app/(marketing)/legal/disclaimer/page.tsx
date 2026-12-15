@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 export const metadata = pageMetadata({
   title: "Financial Disclaimer",
   description:
-    "MyMoneyDecoder is a wealth intelligence publication and educational resource. Content on this site is general educational information and is not financial advice.",
+    "MyMoneyDecoder is an educational publication. Content here is general information, not financial advice.",
   path: "/legal/disclaimer",
 });
 

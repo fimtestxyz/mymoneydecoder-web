@@ -9,7 +9,7 @@ import { buttonClasses } from "@/lib/button-classes";
 import { Eyebrow } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
-  title: "Singapore Wealth & Financial Freedom Articles",
+  title: "Singapore Financial Freedom Articles",
   description:
     "Every MyMoneyDecoder article for Singapore readers — wealth foundations, building, FIRE and freedom, optimisation, preservation, and life and money.",
   path: "/articles",

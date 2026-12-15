@@ -9,9 +9,9 @@ import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
-  title: "Calculators — See Your Number, Score Yourself, Plan",
+  title: "Singapore Financial Freedom Calculators",
   description:
-    "Free Singapore calculators, nothing to sell you: see your Freedom Number, score yourself in about 2 minutes, see your full plan — plus side calculators for net worth, work-optional dates, SRS, cash and living in Johor Bahru. Educational, not financial advice.",
+    "Free Singapore calculators, nothing to sell you: Freedom Number, Full Freedom Score, net worth, passive income and more. Educational, not financial advice.",
   path: "/tools",
 });
 
