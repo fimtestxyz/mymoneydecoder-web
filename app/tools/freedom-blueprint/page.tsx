@@ -2,7 +2,6 @@ import Link from "next/link";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import BlueprintNotifyMe from "@/components/BlueprintNotifyMe";
 import BlueprintQuestionnaire from "@/components/BlueprintQuestionnaire";
-import BlueprintReportOutline from "@/components/BlueprintReportOutline";
 import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
@@ -19,9 +18,9 @@ export const metadata = pageMetadata({
 
 /**
  * Freedom Footprint page. Presentation only: a compact hero, the
- * questionnaire as the primary focus, and tiers / future report /
- * notify / disclaimer collapsed below it (full text stays in the
- * DOM). No payment, checkout or report product exists here.
+ * questionnaire as the primary focus, a visible free-today vs
+ * coming-later comparison below it, then collapsed about /
+ * disclaimer sections (full text stays in the DOM). No payment, checkout or report product exists here.
  */
 export default function FreedomBlueprintPage() {
   return (
@@ -73,76 +72,99 @@ export default function FreedomBlueprintPage() {
         <FreedomJourneyStrip currentStep={3} embedded />
       </div>
 
-      <div className="mt-16">
-        <Disclosure
-          title="More information"
-          detail="What's free, what's coming later, and important information"
+      <section
+        aria-labelledby="blueprint-tiers-heading"
+        className="mt-16"
+      >
+        <h2
+          id="blueprint-tiers-heading"
+          className="font-display text-2xl font-extrabold leading-tight text-navy sm:text-3xl"
         >
-          <p className="max-w-2xl leading-relaxed text-slate">
-            Answer eight short steps about your money, your household and
-            your assumptions. Your answers are saved on this device, and
-            you can review them, with the figures they produce, before you
-            finish. Free to use.
-          </p>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate">
-            These are illustrative estimates for education, not a plan and
-            not advice. Change any assumption and the results change with
-            it.
-          </p>
-
-          <section
-            aria-labelledby="blueprint-tiers-heading"
-            className="mt-10"
-          >
-            <h2
-              id="blueprint-tiers-heading"
-              className="font-display text-2xl font-extrabold leading-tight text-navy"
-            >
-              What&apos;s free today — and what&apos;s coming later
-            </h2>
-            <div className="mt-6 space-y-10">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
-                  Free today
-                </p>
-                <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate">
-                  <li>
-                    <Link
-                      href="/#basic-freedom-check"
-                      className="font-medium text-navy underline underline-offset-2 hover:text-emerald-dark"
-                    >
-                      Basic Freedom Score
-                    </Link>
-                    {" — "}a four-input indicative check on the homepage.
-                  </li>
-                  <li>
-                    <Link
-                      href="/tools/freedom-calculator"
-                      className="font-medium text-navy underline underline-offset-2 hover:text-emerald-dark"
-                    >
-                      Full Freedom Score
-                    </Link>
-                    {" — "}the five-dimension assessment and methodology.
-                  </li>
-                  <li>
-                    <strong className="text-navy">Freedom Footprint</strong>
-                    {" — "}this eight-step questionnaire and review, free
-                    to use.
-                  </li>
-                </ul>
-                <p className="mt-4 text-sm leading-relaxed text-slate">
-                  There is nothing to pay and no checkout.
-                </p>
-              </div>
-              <BlueprintReportOutline />
-            </div>
-          </section>
-
-          <div className="mt-10">
-            <Disclaimer plain />
+          What&apos;s free today — and what&apos;s coming later
+        </h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-2xl border border-emerald-dark/30 bg-emerald-dark/5 p-5">
+            <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
+              Free today
+            </p>
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate">
+              <li>
+                <Link
+                  href="/#basic-freedom-check"
+                  className="font-medium text-navy underline underline-offset-2 hover:text-emerald-dark"
+                >
+                  Basic Freedom Score
+                </Link>
+                {" — "}four-input check on the homepage.
+              </li>
+              <li>
+                <Link
+                  href="/tools/freedom-calculator"
+                  className="font-medium text-navy underline underline-offset-2 hover:text-emerald-dark"
+                >
+                  Full Freedom Score
+                </Link>
+                {" — "}five-dimension assessment.
+              </li>
+              <li>
+                <strong className="text-navy">Freedom Footprint</strong>
+                {" — "}this eight-step questionnaire and review.
+              </li>
+            </ul>
+            <p className="mt-4 text-sm leading-relaxed text-slate">
+              Nothing to pay, no checkout.
+            </p>
           </div>
-        </Disclosure>
+          <div className="rounded-2xl border border-gold-dark/40 bg-gold/10 p-5">
+            <p className="text-xs font-bold uppercase tracking-eyebrow text-gold-dark">
+              Coming later — not available yet
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-slate">
+              A downloadable <strong className="text-navy">Footprint
+              Report</strong> is planned, for individual plans first
+              (household reports later). When it launches it will
+              contain scenarios, year-by-year projections, sensitivity
+              analysis, an actions checklist and full methodology.
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-slate">
+              There is no price yet and no payment — nothing here is
+              for sale.{" "}
+              <a
+                href="#blueprint-report-notify"
+                className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
+              >
+                Notify me when it launches →
+              </a>
+            </p>
+          </div>
+        </div>
+      </section>
 
+      <section aria-label="More about the Freedom Footprint" className="mt-12">
+        <h2 className="font-display text-2xl font-extrabold leading-tight text-navy">
+          More about the Freedom Footprint
+        </h2>
+        <div className="mt-6">
+          <Disclosure title="About this questionnaire">
+            <p className="max-w-2xl text-sm leading-relaxed text-slate">
+              Answer eight short steps about your money, your household
+              and your assumptions. Your answers are saved on this
+              device, and you can review them, with the figures they
+              produce, before you finish. Free to use.
+            </p>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate">
+              These are illustrative estimates for education, not a plan
+              and not advice. Change any assumption and the results
+              change with it.
+            </p>
+          </Disclosure>
+          <Disclosure title="Disclaimer">
+            <Disclaimer plain />
+          </Disclosure>
+        </div>
+      </section>
+
+      <div className="mt-16">
         {/* Conversion (2026-12-13): the notify-me capture was
             collapsed inside a disclosure at the page foot — the
             one email ask on this page, hidden. It now renders

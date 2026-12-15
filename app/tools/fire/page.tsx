@@ -91,12 +91,16 @@ export default function FireCalculatorPage() {
         ]}
       />
 
-      <Disclosure
-        title="More information"
-        detail="About, method, reading, privacy and disclaimer"
-        className="mt-16"
-      >
-        <Disclosure title="About this calculator" className="border-t-0">
+      <section aria-label="More about this calculator" className="mt-16">
+        <h2 className="font-display text-2xl font-extrabold leading-tight text-navy">
+          More about this calculator
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate">
+          Open only what you need — each section below stays collapsed
+          until you choose it.
+        </p>
+        <div className="mt-6">
+        <Disclosure title="About this calculator">
           <p className="max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
             Estimate your Freedom Number — the portfolio size at which your
             investments could cover your spending — and the timeline to reach
@@ -186,7 +190,8 @@ export default function FireCalculatorPage() {
         <Disclosure title="Disclaimer">
           <Disclaimer plain />
         </Disclosure>
-      </Disclosure>
+        </div>
+      </section>
     </div>
   );
 }
