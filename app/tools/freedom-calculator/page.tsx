@@ -315,7 +315,6 @@ export default function FreedomCalculatorPage() {
           <Disclaimer plain />
         </Disclosure>
         </div>
-        </div>
       </section>
     </div>
   );
