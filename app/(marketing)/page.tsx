@@ -47,7 +47,10 @@ export const metadata = pageMetadata({
  * ask on the page, plus the footer compact form. The payload
  * is email + the coarse "homepage" source label only; no
  * figures are sent. Shows only when SHOW_NEWSLETTER_ON_HOMEPAGE
- * is true (config/site.ts).
+ * is true (config/site.ts). Journey Phase 3B adds the
+ * sample-issue preview card beside this contextual ask
+ * (showSample — layout only, same form and payload); the
+ * footer compact ask stays a one-liner.
  *
  * The MobileCheckBar is the persistent CTA on phones; the spacer
  * below it mirrors the bar's height so it never covers footer
@@ -77,8 +80,8 @@ export default function HomePage() {
       <BasicFreedomCheck />
       {SHOW_NEWSLETTER_ON_HOMEPAGE && (
         <section aria-label="Weekly email" className="bg-white">
-          <div className="mx-auto max-w-container-reading px-4 py-12 sm:px-6">
-            <Newsletter source="homepage" variant="score" />
+          <div className="mx-auto max-w-container-standard px-4 py-12 sm:px-6">
+            <Newsletter source="homepage" variant="score" showSample />
           </div>
         </section>
       )}

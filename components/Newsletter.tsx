@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { trackNewsletterSignup } from "@/lib/analytics";
 import { buttonClasses } from "@/lib/button-classes";
+import NewsletterSample from "./NewsletterSample";
 
-type Source = "homepage" | "article" | "my-story" | "contact" | "footer" | "blueprint" | "freedom-score";
+type Source = "homepage" | "article" | "my-story" | "contact" | "footer" | "blueprint" | "freedom-score" | "about";
 
 type Status =
   | { kind: "idle" }
@@ -31,16 +32,28 @@ type Status =
  * coarse signup_source label so those subscribers can be told apart.
  * The form never pretends a signup worked: when the Kit keys are not
  * configured the API returns 503 and the "coming soon" note shows.
+ *
+ * `showSample` (Journey Phase 3B, 2026-12-15) places the
+ * NewsletterSample mock-issue card beside the copy and form on
+ * the contextual asks (homepage "score" variant, About
+ * "default" variant) so readers see the format before leaving
+ * an address. It changes layout only: the form, payload
+ * (email + coarse source label) and consent copy are identical,
+ * and no figures are ever sent with it. The footer "compact"
+ * variant stays a one-liner and never shows the sample.
  */
 export default function Newsletter({
   source = "homepage",
   variant = "default",
   onSubmitClick,
+  showSample = false,
 }: {
   source?: Source;
   variant?: "default" | "compact" | "blueprint" | "score";
   /** Fired once when the form is submitted (after the consent guard). */
   onSubmitClick?: () => void;
+  /** Show the sample-issue preview card beside the ask (layout only). */
+  showSample?: boolean;
 }) {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
@@ -189,12 +202,16 @@ export default function Newsletter({
     // sent: the payload is email + coarse source label only, as
     // with every variant. Footer newsletter is suppressed on this
     // page so the ask appears once.
-    return (
-      <div className="mx-auto max-w-container-reading rounded-card border border-sage bg-ivory px-6 py-8 text-center sm:px-10">
+    const scoreAsk = (
+      <div className={showSample ? "text-center md:text-left" : undefined}>
         <h2 className="font-display text-2xl font-extrabold leading-tight text-navy">
           Keep moving your score.
         </h2>
-        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
+        <p
+          className={`mt-3 max-w-xl text-sm leading-relaxed text-slate ${
+            showSample ? "mx-auto md:mx-0" : "mx-auto"
+          }`}
+        >
           One idea a week to move this number — Singapore maths,
           nothing to sell you. Your score and figures are never sent
           with this form; only your email.
@@ -215,6 +232,22 @@ export default function Newsletter({
               </p>
             )}
           </>
+        )}
+      </div>
+    );
+    return (
+      <div
+        className={`mx-auto rounded-card border border-sage bg-ivory px-6 py-8 text-center sm:px-10 ${
+          showSample ? "max-w-container-standard" : "max-w-container-reading"
+        }`}
+      >
+        {showSample ? (
+          <div className="grid items-center gap-8 md:grid-cols-2">
+            {scoreAsk}
+            <NewsletterSample />
+          </div>
+        ) : (
+          scoreAsk
         )}
       </div>
     );
@@ -286,36 +319,60 @@ export default function Newsletter({
     );
   }
 
+  const defaultAsk = (
+    <div className={showSample ? "text-center md:text-left" : undefined}>
+      <h2
+        id="newsletter-heading"
+        className="font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
+      >
+        One email a week.
+      </h2>
+      <p
+        className={`mt-4 max-w-xl leading-relaxed text-slate ${
+          showSample ? "mx-auto md:mx-0" : "mx-auto"
+        }`}
+      >
+        One Singapore money idea, in plain words, maths shown — to
+        move your number closer. Nothing to sell you.
+        {showSample
+          ? " See a sample issue first; your figures are never sent with this form, only your email."
+          : ""}
+      </p>
+
+      {status.kind === "success" ? (
+        successNote
+      ) : (
+        <>
+          {form}
+          {status.kind === "error" && (
+            <p role="alert" className="mt-4 text-sm font-medium text-navy">
+              {status.message}
+            </p>
+          )}
+          {status.kind === "coming-soon" && (
+            <p role="status" className="mt-4 text-sm font-medium text-navy">
+              The newsletter is coming soon — please check back.
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+
   return (
     <section aria-labelledby="newsletter-heading" className="bg-sage/40">
-      <div className="mx-auto max-w-container-reading px-4 py-16 text-center sm:px-6 sm:py-section-lg">
-        <h2
-          id="newsletter-heading"
-          className="font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl"
-        >
-          One email a week.
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl leading-relaxed text-slate">
-          One Singapore money idea, in plain words, maths shown — to
-          move your number closer. Nothing to sell you.
-        </p>
-
-        {status.kind === "success" ? (
-          successNote
+      <div
+        className={`mx-auto px-4 py-16 text-center sm:px-6 sm:py-section-lg ${
+          showSample ? "max-w-container-standard" : "max-w-container-reading"
+        }`}
+      >
+        {showSample ? (
+          <div className="grid items-center gap-10 md:grid-cols-2">
+            {defaultAsk}
+            <NewsletterSample />
+          </div>
         ) : (
-          <>
-            {form}
-            {status.kind === "error" && (
-              <p role="alert" className="mt-4 text-sm font-medium text-navy">
-                {status.message}
-              </p>
-            )}
-            {status.kind === "coming-soon" && (
-              <p role="status" className="mt-4 text-sm font-medium text-navy">
-                The newsletter is coming soon — please check back.
-              </p>
-            )}
-          </>
+          defaultAsk
         )}
       </div>
     </section>
