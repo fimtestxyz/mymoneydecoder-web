@@ -467,6 +467,30 @@ body:has([aria-label="Cookie consent"]) .article-share-fab {
   bottom: calc(var(--consent-banner-height, 11rem) + 1rem);
 }
 
+/* Footer-end clearance for fixed bottom bars/pills (mobile audit
+   High 2): a spacer inside the page sits BEFORE the footer, so at
+   max scroll the bar still covered the footer's last ~72px
+   (disclaimer / Cookie settings). Instead, while a bar is
+   actually on screen, pad the footer's own bottom by the bar's
+   height + its bottom offset. The :has() markers mean the padding
+   appears and disappears with the bar (scroll-in, dismissal,
+   breakpoint), and the consent banner needs no extra allowance
+   here: it already pads body bottom by its own height, and the
+   bars sit above it via --consent-banner-height. */
+/* Homepage MobileCheckBar (72px bar) and the articles filter pill
+   (~48px button at a 1rem offset): phones only, both md:hidden. */
+@media (max-width: 767px) {
+  body:has(.mobile-check-bar) .site-footer,
+  body:has(.articles-filter-pill) .site-footer {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Article sticky CTA (~60px pill at a 1rem offset) and share FAB
+   (56px at bottom-6): rendered at every width, so no breakpoint. */
+body:has(.article-sticky-cta, .article-share-fab) .site-footer {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
 /* Chart axis labels: charts use a 640-unit viewBox, so 11px SVG
    text renders at ~5.6px on a 360px phone. Scale labels up on
    small screens only (CSS overrides the fontSize attribute). */

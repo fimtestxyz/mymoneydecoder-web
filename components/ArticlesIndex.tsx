@@ -67,9 +67,23 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     searchRef.current?.focus();
+    // Scroll-lock trap: the sheet is md:hidden, so rotating /
+    // resizing to >=768px with it open would hide the sheet while
+    // body overflow:hidden remained, leaving the page
+    // unscrollable. Close the sheet on crossing into md; the
+    // effect cleanup then releases the lock.
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const onBreakpoint = (event: MediaQueryListEvent) => {
+      if (event.matches) setSheetOpen(false);
+    };
+    if (desktop.matches) setSheetOpen(false);
+    desktop.addEventListener("change", onBreakpoint);
     return () => {
+      desktop.removeEventListener("change", onBreakpoint);
       document.body.style.overflow = prevOverflow;
-      triggerRef.current?.focus();
+      // The trigger is md:hidden; only return focus to it while it
+      // is actually rendered (not after a breakpoint-crossing close).
+      if (!desktop.matches) triggerRef.current?.focus();
     };
   }, [sheetOpen]);
 
@@ -166,7 +180,7 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
           pinned to the bottom of the viewport while scrolling, and hides
           while the sheet is open (the sheet's backdrop covers it). */}
       <div
-        className={`pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom)+var(--consent-banner-height,0px))] z-40 justify-center md:hidden ${
+        className={`articles-filter-pill pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom)+var(--consent-banner-height,0px))] z-40 justify-center md:hidden ${
           sheetOpen ? "hidden" : "flex"
         }`}
       >
@@ -201,7 +215,12 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
         </button>
       </div>
 
-      {/* Mobile slide-up sheet. */}
+      {/* Mobile slide-up sheet. The sheet's bottom edge stops above
+          the consent banner (height var, 0 when no banner) so the
+          Reset / Show buttons stay reachable on a first visit
+          instead of sitting under the banner (both z-50, banner
+          later in the DOM); max-height shrinks by the same amount
+          so the sheet never overflows the top of the viewport. */}
       {sheetOpen && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Search and filter articles">
           <button
@@ -210,7 +229,7 @@ export default function ArticlesIndex({ articles }: { articles: ArticleMeta[] })
             onClick={closeSheet}
             className="sheet-backdrop absolute inset-0 bg-navy/50"
           />
-          <div className="sheet-up absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-3xl bg-ivory px-5 pb-6 pt-3 shadow-2xl">
+          <div className="sheet-up absolute inset-x-0 bottom-[var(--consent-banner-height,0px)] max-h-[calc(85dvh-var(--consent-banner-height,0px))] overflow-y-auto rounded-t-3xl bg-ivory px-5 pb-6 pt-3 shadow-2xl">
             <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-sage" />
             <div className="flex items-center justify-between">
               <h2 className="font-display text-xl font-bold text-navy">Search &amp; filter</h2>

@@ -46,10 +46,23 @@ export default function Nav() {
       if (event.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // Scroll-lock trap: the panel is lg:hidden, so rotating /
+    // resizing to >=1024px with the menu open would hide the menu
+    // (and its close control) while body overflow:hidden remained,
+    // leaving the page unscrollable. Close the menu on crossing
+    // into lg; the effect cleanup then releases the lock.
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onBreakpoint = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    if (desktop.matches) setOpen(false);
+    desktop.addEventListener("change", onBreakpoint);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      desktop.removeEventListener("change", onBreakpoint);
+      document.body.style.overflow = prevOverflow;
     };
   }, [open]);
 
@@ -185,11 +198,14 @@ export default function Nav() {
           its backdrop-blur creates a containing block for fixed
           descendants, which trapped/clipped this panel inside the
           72px bar. As a fragment sibling it positions against the
-          viewport; z-40 keeps it below the z-50 header. */}
+          viewport; z-40 keeps it below the z-50 header. The bottom
+          edge stops above the consent banner (height var, 0 when
+          no banner) so the menu's bottom CTA stays reachable on a
+          first visit instead of sitting under the z-50 banner. */}
       {open && (
         <div
           id="mobile-menu"
-          className="fixed inset-x-0 bottom-0 top-[72px] z-40 overflow-y-auto bg-navy lg:hidden"
+          className="fixed inset-x-0 bottom-[var(--consent-banner-height,0px)] top-[72px] z-40 overflow-y-auto bg-navy lg:hidden"
         >
           <nav
             aria-label="Mobile navigation"
