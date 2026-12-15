@@ -877,7 +877,7 @@ export default function BasicFreedomCheck() {
         <div className="rounded-[28px] bg-white px-5 py-10 shadow-card sm:px-10 sm:py-section">
           <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
-            01 · Discover
+            Step 1 of 3 · See your number
           </p>
           <h2
             id="basic-freedom-check-heading"
@@ -1161,7 +1161,7 @@ export default function BasicFreedomCheck() {
 
             <Disclosure
               title="About this check"
-              detail="Educational only — not financial advice"
+              detail="Educational only · how your figures and analytics are handled"
               className="mt-8"
             >
               <div className="space-y-4 text-sm leading-relaxed text-slate">

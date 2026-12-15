@@ -24,7 +24,7 @@ export default function BrandIntro() {
         <div className="mx-auto max-w-container-reading text-center">
           <Emblem light className="mx-auto mb-6 h-12 w-auto" />
           <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
-            04 · Improve
+            Every week
           </p>
           <h2
             id="brand-intro-heading"

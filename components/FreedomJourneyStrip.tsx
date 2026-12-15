@@ -90,7 +90,7 @@ export default function FreedomJourneyStrip({
       >
         <div className="mx-auto max-w-container-reading px-4 py-section sm:px-6 sm:py-16">
           <p className="text-center text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
-            03 · Plan
+            Steps 2 and 3
           </p>
           <h2
             id="freedom-journey-heading"
