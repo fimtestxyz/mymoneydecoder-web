@@ -2,6 +2,17 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.mymoneydecoder.com"
+        }
+      ],
+      "destination": "https://mymoneydecoder.com/:path*",
+      "permanent": true
+    },
+    {
       "destination": "/tools",
       "source": "/index.html",
       "statusCode": 301
