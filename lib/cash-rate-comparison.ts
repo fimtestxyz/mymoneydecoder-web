@@ -159,7 +159,7 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
         name: "CIMB FastSaver",
         rate: "Up to 3.20%",
         detail:
-          "First S$25k · Dec fresh-funds bonus +1.20% (≥S$10k by 31 Dec 2026, to Feb 2027) + salary 0.50% + card 1.00%. Base 0.50–1.58%.",
+          "First S$25k · Dec fresh-funds bonus +1.20% (≥S$10k by 31 Dec 2026, to Feb 2027) + salary 0.50% + card 1.00% (bonus terms to 31 Dec 2026). Base 0.50–1.58%.",
         href: "https://www.cimb.com.sg/content/dam/cimbsg/personal/document/tnc/accounts/2026/tncs-casa-bonus-interest.pdf",
       },
       {
