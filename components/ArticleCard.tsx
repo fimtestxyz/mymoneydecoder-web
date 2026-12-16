@@ -44,7 +44,7 @@ export default function ArticleCard({
    * article_click event as the standard card — layout only. Not
    * combined with wholeCardClickable / featuredPosition.
    */
-  variant?: "standard" | "wide";
+  variant?: "standard" | "wide" | "compact";
   /**
    * Homepage featured cards only: the whole card is a single link.
    * Pillar hubs and Related Reading render without it and keep the
@@ -169,6 +169,45 @@ export default function ArticleCard({
             <span aria-hidden="true" className="font-bold text-emerald-dark">
               Read →
             </span>
+          </p>
+        </div>
+      </article>
+    );
+  }
+
+  if (variant === "compact") {
+    return (
+      <article
+        className={`group flex h-full flex-col overflow-hidden ${interactiveCardClasses}`}
+      >
+        <TrackedLink
+          href={`/articles/${article.slug}`}
+          events={events}
+          ariaLabel={title}
+          className={`${cardMediaClasses} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-dark focus-visible:ring-inset`}
+        >
+          {hero}
+        </TrackedLink>
+        <div className="flex flex-1 flex-col p-4">
+          <p className="flex items-center justify-between gap-2">
+            <span className="rounded-full bg-sage/70 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-dark">
+              {article.pillar.replaceAll("-", " ")}
+            </span>
+            <span className="text-[13px] font-semibold text-slate">
+              {article.readingTimeMinutes} min
+            </span>
+          </p>
+          <h3 className="mt-2.5 font-display text-base font-bold leading-snug text-navy">
+            <TrackedLink
+              href={`/articles/${article.slug}`}
+              events={events}
+              className="rounded-sm hover:text-emerald-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2"
+            >
+              {title}
+            </TrackedLink>
+          </h3>
+          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate">
+            {description}
           </p>
         </div>
       </article>
