@@ -83,7 +83,7 @@ export default function GenericShareRow({
   return (
     <div className="mt-5">
       <p className="text-sm font-semibold text-navy">
-        Send to a mum who needs this
+        Send to anyone who needs this
       </p>
       <div
         className="mt-2 flex flex-wrap items-center gap-2"
