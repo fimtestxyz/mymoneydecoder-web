@@ -5,6 +5,7 @@ import { CopyIcon, MessageIcon } from "@/components/icons";
 import {
   FacebookIcon,
   LinkedInIcon,
+  TelegramIcon,
   ThreadsIcon,
   WhatsAppIcon,
   XiaohongshuIcon,
@@ -17,6 +18,7 @@ import {
   linkedinShareUrl,
   shareToXiaohongshu,
   shouldFireShareClick,
+  telegramShareUrl,
   threadsShareUrl,
   whatsappShareUrl,
   xShareUrl,
@@ -25,7 +27,7 @@ import {
 } from "@/lib/share";
 
 /**
- * Reusable share buttons — LinkedIn, WhatsApp, Facebook, X, Threads,
+ * Reusable share buttons — LinkedIn, WhatsApp, Telegram, Facebook, X, Threads,
  * Xiaohongshu and Copy Link — for every article, with no per-article
  * configuration: the article page template passes title / canonical
  * URL / slug once, and every article gets the same buttons
@@ -111,6 +113,7 @@ export default function ShareButtons({
 
   const linkedinHref = linkedinShareUrl(url);
   const whatsappHref = whatsappShareUrl(title, url);
+  const telegramHref = telegramShareUrl(title, url);
   const facebookHref = facebookShareUrl(url);
   const xHref = xShareUrl(title, url);
   const threadsHref = threadsShareUrl(title, url);
@@ -143,6 +146,17 @@ export default function ShareButtons({
           className="flex h-11 w-11 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald-dark"
         >
           <WhatsAppIcon className="h-5 w-5 shrink-0" />
+        </a>
+        <a
+          href={telegramHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => fireShare("telegram")}
+          title={`Share ${title} on Telegram`}
+          aria-label={`Share ${title} on Telegram`}
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-sage bg-white hover:border-emerald-dark"
+        >
+          <TelegramIcon className="h-5 w-5 shrink-0" />
         </a>
         <a
           href={facebookHref}
@@ -238,6 +252,17 @@ export default function ShareButtons({
       >
         <MessageIcon className="h-4 w-4 shrink-0 text-emerald-dark" />
         WhatsApp
+      </a>
+      <a
+        href={telegramHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => fireShare("telegram")}
+        aria-label={`Share ${title} on Telegram`}
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sage bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-emerald-dark"
+      >
+        <TelegramIcon className="h-4 w-4 shrink-0" />
+        Telegram
       </a>
       <a
         href={facebookHref}

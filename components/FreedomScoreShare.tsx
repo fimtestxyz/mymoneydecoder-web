@@ -5,6 +5,7 @@ import { formatSgd } from "@/lib/freedom-number";
 import type { FreedomScoreV2Result } from "@/lib/freedom-score-v2";
 import { TOKENS } from "@/lib/tokens";
 import { buttonClasses } from "@/lib/button-classes";
+import GenericShareRow from "@/components/GenericShareRow";
 
 /**
  * FreedomScoreShare — share or save the Freedom Score results as a
@@ -265,7 +266,7 @@ export default function FreedomScoreShare({
         await navigator.share({
           files: [file],
           title: "My Freedom Score — MyMoneyDecoder",
-          text: `My Freedom Score is ${result.score.total} / 100 (${result.score.band.label}).`,
+          text: "I just checked my Freedom Score on MyMoneyDecoder — see yours.",
         });
         setStatus("Shared.");
       } catch (error) {
@@ -336,6 +337,11 @@ export default function FreedomScoreShare({
           {status}
         </p>
       )}
+      <GenericShareRow
+        text="I just checked my Freedom Score on MyMoneyDecoder — see yours"
+        url="https://mymoneydecoder.com/tools/freedom-calculator"
+        location="freedom-calculator-result"
+      />
     </div>
   );
 }

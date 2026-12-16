@@ -12,6 +12,7 @@
 export type SharePlatform =
   | "linkedin"
   | "whatsapp"
+  | "telegram"
   | "facebook"
   | "x"
   | "threads"
@@ -25,7 +26,9 @@ export type ShareLocation =
   | "article-bottom"
   | "floating"
   | "card"
-  | "article-actions";
+  | "article-actions"
+  | "freedom-check-result"
+  | "freedom-calculator-result";
 
 export function linkedinShareUrl(url: string): string {
   return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
@@ -55,6 +58,14 @@ export function withUtmSource(url: string): string {
 
 export function whatsappShareUrl(title: string, url: string): string {
   return `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
+}
+
+/**
+ * Telegram share intent: url + text parameters, user confirms in
+ * the app. Singapore-native forwarding alongside WhatsApp.
+ */
+export function telegramShareUrl(title: string, url: string): string {
+  return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`;
 }
 
 /**
