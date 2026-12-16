@@ -115,6 +115,21 @@ export function WhatsAppIcon({ className = "h-5 w-5" }: { className?: string }) 
 }
 
 /**
+ * Telegram brand glyph (paper plane), in Telegram blue. Share
+ * buttons only — no Telegram profile is configured for the footer.
+ */
+export function TelegramIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg role="img" viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path
+        d="M21.94 4.4 18.82 19.1c-.24 1.04-.86 1.3-1.74.8l-4.8-3.54-2.32 2.23c-.26.26-.47.47-.97.47l.35-4.96 9.03-8.16c.4-.35-.08-.54-.6-.19L6.6 12.98 1.79 11.48c-1.05-.33-1.07-1.05.22-1.55l18.82-7.26c.87-.32 1.63.2 1.11 1.73Z"
+        fill="#26A5E4"
+      />
+    </svg>
+  );
+}
+
+/**
  * Facebook brand glyph (simple-icons, CC0), in Facebook blue.
  * Reused by the share buttons. The sharer endpoint needs no
  * profile URL, so this icon is usable even though no Facebook

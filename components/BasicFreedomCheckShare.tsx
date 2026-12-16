@@ -10,6 +10,7 @@ import {
 } from "@/lib/basic-freedom-check";
 import { TOKENS } from "@/lib/tokens";
 import { buttonClasses } from "@/lib/button-classes";
+import GenericShareRow from "@/components/GenericShareRow";
 
 /**
  * BasicFreedomCheckShare — share or save the check's results as a
@@ -262,7 +263,7 @@ export default function BasicFreedomCheckShare({
         await navigator.share({
           files: [file],
           title: "My Freedom Number — MyMoneyDecoder",
-          text: `My indicative Freedom Number is ${formatSgd(result.freedomNumber ?? 0)}.`,
+          text: "I just checked my Freedom Score on MyMoneyDecoder — see yours.",
         });
         setStatus("Shared.");
       } catch (error) {
@@ -337,6 +338,11 @@ export default function BasicFreedomCheckShare({
           {status}
         </p>
       )}
+      <GenericShareRow
+        text="I just checked my Freedom Score on MyMoneyDecoder — see yours"
+        url="https://mymoneydecoder.com/#basic-freedom-check"
+        location="freedom-check-result"
+      />
     </Disclosure>
   );
 }

@@ -5,6 +5,7 @@ import { CopyIcon, MessageIcon, ShareIcon } from "@/components/icons";
 import {
   FacebookIcon,
   LinkedInIcon,
+  TelegramIcon,
   ThreadsIcon,
   XiaohongshuIcon,
   XIcon,
@@ -16,6 +17,7 @@ import {
   linkedinShareUrl,
   shareToXiaohongshu,
   shouldFireShareClick,
+  telegramShareUrl,
   threadsShareUrl,
   whatsappShareUrl,
   xShareUrl,
@@ -27,7 +29,7 @@ import {
  *
  * A gold circular button, fixed bottom-right, always visible while
  * reading. Tapping it opens a small menu above the button with
- * LinkedIn, WhatsApp, Facebook, X and Threads (shared URL builders
+ * LinkedIn, WhatsApp, Telegram, Facebook, X and Threads (shared URL builders
  * in lib/share.ts, opening in a new tab), Xiaohongshu (OS share
  * sheet first, clipboard fallback — see shareToXiaohongshu in
  * lib/share.ts, since Xiaohongshu has no web intent) and Copy link
@@ -145,6 +147,17 @@ export default function ArticleShareButton({
           >
             <MessageIcon className="h-5 w-5 shrink-0" />
             WhatsApp
+          </a>
+          <a
+            href={telegramShareUrl(title, url)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => fireShare("telegram")}
+            aria-label={`Share ${title} on Telegram`}
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy hover:bg-sage/60"
+          >
+            <TelegramIcon className="h-5 w-5 shrink-0" />
+            Telegram
           </a>
           <a
             href={facebookShareUrl(url)}
