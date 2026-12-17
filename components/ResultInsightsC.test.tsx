@@ -102,7 +102,7 @@ describe("cash results insights", () => {
     expect(screen.getByText(/S\$11,130\/yr estimated/)).toBeTruthy();
     expect(screen.getByText(/\+S\$410\/yr vs your split/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Clear scenario" }));
-    expect(screen.getByText(/S\$10,720\/yr estimated/)).toBeTruthy();
+    expect(screen.getByText(/S\$10,810\/yr estimated/)).toBeTruthy();
   });
 
   it("rate what-if shows the downside of a 1-point fall", () => {

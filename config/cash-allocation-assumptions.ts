@@ -53,8 +53,8 @@ export const CASH_ALLOCATION_CATEGORIES: CashAllocationCategory[] = [
     label: "T-bills / SSBs",
     defaultPercentage: 20,
     blurb: "Government-backed dated money; SSB can redeem monthly.",
-    defaultRate: 2.09,
-    rateNote: "6-month T-bill cut-off, 3 Dec 2026 auction",
+    defaultRate: 2.18,
+    rateNote: "6-month T-bill cut-off, 17 Dec 2026 auction",
     job: "Dated · government-backed",
   },
   {

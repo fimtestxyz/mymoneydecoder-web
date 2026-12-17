@@ -207,6 +207,12 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
         href: "https://www.uob.com.sg/personal/save/fixed-deposits/singapore-dollar-fixed-deposit.page",
       },
       {
+        name: "Standard Chartered · 4 months",
+        rate: "1.90%",
+        detail: "Min S$25k fresh funds, place by 23 Dec 2026 · Priority 2.20%, Priority Private 2.30% · early withdrawal at bank's discretion.",
+        href: "https://www.sc.com/sg/td/",
+      },
+      {
         name: "DBS/POSB board",
         rate: "0.05%",
         detail: "At S$20k+ total FD. The 1.00% board rate is only below S$20k.",
@@ -220,9 +226,9 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
     note: "Backed by the Singapore Government. Not bank deposits, so SDIC does not apply.",
     rows: [
       {
-        name: "6-month T-bill BS26124E",
-        rate: "2.09%",
-        detail: "Cut-off yield, auction 3 Dec 2026 · min S$1k · matures 8 Jun 2027, no early redemption at par.",
+        name: "6-month T-bill BS26125F",
+        rate: "2.18%",
+        detail: "Cut-off yield, auction 17 Dec 2026 · min S$1k · issued 22 Dec 2026, matures 22 Jun 2027, no early redemption at par.",
         href: "https://ask.gov.sg/mas/questions/clx8ktirr005tryoz2yzyrvl6",
       },
       {
