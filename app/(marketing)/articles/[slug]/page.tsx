@@ -10,6 +10,7 @@ import FirstMillionCalculator from "@/components/FirstMillionCalculator";
 import WealthLadderCalculator from "@/components/WealthLadderCalculator";
 import PassiveIncomeTargetCalculator from "@/components/PassiveIncomeTargetCalculator";
 import WealthPreservationCalculator from "@/components/WealthPreservationCalculator";
+import RetrenchmentRunwayCalculator from "@/components/RetrenchmentRunwayCalculator";
 import Disclaimer from "@/components/Disclaimer";
 import EditorialTransparency from "@/components/EditorialTransparency";
 import FaqSection from "@/components/FaqSection";
@@ -118,6 +119,7 @@ const mdxComponents = {
   WealthLadderCalculator,
   PassiveIncomeTargetCalculator,
   WealthPreservationCalculator,
+  RetrenchmentRunwayCalculator,
   SalaryVsIncomeVisual,
   SrsCalculator,
   a: ({ href, children }: { href?: string; children?: React.ReactNode }) => {
