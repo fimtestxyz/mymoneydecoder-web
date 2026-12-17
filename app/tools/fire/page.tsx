@@ -6,7 +6,9 @@ import MethodologyBox from "@/components/calculator/MethodologyBox";
 import NextSteps from "@/components/calculator/NextSteps";
 import PrivacyControls from "@/components/calculator/PrivacyControls";
 import RelatedReading from "@/components/calculator/RelatedReading";
-import { pageMetadata, webApplicationJsonLd } from "@/lib/seo";
+import FaqSection from "@/components/FaqSection";
+import { FIRE_FAQS } from "@/lib/tool-faqs";
+import { faqPageJsonLd, pageMetadata, webApplicationJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/content/site";
 import { PageHeader } from "@/components/PageHeader";
 
@@ -38,6 +40,12 @@ export default function FireCalculatorPage() {
                 "FIRE calculator for Singapore: estimate your Freedom Number, Freedom Age and timeline — your own assumptions. Educational, not financial advice.",
             }),
           ),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqPageJsonLd(FIRE_FAQS)),
         }}
       />
       <PageHeader
@@ -177,6 +185,10 @@ export default function FireCalculatorPage() {
             dollars to age 65 — so the same inputs can give different
             projected ages. That is the models differing, not a mistake.
           </p>
+        </Disclosure>
+
+        <Disclosure title="Frequently asked questions">
+          <FaqSection faqs={FIRE_FAQS} collapsible hideHeading />
         </Disclosure>
 
         <Disclosure title="Related reading">
