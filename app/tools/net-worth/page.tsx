@@ -7,7 +7,9 @@ import NextSteps from "@/components/calculator/NextSteps";
 import PrivacyControls from "@/components/calculator/PrivacyControls";
 import RelatedReading from "@/components/calculator/RelatedReading";
 import { NET_WORTH_DRAFT_KEY } from "@/config/net-worth-assumptions";
-import { pageMetadata, webApplicationJsonLd } from "@/lib/seo";
+import FaqSection from "@/components/FaqSection";
+import { NET_WORTH_FAQS } from "@/lib/tool-faqs";
+import { faqPageJsonLd, pageMetadata, webApplicationJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/content/site";
 import { PageHeader } from "@/components/PageHeader";
 
@@ -39,6 +41,12 @@ export default function NetWorthPage() {
                 "See your total, investable and liquid wealth. An illustrative, educational tool based on your own assumptions. Not financial advice.",
             }),
           ),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqPageJsonLd(NET_WORTH_FAQS)),
         }}
       />
       <PageHeader
@@ -128,6 +136,10 @@ export default function NetWorthPage() {
             ]}
             methodologyHref={null}
           />
+        </Disclosure>
+
+        <Disclosure title="Frequently asked questions">
+          <FaqSection faqs={NET_WORTH_FAQS} collapsible hideHeading />
         </Disclosure>
 
         <Disclosure title="Related reading">

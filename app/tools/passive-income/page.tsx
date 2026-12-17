@@ -7,7 +7,9 @@ import NextSteps from "@/components/calculator/NextSteps";
 import PrivacyControls from "@/components/calculator/PrivacyControls";
 import RelatedReading from "@/components/calculator/RelatedReading";
 import { PASSIVE_INCOME_DRAFT_KEY } from "@/components/PassiveIncomeCalculator";
-import { pageMetadata, webApplicationJsonLd } from "@/lib/seo";
+import FaqSection from "@/components/FaqSection";
+import { PASSIVE_INCOME_FAQS } from "@/lib/tool-faqs";
+import { faqPageJsonLd, pageMetadata, webApplicationJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/content/site";
 import { PageHeader } from "@/components/PageHeader";
 
@@ -39,6 +41,12 @@ export default function PassiveIncomeCalculatorPage() {
                 "See if your investments can cover your income needs. An illustrative, educational tool based on your own assumptions. Not financial advice.",
             }),
           ),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqPageJsonLd(PASSIVE_INCOME_FAQS)),
         }}
       />
       <PageHeader
@@ -131,6 +139,10 @@ export default function PassiveIncomeCalculatorPage() {
             ]}
             methodologyHref={null}
           />
+        </Disclosure>
+
+        <Disclosure title="Frequently asked questions">
+          <FaqSection faqs={PASSIVE_INCOME_FAQS} collapsible hideHeading />
         </Disclosure>
 
         <Disclosure title="Related reading">

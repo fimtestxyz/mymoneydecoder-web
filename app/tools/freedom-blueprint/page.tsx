@@ -5,7 +5,9 @@ import BlueprintQuestionnaire from "@/components/BlueprintQuestionnaire";
 import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
-import { pageMetadata, webApplicationJsonLd } from "@/lib/seo";
+import FaqSection from "@/components/FaqSection";
+import { BLUEPRINT_FAQS } from "@/lib/tool-faqs";
+import { faqPageJsonLd, pageMetadata, webApplicationJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/content/site";
 import { PageHeader } from "@/components/PageHeader";
 
@@ -37,6 +39,12 @@ export default function FreedomBlueprintPage() {
                 "Build your free Freedom Footprint: eight short steps that turn your Full Freedom Score into an illustrative plan. Educational only, not financial advice.",
             }),
           ),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqPageJsonLd(BLUEPRINT_FAQS)),
         }}
       />
       <PageHeader
@@ -157,6 +165,9 @@ export default function FreedomBlueprintPage() {
               and not advice. Change any assumption and the results
               change with it.
             </p>
+          </Disclosure>
+          <Disclosure title="Frequently asked questions">
+            <FaqSection faqs={BLUEPRINT_FAQS} collapsible hideHeading />
           </Disclosure>
           <Disclosure title="Disclaimer">
             <Disclaimer plain />
