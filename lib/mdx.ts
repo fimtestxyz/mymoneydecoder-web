@@ -48,11 +48,14 @@ export type ArticleFrontmatter = {
    */
   verified?: boolean;
   /**
-   * Source links for the article, shown in a "Sources" section at the
-   * end of the article body. Optional; seeded on the time-sensitive
-   * articles from the links already in their bodies.
+   * Clickable source bibliography rendered visibly at the end of
+   * every article. Required and validated in parseArticleFile:
+   * non-empty, labelled, https-only and free of duplicate hrefs, so
+   * the bibliography can never silently disappear. Entries must
+   * cover figures repeated in summary tiles and FAQs, not only
+   * inline body links.
    */
-  sources?: { label: string; href: string }[];
+  sources: { label: string; href: string }[];
   /** Visual key takeaways shown near the top of every article. */
   takeawayVisual: ArticleTakeawayVisual;
   /** FAQ pairs, shown in the article body and emitted as FAQPage JSON-LD. */
@@ -155,6 +158,7 @@ const REQUIRED_FIELDS: (keyof ArticleFrontmatter)[] = [
   "thumbnailNote",
   "payoff",
   "continueReading",
+  "sources",
 ];
 
 /**
@@ -217,6 +221,43 @@ export function validateTakeawayVisual(
   return visual as ArticleTakeawayVisual;
 }
 
+/**
+ * Every article carries a visible, clickable Sources bibliography.
+ * Fail the build on a missing/empty list, an unlabelled entry, a
+ * non-https href or a duplicate href (the template keys list items
+ * by href) instead of rendering an article without traceable
+ * sources.
+ */
+export function validateSources(
+  sources: unknown,
+  fileName: string,
+): { label: string; href: string }[] {
+  const fail = (reason: string): never => {
+    throw new Error(`Article ${fileName} has invalid sources: ${reason}`);
+  };
+  if (!Array.isArray(sources) || sources.length === 0) {
+    fail("sources must be a non-empty list");
+  }
+  const seen = new Set<string>();
+  for (const source of sources as unknown[]) {
+    if (!source || typeof source !== "object") {
+      fail("each source must be an object");
+    }
+    const { label, href } = source as Record<string, unknown>;
+    if (typeof label !== "string" || label.trim() === "") {
+      fail("each source needs a non-empty label");
+    }
+    if (typeof href !== "string" || !href.startsWith("https://")) {
+      fail(`source href must be an https URL: ${String(href)}`);
+    }
+    if (seen.has(href as string)) {
+      fail(`duplicate source href: ${href as string}`);
+    }
+    seen.add(href as string);
+  }
+  return sources as { label: string; href: string }[];
+}
+
 function readingTimeMinutes(content: string): number {
   const words = content.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 200));
@@ -261,6 +302,7 @@ function parseArticleFile(filePath: string): Article {
       `Article ${path.basename(filePath)} sets lastReviewed without verified: true — remove lastReviewed, or verify the figures/links and set both`,
     );
   }
+  frontmatter.sources = validateSources(data.sources, path.basename(filePath));
   frontmatter.takeawayVisual = validateTakeawayVisual(
     data.takeawayVisual,
     path.basename(filePath),
