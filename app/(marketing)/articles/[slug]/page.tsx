@@ -329,35 +329,41 @@ export default async function ArticlePage({
         <FaqSection faqs={article.faqs} collapsible />
       )}
 
-      {/* Sources — only when the article carries frontmatter `sources`;
-          the links are the article's own, collected from its body. */}
-      {article.sources && article.sources.length > 0 && (
-        <details className="mt-14 border-t border-sage pt-2">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
-            <h2
-              id="sources"
-              className="font-display text-2xl font-extrabold text-navy"
-            >
-              Sources &amp; methodology
-            </h2>
-            <span aria-hidden="true" className="text-xl font-bold text-emerald-dark">+</span>
-          </summary>
-          <ul className="mt-2 list-disc space-y-2 pl-5 leading-relaxed text-slate">
-            {article.sources.map((source) => (
-              <li key={source.href}>
-                <a
-                  href={source.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-emerald-dark hover:text-navy"
-                >
-                  {source.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      {/* Sources — visible clickable bibliography on every article.
+          Frontmatter `sources` is required and validated in lib/mdx.ts;
+          entries cover figures repeated in tiles and FAQs as well as
+          the body. */}
+      <section aria-labelledby="sources" className="mt-14 border-t border-sage pt-6">
+        <h2
+          id="sources"
+          className="font-display text-2xl font-extrabold text-navy"
+        >
+          Sources &amp; methodology
+        </h2>
+        <p className="mt-2 leading-relaxed text-slate">
+          Primary sources for the figures in this article — including
+          figures repeated in the summary tiles and FAQs — accessed
+          December 2026. Figures are as dated in the article; check the
+          source for updates before acting.
+        </p>
+        <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-slate">
+          {article.sources.map((source) => (
+            <li key={source.href}>
+              <a
+                href={source.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-emerald-dark hover:text-navy"
+              >
+                {source.label}
+              </a>{" "}
+              <span className="text-sm text-slate">
+                ({source.href.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]})
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {/* Disclaimer — collapsed by default (article standard); the
           regulatory-status cue stays visible in the summary so the
