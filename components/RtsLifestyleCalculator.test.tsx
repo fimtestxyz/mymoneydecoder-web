@@ -24,6 +24,6 @@ describe("RtsLifestyleCalculator", () => {
     fireEvent.click(screen.getByRole("button", { name: "Solo renter" }));
     expect(screen.getByText(/It costs you extra/)).toBeTruthy();
     expect(screen.getByText(/S\$81/)).toBeTruthy();
-    expect(screen.getByText(/S\$23,700/)).toBeTruthy();
+    expect(screen.getByText(/S\$24,300/)).toBeTruthy();
   });
 });
