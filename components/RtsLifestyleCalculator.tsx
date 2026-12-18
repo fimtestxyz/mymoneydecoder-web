@@ -21,8 +21,10 @@ import {
  * - Family: Woodlands four-room median rent S$3,100; Bukit Chagar
  *   two-bedroom asking rents S$694–1,009 (default S$850).
  * - Solo renter: Woodlands room S$650–950 (default S$800); JB
- *   one-bedroom asking rents S$442–788 (default S$615), which with
- *   the default commute lands inside the cited S$652–1,110
+ *   one-bedroom asking rents S$442–788 (default S$617, the midpoint
+ *   of the cited S$652–1,110 one-bedroom-plus-train range less the
+ *   S$264 default commute), which with the default commute gives
+ *   S$881 — S$81 above the S$800 Woodlands-room midpoint
  *   one-bedroom-plus-train range.
  * - Fare S$6 is the middle of the S$5–S$7 ministerial estimate.
  *   No fare has been announced.
@@ -45,7 +47,7 @@ const PRESETS: Record<
   solo: {
     label: "Solo renter",
     sgRent: 800,
-    jbRent: 615,
+    jbRent: 617,
     note: "Woodlands room S$650–950 vs JB one-bedroom asking rents S$442–788, before the fare.",
   },
 };

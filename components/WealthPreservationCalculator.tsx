@@ -18,7 +18,7 @@ import { NextActions, TopLeverCard } from "@/components/ResultInsightsC";
  * guaranteed. Inputs never leave the device.
  */
 
-const DEFAULTS = { capital: 500000, returnPct: 2.2, inflationPct: 2.5, years: 20 };
+const DEFAULTS = { capital: 500000, returnPct: 2.22, inflationPct: 2.5, years: 20 };
 
 function fmtSGD(value: number): string {
   if (!Number.isFinite(value)) return "S$0";
@@ -180,8 +180,8 @@ export default function WealthPreservationCalculator() {
           value={returnPct}
           min={0}
           max={8}
-          step={0.1}
-          display={`${returnPct.toFixed(1)}%`}
+          step={0.01}
+          display={`${returnPct.toFixed(2)}%`}
           onChange={setReturnPct}
         />
         <SliderField
@@ -225,7 +225,7 @@ export default function WealthPreservationCalculator() {
             </span>
             <span className="w-full text-sm text-ivory/75 tabular-nums">
               Future dollars, before tax and fees, at an example{" "}
-              {returnPct.toFixed(1)}% a year. Not promised.
+              {returnPct.toFixed(2)}% a year. Not promised.
             </span>
           </li>
           <li className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ivory/15 pb-3">

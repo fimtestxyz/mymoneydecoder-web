@@ -18,7 +18,7 @@ export const CHILD_COST_SCHOOL_FEES = 13 * 72 + 25 * 72; // S$2,736
 export const CHILD_COST_PRESETS: (ChildCostInputs & { label: string })[] = [
   { label: "Lean", preschoolMonthly: 150, enrichmentMonthly: 100, livingMonthly: 300, degreeYearly: 8300 },
   { label: "Typical example", preschoolMonthly: 365, enrichmentMonthly: 350, livingMonthly: 500, degreeYearly: 8300 },
-  { label: "High spend", preschoolMonthly: 1200, enrichmentMonthly: 800, livingMonthly: 900, degreeYearly: 11550 },
+  { label: "High spend", preschoolMonthly: 1200, enrichmentMonthly: 800, livingMonthly: 900, degreeYearly: 8300 },
 ];
 
 export function childCostOutcome(inputs: ChildCostInputs) {
