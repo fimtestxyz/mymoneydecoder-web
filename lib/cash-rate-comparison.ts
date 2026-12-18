@@ -234,7 +234,7 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
       {
         name: "SSB SBJAN27",
         rate: "1.87% yr 1",
-        detail: "2.22% 10-yr average · apply by 28 Dec 2026 · min S$500, cap S$200k · redeem monthly, S$2 fee.",
+        detail: "2.22% 10-yr average · apply by 9pm 28 Dec 2026 · next issue SBFEB27 rates announced 4 Jan 2027 · min S$500, cap S$200k · redeem monthly, S$2 fee.",
         href: "https://eservices.mas.gov.sg/ssb/calculator",
       },
     ],
