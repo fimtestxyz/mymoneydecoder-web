@@ -1,7 +1,8 @@
 /**
  * Cash rate comparison snapshot for the S$500,000 cash article.
  *
- * Rates checked 10 Dec 2026 against official provider / MAS / SDIC
+ * Rates checked 10 Dec 2026 (T-bill/SC updated 17 Dec, GXS 1.20%
+ * promo to 31 Jan 2027 added 18 Dec) against official provider / MAS / SDIC
  * pages where possible. HL Bank's 6-month rate (2.35%) was confirmed
  * via rate trackers reading HL Bank's own page on 10 Dec 2026 — the
  * official page's rate table is not exposed in text — so it is
@@ -20,7 +21,7 @@
  * provider's current terms before moving money.
  */
 
-export const CASH_RATES_CHECKED_LABEL = "Checked 10 Dec 2026";
+export const CASH_RATES_CHECKED_LABEL = "Checked 10 Dec 2026 · updated 17–18 Dec";
 export const CASH_RATES_ARTICLE_URL =
   "https://mymoneydecoder.com/articles/how-to-optimise-500k-cash-singapore";
 
@@ -119,8 +120,8 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
     rows: [
       {
         name: "GXS Saving Pockets",
-        rate: "1.08%",
-        detail: "No lock-in or monthly tasks · Main 0.88%.",
+        rate: "1.20% promo",
+        detail: "Promo to 31 Jan 2027, eligible customers · standard 1.08% · Main 0.88% · no lock-in or monthly tasks.",
         href: "https://www.gxs.com.sg/savings-account",
       },
       {
@@ -289,10 +290,10 @@ export const CASH_RATE_GROUPS: CashRateGroup[] = [
 ];
 
 export const CASH_RATES_CAVEAT =
-  "Educational snapshot — rates as at 10 Dec 2026, not a recommendation. Several December promotions expire 31 Dec 2026; rates change, so check current terms, caps and conditions before moving money.";
+  "Educational snapshot — rates checked 10 Dec 2026, T-bill/SC updated 17 Dec, GXS promo added 18 Dec; not a recommendation. Several December promotions expire 31 Dec 2026; rates change, so check current terms, caps and conditions before moving money.";
 
 export const CASH_RATES_SOURCE_LINE =
-  "Sources: official provider, MAS and SDIC pages checked 10 Dec 2026 (†HL Bank via secondary trackers checked 10 Dec 2026).";
+  "Sources: official provider, MAS and SDIC pages checked 10 Dec 2026, updated 17–18 Dec 2026 (†HL Bank via secondary trackers checked 10 Dec 2026).";
 
 /**
  * Instagram carousel model: the same snapshot as ten 4:5 portrait

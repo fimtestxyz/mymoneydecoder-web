@@ -3,7 +3,7 @@
 /**
  * RtsLifestyleCalculator — preset maths.
  * Family: S$3,100 vs S$850 + S$264 commute = keep S$1,986/month.
- * Solo: S$800 vs S$615 + S$264 = S$79/month extra (never floored).
+ * Solo: S$800 vs S$617 + S$264 = S$81/month extra (never floored).
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -23,7 +23,7 @@ describe("RtsLifestyleCalculator", () => {
     render(<RtsLifestyleCalculator />);
     fireEvent.click(screen.getByRole("button", { name: "Solo renter" }));
     expect(screen.getByText(/It costs you extra/)).toBeTruthy();
-    expect(screen.getByText(/S\$79/)).toBeTruthy();
-    expect(screen.getByText(/S\$23,700/)).toBeTruthy();
+    expect(screen.getByText(/S\$81/)).toBeTruthy();
+    expect(screen.getByText(/S\$24,300/)).toBeTruthy();
   });
 });

@@ -18,14 +18,14 @@ import { clampMoneyInput } from "./money-limits";
 
 export interface PreservationPreset {
   label: string;
-  /** Illustrative annual return as a percentage, e.g. 2.2 for 2.2%. */
+  /** Illustrative annual return as a percentage, e.g. 2.22 for 2.22%. */
   returnPct: number;
 }
 
 /** Article-example returns, labelled with their Dec 2026 source. */
 export const PRESERVATION_PRESETS: PreservationPreset[] = [
   { label: "Idle cash 0.5%", returnPct: 0.5 },
-  { label: "SSB about 2.2%", returnPct: 2.2 },
+  { label: "SSB average 2.22%", returnPct: 2.22 },
   { label: "CPF SA 4.0%", returnPct: 4 },
 ];
 
