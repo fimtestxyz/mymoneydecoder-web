@@ -19,14 +19,14 @@ export const metadata = pageMetadata({
 });
 
 /**
- * Freedom Footprint page. Presentation only: a compact hero, the
+ * Your Freedom plan page. Presentation only: a compact hero, the
  * questionnaire as the primary focus, a visible free-today vs
  * coming-later comparison below it, then collapsed about /
  * disclaimer sections (full text stays in the DOM). No payment, checkout or report product exists here.
  */
 export default function FreedomBlueprintPage() {
   return (
-    <div className="mx-auto max-w-container-reading px-4 py-10 sm:px-6 sm:py-16">
+    <div className="mx-auto max-w-[1120px] px-4 py-10 sm:px-6 sm:py-16">
       <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Your Freedom plan", path: "/tools/freedom-blueprint" }]} />
       <script
         type="application/ld+json"

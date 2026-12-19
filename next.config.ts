@@ -68,6 +68,12 @@ const nextConfig: NextConfig = {
         destination: "https://mymoneydecoder.com/:path*",
         permanent: true,
       },
+      // Legacy Freedom Footprint URL -> Your Freedom plan.
+      {
+        source: "/tools/freedom-footprint",
+        destination: "/tools/freedom-blueprint",
+        permanent: true,
+      },
       // Pillar 02 was renamed Wealth Intelligence → Wealth Building.
       {
         source: "/wealth-intelligence",

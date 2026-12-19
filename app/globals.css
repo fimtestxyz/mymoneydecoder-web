@@ -542,3 +542,13 @@ table {
     margin-block: -0.625rem;
   }
 }
+
+/* Your Freedom plan summary print: hero card, breakdown, assumptions. */
+@media print {
+  body * { visibility: hidden; }
+  .blueprint-print-area, .blueprint-print-area * { visibility: visible; }
+  .blueprint-print-area {
+    position: absolute; inset: 0; padding: 24px;
+  }
+  .blueprint-no-print { display: none !important; }
+}
