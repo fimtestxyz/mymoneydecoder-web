@@ -31,11 +31,14 @@ describe("article verification dates", () => {
     // S$500k cash: 65-figure re-audit + fixes, 2026-12-11.
     // RTS Link: figures checked against sources, 2026-12-11.
     // First million: figures checked against sources, 2026-12-12.
+    // Preservation floor-and-gap: CPF LIFE figures checked against
+    // CPF Board official pages, 2026-12-19.
     // Add a slug here only with equivalent per-article evidence.
     expect(verifiedSlugs).toEqual([
       "how-singaporeans-make-first-million",
       "how-to-optimise-500k-cash-singapore",
       "rts-link-what-it-means-for-your-money",
+      "your-portfolio-pays-the-gap-cpf-life-floor",
     ]);
   });
 });
