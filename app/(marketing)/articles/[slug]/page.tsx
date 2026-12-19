@@ -1,3 +1,4 @@
+import { isValidElement, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -92,7 +93,56 @@ function formatDate(isoDate: string): string {
   });
 }
 
+/**
+ * Server-rendered heading ids, using the exact slug algorithm the
+ * client TableOfContents uses, so in-article jump links and shared
+ * #anchor URLs resolve in the served HTML instead of waiting for
+ * the TOC's mount-time scan to assign ids. The TOC still dedupes
+ * repeated headings on mount.
+ */
+function headingText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(headingText).join("");
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return headingText(node.props.children);
+  }
+  return "";
+}
+
+function slugifyHeading(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+function MdxHeading({
+  level,
+  id,
+  children,
+  ...props
+}: {
+  level: 2 | 3;
+  id?: string;
+  children?: ReactNode;
+} & React.HTMLAttributes<HTMLHeadingElement>) {
+  const Tag = level === 2 ? "h2" : "h3";
+  return (
+    <Tag id={id ?? slugifyHeading(headingText(children))} {...props}>
+      {children}
+    </Tag>
+  );
+}
+
 const mdxComponents = {
+  h2: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
+    <MdxHeading level={2} {...props} />
+  ),
+  h3: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
+    <MdxHeading level={3} {...props} />
+  ),
   ContinueReading,
   ArticleDetail,
   BlueprintPathwayCta,
