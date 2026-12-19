@@ -78,7 +78,7 @@ export function facebookShareUrl(url: string): string {
 }
 
 export function xShareUrl(title: string, url: string): string {
-  return `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
+  return `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
 }
 
 /**
