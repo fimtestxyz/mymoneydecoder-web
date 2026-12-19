@@ -128,15 +128,20 @@ export default function FreedomBlueprintPage() {
               Coming later — not available yet
             </p>
             <p className="mt-3 text-sm leading-relaxed text-slate">
-              A downloadable <strong className="text-navy">Freedom plan
-              report</strong> is planned, for individual plans first
-              (household reports later). When it launches it will
-              contain scenarios, year-by-year projections, sensitivity
-              analysis, an actions checklist and full methodology.
+              A downloadable <strong className="text-navy">Blueprint
+              Report</strong> is planned at <strong className="text-navy">
+              S$29–S$49 one-time</strong>, for individual plans first
+              (household upgrade later). It will contain an executive
+              paper-vs-spendable audit, scenario levers, year-by-year
+              projections in nominal and today&apos;s dollars,
+              sensitivity analysis, a prioritised actions checklist and
+              full methodology — generated on your device. A free local
+              preview is already on your Step 9 summary.
             </p>
             <p className="mt-3 text-sm leading-relaxed text-slate">
-              There is no price yet and no payment — nothing here is
-              for sale.{" "}
+              No checkout yet — nothing here is for sale today, and the
+              core Freedom Number is never paywalled. No product
+              commissions, affiliate links or referral fees.{" "}
               <a
                 href="#blueprint-report-notify"
                 className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"

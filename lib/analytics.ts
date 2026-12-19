@@ -792,7 +792,7 @@ export function trackBlueprintLeverToggled(params: {
 }
 
 export function trackBlueprintSummaryExported(params: {
-  format: "print_pdf" | "copy_text";
+  format: "print_pdf" | "copy_text" | "csv_report";
 }): void {
   trackEvent("blueprint_summary_exported", params);
 }
