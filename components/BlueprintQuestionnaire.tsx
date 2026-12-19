@@ -9,6 +9,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import BlueprintMoneyField from "@/components/BlueprintMoneyField";
+import BlueprintReport from "@/components/BlueprintReport";
 import {
   trackBlueprintCompleted,
   trackBlueprintLeverToggled,
@@ -647,6 +648,7 @@ export default function BlueprintQuestionnaire() {
             Edit my answers
           </button>
         </div>
+        <BlueprintReport draft={draft} />
         <p className="text-xs text-slate">
           Generated {new Date(draft.updatedAt).toLocaleDateString("en-SG")} · Educational
           only, not financial advice. Wealth is not the destination. Freedom is.
