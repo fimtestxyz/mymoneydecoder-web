@@ -761,6 +761,42 @@ export function trackBlueprintReviewed(params: {
   });
 }
 
+/**
+ * Your Freedom plan 8-step flow events. Banded/enum payloads only —
+ * never an exact figure a visitor typed.
+ */
+export function trackBlueprintStepViewed(params: {
+  step: number;
+  mode: "individual" | "household";
+}): void {
+  trackEvent("blueprint_step_viewed", params);
+}
+
+export function trackBlueprintStepDone(params: {
+  step: number;
+  prefilled: boolean;
+}): void {
+  trackEvent("blueprint_step_completed", params);
+}
+
+export function trackBlueprintCompleted(params: {
+  freedom_age_band: "<45" | "45-54" | "55-64" | "65+";
+}): void {
+  trackEvent("blueprint_completed", params);
+}
+
+export function trackBlueprintLeverToggled(params: {
+  lever: "save_500" | "spend_minus_10" | "return_plus_1";
+}): void {
+  trackEvent("blueprint_lever_toggled", params);
+}
+
+export function trackBlueprintSummaryExported(params: {
+  format: "print_pdf" | "copy_text";
+}): void {
+  trackEvent("blueprint_summary_exported", params);
+}
+
 /* ------------------------------------------------------------------ */
 /* Articles (G2, G6)                                                   */
 /* ------------------------------------------------------------------ */
