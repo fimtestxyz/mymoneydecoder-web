@@ -68,18 +68,42 @@ const nextConfig: NextConfig = {
         destination: "https://mymoneydecoder.com/:path*",
         permanent: true,
       },
-      // Legacy Freedom Footprint URL -> Your Freedom plan.
+      // Legacy Freedom Footprint URL -> Freedom Blueprint.
       {
         source: "/tools/freedom-footprint",
         destination: "/tools/freedom-blueprint",
         permanent: true,
       },
-      // Pillar 02 was renamed Wealth Intelligence → Wealth Building.
+      // Pillar 02's legacy slug -> Wealth Building.
       {
         source: "/wealth-intelligence",
         destination: "/wealth-building",
         permanent: true,
       },
+      // Unified naming/nav spec routes. The live routes do not
+      // move (SEO, bookmarks, analytics); the spec routes
+      // permanently redirect to them, so nav/footer links can
+      // use the spec URLs safely.
+      { source: "/tools/freedom-score", destination: "/tools/freedom-calculator", permanent: true },
+      { source: "/calculators", destination: "/tools", permanent: true },
+      { source: "/calculators/freedom-score", destination: "/tools/freedom-calculator", permanent: true },
+      { source: "/calculators/freedom-calculator", destination: "/tools/freedom-calculator", permanent: true },
+      { source: "/calculators/fire", destination: "/tools/fire", permanent: true },
+      { source: "/calculators/passive-income", destination: "/tools/passive-income", permanent: true },
+      { source: "/calculators/net-worth", destination: "/tools/net-worth", permanent: true },
+      { source: "/calculators/freedom-blueprint", destination: "/tools/freedom-blueprint", permanent: true },
+      { source: "/calculators/basic-freedom-check", destination: "/#basic-check", permanent: true },
+      // Spec topic taxonomy -> the six live pillar hubs.
+      { source: "/articles/foundations", destination: "/wealth-foundations", permanent: true },
+      { source: "/articles/wealth-foundations", destination: "/wealth-foundations", permanent: true },
+      { source: "/articles/building", destination: "/wealth-building", permanent: true },
+      { source: "/articles/wealth-building", destination: "/wealth-building", permanent: true },
+      { source: "/articles/fire-and-freedom", destination: "/fire-and-freedom", permanent: true },
+      { source: "/articles/optimisation", destination: "/wealth-optimisation", permanent: true },
+      { source: "/articles/wealth-optimisation", destination: "/wealth-optimisation", permanent: true },
+      { source: "/articles/preservation", destination: "/wealth-preservation", permanent: true },
+      { source: "/articles/wealth-preservation", destination: "/wealth-preservation", permanent: true },
+      { source: "/articles/life-and-money", destination: "/life-and-money", permanent: true },
       // The FIRE calculator moved from /tools/fire-calculator to
       // /tools/fire (2026-12-05 tools batch).
       {

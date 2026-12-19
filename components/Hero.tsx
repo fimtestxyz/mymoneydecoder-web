@@ -2,13 +2,13 @@ import { getImageProps } from "next/image";
 import TrackedCtaLink from "@/components/TrackedCtaLink";
 import { buttonClasses } from "@/lib/button-classes";
 
-const FREEDOM_CHECK_HREF = "#basic-freedom-check";
+const FREEDOM_CHECK_HREF = "#basic-check";
 
 /**
- * Homepage hero — premium HNW redo (2026-12-10) with freedom
+ * Homepage hero — premium redo (2026-12-10) with freedom
  * picture. Full-bleed cinematic Marina Bay sunrise, silhouette
  * seen from behind (no face), navy gradient for text contrast.
- * Quiet private-bank editorial confidence: fewer words, more
+ * Quiet editorial confidence: fewer words, more
  * whitespace, one large question, a muted ivory CTA, and a
  * minimal number treatment instead of a SaaS card. The H1 stays
  * the standing brand line "Decode Money. Design Freedom." but
@@ -138,7 +138,7 @@ export default function Hero() {
               We work out your Freedom Number: the lump sum that
               could cover your month, so work becomes a choice, not
               a must. For Singapore households past the basics. No
-              product commissions or affiliate links.
+              product commissions, affiliate links or sponsored content.
             </p>
             <div className="mt-6 sm:mt-8 lg:mt-9">
               <TrackedCtaLink

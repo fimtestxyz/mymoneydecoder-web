@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import MoneyInput from "@/components/MoneyInput";
 import BasicFreedomCheckShare from "@/components/BasicFreedomCheckShare";
+import PrivacyPill from "@/components/PrivacyPill";
 import { BasicResultInsightsA } from "@/components/ResultInsightsA";
 import CalculatorField from "@/components/calculator/CalculatorField";
 import Disclosure from "@/components/calculator/Disclosure";
@@ -868,6 +869,9 @@ export default function BasicFreedomCheck() {
       aria-labelledby="basic-freedom-check-heading"
       className="scroll-mt-24 bg-ivory"
     >
+      {/* Spec anchor alias: /#basic-check lands here; the older
+          #basic-freedom-check section id above still works. */}
+      <span id="basic-check" aria-hidden="true" className="block scroll-mt-24" />
       <div className="mx-auto max-w-container-reading px-4 py-section sm:px-6 sm:py-section-lg">
         {/* One quiet card, generous whitespace (Apple-like
             simplification, as in the Full Freedom Score tool): the
@@ -877,7 +881,7 @@ export default function BasicFreedomCheck() {
         <div className="rounded-[28px] bg-white px-5 py-10 shadow-card sm:px-10 sm:py-section">
           <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
-            Step 1 of 3 · See your number
+            Step 1 of 3 · Basic Freedom Check · See your number
           </p>
           <h2
             id="basic-freedom-check-heading"
@@ -896,6 +900,9 @@ export default function BasicFreedomCheck() {
             options you pick, never exact figures. For learning
             only, not financial advice.
           </p>
+          <div className="mt-4 flex justify-center">
+            <PrivacyPill />
+          </div>
           </div>
 
           <form onSubmit={handleSubmit} noValidate>
@@ -1167,10 +1174,10 @@ export default function BasicFreedomCheck() {
             >
               <div className="space-y-4 text-sm leading-relaxed text-slate">
                 <p>
-                  This is a simplified first look — your Freedom
-                  Number quick check. It estimates one indicative
-                  number — your Freedom Number — from four inputs and
-                  three assumptions; your Freedom Score assesses your
+                  This is a simplified first look — the Basic Freedom
+                  Check. It estimates one indicative number — your
+                  Freedom Number — from four inputs and three
+                  assumptions; your Full Freedom Score assesses your
                   position across five dimensions.
                 </p>
                 <p>
@@ -1190,11 +1197,11 @@ export default function BasicFreedomCheck() {
                 </p>
                 <p>
                   One exception: if you continue from here to your
-                  Freedom Score or your Freedom plan, your answers
+                  Full Freedom Score or Freedom Blueprint, your answers
                   are carried forward in your browser so you do not
-                  re-enter them. The Freedom Score carry-forward
+                  re-enter them. The Full Freedom Score carry-forward
                   stays in this tab and is used once; answers saved
-                  for your Freedom plan stay on this device until
+                  for your Freedom Blueprint stay on this device until
                   you clear them there.
                 </p>
               </div>
@@ -1638,10 +1645,10 @@ export default function BasicFreedomCheck() {
                 detail="A portfolio-funded retirement framework"
               >
                 <h3 className="sr-only">
-                  What does your Freedom Number quick check measure?
+                  What does the Basic Freedom Check measure?
                 </h3>
                 <p className="leading-relaxed text-slate">
-                  Your Freedom Number quick check provides an initial
+                  The Basic Freedom Check provides an initial
                   assessment of your financial independence position
                   using our standard financial planning framework. It
                   is primarily a portfolio-funded retirement
@@ -1843,7 +1850,7 @@ export default function BasicFreedomCheck() {
                         onClick={handleFullFreedomScoreClick}
                         className={buttonClasses({ variant: "gold", size: "lg", className: "min-h-[52px]" })}
                       >
-                        Get your Freedom Score — about 2 minutes
+                        Get your Full Freedom Score — about 2 minutes
                       </button>
                       <p className="mt-3 text-sm text-ivory/70">
                         Not now?{" "}
@@ -1863,7 +1870,7 @@ export default function BasicFreedomCheck() {
                           href="/tools/freedom-calculator"
                           className="font-bold text-gold underline underline-offset-2 hover:text-ivory"
                         >
-                          open the Freedom Score
+                          open the Full Freedom Score
                         </Link>{" "}
                         and enter them there, or try again.
                       </p>
@@ -1874,10 +1881,10 @@ export default function BasicFreedomCheck() {
 
               <div className="mt-8 rounded-card border border-sage bg-ivory px-6 py-8 text-center sm:px-10">
                 <h3 className="font-display text-2xl font-extrabold tracking-tight text-navy">
-                  See your full plan
+                  Freedom Blueprint
                 </h3>
                 <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
-                  Your Freedom plan turns your score into a dated plan: what to do first, and what
+                  The Freedom Blueprint turns your score into a dated plan: what to do first, and what
                   changes if life does. About 5–8 minutes, 8 short
                   steps. You can start here directly — your figures
                   below carry forward either way.
@@ -1900,7 +1907,7 @@ export default function BasicFreedomCheck() {
                   }
                   className={buttonClasses({ variant: "outline", size: "lg", className: "mt-6 disabled:cursor-not-allowed disabled:opacity-50" })}
                 >
-                  See my Freedom plan
+                  See my Freedom Blueprint
                 </button>
                 {result.freedomNumber === null && (
                   <p

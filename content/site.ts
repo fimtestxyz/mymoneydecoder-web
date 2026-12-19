@@ -7,7 +7,7 @@ export const SITE_URL = "https://mymoneydecoder.com";
 export const SITE_NAME = "MyMoneyDecoder";
 export const TAGLINE = "Decode Money. Design Freedom.";
 export const SITE_DESCRIPTION =
-  "The maths of enough, in Singapore — independent freedom planning for households past the basics, with no product commissions or affiliate links.";
+  "Plain-words money writing for Singapore households past the basics: how much is enough for work to become optional, and how to get there. No product commissions, affiliate links or sponsored content.";
 
 /**
  * Editorial differentiation (2026-12-13) — the four claims that
@@ -24,7 +24,7 @@ export const SITE_DESCRIPTION =
 export const EDITORIAL_PROMISE = [
   {
     title: "No product commissions or affiliate links",
-    line: "No sponsored articles. No payment for coverage.",
+    line: "No sponsored content. No payment for coverage.",
   },
   {
     title: "Singapore maths",
@@ -42,7 +42,7 @@ export const EDITORIAL_PROMISE = [
 
 /** One-line form of the promise, for bylines and pillar hubs. */
 export const EDITORIAL_PROMISE_LINE =
-  "Singapore maths, plain words, no product commissions or affiliate links, figures sourced, examples labelled.";
+  "Singapore maths, plain words, no product commissions, affiliate links or sponsored content, figures sourced, examples labelled.";
 
 export type PillarSlug =
   | "wealth-foundations"
@@ -65,75 +65,93 @@ export const PILLARS: Pillar[] = [
     slug: "wealth-foundations",
     number: "01",
     title: "Wealth Foundations",
-    description: "Build a strong foundation.",
+    description: "Know your numbers, hold a cash buffer, and protect the basics everything else stands on.",
     href: "/wealth-foundations",
   },
   {
     slug: "wealth-building",
     number: "02",
     title: "Wealth Building",
-    description: "Grow and compound.",
+    description: "Earn, save and invest so compounding — not just your salary — builds your wealth.",
     href: "/wealth-building",
   },
   {
     slug: "fire-and-freedom",
     number: "03",
     title: "FIRE & Freedom",
-    description: "Know your number. Design financial independence.",
+    description: "Know your Freedom Number, then design work as a choice, not a must.",
     href: "/fire-and-freedom",
   },
   {
     slug: "wealth-optimisation",
     number: "04",
     title: "Wealth Optimisation",
-    description: "Make wealth work smarter.",
+    description: "Make what you have work harder: portfolios, cash, tax and income, in plain words.",
     href: "/wealth-optimisation",
   },
   {
     slug: "wealth-preservation",
     number: "05",
     title: "Wealth Preservation",
-    description: "Protect what you’ve built.",
+    description: "Protect what you have built — risk, succession and the next generation.",
     href: "/wealth-preservation",
   },
   {
     slug: "life-and-money",
     number: "06",
     title: "Life & Money",
-    description: "Align money with life.",
+    description: "Put money in service of a life: time, family, legacy, and what the money is for.",
     href: "/life-and-money",
   },
 ];
 
 /**
- * Main navigation (Website Enhancement spec §2.1) — five labels, each
- * to an existing route, verified: Discover Your Freedom → the Full
- * Freedom Score calculator; Wealth Insights → the articles index; Wealth
- * Tools → the tools index; FIRE & Freedom → the FIRE & Freedom
- * pillar hub; About MyMoneyDecoder → /about. No dropdowns: the five flat links keep
- * the nav (and the mobile menu) clean. The six pillars and every
- * calculator stay out of the main nav as separate links; the logo
- * is the home link. The pillar descriptions above are the spec's
- * short forms (§2.2/§3.4) — canonical for this enhancement.
+ * Canonical tool names (unified naming spec). One name per tool,
+ * used in the nav, footer and cards:
+ * - Basic Freedom Check — the homepage quick check. Its output
+ *   is your Freedom Number (the concept, kept).
+ * - Full Freedom Score — the five-dimension assessment.
+ * - Freedom Blueprint — the dated plan built from your score.
+ * NOTE (owner decision flagged in the PR): this partially
+ * reverses the PR #107 two-name system ("Your Freedom Number —
+ * quick check" / "Freedom Score" / "Your Freedom plan"). URLs,
+ * engines, storage keys and analytics events are unchanged.
+ */
+export const TOOL_NAMES = {
+  basicCheck: "Basic Freedom Check",
+  fullScore: "Full Freedom Score",
+  blueprint: "Freedom Blueprint",
+  freedomNumber: "Freedom Number",
+} as const;
+
+/**
+ * Main navigation (unified naming/nav spec) — five links plus
+ * one CTA: Score yourself, Calculators, Freedom Blueprint,
+ * Articles, About, and the "See my number" CTA to the homepage
+ * Basic Freedom Check. Destinations use the spec routes
+ * (/tools/freedom-score, /calculators, /calculators/*); each
+ * permanently redirects to the live route in next.config.ts, so
+ * no live URL moves. The six topics stay in the footer and the
+ * mobile menu, not as separate desktop links.
  */
 export const NAV_LINKS = [
-  { label: "Score yourself", href: "/tools/freedom-calculator" },
+  { label: "Score yourself", href: "/tools/freedom-score" },
+  { label: "Calculators", href: "/calculators" },
+  { label: "Freedom Blueprint", href: "/calculators/freedom-blueprint" },
   { label: "Articles", href: "/articles" },
-  { label: "Calculators", href: "/tools" },
-  { label: "Make work optional", href: "/fire-and-freedom" },
-  { label: "About MyMoneyDecoder", href: "/about" },
+  { label: "About", href: "/about" },
 ] as const;
 
 /**
- * Distinct navigation CTA (Website Enhancement spec §2.1): "Start
- * Your Basic Freedom Score". The href is the homepage anchor — the
- * nav renders it as "#basic-freedom-check" on the homepage itself
- * (smooth scroll, no redirect) and "/#basic-freedom-check" from
- * other pages (see components/Nav.tsx).
+ * Distinct navigation CTA: "See my number" to the homepage
+ * Basic Freedom Check anchor. The nav renders it as
+ * "#basic-check" on the homepage itself (smooth scroll) and
+ * "/#basic-check" from other pages (see components/Nav.tsx).
+ * The older "#basic-freedom-check" anchor still works.
  */
 export const NAV_CTA = {
-  label: "See my Freedom Number",
-  href: "/#basic-freedom-check",
+  label: "See my number",
+  href: "/#basic-check",
 } as const;
 
 export interface Tool {
@@ -157,13 +175,13 @@ export interface Tool {
  */
 export const TOOLS: Tool[] = [
   {
-    title: "Freedom Score",
+    title: "Full Freedom Score",
     description: "Step 2 — score yourself: one score from 0 to 100 across five checks, plus your Freedom Number and Freedom Age. About 2 minutes. A score, not yet a plan.",
     href: "/tools/freedom-calculator",
     pillar: "fire-and-freedom",
   },
   {
-    title: "Your Freedom plan",
+    title: "Freedom Blueprint",
     description:
       "Step 3 — see your full plan: turns your score into a dated plan with what to do first. About 5–8 minutes, 8 short steps. Free, illustrative and educational. Not financial advice.",
     href: "/tools/freedom-blueprint",
@@ -240,7 +258,7 @@ export const SIDE_TOOL_GROUPS: SideToolGroup[] = [
         time: "About 3 minutes",
       },
       {
-        title: "Income without working calculator",
+        title: "Passive Income Calculator",
         job: "Could my investments pay my month?",
         href: "/tools/passive-income",
         tool: "passive-income",
@@ -288,31 +306,42 @@ export const SIDE_TOOL_GROUPS: SideToolGroup[] = [
   },
 ];
 
+/**
+ * Footer — three columns (unified naming/nav spec):
+ * Calculators (canonical tool names, spec routes that redirect
+ * to the live pages), Topics (the six pillars, spec
+ * /articles/<topic> routes that redirect to the pillar hubs),
+ * and About & legal. Positioning and the educational / not
+ * MAS-licensed disclaimer render in components/Footer.tsx.
+ */
 export const FOOTER_COLUMNS = [
   {
-    heading: "Publication",
+    heading: "Calculators",
     links: [
-      { label: "Calculators", href: "/tools" },
-      { label: "Articles", href: "/articles" },
-      { label: "About", href: "/about" },
-      { label: "Six topics", href: "/pillars" },
-      { label: "Contact", href: "/contact" },
+      { label: "Basic Freedom Check", href: "/#basic-check" },
+      { label: "Full Freedom Score", href: "/tools/freedom-score" },
+      { label: "Freedom Blueprint", href: "/calculators/freedom-blueprint" },
+      { label: "Freedom Number planner (FIRE)", href: "/calculators/fire" },
+      { label: "Passive Income Calculator", href: "/calculators/passive-income" },
+      { label: "Net Worth Decoder", href: "/calculators/net-worth" },
     ],
   },
   {
     heading: "Topics",
     links: [
-      { label: "Wealth Foundations", href: "/wealth-foundations" },
-      { label: "Wealth Building", href: "/wealth-building" },
-      { label: "FIRE & Freedom", href: "/fire-and-freedom" },
-      { label: "Wealth Optimisation", href: "/wealth-optimisation" },
-      { label: "Wealth Preservation", href: "/wealth-preservation" },
-      { label: "Life & Money", href: "/life-and-money" },
+      { label: "Wealth Foundations", href: "/articles/foundations" },
+      { label: "Wealth Building", href: "/articles/building" },
+      { label: "FIRE & Freedom", href: "/articles/fire-and-freedom" },
+      { label: "Wealth Optimisation", href: "/articles/optimisation" },
+      { label: "Wealth Preservation", href: "/articles/preservation" },
+      { label: "Life & Money", href: "/articles/life-and-money" },
     ],
   },
   {
-    heading: "Legal",
+    heading: "About & legal",
     links: [
+      { label: "About MyMoneyDecoder", href: "/about" },
+      { label: "Contact", href: "/contact" },
       { label: "Privacy Policy", href: "/legal/privacy" },
       { label: "Terms of Use", href: "/legal/terms" },
       { label: "Financial Disclaimer", href: "/legal/disclaimer" },

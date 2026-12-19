@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import Disclaimer from "@/components/Disclaimer";
+import PrivacyPill from "@/components/PrivacyPill";
 import Disclosure from "@/components/calculator/Disclosure";
 import TrackedLink from "@/components/TrackedLink";
 import { SIDE_TOOL_GROUPS, type SideTool } from "@/content/site";
@@ -9,7 +10,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Singapore Financial Freedom Calculators",
   description:
-    "Free Singapore calculators, no product commissions or affiliate links: Freedom Number, Freedom Score, net worth, passive income and more. Educational, not financial advice.",
+    "Free Singapore calculators, no product commissions, affiliate links or sponsored content: Basic Freedom Check, Full Freedom Score, Freedom Blueprint, net worth and passive income. Educational, not financial advice.",
   path: "/tools",
 });
 
@@ -47,9 +48,9 @@ const STEPS: {
     n: 1,
     title: "See your number",
     main: {
-      title: "Your Freedom Number — quick check",
+      title: "Basic Freedom Check",
       line: "Four figures. Your Freedom Number.",
-      href: "/#basic-freedom-check",
+      href: "/#basic-check",
       tool: null,
       time: "2 min",
       tag: "Homepage",
@@ -73,7 +74,7 @@ const STEPS: {
         icon: "calendar",
       },
       {
-        title: "Income without working",
+        title: "Passive Income Calculator",
         line: "Could investments pay your month?",
         href: "/tools/passive-income",
         tool: "passive-income",
@@ -86,9 +87,9 @@ const STEPS: {
     n: 2,
     title: "Score yourself",
     main: {
-      title: "Freedom Score",
+      title: "Full Freedom Score",
       line: "One score. Strengths and gaps.",
-      href: "/tools/freedom-calculator",
+      href: "/tools/freedom-score",
       tool: "freedom-calculator",
       time: "2 min",
       icon: "gauge",
@@ -99,9 +100,9 @@ const STEPS: {
     n: 3,
     title: "See your full plan",
     main: {
-      title: "Your Freedom plan",
+      title: "Freedom Blueprint",
       line: "Your dated plan, step by step.",
-      href: "/tools/freedom-blueprint",
+      href: "/calculators/freedom-blueprint",
       tool: "freedom-blueprint",
       time: "5–8 min",
       tag: "Report coming later",
@@ -288,8 +289,12 @@ export default function ToolsPage() {
           Your freedom, in three steps
         </h1>
         <p className="mt-3 text-base text-slate">
-          Free. Private. No product commissions or affiliate links.
+          Free. No product commissions, affiliate links or
+          sponsored content.
         </p>
+        <div className="mt-4 flex justify-center">
+          <PrivacyPill />
+        </div>
 
         <nav aria-label="Journey steps" className="mx-auto mt-8 max-w-xl">
           <ol className="relative flex items-start justify-between">
@@ -385,8 +390,8 @@ export default function ToolsPage() {
           .
         </p>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate">
-          The homepage quick check keeps entries only in its tab.
-          Your Freedom Score and your Freedom plan save a draft on
+          The homepage Basic Freedom Check keeps entries only in its tab.
+          Your Full Freedom Score and Freedom Blueprint save a draft on
           this device so you can come back to it; saved drafts stay
           until you delete them or clear your browser storage.
         </p>

@@ -3,6 +3,7 @@ import Logo from "./Logo";
 import FooterNewsletter from "./FooterNewsletter";
 import CookieSettingsButton from "./CookieSettingsButton";
 import SocialIcons from "./SocialIcons";
+import PrivacyPill from "./PrivacyPill";
 import { FOOTER_COLUMNS, SITE_NAME, TAGLINE } from "@/content/site";
 
 export default function Footer() {
@@ -27,8 +28,10 @@ export default function Footer() {
               {TAGLINE}
             </p>
             <p className="mt-3 text-sm leading-relaxed text-ivory/80">
-              Plain-words money writing for Singapore households.
-              No product commissions or affiliate links.
+              Plain-words money writing for Singapore households
+              past the basics: how much is enough for work to
+              become optional, and how to get there. No product
+              commissions, affiliate links or sponsored content.
             </p>
             {/* Official MyMoneyDecoder social profiles from
                 content/socials.json (Instagram + YouTube). The founder's
@@ -63,8 +66,8 @@ export default function Footer() {
 
         <div className="mt-10 border-t border-ivory/15 pt-6 text-xs leading-relaxed text-ivory/60">
           <p>
-            © {year} {SITE_NAME}. Educational only, not financial
-            advice; not licensed by MAS.{" "}
+            © {year} {SITE_NAME}. Educational only — not
+            financial advice, and not licensed by MAS.{" "}
             <Link
               href="/legal/disclaimer"
               className="-mx-1 -my-3 inline-block px-1 py-3 underline underline-offset-2 hover:text-ivory"
@@ -72,9 +75,10 @@ export default function Footer() {
               Financial Disclaimer
             </Link>
           </p>
-          <p className="mt-2">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <PrivacyPill variant="dark" />
             <CookieSettingsButton />
-          </p>
+          </div>
         </div>
       </div>
     </footer>
