@@ -199,7 +199,7 @@ export default function FreedomScoreSection() {
               Explore My Financial Freedom
             </TrackedCtaLink>
             <p className="mt-3 text-sm leading-relaxed text-slate">
-              Ready for the full picture? Take the Full Freedom Score from
+              Ready for the full picture? Get your Freedom Score from
               your own numbers.
             </p>
           </div>
@@ -229,7 +229,7 @@ export default function FreedomScoreSection() {
                   onClick={trackHomepageFreedomScoreCtaClick}
                   className={buttonClasses({ variant: "primary", size: "lg" })}
                 >
-                  Take the Full Freedom Score
+                  Get your Freedom Score
                 </Link>
                 <Link
                   href={METHODOLOGY_HREF}

@@ -30,7 +30,7 @@ export default function NotFound() {
       </p>
       <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <CtaLink href="/#basic-freedom-check" variant="primary" size="lg" className="min-h-[52px]">
-          See my Basic Freedom Score
+          See my Freedom Number
         </CtaLink>
         <CtaLink href="/articles" variant="secondary" size="lg" className="min-h-[52px]">
           Browse Wealth Insights

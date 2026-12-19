@@ -31,13 +31,13 @@ describe("pageMetadata absolute title", () => {
 
   it("still suffixes the brand for ordinary pages", () => {
     const meta = pageMetadata({
-      title: "How We Calculate Your Full Freedom Score",
+      title: "How We Calculate Your Freedom Score",
       description: "Methodology.",
       path: "/freedom-score-methodology",
     });
-    expect(meta.title).toBe("How We Calculate Your Full Freedom Score");
+    expect(meta.title).toBe("How We Calculate Your Freedom Score");
     expect(meta.openGraph?.title).toBe(
-      "How We Calculate Your Full Freedom Score — MyMoneyDecoder",
+      "How We Calculate Your Freedom Score — MyMoneyDecoder",
     );
   });
 });
@@ -68,10 +68,10 @@ describe("faqPageJsonLd matches the visible FAQ content", () => {
 
   it("methodology FAQ covers the questions AI search asks", () => {
     const questions = METHODOLOGY_FAQS.map((f) => f.question);
-    expect(questions).toContain("What is the Full Freedom Score?");
+    expect(questions).toContain("What is the Freedom Score?");
     expect(questions).toContain("What is the Freedom Number?");
-    expect(questions).toContain("Does my CPF count toward my Full Freedom Score?");
-    expect(questions).toContain("What does a provisional Full Freedom Score mean?");
+    expect(questions).toContain("Does my CPF count toward my Freedom Score?");
+    expect(questions).toContain("What does a provisional Freedom Score mean?");
     expect(METHODOLOGY_FAQS.length).toBeGreaterThanOrEqual(6);
     expect(METHODOLOGY_FAQS.length).toBeLessThanOrEqual(8);
   });
@@ -79,7 +79,7 @@ describe("faqPageJsonLd matches the visible FAQ content", () => {
   it("calculator FAQ stays compact and grounded in the methodology", () => {
     const questions = CALCULATOR_FAQS.map((f) => f.question);
     expect(questions).toContain("What is the Freedom Number?");
-    expect(questions).toContain("Why is my Full Freedom Score provisional?");
+    expect(questions).toContain("Why is my Freedom Score provisional?");
     expect(CALCULATOR_FAQS.length).toBeLessThanOrEqual(6);
   });
 });

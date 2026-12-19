@@ -81,9 +81,9 @@ export const NET_WORTH_FAQS: Faq[] = [
 
 export const BLUEPRINT_FAQS: Faq[] = [
   {
-    question: "What is the Freedom Footprint?",
+    question: "What is your Freedom plan?",
     answer:
-      "Step 3 of 3: an eight-step questionnaire that turns your Full Freedom Score into a dated, illustrative plan — what to do first, and what changes if life does. It takes about 5–8 minutes and is free.",
+      "Step 3 of 3: an eight-step questionnaire that turns your Freedom Score into a dated, illustrative plan — what to do first, and what changes if life does. It takes about 5–8 minutes and is free.",
   },
   {
     question: "Where are my answers saved?",
@@ -91,7 +91,7 @@ export const BLUEPRINT_FAQS: Faq[] = [
       "On this device. You can review your answers, with the figures they produce, before you finish.",
   },
   {
-    question: "Is the downloadable Footprint Report available?",
+    question: "Is the downloadable Freedom plan report available?",
     answer:
       "Not yet. A downloadable report with scenarios, year-by-year projections and an actions checklist is planned for individual plans first, household reports later. There is no price yet and no payment — nothing here is for sale. You can ask to be notified when it launches.",
   },

@@ -47,10 +47,10 @@ export default function BlueprintReportOutline() {
         Coming later
       </p>
       <h3 className="mt-2 font-display text-xl font-extrabold text-navy">
-        Inside the future Footprint Report
+        Inside the future Freedom plan report
       </h3>
       <p className="mt-2 text-sm leading-relaxed text-slate">
-        The downloadable Footprint Report is not available yet. When it
+        The downloadable Freedom plan report is not available yet. When it
         launches, it will contain:
       </p>
       <ul className="mt-4 space-y-3">
@@ -71,7 +71,7 @@ export default function BlueprintReportOutline() {
           href="#blueprint-report-notify"
           className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
         >
-          Notify me when the Footprint Report launches →
+          Notify me when the Freedom plan report launches →
         </a>
       </p>
     </div>

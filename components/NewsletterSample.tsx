@@ -57,8 +57,7 @@ export default function NewsletterSample() {
 
       <div className="px-6 py-5">
         <p className="text-sm leading-relaxed text-slate">
-          Hello — one Singapore money idea, maths shown, nothing to
-          sell you. Here is the shape of a typical week:
+          Hello — one Singapore money idea, maths shown, no product commissions or affiliate links. Here is the shape of a typical week:
         </p>
         <ul className="mt-4 space-y-4">
           {SAMPLE_ITEMS.map((item) => (

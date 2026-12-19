@@ -649,7 +649,7 @@ export function BlueprintResultInsightsA({
             }
           />
           <Stat
-            label="Footprint score"
+            label="Plan score"
             value={
               scenario !== null ? `${scenario.score.total} / 100` : "—"
             }

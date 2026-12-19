@@ -167,7 +167,7 @@ export default function ChildCostCalculator() {
       <NextActions actions={[
         { title: "Size the family emergency fund", detail: "Months of essential spending, before investing for education.", href: "/articles/emergency-fund-size-singapore", linkLabel: "Read emergency fund sizing" },
         { title: "Build passive income alongside", detail: "Regular investing that can carry education and freedom goals.", href: "/articles/passive-income-singapore-2027", linkLabel: "Read passive income guide" },
-        { title: "See your whole freedom picture", detail: "Family spending is one line in the full plan.", href: "/tools/freedom-calculator", linkLabel: "Take the Full Freedom Score" },
+        { title: "See your whole freedom picture", detail: "Family spending is one line in the full plan.", href: "/tools/freedom-calculator", linkLabel: "Get your Freedom Score" },
       ]} />
     </section>
   );

@@ -5439,7 +5439,7 @@ export default function FreedomCalculator() {
                   Turn your score into a dated plan
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
-                  See your full plan (Freedom Footprint): a date to
+                  See your Freedom plan: a date to
                   aim for, what to do first, and what changes if
                   life does. About 5–8 minutes, 8 short steps —
                   your answers carry forward on this device, so
@@ -5469,7 +5469,7 @@ export default function FreedomCalculator() {
                 {planNoteShown && (
                   <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
                     We couldn&apos;t save your answers on this device, so they
-                    won&apos;t carry forward — you can still start the Blueprint
+                    won&apos;t carry forward — you can still start your Freedom plan
                     and enter them there.
                   </p>
                 )}

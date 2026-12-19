@@ -695,7 +695,7 @@ export function trackFreedomReportPreview(): void {
   });
   trackCtaClick({
     cta_id: "build-freedom-plan",
-    cta_label: "Continue to your Footprint",
+    cta_label: "Continue to your Freedom plan",
     destination: "/tools/freedom-calculator",
     location: "freedom-calculator-results",
   });
@@ -853,7 +853,7 @@ export function trackFreedomCalculatorClick(params: {
   trackEvent("freedom_calculator_click", params);
   trackCtaClick({
     cta_id: "freedom-calculator-article",
-    cta_label: "Take the Full Freedom Score",
+    cta_label: "Get your Freedom Score",
     destination: "/tools/freedom-calculator",
     location: params.cta_placement,
   });
@@ -867,7 +867,7 @@ export function trackFreedomBlueprintClick(params: {
   trackEvent("freedom_blueprint_click", params);
   trackCtaClick({
     cta_id: "freedom-blueprint-article",
-    cta_label: "Explore the Freedom Footprint",
+    cta_label: "Explore your Freedom plan",
     destination: "/tools/freedom-blueprint",
     location: params.cta_placement,
   });
@@ -951,7 +951,7 @@ export function trackHomepageFreedomScoreSectionView(): void {
 export function trackHomepageFreedomScoreCtaClick(): void {
   trackCtaClick({
     cta_id: "homepage-freedom-score-calculate",
-    cta_label: "Take the Full Freedom Score",
+    cta_label: "Get your Freedom Score",
     destination: "/tools/freedom-calculator",
     location: "homepage-freedom-score-section",
   });
@@ -1113,7 +1113,7 @@ export function trackBasicFreedomCheckBlueprintClick(params: {
   trackEvent("freedom_blueprint_click", params);
   trackCtaClick({
     cta_id: "freedom-blueprint-basic-freedom-check",
-    cta_label: "Build My Freedom Footprint",
+    cta_label: "Build my Freedom plan",
     destination: "/tools/freedom-blueprint",
     location: params.location,
   });

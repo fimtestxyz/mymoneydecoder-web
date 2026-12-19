@@ -13,7 +13,7 @@ import { SITE_URL } from "@/content/site";
 import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
-  title: "FIRE Calculator Singapore — Freedom Planner",
+  title: "FIRE Calculator Singapore — Freedom Number Planner",
   description:
     "FIRE calculator for Singapore: estimate your Freedom Number, Freedom Age and timeline — your own assumptions. Educational, not financial advice.",
   path: "/tools/fire",
@@ -28,13 +28,13 @@ const OUTPUTS = [
 export default function FireCalculatorPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
-      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "FIRE & Freedom Planner", path: "/tools/fire" }]} />
+      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Freedom Number planner", path: "/tools/fire" }]} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
             webApplicationJsonLd({
-              name: "FIRE & Freedom Planner",
+              name: "Freedom Number planner",
               url: `${SITE_URL}/tools/fire`,
               description:
                 "FIRE calculator for Singapore: estimate your Freedom Number, Freedom Age and timeline — your own assumptions. Educational, not financial advice.",
@@ -51,10 +51,10 @@ export default function FireCalculatorPage() {
       <PageHeader
         variant="tool" large
         className="mx-auto max-w-container-reading"
-        eyebrow="Tools · FIRE &amp; Freedom"
-        title="FIRE &amp; Freedom Planner"
-        lede="See the portfolio size that could cover your spending — and when
-          you might reach it."
+        eyebrow="Tools · FIRE calculator"
+        title="Freedom Number planner"
+        lede="FIRE maths for Singapore: see the portfolio size that could
+          cover your spending — and when you might reach it."
       >
         <div
           aria-label="What you will get"
@@ -86,7 +86,7 @@ export default function FireCalculatorPage() {
         links={[
           {
             href: "/tools/freedom-calculator",
-            title: "Take the Full Freedom Score",
+            title: "Get your Freedom Score",
             description:
               "See your score across five dimensions — and what is still missing.",
           },
@@ -180,7 +180,7 @@ export default function FireCalculatorPage() {
           </p>
           <p className="mt-4 text-sm leading-relaxed text-slate">
             A note on comparing tools: this planner projects year by
-            year in today&apos;s dollars, while the Basic Freedom Score
+            year in today&apos;s dollars, while the Freedom Number quick check
             on the homepage compounds monthly and projects in nominal
             dollars to age 65 — so the same inputs can give different
             projected ages. That is the models differing, not a mistake.

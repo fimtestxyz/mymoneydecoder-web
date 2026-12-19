@@ -12,9 +12,9 @@ import { SITE_URL } from "@/content/site";
 import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
-  title: "Freedom Footprint — Singapore",
+  title: "Your Freedom plan — Singapore",
   description:
-    "Build your free Freedom Footprint: eight short steps that turn your Full Freedom Score into an illustrative plan. Educational only, not financial advice.",
+    "Build your free Freedom plan: eight short steps that turn your Freedom Score into an illustrative plan. Educational only, not financial advice.",
   path: "/tools/freedom-blueprint",
 });
 
@@ -27,16 +27,16 @@ export const metadata = pageMetadata({
 export default function FreedomBlueprintPage() {
   return (
     <div className="mx-auto max-w-container-reading px-4 py-10 sm:px-6 sm:py-16">
-      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Freedom Footprint", path: "/tools/freedom-blueprint" }]} />
+      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Your Freedom plan", path: "/tools/freedom-blueprint" }]} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
             webApplicationJsonLd({
-              name: "Freedom Footprint",
+              name: "Your Freedom plan",
               url: `${SITE_URL}/tools/freedom-blueprint`,
               description:
-                "Build your free Freedom Footprint: eight short steps that turn your Full Freedom Score into an illustrative plan. Educational only, not financial advice.",
+                "Build your free Freedom plan: eight short steps that turn your Freedom Score into an illustrative plan. Educational only, not financial advice.",
             }),
           ),
         }}
@@ -49,10 +49,10 @@ export default function FreedomBlueprintPage() {
       />
       <PageHeader
         variant="tool" large
-        eyebrow="Tools · Freedom Footprint"
+        eyebrow="Tools · Your Freedom plan"
         beforeTitle={(
           <p className="mt-3 text-sm text-slate">
-          Step 3 of 3 — See your full plan (Freedom Footprint) ·{" "}
+          Step 3 of 3 — Your Freedom plan ·{" "}
           <Link
             href="/#freedom-journey"
             className="font-semibold text-emerald-dark hover:text-navy"
@@ -68,7 +68,7 @@ export default function FreedomBlueprintPage() {
       >
         <p className="mt-3 text-sm text-slate">
           About 5–8 minutes · 8 short steps · Free · Saved on this
-          device · Educational, not advice
+          device until you clear it · Educational, not advice
         </p>
       </PageHeader>
 
@@ -101,7 +101,7 @@ export default function FreedomBlueprintPage() {
                   href="/#basic-freedom-check"
                   className="font-medium text-navy underline underline-offset-2 hover:text-emerald-dark"
                 >
-                  Basic Freedom Score
+                  Freedom Number quick check
                 </Link>
                 {" — "}four-input check on the homepage.
               </li>
@@ -110,12 +110,12 @@ export default function FreedomBlueprintPage() {
                   href="/tools/freedom-calculator"
                   className="font-medium text-navy underline underline-offset-2 hover:text-emerald-dark"
                 >
-                  Full Freedom Score
+                  Freedom Score
                 </Link>
                 {" — "}five-dimension assessment.
               </li>
               <li>
-                <strong className="text-navy">Freedom Footprint</strong>
+                <strong className="text-navy">Your Freedom plan</strong>
                 {" — "}this eight-step questionnaire and review.
               </li>
             </ul>
@@ -128,8 +128,8 @@ export default function FreedomBlueprintPage() {
               Coming later — not available yet
             </p>
             <p className="mt-3 text-sm leading-relaxed text-slate">
-              A downloadable <strong className="text-navy">Footprint
-              Report</strong> is planned, for individual plans first
+              A downloadable <strong className="text-navy">Freedom plan
+              report</strong> is planned, for individual plans first
               (household reports later). When it launches it will
               contain scenarios, year-by-year projections, sensitivity
               analysis, an actions checklist and full methodology.
@@ -148,9 +148,9 @@ export default function FreedomBlueprintPage() {
         </div>
       </section>
 
-      <section aria-label="More about the Freedom Footprint" className="mt-12">
+      <section aria-label="More about your Freedom plan" className="mt-12">
         <h2 className="font-display text-2xl font-extrabold leading-tight text-navy">
-          More about the Freedom Footprint
+          More about your Freedom plan
         </h2>
         <div className="mt-6">
           <Disclosure title="About this questionnaire">

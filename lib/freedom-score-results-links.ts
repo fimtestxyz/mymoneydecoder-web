@@ -43,7 +43,7 @@ const LINKS: Record<DimensionResult["id"], ResultsMoveLinks> = {
       },
       {
         href: "/tools/fire",
-        label: "FIRE & Freedom Planner",
+        label: "Freedom Number planner",
         kind: "tool",
       },
     ],

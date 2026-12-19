@@ -42,7 +42,7 @@ export default function ArticlesIndexPage() {
             Money decoded, in plain words.
           </h1>
           <p className="mt-2 text-base text-slate sm:text-lg">
-            Singapore maths. Nothing to sell you.
+            Singapore maths. No product commissions or affiliate links.
           </p>
         </div>
         <TrackedLink

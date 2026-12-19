@@ -891,9 +891,10 @@ export default function BasicFreedomCheck() {
             month — and how close you are.
           </p>
           <p className="mt-4 text-sm text-slate">
-            Your figures stay on this device. Analytics sees only
-            rough bands, never exact figures. For learning only, not
-            financial advice.
+            Your figures stay in this tab until you close it.
+            Analytics records usage and the funding or lifestyle
+            options you pick, never exact figures. For learning
+            only, not financial advice.
           </p>
           </div>
 
@@ -1146,10 +1147,10 @@ export default function BasicFreedomCheck() {
                   ? "Calculating…"
                   : calculated
                     ? "Recalculate"
-                    : "See my number"}
+                    : "See my Freedom Number"}
               </button>
               <p className="mt-1 text-center text-sm leading-relaxed text-slate">
-                Your figures are saved only on this device — never sent.
+                Your figures stay in this tab until you close it — never sent to us.
               </p>
               {stale && result !== null && (
                 <p className="mt-3 text-center text-sm font-medium text-navy" role="status">
@@ -1166,23 +1167,35 @@ export default function BasicFreedomCheck() {
             >
               <div className="space-y-4 text-sm leading-relaxed text-slate">
                 <p>
-                  This is a simplified first look — your Basic Freedom
-                  Score. It estimates one indicative number — your
-                  Freedom Number — from four inputs and three
-                  assumptions; the Full Freedom Score assesses your
+                  This is a simplified first look — your Freedom
+                  Number quick check. It estimates one indicative
+                  number — your Freedom Number — from four inputs and
+                  three assumptions; your Freedom Score assesses your
                   position across five dimensions.
                 </p>
                 <p>
-                  All four are required. Your figures are saved only on
-                  this device while this tab is open, so they are still
-                  here if you go back a page — the figures themselves are
+                  All four are required. Your figures are kept only
+                  in this tab while it is open, so they are still
+                  here if you go back a page, and they clear when
+                  you close the tab — the figures themselves are
                   never sent to us and never included in analytics.
-                  Analytics records usage events, such as the check being
-                  started and finished and any funding or lifestyle option
-                  you pick, with no figures attached. Accepting analytics cookies ties that record to a
- cookie identifier; if you decline, Google may still receive
-                  limited cookieless signals, and Vercel Analytics records
-                  page views either way.
+                  Analytics records usage events, such as the check
+                  being started and finished and any funding or
+                  lifestyle option you pick, with no figures
+                  attached. Accepting analytics cookies ties that
+                  record to a cookie identifier; if you decline,
+                  Google may still receive limited cookieless
+                  signals, and Vercel Analytics records page views
+                  either way.
+                </p>
+                <p>
+                  One exception: if you continue from here to your
+                  Freedom Score or your Freedom plan, your answers
+                  are carried forward in your browser so you do not
+                  re-enter them. The Freedom Score carry-forward
+                  stays in this tab and is used once; answers saved
+                  for your Freedom plan stay on this device until
+                  you clear them there.
                 </p>
               </div>
             </Disclosure>
@@ -1592,7 +1605,7 @@ export default function BasicFreedomCheck() {
                   "Your illustrative age to financial independence is found month by month in today's dollars: the check grows your assets and monthly surplus at your assumed return adjusted for inflation until the projected wealth first reaches your Freedom Number, capped at age 100. Higher inflation pushes the age later. It is one deterministic path, not a guaranteed date.",
                 ]}
                 limits={[
-                  "It is a simplified introductory check, not the full Freedom Score — it does not assess the five dimensions of financial freedom.",
+                  "It is a simplified introductory check, not the Freedom Score — it does not assess the five dimensions of financial freedom.",
                   "It does not model tax, market volatility, changing income or spending, or CPF. The projected wealth is one deterministic path at your assumed return — an illustration, not a forecast.",
                   "It is general education, not financial advice, and not a recommendation to buy or sell any product.",
                 ]}
@@ -1602,7 +1615,7 @@ export default function BasicFreedomCheck() {
                 A note on comparing tools: this check compounds monthly,
                 projects wealth in nominal dollars to age 65, and works
                 out the illustrative freedom age in today&apos;s dollars,
-                while the FIRE &amp; Freedom Planner projects year by
+                while the Freedom Number planner projects year by
                 year in today&apos;s dollars — so the same inputs can
                 give different projected ages. That is the models
                 differing, not a mistake.
@@ -1625,10 +1638,10 @@ export default function BasicFreedomCheck() {
                 detail="A portfolio-funded retirement framework"
               >
                 <h3 className="sr-only">
-                  What Does Your Basic Freedom Score Measure?
+                  What does your Freedom Number quick check measure?
                 </h3>
                 <p className="leading-relaxed text-slate">
-                  Your Basic Freedom Score provides an initial
+                  Your Freedom Number quick check provides an initial
                   assessment of your financial independence position
                   using our standard financial planning framework. It
                   is primarily a portfolio-funded retirement
@@ -1830,7 +1843,7 @@ export default function BasicFreedomCheck() {
                         onClick={handleFullFreedomScoreClick}
                         className={buttonClasses({ variant: "gold", size: "lg", className: "min-h-[52px]" })}
                       >
-                        Take the Full Freedom Score — about 2 minutes
+                        Get your Freedom Score — about 2 minutes
                       </button>
                       <p className="mt-3 text-sm text-ivory/70">
                         Not now?{" "}
@@ -1850,7 +1863,7 @@ export default function BasicFreedomCheck() {
                           href="/tools/freedom-calculator"
                           className="font-bold text-gold underline underline-offset-2 hover:text-ivory"
                         >
-                          open the Full Freedom Score
+                          open the Freedom Score
                         </Link>{" "}
                         and enter them there, or try again.
                       </p>
@@ -1864,7 +1877,7 @@ export default function BasicFreedomCheck() {
                   See your full plan
                 </h3>
                 <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
-                  The Freedom Footprint turns your score into a dated plan: what to do first, and what
+                  Your Freedom plan turns your score into a dated plan: what to do first, and what
                   changes if life does. About 5–8 minutes, 8 short
                   steps. You can start here directly — your figures
                   below carry forward either way.
@@ -1873,7 +1886,7 @@ export default function BasicFreedomCheck() {
                   Your age, investable assets and assumptions carry
                   forward, along with any funding or lifestyle choice
                   above — so you don&apos;t re-enter them. Your
-                  monthly surplus is not carried: the Footprint asks
+                  monthly surplus is not carried: your plan asks
                   for your savings directly.
                 </p>
                 <button
@@ -1887,7 +1900,7 @@ export default function BasicFreedomCheck() {
                   }
                   className={buttonClasses({ variant: "outline", size: "lg", className: "mt-6 disabled:cursor-not-allowed disabled:opacity-50" })}
                 >
-                  See my full plan (Freedom Footprint)
+                  See my Freedom plan
                 </button>
                 {result.freedomNumber === null && (
                   <p
@@ -1904,7 +1917,7 @@ export default function BasicFreedomCheck() {
                   <p className="mx-auto mt-4 max-w-md rounded-lg bg-white px-4 py-3 text-sm leading-relaxed text-navy">
                     We couldn&apos;t save your answers on this device,
                     so they won&apos;t carry forward — you can still
-                    start the Footprint and enter them there.
+                    start your plan and enter them there.
                   </p>
                 )}
               </div>

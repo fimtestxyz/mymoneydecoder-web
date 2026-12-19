@@ -14,7 +14,7 @@ import { faqPageJsonLd, pageMetadata, webApplicationJsonLd } from "@/lib/seo";
 import Link from "next/link";
 
 export const metadata = pageMetadata({
-  title: "Full Freedom Score Calculator — Singapore",
+  title: "Freedom Score Calculator — Singapore",
   description:
     "Predict your Freedom Number and Freedom Age in about 2 minutes. How financially free are you in Singapore? Illustrative and educational. Not financial advice.",
   path: "/tools/freedom-calculator",
@@ -48,7 +48,7 @@ const inputTextClass = "mt-1 text-sm leading-relaxed text-slate";
 export default function FreedomCalculatorPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Full Freedom Score", path: "/tools/freedom-calculator" }]} />
+      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Freedom Score", path: "/tools/freedom-calculator" }]} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -60,7 +60,7 @@ export default function FreedomCalculatorPage() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
             webApplicationJsonLd({
-              name: "Full Freedom Score",
+              name: "Freedom Score",
               url: `${SITE_URL}/tools/freedom-calculator`,
               description:
                 "Predict your Freedom Number and Freedom Age in about 2 minutes. How financially free are you in Singapore? Illustrative and educational. Not financial advice.",
@@ -197,7 +197,7 @@ export default function FreedomCalculatorPage() {
         </ol>
       </nav>
 
-      <section aria-label="More about the Full Freedom Score" className="mt-14">
+      <section aria-label="More about the Freedom Score" className="mt-14">
         <h2 className="font-display text-2xl font-extrabold leading-tight text-navy">
           More, if you want it
         </h2>

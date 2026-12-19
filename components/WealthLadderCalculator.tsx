@@ -333,9 +333,9 @@ export default function WealthLadderCalculator() {
           {
             title: "See which build you are in",
             detail:
-              "The Full Freedom Score reads your savings, spending and income together and shows the gap to your next rung — free, and in plain words.",
+              "The Freedom Score reads your savings, spending and income together and shows the gap to your next rung — free, and in plain words.",
             href: "/tools/freedom-calculator",
-            linkLabel: "Take the Full Freedom Score",
+            linkLabel: "Get your Freedom Score",
           },
           {
             title: "Build income that does not depend on showing up",

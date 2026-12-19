@@ -139,7 +139,7 @@ export default function FrsGapCalculator() {
       <NextActions actions={[
         { title: "See how CPF fits the whole plan", detail: "The five numbers to know before optimising any one of them.", href: "/articles/wealth-foundations-five-numbers", linkLabel: "Read the five numbers" },
         { title: "How much wealth is enough?", detail: "CPF LIFE is the floor; your portfolio covers the gap above it.", href: "/articles/how-much-wealth-retire-singapore", linkLabel: "Read how much is enough" },
-        { title: "See your whole freedom picture", detail: "Retirement income is one line in the full plan.", href: "/tools/freedom-calculator", linkLabel: "Take the Full Freedom Score" },
+        { title: "See your whole freedom picture", detail: "Retirement income is one line in the full plan.", href: "/tools/freedom-calculator", linkLabel: "Get your Freedom Score" },
       ]} />
     </section>
   );

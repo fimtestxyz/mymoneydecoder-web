@@ -138,23 +138,23 @@ export default function Hero() {
               We work out your Freedom Number: the lump sum that
               could cover your month, so work becomes a choice, not
               a must. For Singapore households past the basics. No
-              product commissions.
+              product commissions or affiliate links.
             </p>
             <div className="mt-6 sm:mt-8 lg:mt-9">
               <TrackedCtaLink
                 href={FREEDOM_CHECK_HREF}
                 ctaId="hero_freedom_check"
-                ctaLabel="See my Basic Freedom Score"
+                ctaLabel="See my Freedom Number"
                 location="hero"
                 className={buttonClasses({ variant: "premium", size: "xl", fullWidth: true, className: "min-h-[52px] shadow-premium sm:w-auto" })}
               >
-                See my number
+                See my Freedom Number
               </TrackedCtaLink>
             </div>
             <p className="mt-4 text-sm text-ivory/75">
               Free, about 2 minutes. See your result
-              first — no email asked. Your figures never leave your
-              device.
+              first — no email asked. Your figures stay in this tab
+              until you close it.
             </p>
           </div>
 

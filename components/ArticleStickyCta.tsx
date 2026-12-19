@@ -117,12 +117,12 @@ export default function ArticleStickyCta({
         <p className="min-w-0 flex-1 text-sm leading-snug text-ivory">
           <span className="block truncate font-bold">Step 1 · See your number</span>
           <span className="hidden truncate text-ivory/75 min-[420px]:block">
-            Free Basic Freedom Score
+            Your Freedom Number — quick check
           </span>
         </p>
         <Link
           href={DESTINATION}
-          aria-label="See your number with the free Basic Freedom Score"
+          aria-label="See my Freedom Number with the free quick check"
           onClick={() =>
             trackEvent("article_sticky_cta_click", {
               article_slug: articleSlug,
@@ -133,7 +133,7 @@ export default function ArticleStickyCta({
           }
           className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-gold px-3 text-[13px] sm:px-4 sm:text-sm font-bold text-navy hover:bg-gold/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
         >
-          See your number
+          See my Freedom Number
         </Link>
         <button
           type="button"

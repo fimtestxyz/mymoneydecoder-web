@@ -639,7 +639,7 @@ export default function PassiveIncomeCalculator() {
                   }
                 : {
                     title: `Put a date on it: coverage today is ${coverage !== null ? formatCoveragePercent(coverage) : "—"}`,
-                    detail: `The FIRE & Freedom Planner turns this monthly picture into a Freedom Number and an age — using your spending, not a rule of thumb.`,
+                    detail: `The Freedom Number planner turns this monthly picture into a Freedom Number and an age — using your spending, not a rule of thumb.`,
                     href: "/tools/fire",
                     linkLabel: "Plan your path to freedom",
                   },

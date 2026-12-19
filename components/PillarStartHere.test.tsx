@@ -59,7 +59,7 @@ describe("PillarStartHere", () => {
     const five = html.indexOf("Five numbers before you optimise anything");
     const emergency = html.indexOf("Emergency fund:");
     const netWorth = html.indexOf("Net Worth Decoder");
-    const score = html.indexOf("Full Freedom Score");
+    const score = html.indexOf("Freedom Score");
     expect(five).toBeGreaterThan(-1);
     expect(emergency).toBeGreaterThan(five);
     expect(netWorth).toBeGreaterThan(emergency);

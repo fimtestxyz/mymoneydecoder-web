@@ -10,18 +10,15 @@ import MobileCheckBar from "@/components/MobileCheckBar";
 import Newsletter from "@/components/Newsletter";
 import { SHOW_NEWSLETTER_ON_HOMEPAGE } from "@/config/site";
 import { organisationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
-import { SITE_DESCRIPTION } from "@/content/site";
 
 export const metadata = pageMetadata({
-  // Title tag only, absolute (bypasses the root layout's
-  // " — MyMoneyDecoder" template so the brand is not repeated):
-  // the H1 ("Decode Money. Design Freedom.") is unchanged. The
-  // title carries the terms the publication ranks for — Singapore,
-  // wealth intelligence, financial freedom — using the SEO title
-  // wording approved in the V2 spec.
-  title: "MyMoneyDecoder Singapore — Financial Freedom",
-  absoluteTitle: "MyMoneyDecoder Singapore — Financial Freedom",
-  description: SITE_DESCRIPTION,
+  // Search-facing title only: the root layout template appends
+  // " — MyMoneyDecoder" in the title tag, and pageMetadata
+  // mirrors title + brand into OG / Twitter. The H1
+  // ("Decode Money. Design Freedom.") is unchanged.
+  title: "FIRE Calculator Singapore: How Much Is Enough?",
+  description:
+    "How much is enough to make work optional in Singapore? Find your Freedom Number and Freedom Score — free, private, no commissions or affiliate links.",
   path: "/",
   ogImage: "/og/home.png",
 });

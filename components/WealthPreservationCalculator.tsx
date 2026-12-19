@@ -285,7 +285,7 @@ export default function WealthPreservationCalculator() {
             detail:
               "Resilience is one of the five Freedom Score dimensions. See where yours stands.",
             href: "/tools/freedom-calculator",
-            linkLabel: "Take the Full Freedom Score",
+            linkLabel: "Get your Freedom Score",
           },
           {
             title: "Who decides, who receives?",

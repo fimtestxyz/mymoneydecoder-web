@@ -28,7 +28,7 @@ export default function Footer() {
             </p>
             <p className="mt-3 text-sm leading-relaxed text-ivory/80">
               Plain-words money writing for Singapore households.
-              Nothing to sell you — no commissions, no affiliate links.
+              No product commissions or affiliate links.
             </p>
             {/* Official MyMoneyDecoder social profiles from
                 content/socials.json (Instagram + YouTube). The founder's

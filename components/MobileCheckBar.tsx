@@ -35,11 +35,11 @@ export default function MobileCheckBar() {
         <TrackedCtaLink
           href="#basic-freedom-check"
           ctaId="mobile_check_bar"
-          ctaLabel="See my Basic Freedom Score"
+          ctaLabel="See my Freedom Number"
           location="mobile-bar"
           className={buttonClasses({ variant: "premium", size: "md", className: "min-h-[48px] flex-1" })}
         >
-          See my number · about 2 minutes
+          See my Freedom Number · 2 min
         </TrackedCtaLink>
         <button
           type="button"

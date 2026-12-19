@@ -725,7 +725,7 @@ export default function NetWorthCalculator() {
               },
               {
                 title: `Put the ${formatSGD(results.netWorth)} on a timeline`,
-                detail: `Net worth is a snapshot. The FIRE & Freedom Planner uses investable assets and saving to estimate a Freedom Number and the age you could reach it.`,
+                detail: `Net worth is a snapshot. The Freedom Number planner uses investable assets and saving to estimate a Freedom Number and the age you could reach it.`,
                 href: "/tools/fire",
                 linkLabel: "Plan your path to freedom",
               },
