@@ -81,7 +81,7 @@ export interface BlueprintDraftV1 {
 export function emptyBlueprintDraft(): BlueprintDraftV1 {
   return {
     schemaVersion: 1,
-    updatedAt: new Date().toISOString(),
+    updatedAt: "1970-01-01T00:00:00.000Z", // deterministic for prerender; real stamp on save
     currentStep: 1,
     completedSteps: [],
     sourceHydratedFrom: null,

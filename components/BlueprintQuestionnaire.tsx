@@ -648,7 +648,7 @@ export default function BlueprintQuestionnaire() {
           </button>
         </div>
         <p className="text-xs text-slate">
-          Generated {new Date().toLocaleDateString("en-SG")} · Educational
+          Generated {new Date(draft.updatedAt).toLocaleDateString("en-SG")} · Educational
           only, not financial advice. Wealth is not the destination. Freedom is.
         </p>
       </div>
