@@ -20,18 +20,21 @@ import { buttonClasses } from "@/lib/button-classes";
  * topic hubs grouped below, and the CTA prominent at the bottom.
  * Escape closes it; choosing a link closes it.
  *
- * Destinations unchanged: Score yourself, Articles, Calculators,
- * Make work optional, About MyMoneyDecoder, plus the homepage
- * Basic Freedom Check CTA ("#basic-freedom-check" on the homepage
- * itself, "/#basic-freedom-check" elsewhere). No analytics events
- * fire from the nav.
+ * Destinations (unified naming/nav spec): Score yourself,
+ * Calculators, Freedom Blueprint, Articles, About, plus the
+ * "See my number" CTA to the homepage Basic Freedom Check
+ * ("#basic-check" on the homepage itself, "/#basic-check"
+ * elsewhere; the older "#basic-freedom-check" anchor still
+ * works). Spec routes redirect to the live pages in
+ * next.config.ts; active state is matched on the live pathname.
+ * No analytics events fire from the nav.
  */
 export default function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
-  const ctaHref = pathname === "/" ? "#basic-freedom-check" : NAV_CTA.href;
+  const ctaHref = pathname === "/" ? "#basic-check" : NAV_CTA.href;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -67,17 +70,24 @@ export default function Nav() {
   }, [open]);
 
   const isActive = (href: string): boolean => {
-    if (href === "/tools/freedom-calculator") {
+    // Nav hrefs are spec routes; the browser pathname is the
+    // live route they redirect to, so match on the live paths.
+    if (href === "/tools/freedom-score") {
       return (
-        pathname === href || pathname === "/freedom-score-methodology"
+        pathname === "/tools/freedom-calculator" ||
+        pathname === "/freedom-score-methodology"
       );
     }
-    if (href === "/tools") {
+    if (href === "/calculators") {
       return (
         pathname === "/tools" ||
         (pathname.startsWith("/tools/") &&
-          pathname !== "/tools/freedom-calculator")
+          pathname !== "/tools/freedom-calculator" &&
+          pathname !== "/tools/freedom-blueprint")
       );
+    }
+    if (href === "/calculators/freedom-blueprint") {
+      return pathname === "/tools/freedom-blueprint";
     }
     if (href === "/articles") {
       return (
@@ -278,7 +288,7 @@ export default function Nav() {
                 <span aria-hidden="true">→</span>
               </Link>
               <p className="mt-3 text-center text-sm text-ivory/60">
-                Free · 2 minutes · No product commissions or affiliate links
+                Free · 2 minutes · No product commissions, affiliate links or sponsored content
               </p>
             </div>
           </nav>

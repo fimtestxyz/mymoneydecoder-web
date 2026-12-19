@@ -17,33 +17,33 @@ const STEPS = [
     step: "Step 1",
     time: "About 2 minutes · 4 figures",
     title: "See your number",
-    name: "Your Freedom Number — quick check",
+    name: "Basic Freedom Check",
     description:
       "A quick first look: the lump sum that could cover your spending, and how much of it you already have.",
-    cta: "Start with the quick check →",
-    href: "/#basic-freedom-check",
+    cta: "Start the Basic Freedom Check →",
+    href: "/#basic-check",
     tool: null,
   },
   {
     step: "Step 2",
     time: "About 2 minutes · 7 sections, 4 screens",
     title: "Score yourself",
-    name: "Freedom Score",
+    name: "Full Freedom Score",
     description:
       "The check-up: one score from 0 to 100 — how close you are, what is strong, what is missing. A score, not yet a plan.",
-    cta: "Get your Freedom Score →",
-    href: "/tools/freedom-calculator",
+    cta: "Get your Full Freedom Score →",
+    href: "/tools/freedom-score",
     tool: "freedom-calculator",
   },
   {
     step: "Step 3",
     time: "About 5–8 minutes · 8 short steps",
     title: "See your full plan",
-    name: "Your Freedom plan",
+    name: "Freedom Blueprint",
     description:
       "The detailed plan, after your score: a date to aim for, what to do first, and what changes if life does.",
-    cta: "See your full plan →",
-    href: "/tools/freedom-blueprint",
+    cta: "See your Freedom Blueprint →",
+    href: "/calculators/freedom-blueprint",
     tool: "freedom-blueprint",
   },
 ] as const;
@@ -99,14 +99,14 @@ export default function FreedomJourneyStrip({
             Turn your number into a plan
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-slate">
-            You have your number. The Freedom Score shows how
+            You have your number. The Full Freedom Score shows how
             close you are, what is strong and what is missing — one
             score from 0 to 100, about 2 minutes. Your figures
             carry over. No typing twice.
           </p>
           <div className="mt-8 text-center">
             <TrackedLink
-              href="/tools/freedom-calculator"
+              href="/tools/freedom-score"
               events={[
                 {
                   event: "wealth_tool_click",
@@ -124,12 +124,12 @@ export default function FreedomJourneyStrip({
                 className: "min-h-[52px]",
               })}
             >
-              Get your Freedom Score — about 2 minutes
+              Get your Full Freedom Score — about 2 minutes
             </TrackedLink>
             <p className="mt-3 text-sm text-slate">
               Then{" "}
               <TrackedLink
-                href="/tools/freedom-blueprint"
+                href="/calculators/freedom-blueprint"
                 events={[
                   {
                     event: "wealth_tool_click",
@@ -139,14 +139,14 @@ export default function FreedomJourneyStrip({
                 ]}
                 className="inline-flex min-h-[44px] items-center font-semibold text-emerald-dark hover:text-navy"
               >
-                see your Freedom plan →
+                see your Freedom Blueprint →
               </TrackedLink>
             </p>
           </div>
           <p className="mt-6 text-center text-sm text-slate">
             Side calculators, one question each:{" "}
             <TrackedLink
-              href="/tools/fire"
+              href="/calculators/fire"
               events={[
                 {
                   event: "wealth_tool_click",
@@ -160,7 +160,7 @@ export default function FreedomJourneyStrip({
             </TrackedLink>
             {" · "}
             <TrackedLink
-              href="/tools/passive-income"
+              href="/calculators/passive-income"
               events={[
                 {
                   event: "wealth_tool_click",
@@ -170,11 +170,11 @@ export default function FreedomJourneyStrip({
               ]}
               className="inline-flex min-h-[44px] items-center font-medium text-emerald-dark hover:text-navy"
             >
-              Income without working calculator
+              Passive Income Calculator
             </TrackedLink>
             {" · "}
             <TrackedLink
-              href="/tools/net-worth"
+              href="/calculators/net-worth"
               events={[
                 {
                   event: "wealth_tool_click",
@@ -188,14 +188,14 @@ export default function FreedomJourneyStrip({
             </TrackedLink>
             {" · "}
             <Link
-              href="/tools"
+              href="/calculators"
               className="inline-flex min-h-[44px] items-center font-semibold text-emerald-dark hover:text-navy"
             >
               All calculators →
             </Link>
           </p>
           <p className="mx-auto mt-4 max-w-xl text-center text-xs leading-relaxed text-slate/80">
-            Your figures stay on your device. Analytics records
+            Your figures stay in your browser. Analytics records
             usage, choices and banded results, never exact figures.
             Estimates for learning, not advice.
           </p>

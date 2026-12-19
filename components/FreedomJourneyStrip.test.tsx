@@ -33,13 +33,13 @@ describe("FreedomJourneyStrip job-first labels", () => {
     expect(html).toContain("Score yourself");
     expect(html).toContain("See your full plan");
     expect(html).toContain("Freedom Score");
-    expect(html).toContain("Freedom plan");
+    expect(html).toContain("Freedom Blueprint");
     expect(html).toContain("About 2 minutes");
     expect(html).toContain("About 5–8 minutes");
     expect(html).toContain("A score, not yet a plan");
-    expect(html).toContain("Get your Freedom Score — about 2 minutes");
-    expect(html).toContain('href="/tools/freedom-calculator"');
-    expect(html).toContain('href="/tools/freedom-blueprint"');
+    expect(html).toContain("Get your Full Freedom Score — about 2 minutes");
+    expect(html).toContain('href="/tools/freedom-score"');
+    expect(html).toContain('href="/calculators/freedom-blueprint"');
     expect(html).not.toContain("See your number");
   });
 
@@ -51,6 +51,8 @@ describe("FreedomJourneyStrip job-first labels", () => {
     expect(number).toBeGreaterThan(-1);
     expect(score).toBeGreaterThan(number);
     expect(plan).toBeGreaterThan(score);
-    expect(html).toContain("Freedom Number quick check");
+    expect(html).toContain("Basic Freedom Check");
+    expect(html).toContain("Full Freedom Score");
+    expect(html).toContain("Freedom Blueprint");
   });
 });

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  FOOTER_COLUMNS,
+  NAV_CTA,
+  NAV_LINKS,
   PILLARS,
   PILLAR_FAQS,
   PILLAR_START_HERE,
@@ -89,6 +92,54 @@ describe("pillar start-here paths", () => {
       for (const faq of PILLAR_FAQS[pillar.slug]) {
         expect(faq.answer.split(/\s+/).length).toBeLessThanOrEqual(40);
       }
+    }
+  });
+});
+
+/**
+ * Unified naming/nav spec: five nav links + "See my number" CTA
+ * on spec routes (redirected in next.config.ts), canonical tool
+ * names in the footer, three footer columns. The commissions
+ * wording is deliberately NOT reverted to "nothing to sell you".
+ */
+describe("unified naming and navigation", () => {
+  it("nav is Score yourself, Calculators, Freedom Blueprint, Articles, About", () => {
+    expect(NAV_LINKS.map((l) => l.label)).toEqual([
+      "Score yourself",
+      "Calculators",
+      "Freedom Blueprint",
+      "Articles",
+      "About",
+    ]);
+    expect(NAV_LINKS.map((l) => l.href)).toEqual([
+      "/tools/freedom-score",
+      "/calculators",
+      "/calculators/freedom-blueprint",
+      "/articles",
+      "/about",
+    ]);
+    expect(NAV_CTA).toEqual({ label: "See my number", href: "/#basic-check" });
+  });
+
+  it("footer has three columns with canonical tool names", () => {
+    expect(FOOTER_COLUMNS.map((c) => c.heading)).toEqual([
+      "Calculators",
+      "Topics",
+      "About & legal",
+    ]);
+    const labels = FOOTER_COLUMNS.flatMap((c) => c.links.map((l) => l.label));
+    expect(labels).toContain("Basic Freedom Check");
+    expect(labels).toContain("Full Freedom Score");
+    expect(labels).toContain("Freedom Blueprint");
+    expect(labels).not.toContain("Your Freedom plan");
+    expect(TOOLS.map((tool) => tool.title)).toContain("Full Freedom Score");
+    expect(TOOLS.map((tool) => tool.title)).toContain("Freedom Blueprint");
+  });
+
+  it("every pillar carries a plain-words topic promise", () => {
+    for (const pillar of PILLARS) {
+      expect(pillar.description.length).toBeGreaterThan(30);
+      expect(pillar.description.endsWith(".")).toBe(true);
     }
   });
 });
