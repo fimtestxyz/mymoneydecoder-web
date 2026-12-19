@@ -573,7 +573,7 @@ export default function BlueprintQuestionnaire() {
         </div>
 
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          {[
+          {([
             ["Saving a month", fmt(sav.monthlySavingsInvestment)],
             ["Savings rate", summary.savingsRatePct === null ? "—"
               : `${summary.savingsRatePct.toFixed(0)}% of income`],
@@ -587,7 +587,7 @@ export default function BlueprintQuestionnaire() {
             ...(ret.includeCpfLife
               ? [["CPF LIFE", "Expected from 65; not deducted from the target"] as [string, string]]
               : []),
-          ].map(([k, v]) => (
+          ] as Array<[string, string]>).map(([k, v]) => (
             <div key={k} className="rounded-xl bg-emerald-dark/5 p-4">
               <dt className="font-bold text-navy">{k}</dt>
               <dd className="mt-1 text-slate">{v}</dd>

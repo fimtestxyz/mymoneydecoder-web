@@ -144,13 +144,12 @@ export function parseBlueprintDraft(raw: string | null): BlueprintDraftV1 | null
     completedSteps: Array.isArray(d.completedSteps)
       ? d.completedSteps.filter((x: unknown) => typeof x === "number" && x >= 1 && x <= 8)
       : [],
-    sourceHydratedFrom: oneOf(d.sourceHydratedFrom, ["basic_check", "full_score"] as const, null as never) ?? null,
+    sourceHydratedFrom: d.sourceHydratedFrom === "basic_check" || d.sourceHydratedFrom === "full_score" ? d.sourceHydratedFrom : null,
     profile: {
       mode: oneOf(p.mode, ["individual", "household"] as const, "individual"),
       country: oneOf(p.country, ["SG", "MY", "AU", "UK", "US", "OTHER"] as const, "SG"),
       age: numOrNull(p.age), partnerAge: numOrNull(p.partnerAge),
-      employmentStatus: oneOf(p.employmentStatus,
-        ["full_time", "part_time", "self_employed", "not_working", "semi_retired"] as const, null as never) ?? null,
+      employmentStatus: ["full_time", "part_time", "self_employed", "not_working", "semi_retired"].includes(p.employmentStatus) ? p.employmentStatus : null,
       dependantsCount: num(p.dependantsCount),
       dependantsNotes: typeof p.dependantsNotes === "string" ? p.dependantsNotes.slice(0, 120) : "",
       educationPreset: oneOf(p.educationPreset, ["none", "local_uni", "overseas_uni", "custom"] as const, "none"),
