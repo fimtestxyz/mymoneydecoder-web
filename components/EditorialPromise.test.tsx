@@ -27,7 +27,7 @@ describe("EditorialPromise differentiation strip", () => {
   it("states the four provable claims and links the policy", () => {
     const html = renderToString(<EditorialPromise />);
     expect(html).toContain("Not another finance blog.");
-    expect(html).toContain("Nothing to sell you");
+    expect(html).toContain("No product commissions or affiliate links");
     expect(html).toContain(
       "No product commissions. No affiliate links. No sponsored articles.",
     );

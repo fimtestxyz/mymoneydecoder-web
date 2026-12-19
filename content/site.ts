@@ -7,7 +7,7 @@ export const SITE_URL = "https://mymoneydecoder.com";
 export const SITE_NAME = "MyMoneyDecoder";
 export const TAGLINE = "Decode Money. Design Freedom.";
 export const SITE_DESCRIPTION =
-  "The maths of enough, in Singapore — independent freedom planning for households past the basics, with no product commissions.";
+  "The maths of enough, in Singapore — independent freedom planning for households past the basics, with no product commissions or affiliate links.";
 
 /**
  * Editorial differentiation (2026-12-13) — the four claims that
@@ -23,8 +23,8 @@ export const SITE_DESCRIPTION =
  */
 export const EDITORIAL_PROMISE = [
   {
-    title: "Nothing to sell you",
-    line: "No product commissions. No affiliate links. No sponsored articles.",
+    title: "No product commissions or affiliate links",
+    line: "No sponsored articles. No payment for coverage.",
   },
   {
     title: "Singapore maths",
@@ -42,7 +42,7 @@ export const EDITORIAL_PROMISE = [
 
 /** One-line form of the promise, for bylines and pillar hubs. */
 export const EDITORIAL_PROMISE_LINE =
-  "Singapore maths, plain words, nothing to sell you — no commissions or affiliate links, figures sourced, examples labelled.";
+  "Singapore maths, plain words, no product commissions or affiliate links, figures sourced, examples labelled.";
 
 export type PillarSlug =
   | "wealth-foundations"
@@ -132,7 +132,7 @@ export const NAV_LINKS = [
  * other pages (see components/Nav.tsx).
  */
 export const NAV_CTA = {
-  label: "See my number",
+  label: "See my Freedom Number",
   href: "/#basic-freedom-check",
 } as const;
 
@@ -157,13 +157,13 @@ export interface Tool {
  */
 export const TOOLS: Tool[] = [
   {
-    title: "Full Freedom Score",
+    title: "Freedom Score",
     description: "Step 2 — score yourself: one score from 0 to 100 across five checks, plus your Freedom Number and Freedom Age. About 2 minutes. A score, not yet a plan.",
     href: "/tools/freedom-calculator",
     pillar: "fire-and-freedom",
   },
   {
-    title: "Freedom Footprint",
+    title: "Your Freedom plan",
     description:
       "Step 3 — see your full plan: turns your score into a dated plan with what to do first. About 5–8 minutes, 8 short steps. Free, illustrative and educational. Not financial advice.",
     href: "/tools/freedom-blueprint",
@@ -176,8 +176,8 @@ export const TOOLS: Tool[] = [
     pillar: "wealth-foundations",
   },
   {
-    title: "FIRE & Freedom Planner",
-    description: "The deeper maths behind Step 1: your number, and the year you might reach it.",
+    title: "Freedom Number planner",
+    description: "FIRE maths, deeper: your Freedom Number, and the year you might reach it.",
     href: "/tools/fire",
     pillar: "fire-and-freedom",
   },
@@ -233,7 +233,7 @@ export const SIDE_TOOL_GROUPS: SideToolGroup[] = [
     line: "Deeper versions of the Step 1 maths, for one question at a time.",
     tools: [
       {
-        title: "Work-optional planner (FIRE)",
+        title: "Freedom Number planner (FIRE)",
         job: "When could work become a choice?",
         href: "/tools/fire",
         tool: "fire",

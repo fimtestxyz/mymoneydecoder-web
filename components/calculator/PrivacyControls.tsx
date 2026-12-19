@@ -129,27 +129,29 @@ export default function PrivacyControls({
         never included in analytics. Analytics records usage events
         (such as starting and finishing a tool) and, for some
         calculators, a banded result — such as a score band or a broad
-        amount range, never exact figures. Accepting analytics cookies ties that record to a
- cookie identifier; if you
+        amount range, never exact figures. A few events record a
+        category you selected, such as a funding or lifestyle
+        option, rather than a figure. Accepting analytics cookies
+        ties that record to a cookie identifier; if you
         decline, Google may still receive limited cookieless signals,
         and Vercel Analytics records page views either way.
         {automaticDraft
-          ? " This calculator saves a draft of your entries on this device automatically, so you can come back to them; “Clear my data” below deletes it."
+          ? " This calculator saves a draft of your entries on this device automatically, so you can come back to them. It stays saved on this device, with no expiry, until you delete it with “Clear my data” below or clear your browser storage."
           : draftKeys.length > 0
             ? " Your entries are not saved on this device unless you switch on “Save my entries on this device” in the calculator above."
             : " They are not saved on this device."}
         {blueprintCarryforward &&
-          " When you tap “See my full plan — Step 3” on the results page, your answers are also saved on this device for the Freedom Footprint."}
+          " When you tap “See my full plan — Step 3” on the results page, your answers are also saved on this device for your Freedom plan, where they stay until you clear them."}
       </p>
       <p className="mt-3 text-sm leading-relaxed text-slate sm:text-base">
         {stored === null || draftStored === null
           ? "Checking what is stored on this device…"
           : stored && draftStored
-            ? "Your Footprint answers and your saved entries for this calculator are currently saved on this device."
+            ? "Your Freedom plan answers and your saved entries for this calculator are currently saved on this device, until you clear them."
             : stored
-              ? "Your Footprint answers are currently saved on this device."
+              ? "Your Freedom plan answers are currently saved on this device, until you clear them."
               : draftStored
-                ? "Your saved entries for this calculator are currently saved on this device."
+                ? "Your saved entries for this calculator are currently saved on this device, until you clear them."
                 : "No saved draft for this calculator is currently stored on this device."}
       </p>
       <button

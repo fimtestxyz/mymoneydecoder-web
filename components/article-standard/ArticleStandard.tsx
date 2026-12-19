@@ -588,7 +588,7 @@ export function BlueprintPathwayCta({
   slug,
   articleTitle,
   heading = "Want the fuller picture behind your number?",
-  toolLabel = "Full Freedom Score",
+  toolLabel = "Freedom Score",
   toolHref = "/tools/freedom-calculator",
   toolNote = "A free first read on where you stand.",
 }: {
@@ -645,7 +645,7 @@ export function BlueprintPathwayCta({
           </Link>
         </div>
         <div className="rounded-card bg-ivory/10 px-4 py-4">
-          <p className="font-display font-extrabold">Step 3 · Freedom Footprint</p>
+          <p className="font-display font-extrabold">Step 3 · Your Freedom plan</p>
           <p className="mt-1 text-sm leading-relaxed text-ivory/80">
             About 5–8 minutes, eight short steps: your score becomes
             a plan with a date on it. Free to use.

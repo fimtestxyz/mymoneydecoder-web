@@ -133,7 +133,7 @@ describe("formatMonthsEarlierA", () => {
   });
 });
 
-describe("Basic Freedom Check insights", () => {
+describe("Freedom Number quick check insights", () => {
   const base = calculateBasicFreedomCheck(basicInput);
 
   it("what-if at zero delta equals the base result exactly", () => {
@@ -195,7 +195,7 @@ describe("Basic Freedom Check insights", () => {
   });
 });
 
-describe("Full Freedom Score insights", () => {
+describe("Freedom Score insights", () => {
   const inputs = fullInputs();
   const base = calculateFreedomScoreV2(inputs);
 
@@ -253,7 +253,7 @@ describe("Full Freedom Score insights", () => {
   });
 });
 
-describe("Freedom Footprint insights", () => {
+describe("Freedom plan insights", () => {
   const inputs = blueprintBaseInputs();
   // Give the plan a return so dates actually move with the levers.
   inputs.assumptions.returnBefore = 0.05;

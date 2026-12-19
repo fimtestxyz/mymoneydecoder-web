@@ -103,8 +103,7 @@ export default function AboutPage() {
           shouldn&rsquo;t be complicated.
         </h1>
         <p className="mt-6 text-lg leading-relaxed text-slate">
-          How much is enough? Answered with Singapore maths, nothing
-          to sell you — for households past the basics, asking when
+          How much is enough? Answered with Singapore maths, no product commissions or affiliate links — for households past the basics, asking when
           work can become a choice, not a must.
         </p>
       </header>
@@ -137,7 +136,7 @@ export default function AboutPage() {
                 sell a product, so the maths bends towards the sale.
               </p>
               <p>
-                This publication has nothing to sell you, so the maths
+                This publication has no product commissions or affiliate links, so the maths
                 has to stand on its own: structured analysis, clear
                 definitions, figures linked to their sources — so a
                 simple question, how much is enough, gets a straight
@@ -392,14 +391,14 @@ export default function AboutPage() {
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-ivory/85">
             Take the first step towards understanding your financial
-            position with the Full Freedom Score.
+            position with the Freedom Score.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
               href="/tools/freedom-calculator"
               className={buttonClasses({ variant: "primary", size: "lg" })}
             >
-              Take the Full Freedom Score
+              Get your Freedom Score
             </Link>
             <Link
               href="/articles"

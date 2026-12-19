@@ -158,7 +158,7 @@ export default function Newsletter({
         <span>
           {variant === "blueprint" ? (
             <>
-              I agree to email about the Footprint Report launch and the
+              I agree to email about the Freedom plan report launch and the
               weekly newsletter — same mailing list, so you will receive
               both; confirmation email first, active only once you confirm.
               Unsubscribe anytime.
@@ -213,7 +213,7 @@ export default function Newsletter({
           }`}
         >
           One idea a week to move this number — Singapore maths,
-          nothing to sell you. Your score and figures are never sent
+          no product commissions or affiliate links. Your score and figures are never sent
           with this form; only your email.
         </p>
         {status.kind === "success" ? (
@@ -260,11 +260,11 @@ export default function Newsletter({
           id="blueprint-newsletter-heading"
           className="font-display text-2xl font-extrabold leading-tight text-navy"
         >
-          Hear when the Footprint Report launches.
+          Hear when the Freedom plan report launches.
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
           Leave your email and we will let you know when the downloadable
-          Footprint Report is ready. The report is not available yet. This
+          Freedom plan report is ready. The report is not available yet. This
           form joins the same mailing list as our weekly newsletter, so you
           will receive the newsletter too — unsubscribe anytime.
         </p>
@@ -296,7 +296,7 @@ export default function Newsletter({
           One email a week.
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80">
-          One Singapore money idea, maths shown, nothing to sell you.
+          One Singapore money idea, maths shown, no product commissions or affiliate links.
         </p>
         {status.kind === "success" ? (
           successNote
@@ -333,7 +333,7 @@ export default function Newsletter({
         }`}
       >
         One Singapore money idea, in plain words, maths shown — to
-        move your number closer. Nothing to sell you.
+        move your number closer. No product commissions or affiliate links.
         {showSample
           ? " See a sample issue first; your figures are never sent with this form, only your email."
           : ""}

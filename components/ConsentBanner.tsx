@@ -107,13 +107,16 @@ export default function ConsentBanner() {
       <div className="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-2xl text-sm leading-relaxed text-ivory/90">
           We use Google Analytics to see how the site is used — page
-          views and interactions, not your name or email. Accepting
+          views, calculator usage and choices such as funding or
+          lifestyle options, never exact figures, your name or
+          email. Accepting
           allows analytics cookies only (we run no advertising), so
           events are tied to a cookie identifier. If you decline, no
           analytics cookies are set, though Google may still receive
           limited cookieless signals — and Vercel Analytics records page
-          views either way. Change your mind anytime via “Cookie
-          settings” in the footer. Read the{" "}
+          views either way. We remember your choice on this device
+          until you change it via “Cookie settings” in the footer.
+          Read the{" "}
           <Link
             href="/legal/privacy"
             className="font-semibold text-ivory underline underline-offset-2 hover:text-gold"

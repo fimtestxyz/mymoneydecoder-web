@@ -23,7 +23,7 @@ export default function PrivacyPage() {
 
       <div className="mdx-content mt-10">
         <p>
-          <em>Last updated: 11 December 2026.</em>
+          <em>Last updated: 19 December 2026.</em>
         </p>
         <p>
           MyMoneyDecoder operates this site and collects as little data as
@@ -73,20 +73,47 @@ export default function PrivacyPage() {
         <p>
           The figures you type into a calculator are processed in your
           browser. They are not sent to MyMoneyDecoder&apos;s servers, and
-          export and download files are generated on your device. Some
-          tools save a draft on your device so you can come back to it:
-          the Full Freedom Score saves automatically as you go, the
-          Freedom Footprint saves as you go once you tick its consent
-          box, the Net Worth and Passive Income calculators only if you
-          switch saving on, and the Basic Freedom Check keeps its
-          entries for the browser session. When you move from one tool
-          to the next — for example from the Basic Freedom Check to the
-          Full Freedom Score, or on to the Freedom Footprint — your
-          answers can be carried forward in your browser&apos;s storage
-          so the next tool starts filled in; they are still not sent to
-          our servers. Drafts and carry-forwards stay on your device
-          until you delete them with the tool&apos;s clear/delete control
-          or clear your browser storage.
+          export and download files are generated on your device. How
+          long entries stay on your device depends on the tool:
+        </p>
+        <ul>
+          <li>
+            <strong>Your Freedom Number — quick check</strong> (the
+            homepage check) keeps its entries only in that browser
+            tab. They are still there if you go back a page, and they
+            clear when you close the tab. There is no separate clear
+            button for the quick check, and the site sets no other
+            expiry on them.
+          </li>
+          <li>
+            <strong>Your Freedom Score</strong> saves a draft on your
+            device automatically as you go, so you can come back to
+            it. That draft stays saved on this device, with no
+            expiry, until you delete it with the tool&apos;s
+            “Clear my data” control or clear your browser storage.
+          </li>
+          <li>
+            <strong>Your Freedom plan</strong> saves as you go once
+            you tick its consent box. That draft also stays saved on
+            this device, with no expiry, until you clear it in the
+            tool or clear your browser storage.
+          </li>
+          <li>
+            The Net Worth and Passive Income calculators save only if
+            you switch saving on; saved entries then stay on this
+            device until you clear them.
+          </li>
+        </ul>
+        <p>
+          Moving from one tool to the next is the exception to the
+          quick check&apos;s tab-only story. If you continue from the
+          quick check to your Freedom Score, your answers are
+          carried forward in that tab only and used once to pre-fill
+          the score. If you continue to your Freedom plan — from the
+          quick check or from your Freedom Score — your answers are
+          saved on this device for the plan, where they stay until
+          you clear them there or clear your browser storage.
+          Carried-forward answers are still not sent to our servers.
         </p>
         <p>
           One exception to be precise about: analytics records{" "}
@@ -100,8 +127,7 @@ export default function PrivacyPage() {
           the decade of a projected age, or a five-year band for a
           projected date (or that the date was not reached). A few
           events record a category you selected rather than a figure:
-          a funding approach or desired lifestyle in the Basic Freedom
-          Check, a household scenario or inflation assumption in an
+          a funding approach or desired lifestyle in the Freedom Number quick check, a household scenario or inflation assumption in an
           interactive article, or the name of the field you changed in
           the Freedom Number explorer — never the value you typed. Your
           typed figures, name and email address are never included in
@@ -118,9 +144,9 @@ export default function PrivacyPage() {
           through our website server to <strong>Kit</strong> (formerly
           ConvertKit), our email provider, and added to our mailing list.
           The purpose is to send MyMoneyDecoder&apos;s weekly email
-          newsletter. The Footprint Report notify form joins the{" "}
+          newsletter. The Freedom plan report notify form joins the{" "}
           <strong>same list</strong> — there is no separate
-          Footprint-only list — so signing up there means you will receive
+          Freedom-plan-only list — so signing up there means you will receive
           both the report launch email and the weekly newsletter; the form
           says so before you subscribe.
         </p>
@@ -187,9 +213,12 @@ export default function PrivacyPage() {
           our own testing out of the analytics figures (set only if a
           link with an internal-testing flag is visited), and — for
           offline reading — copies of pages and assets you have visited.
-          Some of this is kept only for the browser session and is
-          removed when the tab or browser closes; the rest stays until
-          you delete it. Form submissions are not stored in the offline
+          Quick-check entries and the Freedom Score carry-forward
+          are kept only in the tab and are removed when the tab
+          closes; your cookie choice is remembered on this device
+          until you change it, and saved drafts, Freedom plan
+          answers and the rest stay until you delete them — the
+          site sets no expiry on those. Form submissions are not stored in the offline
           cache. You can remove all of this by clearing site data in
           your browser.
         </p>
@@ -230,10 +259,12 @@ export default function PrivacyPage() {
             aggregates it.
           </li>
           <li>
-            <strong>On your device:</strong> items kept only for the
-            browser session (such as the Basic Freedom Check entries and
-            some carry-forwards) are removed when the tab or browser
-            closes. Other drafts, preferences and the offline cache stay
+            <strong>On your device:</strong> quick-check entries and
+            the Freedom Score carry-forward are kept only in the tab
+            and are removed when the tab closes. Your Freedom Score
+            draft, your Freedom plan draft and carried-forward plan
+            answers, your remembered cookie choice, other
+            preferences and the offline cache stay on this device
             until you delete them or clear browser storage; the site
             sets no expiry on those.
           </li>
@@ -273,14 +304,29 @@ export default function PrivacyPage() {
           change noted here.
         </p>
         <p>
+          19 December 2026: calculator storage stated tool by tool —
+          the Freedom Number quick check is tab-only, while your
+          Freedom Score draft and your Freedom plan draft and
+          carried-forward answers stay saved on your device until
+          you clear them; analytics wording aligned across the site
+          (usage events and selected categories such as funding or
+          lifestyle options, never exact figures; a cookie
+          identifier only if you accept, limited cookieless Google
+          signals and Vercel page views if you decline, and your
+          cookie choice remembered on your device). Tool names
+          simplified to Freedom Number and Freedom Score, with your
+          Freedom plan for the planning step; web addresses are
+          unchanged.
+        </p>
+        <p>
           11 December 2026: policy rewritten to match how the site
           actually works — current analytics IDs (GTM-K3JZBXHX /
           G-NJZRTKCXQ8), analytics-only cookie consent with a footer
           “Cookie settings” control, banded calculator results, and new
           sections on comments, contact email, device storage, overseas
           processing, retention and your rights. The newsletter section
-          now states plainly what is recorded and that the Footprint
-          notify form joins the same list as the newsletter.
+          now states plainly what is recorded and that the Freedom
+          plan report notify form joins the same list as the newsletter.
         </p>
         <p>26 November 2026: Google Tag Manager added (see Analytics).</p>
         <p>

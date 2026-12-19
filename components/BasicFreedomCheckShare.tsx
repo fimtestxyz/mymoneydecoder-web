@@ -263,7 +263,7 @@ export default function BasicFreedomCheckShare({
         await navigator.share({
           files: [file],
           title: "My Freedom Number — MyMoneyDecoder",
-          text: "I just checked my Freedom Score on MyMoneyDecoder — see yours.",
+          text: "I just checked my Freedom Number on MyMoneyDecoder — see yours.",
         });
         setStatus("Shared.");
       } catch (error) {
@@ -339,7 +339,7 @@ export default function BasicFreedomCheckShare({
         </p>
       )}
       <GenericShareRow
-        text="I just checked my Freedom Score on MyMoneyDecoder — see yours"
+        text="I just checked my Freedom Number on MyMoneyDecoder — see yours"
         url="https://mymoneydecoder.com/#basic-freedom-check"
         location="freedom-check-result"
       />

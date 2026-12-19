@@ -390,7 +390,7 @@ describe("money-input cap", () => {
   });
 });
 
-describe("Footprint debt netting + emergency cap", () => {
+describe("Freedom plan debt netting + emergency cap", () => {
   it("non-mortgage debt reduces FI progress; mortgage does not", () => {
     const clean = calculateBlueprint(blueprintBase());
     if (!clean.ok) throw new Error(JSON.stringify(clean.errors));

@@ -435,7 +435,7 @@ export default function FirstMillionCalculator() {
             detail:
               "Take out 4% a year from S$1 million, and you get about S$3,333 a month. This is an example, not a promise. Your Freedom Number starts with your monthly cost. It does not start with a round number.",
             href: "/tools/freedom-calculator",
-            linkLabel: "Take the Full Freedom Score",
+            linkLabel: "Get your Freedom Score",
           },
           {
             title: "Give each pot of money a job",

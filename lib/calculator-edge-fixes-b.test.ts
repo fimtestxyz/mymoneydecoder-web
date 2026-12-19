@@ -598,7 +598,7 @@ describe("B10/B11 rounding and sign displays", () => {
   });
 });
 
-describe("B12 corrupted Footprint draft shape validation", () => {
+describe("B12 corrupted Freedom plan draft shape validation", () => {
   it("valid draft round-trips", () => {
     const state = filledState();
     const restored = sanitizeQuestionnaireDraft(

@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Singapore Financial Freedom Calculators",
   description:
-    "Free Singapore calculators, nothing to sell you: Freedom Number, Full Freedom Score, net worth, passive income and more. Educational, not financial advice.",
+    "Free Singapore calculators, no product commissions or affiliate links: Freedom Number, Freedom Score, net worth, passive income and more. Educational, not financial advice.",
   path: "/tools",
 });
 
@@ -47,7 +47,7 @@ const STEPS: {
     n: 1,
     title: "See your number",
     main: {
-      title: "Basic Freedom Score",
+      title: "Your Freedom Number — quick check",
       line: "Four figures. Your Freedom Number.",
       href: "/#basic-freedom-check",
       tool: null,
@@ -65,7 +65,7 @@ const STEPS: {
         icon: "scale",
       },
       {
-        title: "Work-optional planner",
+        title: "Freedom Number planner (FIRE)",
         line: "When could work become optional?",
         href: "/tools/fire",
         tool: "fire",
@@ -86,7 +86,7 @@ const STEPS: {
     n: 2,
     title: "Score yourself",
     main: {
-      title: "Full Freedom Score",
+      title: "Freedom Score",
       line: "One score. Strengths and gaps.",
       href: "/tools/freedom-calculator",
       tool: "freedom-calculator",
@@ -99,7 +99,7 @@ const STEPS: {
     n: 3,
     title: "See your full plan",
     main: {
-      title: "Freedom Footprint",
+      title: "Your Freedom plan",
       line: "Your dated plan, step by step.",
       href: "/tools/freedom-blueprint",
       tool: "freedom-blueprint",
@@ -288,7 +288,7 @@ export default function ToolsPage() {
           Your freedom, in three steps
         </h1>
         <p className="mt-3 text-base text-slate">
-          Free. Private. Nothing to sell you.
+          Free. Private. No product commissions or affiliate links.
         </p>
 
         <nav aria-label="Journey steps" className="mx-auto mt-8 max-w-xl">
@@ -370,7 +370,9 @@ export default function ToolsPage() {
           typed figures, name and email are never included in analytics.
           Analytics records usage events (such as starting and finishing a
           tool) and, for some calculators, a banded result — such as a
-          score band or a broad range, never exact figures. Accepting
+          score band or a broad range, never exact figures. A few
+          events record a category you selected, such as a funding or
+          lifestyle option, rather than a figure. Accepting
           analytics cookies ties that record to a cookie identifier; if you
           decline, Google may still receive limited cookieless signals, and
           Vercel Analytics records page views either way. See our{" "}
@@ -383,8 +385,10 @@ export default function ToolsPage() {
           .
         </p>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate">
-          Some tools save a draft on this device so you can come back to it;
-          you can delete saved inputs any time.
+          The homepage quick check keeps entries only in its tab.
+          Your Freedom Score and your Freedom plan save a draft on
+          this device so you can come back to it; saved drafts stay
+          until you delete them or clear your browser storage.
         </p>
         <div className="mt-6">
           <Disclaimer plain />

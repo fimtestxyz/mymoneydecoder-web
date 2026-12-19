@@ -278,9 +278,9 @@ export function basicRankedActionsA(
     actions.push({
       id: "full-freedom-score",
       title: "See the fuller picture across five dimensions",
-      detail: `${gap}this check uses four figures. The Full Freedom Score adds passive income, resilience, accumulation and flexibility before you plan around one number.`,
+      detail: `${gap}this check uses four figures. The Freedom Score adds passive income, resilience, accumulation and flexibility before you plan around one number.`,
       href: "/tools/freedom-calculator",
-      linkLabel: "Full Freedom Score",
+      linkLabel: "Freedom Score",
     });
   }
   return actions;
@@ -630,7 +630,7 @@ export function blueprintLeversA(inputs: BlueprintInputs): LeverInsightA[] {
         monthsEarlier,
         bringsIntoReach: baseMonths === null && scenMonths !== null,
         targetReduction,
-        detail: `${l.label}: ${dateText} (${formatMonthsEarlierA(monthsEarlier)})${targetText}; Footprint score ${scenario.score} / 100 under this scenario vs ${baseline.score} / 100 on your base figures. Illustrative, from your own inputs and assumptions.`,
+        detail: `${l.label}: ${dateText} (${formatMonthsEarlierA(monthsEarlier)})${targetText}; Plan score ${scenario.score} / 100 under this scenario vs ${baseline.score} / 100 on your base figures. Illustrative, from your own inputs and assumptions.`,
       };
     }),
   );

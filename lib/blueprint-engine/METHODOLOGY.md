@@ -220,7 +220,7 @@ annual desired spending. "Emergency months" is (cash + fixed
 deposits) / essential monthly spending. The total is the weighted
 sum, rounded and clamped to 0–100.
 
-This score is independent of the free Full Freedom Score's
+This score is independent of the Freedom Score's
 five-dimension score. It is labelled an educational
 MyMoneyDecoder indicator wherever it appears.
 

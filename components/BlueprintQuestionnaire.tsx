@@ -142,7 +142,7 @@ function CarriedTag({ fieldKey, carried }: { fieldKey: string; carried: Set<stri
   if (!carried.has(fieldKey)) return null;
   return (
     <span className="ml-2 inline-block rounded-full bg-gold/20 px-2.5 py-0.5 align-middle text-xs font-bold text-navy">
-      Carried forward from your Full Freedom Score
+      Carried forward from your Freedom Score
     </span>
   );
 }
@@ -607,15 +607,15 @@ export default function BlueprintQuestionnaire() {
         <div className="border-l-2 border-gold pl-4">
           <p className="text-sm font-bold text-navy">
             {draft.carrySource === "basic-freedom-check"
-              ? "Carried forward from your Basic Freedom Score"
-              : "Carried forward from your Full Freedom Score"}
+              ? "Carried forward from your Freedom Number quick check"
+              : "Carried forward from your Freedom Score"}
           </p>
           <Disclosure title="What was carried forward" className="mt-2 border-t-0">
           <p className="text-sm leading-relaxed text-slate">
             {draft.carrySource === "basic-freedom-check" ? (
               <>
                 Your age, investable assets and assumptions from the
-                Basic Freedom Check are already filled in below and
+                Freedom Number quick check are already filled in below and
                 marked “Carried forward”. Check them and fill in
                 anything that starts empty — the check only asked for
                 four figures and three assumptions.
@@ -642,14 +642,14 @@ export default function BlueprintQuestionnaire() {
       )}
       {draft.freeResults && step === 1 && (
         <p className="mt-4 text-sm leading-relaxed text-slate">
-          Your Full Freedom Score was{" "}
+          Your Freedom Score was{" "}
           <strong className="text-navy">
             {draft.freeResults.freedomScore} / 100
           </strong>
           {draft.freeResults.projectedFreedomAge !== null
             ? `, with a projected Freedom Age of ${draft.freeResults.projectedFreedomAge}`
             : ", with no projected Freedom Age yet"}
-          . The Footprint builds on those answers.
+          . Your plan builds on those answers.
         </p>
       )}
       {/* Basic Freedom Check continuity (redesign Phase 4): the check
@@ -658,7 +658,7 @@ export default function BlueprintQuestionnaire() {
           was chosen. */}
       {draft.basicFreeResults && step === 1 && (
         <p className="mt-4 text-sm leading-relaxed text-slate">
-          Your Basic Freedom Score estimated a Freedom Number of{" "}
+          Your Freedom Number quick check estimated a Freedom Number of{" "}
           <strong className="text-navy">
             {draft.basicFreeResults.freedomNumber !== null
               ? formatSGD(draft.basicFreeResults.freedomNumber)
@@ -669,7 +669,7 @@ export default function BlueprintQuestionnaire() {
             : ", with no projected Freedom Age yet"}
           {draft.fundingApproach !== null &&
             `. Your preferred funding approach is ${FUNDING_APPROACH_LABELS[draft.fundingApproach].toLowerCase()}`}
-          . The Footprint builds on those answers.
+          . Your plan builds on those answers.
         </p>
       )}
 
@@ -752,7 +752,7 @@ export default function BlueprintQuestionnaire() {
                   <span className="text-sm leading-relaxed text-slate">
                     <strong className="text-navy">
                       I understand my answers are stored on this device to
-                      build my Footprint.
+                      build my Freedom plan.
                     </strong>{" "}
                     Once I tick this box, my answers are saved in this
                     browser as I go, so I can come back to them, and I can
@@ -934,7 +934,7 @@ export default function BlueprintQuestionnaire() {
               {draft.carriedCpfLump !== null && (
                 <div className="border-l-2 border-gold pl-4">
                   <p className="text-sm font-bold text-navy">
-                    Your Full Freedom Score recorded {formatSGD(draft.carriedCpfLump)} total CPF
+                    Your Freedom Score recorded {formatSGD(draft.carriedCpfLump)} total CPF
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
                     The free calculator kept CPF as one lump. Split it into
@@ -997,7 +997,7 @@ export default function BlueprintQuestionnaire() {
                     }
                     hint={
                       row.kind === "stocks-etfs"
-                        ? "Carried as one lump from your Full Freedom Score — split it across Stocks and ETFs, Bonds, Unit trusts and REITs if it spans several kinds."
+                        ? "Carried as one lump from your Freedom Score — split it across Stocks and ETFs, Bonds, Unit trusts and REITs if it spans several kinds."
                         : row.kind === "primary-residence"
                           ? "Counts towards net worth, but not towards investable assets — the plan does not treat your home as spendable unless you sell it."
                           : row.kind === "other"
@@ -1341,7 +1341,7 @@ export default function BlueprintQuestionnaire() {
               {draft.carriedExpenseTotals && (
                 <div className="border-l-2 border-gold pl-4">
                   <p className="text-sm leading-relaxed text-slate">
-                    Your Full Freedom Score totals were essential{" "}
+                    Your Freedom Score totals were essential{" "}
                     <strong className="text-navy">
                       {formatSGD(draft.carriedExpenseTotals.essential)}
                     </strong>{" "}
@@ -2043,7 +2043,7 @@ export default function BlueprintQuestionnaire() {
                         </div>
                         <div>
                           <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
-                            Footprint score
+                            Plan score
                           </p>
                           <p className="mt-1 font-display text-2xl font-extrabold leading-tight tabular-nums">
                             {review.result.score.total} / 100
@@ -2111,7 +2111,7 @@ export default function BlueprintQuestionnaire() {
                   />
 
                   <Disclosure
-                    title={`Footprint score — ${review.result.score.total} / 100`}
+                    title={`Plan score — ${review.result.score.total} / 100`}
                     detail={`Lowest-scoring area: ${review.result.score.weakest.label}`}
                   >
                       <p className="mt-1 text-sm leading-relaxed text-slate">
@@ -2253,11 +2253,12 @@ export default function BlueprintQuestionnaire() {
                     </div>
                   </Disclosure>
 
-                  <Disclosure title="Your Footprint is free" detail="What's free today — and what's coming later">
+                  <Disclosure title="Your Freedom plan is free" detail="What's free today — and what's coming later">
                     <p className="mt-2 text-sm leading-relaxed text-slate">
-                      There is nothing to pay and no checkout. Your answers
-                      are saved on this device, so you can come back and
-                      pick up here any time.
+                      There is nothing to pay and no checkout. Once you
+                      tick the consent box, your answers are saved on
+                      this device until you clear them, so you can come
+                      back and pick up here any time.
                     </p>
                     <p className="mt-2 text-sm leading-relaxed text-slate">
                       These figures are illustrative projections from your
@@ -2279,7 +2280,8 @@ export default function BlueprintQuestionnaire() {
       <div className="mt-8 flex flex-col items-center gap-2 border-t border-sage pt-6 sm:flex-row sm:justify-between">
         <p className="text-center text-sm text-slate sm:text-left">
           Once you tick the consent box, your answers are saved on
-          this device only.
+          this device only, until you delete your draft below or
+          clear your browser storage.
         </p>
         {confirmDeleteDraft ? (
           <span className="flex flex-wrap items-center justify-center gap-2">

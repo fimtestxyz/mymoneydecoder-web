@@ -40,8 +40,8 @@ export default function BrandIntro() {
           </p>
           <p className="mt-4 text-base leading-relaxed text-ivory/70">
             I have spent 20 years in banking and financial data. I do
-            not earn product commissions, so the maths here has to
-            stand on its own.
+            not earn product commissions or affiliate links, so the
+            maths here has to stand on its own.
           </p>
         </div>
       </div>

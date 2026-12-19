@@ -35,7 +35,7 @@ describe("conversion hierarchy", () => {
     expect(html).toContain("Score yourself — about 2 minutes");
     expect(html).toContain("Already scored?");
     expect(html).toContain("See your full plan (Step 3)");
-    expect(html).not.toContain("Explore the Freedom Footprint");
+    expect(html).not.toContain("Explore your Freedom plan");
     // Primary (score) appears before the Step 3 secondary link.
     expect(html.indexOf("Score yourself")).toBeLessThan(
       html.indexOf("See your full plan (Step 3)"),

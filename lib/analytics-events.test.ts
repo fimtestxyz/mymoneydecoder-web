@@ -49,7 +49,7 @@ describe("Website Enhancement §6.4 events", () => {
     expect(dataLayer()).toEqual([{ event: "homepage_view" }]);
   });
 
-  it("the Basic Freedom Check lifecycle events carry zero parameters", () => {
+  it("the Freedom Number quick check lifecycle events carry zero parameters", () => {
     trackFreedomCheckStart();
     trackFreedomCheckComplete();
     trackFreedomCheckResultView();
@@ -133,8 +133,8 @@ describe("Website Enhancement §6.4 events", () => {
   });
 });
 
-describe("Free Basic Freedom Score redesign Phase 5 events", () => {
-  it("trackCalculatorView for the Basic Freedom Check carries the new type and version", () => {
+describe("Your Freedom Number — quick check redesign Phase 5 events", () => {
+  it("trackCalculatorView for the Freedom Number quick check carries the new type and version", () => {
     trackCalculatorView({
       calculator_type: BASIC_FREEDOM_CHECK_TYPE,
       calculator_version: BASIC_FREEDOM_CHECK_VERSION,
@@ -187,7 +187,7 @@ describe("Free Basic Freedom Score redesign Phase 5 events", () => {
     ]);
   });
 
-  it("the Basic Freedom Check Blueprint CTA dual-fires freedom_blueprint_click and cta_click", () => {
+  it("the Freedom Number quick check Blueprint CTA dual-fires freedom_blueprint_click and cta_click", () => {
     trackBasicFreedomCheckBlueprintClick({
       location: "basic-freedom-check-pathway",
     });
@@ -199,7 +199,7 @@ describe("Free Basic Freedom Score redesign Phase 5 events", () => {
       {
         event: "cta_click",
         cta_id: "freedom-blueprint-basic-freedom-check",
-        cta_label: "Build My Freedom Footprint",
+        cta_label: "Build my Freedom plan",
         destination: "/tools/freedom-blueprint",
         location: "basic-freedom-check-pathway",
       },
@@ -259,7 +259,7 @@ describe("interactive retirement article events", () => {
       {
         event: "cta_click",
         cta_id: "freedom-calculator-article",
-        cta_label: "Take the Full Freedom Score",
+        cta_label: "Get your Freedom Score",
         destination: "/tools/freedom-calculator",
         location: "freedom-gap-cta",
       },

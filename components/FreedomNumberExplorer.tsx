@@ -279,9 +279,9 @@ export default function FreedomNumberExplorer() {
           },
           {
             title: `Turn ${formatSgd(result)} into a timeline`,
-            detail: `This explorer sizes the target. The FIRE & Freedom Planner adds your assets, saving and age to estimate when you could reach it.`,
+            detail: `This explorer sizes the target. The Freedom Number planner adds your assets, saving and age to estimate when you could reach it.`,
             href: "/tools/fire",
-            linkLabel: "Open the FIRE & Freedom Planner",
+            linkLabel: "Open the Freedom Number planner",
           },
         ]}
       />

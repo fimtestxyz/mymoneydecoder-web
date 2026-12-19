@@ -278,7 +278,7 @@ export default function Nav() {
                 <span aria-hidden="true">→</span>
               </Link>
               <p className="mt-3 text-center text-sm text-ivory/60">
-                Free · 2 minutes · Nothing to sell you
+                Free · 2 minutes · No product commissions or affiliate links
               </p>
             </div>
           </nav>

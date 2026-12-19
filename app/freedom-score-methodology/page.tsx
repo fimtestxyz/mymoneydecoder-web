@@ -11,9 +11,9 @@ import { breadcrumbJsonLd, faqPageJsonLd, pageMetadata } from "@/lib/seo";
 import { Eyebrow } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
-  title: "How We Calculate Your Full Freedom Score",
+  title: "How We Calculate Your Freedom Score",
   description:
-    "How the Full Freedom Score is calculated: five dimensions, weights, CPF and property treatment, assumptions and limits. Not financial advice.",
+    "How the Freedom Score is calculated: five dimensions, weights, CPF and property treatment, assumptions and limits. Not financial advice.",
   path: "/freedom-score-methodology",
 });
 
@@ -105,19 +105,19 @@ export default function FreedomScoreMethodologyPage() {
             breadcrumbJsonLd([
               { name: "Home", url: SITE_URL },
               {
-                name: "How We Calculate Your Full Freedom Score",
+                name: "How We Calculate Your Freedom Score",
                 url: `${SITE_URL}/freedom-score-methodology`,
               },
             ]),
           ),
         }}
       />
-      <Eyebrow tone="goldDark">Tools · Full Freedom Score</Eyebrow>
+      <Eyebrow tone="goldDark">Tools · Freedom Score</Eyebrow>
       <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-navy sm:text-5xl">
-        How We Calculate Your MyMoneyDecoder Full Freedom Score
+        How We Calculate Your MyMoneyDecoder Freedom Score
       </h1>
       <p className="mt-4 max-w-2xl text-sm font-semibold text-emerald-dark">
-        This is the maths behind Step 2, the Full Freedom Score.{" "}
+        This is the maths behind Step 2, the Freedom Score.{" "}
         <Link href="/#freedom-journey" className="underline underline-offset-2 hover:text-navy">
           Back to the three steps →
         </Link>
@@ -801,7 +801,7 @@ export default function FreedomScoreMethodologyPage() {
             href="/tools/freedom-calculator"
             className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
           >
-            Take the Full Freedom Score →
+            Get your Freedom Score →
           </Link>
         </p>
       </section>

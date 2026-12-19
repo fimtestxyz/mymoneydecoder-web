@@ -148,7 +148,7 @@ export default function RetrenchmentRunwayCalculator() {
 
       <NextActions actions={[
         { title: "Size the emergency fund properly", detail: "Three to six months of essential spending, twelve if income is irregular.", href: "/articles/emergency-fund-size-singapore", linkLabel: "Read emergency fund sizing" },
-        { title: "See your whole freedom picture", detail: "Resilience is one of five Freedom Score dimensions.", href: "/tools/freedom-calculator", linkLabel: "Take the Full Freedom Score" },
+        { title: "See your whole freedom picture", detail: "Resilience is one of five Freedom Score dimensions.", href: "/tools/freedom-calculator", linkLabel: "Get your Freedom Score" },
         { title: "Protect what you have built", detail: "Inflation, insurance and scams — the other leaks.", href: "/articles/wealth-preservation-singapore", linkLabel: "Read wealth preservation" },
       ]} />
     </section>

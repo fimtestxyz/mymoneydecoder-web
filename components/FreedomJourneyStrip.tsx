@@ -17,7 +17,7 @@ const STEPS = [
     step: "Step 1",
     time: "About 2 minutes · 4 figures",
     title: "See your number",
-    name: "Basic Freedom Score",
+    name: "Your Freedom Number — quick check",
     description:
       "A quick first look: the lump sum that could cover your spending, and how much of it you already have.",
     cta: "Start with the quick check →",
@@ -28,10 +28,10 @@ const STEPS = [
     step: "Step 2",
     time: "About 2 minutes · 7 sections, 4 screens",
     title: "Score yourself",
-    name: "Full Freedom Score",
+    name: "Freedom Score",
     description:
       "The check-up: one score from 0 to 100 — how close you are, what is strong, what is missing. A score, not yet a plan.",
-    cta: "Take the Full Freedom Score →",
+    cta: "Get your Freedom Score →",
     href: "/tools/freedom-calculator",
     tool: "freedom-calculator",
   },
@@ -39,7 +39,7 @@ const STEPS = [
     step: "Step 3",
     time: "About 5–8 minutes · 8 short steps",
     title: "See your full plan",
-    name: "Freedom Footprint",
+    name: "Your Freedom plan",
     description:
       "The detailed plan, after your score: a date to aim for, what to do first, and what changes if life does.",
     cta: "See your full plan →",
@@ -99,7 +99,7 @@ export default function FreedomJourneyStrip({
             Turn your number into a plan
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-slate">
-            You have your number. The Full Freedom Score shows how
+            You have your number. The Freedom Score shows how
             close you are, what is strong and what is missing — one
             score from 0 to 100, about 2 minutes. Your figures
             carry over. No typing twice.
@@ -124,7 +124,7 @@ export default function FreedomJourneyStrip({
                 className: "min-h-[52px]",
               })}
             >
-              Take the Full Freedom Score — about 2 minutes
+              Get your Freedom Score — about 2 minutes
             </TrackedLink>
             <p className="mt-3 text-sm text-slate">
               Then{" "}
@@ -139,7 +139,7 @@ export default function FreedomJourneyStrip({
                 ]}
                 className="inline-flex min-h-[44px] items-center font-semibold text-emerald-dark hover:text-navy"
               >
-                see your full plan (Freedom Footprint) →
+                see your Freedom plan →
               </TrackedLink>
             </p>
           </div>
@@ -156,7 +156,7 @@ export default function FreedomJourneyStrip({
               ]}
               className="inline-flex min-h-[44px] items-center font-medium text-emerald-dark hover:text-navy"
             >
-              Work-optional planner (FIRE)
+              Freedom Number planner (FIRE)
             </TrackedLink>
             {" · "}
             <TrackedLink
@@ -195,9 +195,9 @@ export default function FreedomJourneyStrip({
             </Link>
           </p>
           <p className="mx-auto mt-4 max-w-xl text-center text-xs leading-relaxed text-slate/80">
-            Your figures stay on your device. Analytics sees only
-            rough bands, never exact figures. Estimates for learning,
-            not advice.
+            Your figures stay on your device. Analytics records
+            usage, choices and banded results, never exact figures.
+            Estimates for learning, not advice.
           </p>
         </div>
       </section>
@@ -283,8 +283,9 @@ export default function FreedomJourneyStrip({
             </em>
           </p>
           <p className="mx-auto mt-2 max-w-xl text-center text-xs leading-relaxed text-slate/80">
-            Your inputs stay on your device; results are measured in
-            bands, never exact figures. These are
+            Your inputs stay on your device; analytics records
+            usage, choices and banded results, never exact figures.
+            These are
             estimates for learning, not advice — change any figure and the
             answers change with it.
           </p>

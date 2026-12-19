@@ -91,12 +91,13 @@ export default function FireAndFreedomHub({ pillar }: { pillar: Pillar }) {
                 href="/tools/freedom-calculator"
                 className="inline-flex min-h-[52px] items-center justify-center rounded-sm border border-ivory/60 px-8 py-3.5 font-display text-base font-semibold tracking-wide text-ivory transition-colors hover:border-gold hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
               >
-                Take the Full Freedom Score
+                Get your Freedom Score
               </Link>
             </div>
             <p className="mt-4 text-sm text-ivory/75">
-              Private by design — inputs stay on your device; results
-              are measured in bands, never exact figures.
+              Private by design — inputs stay on your device;
+              analytics records usage and choices, never exact
+              figures.
             </p>
           </div>
         </div>

@@ -93,7 +93,7 @@ export default function PassiveIncomeCalculatorPage() {
           },
           {
             href: "/tools/freedom-calculator",
-            title: "Take the Full Freedom Score",
+            title: "Get your Freedom Score",
             description:
               "See your score across five dimensions — and what is still missing.",
           },

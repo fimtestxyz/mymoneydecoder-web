@@ -966,9 +966,9 @@ export default function FireCalculator() {
                   },
               {
                 title: `See the full picture: you are ${formatFundedPercent(results.funded)} funded so far`,
-                detail: `${formatSGD(investableAssets)} of ${formatSGD(results.number)}. The Full Freedom Score checks the other dimensions this planner does not — protection, liquidity and more.`,
+                detail: `${formatSGD(investableAssets)} of ${formatSGD(results.number)}. The Freedom Score checks the other dimensions this planner does not — protection, liquidity and more.`,
                 href: "/tools/freedom-calculator",
-                linkLabel: "Take the Full Freedom Score",
+                linkLabel: "Get your Freedom Score",
               },
             ]}
           />

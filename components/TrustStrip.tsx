@@ -20,7 +20,7 @@
  */
 const ITEMS = [
   "Free · No sign-up",
-  "Private by design — inputs stay on your device; results measured in bands, never exact figures",
+  "Private by design — figures stay on your device; analytics never sees exact figures",
   "Figures linked to their sources",
   "Built on banking experience",
 ] as const;
