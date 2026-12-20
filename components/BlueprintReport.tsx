@@ -43,29 +43,95 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
     <section aria-labelledby="blueprint-report-heading" className="space-y-6">
       <div className="rounded-2xl border border-gold-dark/40 bg-gold/10 p-5">
         <p className="text-xs font-bold uppercase tracking-eyebrow text-gold-dark">
-          Blueprint Report v1 — free local preview
+          Optional · Coming later — waitlist open, no checkout yet
         </p>
         <h3 id="blueprint-report-heading" className={`${h3} mt-2`}>
-          Your full report, generated on this device
+          Take the full maths with you
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-slate">
-          Nothing is uploaded and nothing is for sale yet. The paid
-          individual report is planned at <strong className="text-navy">
-          {REPORT_PRICE_BAND} one-time</strong> for the formatted PDF +
-          CSV schedule below — you pay for the work of turning inputs
-          into a structured artifact, never for product placements.
-          No product commissions, affiliate links or referral fees.
+          Your Freedom Number and top levers above stay free, and the
+          full preview below is free too. The planned paid download is
+          a formatted individual Blueprint Report to review offline —
+          nothing is for sale today and there is no checkout yet.
         </p>
-        <div className="blueprint-no-print mt-4 flex flex-wrap gap-3">
-          <button type="button" onClick={downloadCsv}
-            className="rounded-full bg-navy px-5 py-2.5 font-display text-sm font-bold text-white">
-            Download CSV schedule
-          </button>
+        <p className="mt-2 text-sm font-bold text-navy">
+          Planned {REPORT_PRICE_BAND} one-time · Exact launch price
+          not set · No subscription planned · No product commissions
+        </p>
+        <ul className="mt-4 grid gap-3 text-sm leading-relaxed text-slate sm:grid-cols-2">
+          <li>
+            <strong className="text-navy">Executive snapshot &amp;
+            paper-vs-spendable audit:</strong> liquid/investable assets,
+            CPF (OA/SA/MA) and property equity, plus debt drag and
+            emergency runway.
+          </li>
+          <li>
+            <strong className="text-navy">Scenario levers:</strong>{" "}
+            freedom-age impact of saving more, spending less, a target
+            age two years earlier or later, changing real returns, or
+            adding extra income.
+          </li>
+          <li>
+            <strong className="text-navy">Year-by-year schedule:</strong>{" "}
+            nominal S$ and today&apos;s S$ side by side to your
+            plan-until age, never blended. CSV download is free below;
+            the formatted PDF is the planned paid version.
+          </li>
+          <li>
+            <strong className="text-navy">Sensitivity grid:</strong>{" "}
+            how your freedom age shifts with lower or higher returns,
+            spending changes, and an inflation shock.
+          </li>
+          <li>
+            <strong className="text-navy">Ranked action checklist:</strong>{" "}
+            structural moves ordered by years shaved where modelled —
+            zero product recommendations or affiliate links.
+          </li>
+          <li>
+            <strong className="text-navy">Methodology ledger:</strong>{" "}
+            the formulas, your assumptions and your input date, stated
+            in plain words.
+          </li>
+        </ul>
+        {draft.profile.mode === "household" && (
+          <p className="mt-4 rounded-xl bg-white/60 p-3 text-sm leading-relaxed text-slate">
+            You used household mode, so this preview uses the inputs
+            you entered. The paid download is planned for individual
+            plans first; a dual-partner household report follows later
+            — join the list for launch notes.
+          </p>
+        )}
+        <div className="blueprint-no-print mt-4 flex flex-wrap items-center gap-3">
           <a href="#blueprint-report-notify"
-            className="rounded-full border border-navy px-5 py-2.5 font-display text-sm font-bold text-navy">
-            Join the {REPORT_PRICE_BAND} waitlist
+            className="rounded-full bg-navy px-5 py-2.5 font-display text-sm font-bold text-white">
+            Join the {REPORT_PRICE_BAND} waitlist →
           </a>
+          <button type="button" onClick={downloadCsv}
+            className="rounded-full border border-navy px-5 py-2.5 font-display text-sm font-bold text-navy">
+            Download free CSV schedule
+          </button>
+          <button type="button" onClick={() => {
+              trackBlueprintSummaryExported({ format: "print_pdf" });
+              window.print();
+            }}
+            className="text-sm font-medium text-emerald-dark underline underline-offset-2 hover:text-navy">
+            Stay with my free summary — Print / Save PDF
+          </button>
         </div>
+        <p className="mt-4 text-xs leading-relaxed text-slate">
+          How your data is handled: your financial figures stay in
+          this browser, in your on-device draft, and are used only to
+          generate this preview and downloads. They are not stored in
+          our database and exact figures are never sent to analytics.
+          Joining the waitlist shares only the email you enter, for
+          launch notes. MyMoneyDecoder is an independent,
+          reader-funded publication — we do not earn product
+          commissions, affiliate fees or sponsored placements. This
+          report is an educational model based on your inputs and
+          assumptions; it is not financial advice and is not licensed
+          by the Monetary Authority of Singapore (MAS). Verify figures
+          and rules with official sources before acting.
+        </p>
       </div>
 
       <div>
