@@ -12,14 +12,14 @@ import { SITE_URL } from "@/content/site";
 import { PageHeader } from "@/components/PageHeader";
 
 export const metadata = pageMetadata({
-  title: "Your Freedom plan — Singapore",
+  title: "Freedom Blueprint — Singapore",
   description:
-    "Build your free Freedom plan: eight short steps that turn your Freedom Score into an illustrative plan. Educational only, not financial advice.",
+    "Build your free Freedom Blueprint: eight short steps that turn your Full Freedom Score into an illustrative plan. Educational only, not financial advice.",
   path: "/tools/freedom-blueprint",
 });
 
 /**
- * Your Freedom plan page. Presentation only: a compact hero, the
+ * Freedom Blueprint page. Presentation only: a compact hero, the
  * questionnaire as the primary focus, a visible free-today vs
  * coming-later comparison below it, then collapsed about /
  * disclaimer sections (full text stays in the DOM). No payment, checkout or report product exists here.
@@ -27,16 +27,16 @@ export const metadata = pageMetadata({
 export default function FreedomBlueprintPage() {
   return (
     <div className="mx-auto max-w-[1120px] px-4 py-10 sm:px-6 sm:py-16">
-      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Your Freedom plan", path: "/tools/freedom-blueprint" }]} />
+      <BreadcrumbJsonLd trail={[{ name: "Tools & Calculators", path: "/tools" }, { name: "Freedom Blueprint", path: "/tools/freedom-blueprint" }]} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
             webApplicationJsonLd({
-              name: "Your Freedom plan",
+              name: "Freedom Blueprint",
               url: `${SITE_URL}/tools/freedom-blueprint`,
               description:
-                "Build your free Freedom plan: eight short steps that turn your Freedom Score into an illustrative plan. Educational only, not financial advice.",
+                "Build your free Freedom Blueprint: eight short steps that turn your Full Freedom Score into an illustrative plan. Educational only, not financial advice.",
             }),
           ),
         }}
@@ -49,10 +49,10 @@ export default function FreedomBlueprintPage() {
       />
       <PageHeader
         variant="tool" large
-        eyebrow="Tools · Your Freedom plan"
+        eyebrow="Tools · Freedom Blueprint"
         beforeTitle={(
           <p className="mt-3 text-sm text-slate">
-          Step 3 of 3 — Your Freedom plan ·{" "}
+          Step 3 of 3 — Freedom Blueprint ·{" "}
           <Link
             href="/#freedom-journey"
             className="font-semibold text-emerald-dark hover:text-navy"
@@ -101,7 +101,7 @@ export default function FreedomBlueprintPage() {
                   href="/#basic-freedom-check"
                   className="font-medium text-navy underline underline-offset-2 hover:text-emerald-dark"
                 >
-                  Freedom Number quick check
+                  Basic Freedom Check
                 </Link>
                 {" — "}four-input check on the homepage.
               </li>
@@ -110,12 +110,12 @@ export default function FreedomBlueprintPage() {
                   href="/tools/freedom-calculator"
                   className="font-medium text-navy underline underline-offset-2 hover:text-emerald-dark"
                 >
-                  Freedom Score
+                  Full Freedom Score
                 </Link>
                 {" — "}five-dimension assessment.
               </li>
               <li>
-                <strong className="text-navy">Your Freedom plan</strong>
+                <strong className="text-navy">Freedom Blueprint</strong>
                 {" — "}this eight-step questionnaire and review.
               </li>
             </ul>
@@ -153,9 +153,9 @@ export default function FreedomBlueprintPage() {
         </div>
       </section>
 
-      <section aria-label="More about your Freedom plan" className="mt-12">
+      <section aria-label="More about the Freedom Blueprint" className="mt-12">
         <h2 className="font-display text-2xl font-extrabold leading-tight text-navy">
-          More about your Freedom plan
+          More about the Freedom Blueprint
         </h2>
         <div className="mt-6">
           <Disclosure title="About this questionnaire">

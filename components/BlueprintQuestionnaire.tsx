@@ -1,5 +1,5 @@
 /**
- * BlueprintQuestionnaire — Your Freedom plan, 8 steps + Step 9 summary.
+ * BlueprintQuestionnaire — Freedom Blueprint, 8 steps + Step 9 summary.
  * Route /tools/freedom-blueprint. All inputs stay on this device
  * (localStorage `mmd_blueprint_v1`); analytics carry banded/enum
  * payloads only, never exact figures.
@@ -699,7 +699,7 @@ export default function BlueprintQuestionnaire() {
         <div className="blueprint-no-print mt-4 flex items-start justify-between gap-3 rounded-xl bg-emerald-dark/10 p-4 text-sm text-navy">
           <p>
             ✓ Carried over your age{prefillAge ? ` (${prefillAge})` : ""} and
-            rough figures from your Freedom Score. Edit anytime.
+            rough figures from your Full Freedom Score. Edit anytime.
           </p>
           <button type="button" aria-label="Dismiss"
             className="font-bold" onClick={() => setShowPrefill(false)}>×</button>
@@ -741,7 +741,7 @@ export default function BlueprintQuestionnaire() {
           aria-labelledby="blueprint-step-heading">
           <h2 id="blueprint-step-heading"
             className="font-display text-2xl font-extrabold text-navy">
-            {step <= 8 ? STEP_LABELS[step - 1] : "Your Freedom plan summary"}
+            {step <= 8 ? STEP_LABELS[step - 1] : "Freedom Blueprint summary"}
           </h2>
           <div className="mt-5">
             {step <= 8 ? stepBody() : summaryBody()}
@@ -778,8 +778,8 @@ export default function BlueprintQuestionnaire() {
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate">
               Your answers are stored in this browser on this device until
-              you clear them — the same arrangement as the Freedom Score
-              draft. The homepage quick check is different: tab-only.
+              you clear them — the same arrangement as the Full Freedom Score
+              draft. The Basic Freedom Check is different: tab-only.
               Analytics records usage events and banded results, never your
               exact figures.
             </p>

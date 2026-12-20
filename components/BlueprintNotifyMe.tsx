@@ -5,7 +5,7 @@
  * /api/newsletter): the Footprint page is a server component, so it
  * cannot pass the interest-click callback itself. Submitting the form
  * fires `blueprint_interest_click` — interest in the future report,
- * never a purchase: there is no price, no checkout and no paid
+ * never a purchase yet: planned S$29–S$49, no checkout and no paid
  * product. No new API route; the signup lands on the same Kit form as
  * the newsletter (see the `source: "blueprint"` note in
  * components/Newsletter.tsx).
