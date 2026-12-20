@@ -14,6 +14,7 @@ import WealthPreservationCalculator from "@/components/WealthPreservationCalcula
 import RetrenchmentRunwayCalculator from "@/components/RetrenchmentRunwayCalculator";
 import ChildCostCalculator from "@/components/ChildCostCalculator";
 import FrsGapCalculator from "@/components/FrsGapCalculator";
+import PropertyLoanVsInvestCalculator from "@/components/PropertyLoanVsInvestCalculator";
 import CpfLifeLivingCalculator from "@/components/CpfLifeLivingCalculator";
 import PaychequeBuilder from "@/components/PaychequeBuilder";
 import CpfLifeVisual from "@/components/CpfLifeVisuals";
@@ -177,6 +178,7 @@ const mdxComponents = {
   RetrenchmentRunwayCalculator,
   ChildCostCalculator,
   FrsGapCalculator,
+  PropertyLoanVsInvestCalculator,
   CpfLifeLivingCalculator,
   PaychequeBuilder,
   CpfLifeVisual,
