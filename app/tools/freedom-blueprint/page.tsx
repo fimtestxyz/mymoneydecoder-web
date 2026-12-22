@@ -108,7 +108,7 @@ export default function FreedomBlueprintPage() {
                 >
                   Basic Freedom Check
                 </Link>
-                {" — "}four-input check on the homepage.
+                {" — "}quick check.
               </li>
               <li>
                 <Link
@@ -117,15 +117,15 @@ export default function FreedomBlueprintPage() {
                 >
                   Full Freedom Score
                 </Link>
-                {" — "}five-dimension assessment.
+                {" — "}five-dimension check.
               </li>
               <li>
                 <strong className="text-navy">Freedom Blueprint</strong>
-                {" — "}this eight-step questionnaire and review.
+                {" — "}this plan.
               </li>
             </ul>
             <p className="mt-4 text-sm leading-relaxed text-slate">
-              Nothing to pay, no checkout.
+              All free. No checkout.
             </p>
           </div>
           <div className="rounded-2xl border border-gold-dark/40 bg-gold/10 p-5">
@@ -135,18 +135,13 @@ export default function FreedomBlueprintPage() {
             <p className="mt-3 text-sm leading-relaxed text-slate">
               A downloadable <strong className="text-navy">Blueprint
               Report</strong> is planned at <strong className="text-navy">
-              S$29–S$49 one-time</strong>, for individual plans first
-              (household upgrade later). It will contain an executive
-              paper-vs-spendable audit, scenario levers, year-by-year
-              projections in nominal and today&apos;s dollars,
-              sensitivity analysis, a prioritised actions checklist and
-              full methodology — generated on your device. A free local
-              preview is already on your Step 9 summary.
+              S$29–S$49 one-time</strong>: full audit, levers, yearly
+              projections and checklist, made on your device. Free
+              preview is on your Step 9 summary now.
             </p>
             <p className="mt-3 text-sm leading-relaxed text-slate">
-              No checkout yet — nothing here is for sale today, and the
-              core Freedom Number is never paywalled. No product
-              commissions, affiliate links or referral fees.
+              Nothing is for sale today. Your Freedom Number is never
+              paywalled. No product commissions or affiliate links.
             </p>
           </div>
         </div>
@@ -159,15 +154,9 @@ export default function FreedomBlueprintPage() {
         <div className="mt-6">
           <Disclosure title="About this questionnaire">
             <p className="max-w-2xl text-sm leading-relaxed text-slate">
-              Answer eight short steps about your money, your household
-              and your assumptions. Your answers are saved on this
-              device, and you can review them, with the figures they
-              produce, before you finish. Free to use.
-            </p>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate">
-              These are illustrative estimates for education, not a plan
-              and not advice. Change any assumption and the results
-              change with it.
+              Eight short steps. Answers stay on this device. Estimates
+              for learning, not advice — change a figure and the result
+              changes.
             </p>
           </Disclosure>
           <Disclosure title="Frequently asked questions">

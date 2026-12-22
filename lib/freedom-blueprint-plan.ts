@@ -210,9 +210,9 @@ function moneyErrors(
 ): void {
   for (const [field, value] of fields) {
     if (!Number.isFinite(value) || value < 0)
-      errors.push({ field, message: "Enter S$0 or more — negative amounts are not counted here." });
+      errors.push({ field, message: "Enter S$0 or more. Negative amounts don't count here." });
     else if (value > MAX_MONEY)
-      errors.push({ field, message: "That amount is larger than this planner can handle." });
+      errors.push({ field, message: "That amount is too large for this planner." });
   }
 }
 
@@ -220,12 +220,12 @@ export function validateBlueprintStep(d: BlueprintDraftV1, step: number): Bluepr
   const errors: BlueprintError[] = [];
   if (step === 1) {
     if (d.profile.age === null || d.profile.age < 18 || d.profile.age > 85)
-      errors.push({ field: "age", message: "Enter an age between 18 and 85." });
+      errors.push({ field: "age", message: "Enter your age, between 18 and 85." });
     if (d.profile.mode === "household" &&
         (d.profile.partnerAge === null || d.profile.partnerAge < 18 || d.profile.partnerAge > 85))
-      errors.push({ field: "partnerAge", message: "Enter an age between 18 and 85." });
+      errors.push({ field: "partnerAge", message: "Enter your age, between 18 and 85." });
     if (d.profile.dependantsCount < 0 || d.profile.dependantsCount > 15)
-      errors.push({ field: "dependantsCount", message: "Enter between 0 and 15 dependants." });
+      errors.push({ field: "dependantsCount", message: "Enter 0 to 15 dependants." });
     moneyErrors([["educationLumpSum", d.profile.educationLumpSum]], errors);
   }
   if (step === 2) {
@@ -254,7 +254,7 @@ export function validateBlueprintStep(d: BlueprintDraftV1, step: number): Bluepr
     for (const [field, v] of [["annualBonusMonths", i.annualBonusMonths],
         ["partnerAnnualBonusMonths", i.partnerAnnualBonusMonths]] as const)
       if (v < 0 || v > 24)
-        errors.push({ field, message: "Enter bonus months between 0 and 24." });
+        errors.push({ field, message: "Enter bonus months, 0 to 24." });
   }
   if (step === 5) {
     const e = d.expenses;
@@ -264,23 +264,23 @@ export function validateBlueprintStep(d: BlueprintDraftV1, step: number): Bluepr
       ["annualIrregularCosts", e.annualIrregularCosts]], errors);
     if (totalMonthlyExpenses(d) <= 0)
       errors.push({ field: "monthlyCoreExpenses",
-        message: "Enter at least S$1 in monthly expenses to calculate your target." });
+        message: "Enter your monthly spending — at least S$1 — so we can work out your target." });
   }
   if (step === 6) {
     moneyErrors([["monthlySavingsInvestment", d.savings.monthlySavingsInvestment],
       ["monthlyCpfTopUp", d.savings.monthlyCpfTopUp]], errors);
     if (d.savings.emergencyFundMonths < 0 || d.savings.emergencyFundMonths > 36)
-      errors.push({ field: "emergencyFundMonths", message: "Enter between 0 and 36 months." });
+      errors.push({ field: "emergencyFundMonths", message: "Enter 0 to 36 months." });
   }
   if (step === 7) {
     const age = d.profile.age ?? 18;
     if (d.retirement.targetFreedomAge === null ||
         d.retirement.targetFreedomAge <= age || d.retirement.targetFreedomAge > 90)
       errors.push({ field: "targetFreedomAge",
-        message: "Target age must be higher than your current age." });
+        message: "Pick a target age older than you are now, up to 90." });
     if (d.retirement.retirementMonthlySpend <= 0)
       errors.push({ field: "retirementMonthlySpend",
-        message: "Enter at least S$1 a month for retirement spending." });
+        message: "Enter retirement spending of at least S$1 a month." });
     moneyErrors([["retirementMonthlySpend", d.retirement.retirementMonthlySpend]], errors);
     if (d.retirement.planUntilAge < 60 || d.retirement.planUntilAge > 110)
       errors.push({ field: "planUntilAge", message: "Enter an age between 60 and 110." });
