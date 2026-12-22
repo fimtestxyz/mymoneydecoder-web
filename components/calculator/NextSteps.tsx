@@ -66,7 +66,7 @@ export default function NextSteps({
                       location: location ?? "next-steps",
                     },
                   ]}
-                  className="hover:text-emerald-dark"
+                  className="inline-flex min-h-11 items-center hover:text-emerald-dark"
                 >
                   {link.title} →
                 </TrackedLink>
@@ -78,7 +78,7 @@ export default function NextSteps({
           ) : (
             <li key={link.href}>
               <p className="font-display text-base font-bold text-navy">
-                <Link href={link.href} className="hover:text-emerald-dark">
+                <Link href={link.href} className="inline-flex min-h-11 items-center hover:text-emerald-dark">
                   {link.title} →
                 </Link>
               </p>

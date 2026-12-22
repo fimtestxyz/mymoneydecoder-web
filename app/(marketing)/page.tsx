@@ -26,7 +26,7 @@ export const metadata = pageMetadata({
 /**
  * Homepage — calculator-first spine (Journey Phase 1,
  * 2026-12-15): Hero → Basic Freedom Check immediately (Step 1,
- * "See your number") → contextual newsletter ask → trust strip
+ * "See your number") → trust strip
  * ("Not another finance blog") → the three-step stepper (the
  * same journey language as /tools; the old homepage "Four
  * steps" Discover/Understand/Plan/Improve banner is retired) →
@@ -35,19 +35,11 @@ export const metadata = pageMetadata({
  * Freedom Score") → BrandIntro. Explanation now follows the
  * first result instead of standing before the first input.
  *
- * The contextual newsletter ask reuses the Newsletter "score"
- * variant directly below the check section (not inside the
- * result, which would mean editing the check component): the
- * result renders inside the check above it, so the ask still
- * lands after the result in reading order. It replaces the old
- * bottom-of-page default newsletter section — one contextual
- * ask on the page, plus the footer compact form. The payload
- * is email + the coarse "homepage" source label only; no
- * figures are sent. Shows only when SHOW_NEWSLETTER_ON_HOMEPAGE
- * is true (config/site.ts). Journey Phase 3B adds the
- * sample-issue preview card beside this contextual ask
- * (showSample — layout only, same form and payload); the
- * footer compact ask stays a one-liner.
+ * Email signup is disabled (owner decision 2026-12-22, PR #117):
+ * SHOW_NEWSLETTER_ON_HOMEPAGE is false, no newsletter form renders
+ * anywhere, and /api/newsletter returns 410. The gated section below
+ * is dormant re-enable code only — do not re-wire Kit without a new
+ * owner decision.
  *
  * The MobileCheckBar is the persistent CTA on phones; while it
  * is on screen, globals.css pads the footer end clear of it

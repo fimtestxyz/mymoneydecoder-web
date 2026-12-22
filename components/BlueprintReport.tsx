@@ -103,14 +103,14 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
         )}
         <div className="blueprint-no-print mt-4 flex flex-wrap items-center gap-3">
           <button type="button" onClick={downloadCsv}
-            className="rounded-full border border-navy px-5 py-2.5 font-display text-sm font-bold text-navy">
+            className="inline-flex min-h-11 items-center rounded-full border border-navy px-5 py-2.5 font-display text-sm font-bold text-navy">
             Download free CSV schedule
           </button>
           <button type="button" onClick={() => {
               trackBlueprintSummaryExported({ format: "print_pdf" });
               window.print();
             }}
-            className="text-sm font-medium text-emerald-dark underline underline-offset-2 hover:text-navy">
+            className="inline-flex min-h-11 items-center text-sm font-medium text-emerald-dark underline underline-offset-2 hover:text-navy">
             Stay with my free summary — Print / Save PDF
           </button>
         </div>

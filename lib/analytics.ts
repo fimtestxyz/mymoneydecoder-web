@@ -722,12 +722,10 @@ export function trackBlueprintStepCompleted(step: number): void {
 }
 
 /**
- * Blueprint Report interest — the "Notify me when the Blueprint Report
- * launches" form on /tools/freedom-blueprint (see
- * components/BlueprintNotifyMe.tsx). Fires once per form submit, before
- * the newsletter request — it measures interest in the future report,
- * not a signup and never a purchase: there is no price, no checkout
- * and no paid product. No financial inputs or PII are sent — the event
+ * Blueprint Report interest — DORMANT since email signup was disabled
+ * (owner decision 2026-12-22, PR #117): the notify-me form no longer
+ * renders, so nothing calls this. Kept only for a deliberate
+ * re-enable decision. No financial inputs or PII are sent — the event
  * carries no parameters at all.
  */
 export function trackBlueprintInterestClick(): void {
@@ -1254,8 +1252,11 @@ export function trackExploreAllArticlesClick(): void {
 /* ------------------------------------------------------------------ */
 
 /**
- * Newsletter signup — ONLY on a successful /api/newsletter
- * response (res.ok). Never on 503 (coming soon) or on an error.
+ * Newsletter signup — DORMANT since email signup was disabled
+ * (owner decision 2026-12-22, PR #117): no form renders and
+ * /api/newsletter returns 410, so this cannot fire. Kept only for a
+ * deliberate re-enable decision. When live it fired ONLY on a
+ * successful /api/newsletter response (res.ok), never on an error.
  * Fires the GA4 recommended `sign_up` (method "kit_double_optin":
  * the API creates the subscriber as inactive so Kit sends the
  * double opt-in confirmation email — verified in

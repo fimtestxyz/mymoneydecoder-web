@@ -845,13 +845,15 @@ export default function FireCalculator() {
           >
             <p>
               Compared at the same S$500 a month:{" "}
-              {insights.topLever.label.toLowerCase()} closes{" "}
+              {insights.topLever.label.charAt(0).toLowerCase() +
+                insights.topLever.label.slice(1)}{" "}
+              closes{" "}
               <strong className="tabular-nums text-navy">
                 {formatSGD(insights.topLever.gapClosed)}
               </strong>{" "}
               of the gap by age {targetFireAge}
               {otherLever
-                ? `, while ${otherLever.label.toLowerCase()} closes ${formatSGD(otherLever.gapClosed)}`
+                ? `, while ${otherLever.label.charAt(0).toLowerCase() + otherLever.label.slice(1)} closes ${formatSGD(otherLever.gapClosed)}`
                 : ""}
               . Every S$100 a month of retirement spending needs about{" "}
               <strong className="tabular-nums text-navy">
@@ -931,7 +933,7 @@ export default function FireCalculator() {
               // as "covered / protect the plan".
               results.gap <= 0
                 ? {
-                    title: `You are ${formatFundedPercent(results.funded)} funded — protect the plan, not just the number`,
+                    title: `${formatFundedPercent(results.funded)} funded — protect the plan`,
                     detail: `Your projected portfolio at age ${targetFireAge} is ${formatSGD(portfolioAtTarget)} against a Freedom Number of ${formatSGD(results.number)}. The question shifts from reaching the number to what the money is for.`,
                     href: "/articles/when-you-have-enough-money-what-are-you-optimising-for",
                     linkLabel: "When you have enough money, what are you optimising for?",
@@ -953,13 +955,13 @@ export default function FireCalculator() {
                 ? {
                     // Ceil, never round down: the named cut must
                     // actually close the gap, not fall a dollar short.
-                    title: `Or trim the target: spending ${formatSGD(Math.ceil(insights.spendCutMonthlyToCloseGap))} less a month in retirement closes the same gap`,
+                    title: `Or trim spending by ${formatSGD(Math.ceil(insights.spendCutMonthlyToCloseGap))} a month`,
                     detail: `That brings the Freedom Number down to your projected ${formatSGD(portfolioAtTarget)} at age ${targetFireAge}, with no extra investing. Which lifestyle that buys is the real decision.`,
                     href: "/articles/fat-fire-vs-lean-fire",
                     linkLabel: "Fat FIRE vs Lean FIRE: what each lifestyle costs",
                   }
                 : {
-                    title: `Stress-test the spending side: every S$100/mo needs ${perHundredMonthly !== null ? formatSGD(perHundredMonthly) : "—"} more`,
+                    title: `Stress-test spending: S$100/mo needs ${perHundredMonthly !== null ? formatSGD(perHundredMonthly) : "—"} more`,
                     detail: `At a ${formatPct(withdrawalRate)} withdrawal rate, small lifestyle changes move the Freedom Number a lot. Use the spending slider above to see how much cushion you really have.`,
                     href: "/articles/fat-fire-vs-lean-fire",
                     linkLabel: "Fat FIRE vs Lean FIRE: what each lifestyle costs",
