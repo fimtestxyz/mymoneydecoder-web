@@ -101,8 +101,9 @@ export default function FreedomJourneyStrip({
           <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-slate">
             You have your number. The Full Freedom Score shows how
             close you are, what is strong and what is missing — one
-            score from 0 to 100, about 2 minutes. Your figures
-            carry over. No typing twice.
+            score from 0 to 100, about 2 minutes. Use the button in
+            your result above and your figures carry over — starting
+            from here instead, you will enter them in Step 2.
           </p>
           <div className="mt-8 text-center">
             <TrackedLink

@@ -966,9 +966,9 @@ export default function BasicFreedomCheck() {
                 <MoneyField
                   id="bfc-assets"
                   label="Money you can invest"
-                  description="Savings and investments, minus card and loan debts. Leave out the home you live in."
+                  description="Savings and investments, minus card and loan debts. Leave out CPF and the home you live in — CPF is counted later, in your full plan."
                   tooltipTerm="Investable assets"
-                  tooltip="Include existing investments and other assets intended to fund financial independence, minus loans, cards and other non-property debts. Do not include your primary residence or its mortgage, and do not include mortgage cash reserves unless you choose to count them."
+                  tooltip="Include existing investments and other assets intended to fund financial independence, minus loans, cards and other non-property debts. Do not include CPF (it is locked for now and counted in the Full Freedom Score and Blueprint), your primary residence or its mortgage, and do not include mortgage cash reserves unless you choose to count them."
                   value={investableAssets}
                   onChange={(value) => {
                     setInvestableAssets(value);
@@ -1935,14 +1935,15 @@ export default function BasicFreedomCheck() {
                   Freedom Blueprint
                 </h3>
                 <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
-                  The Freedom Blueprint turns your score into a dated plan: what to do first, and what
+                  The Freedom Blueprint turns your number into a dated plan: what to do first, and what
                   changes if life does. About 5–8 minutes, 8 short
                   steps. You can start here directly — your figures
                   above carry forward either way.
                 </p>
                 <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
-                  Your age, investable assets and assumptions carry
-                  forward, along with any funding or lifestyle choice
+                  Your age, investable assets, monthly spending figure
+                  and assumptions carry forward, along with any
+                  funding or lifestyle choice
                   above — so you don&apos;t re-enter them. Your
                   monthly surplus is not carried: your plan asks
                   for your savings directly.

@@ -11,8 +11,8 @@ import TrackedLink from "@/components/TrackedLink";
  * strip (the Step 2/3 cards were removed 2026-12-14 as
  * confusing — this stays a one-line orientation marker).
  *
- * Placement: below the Basic Freedom Check (and its contextual
- * newsletter ask) and the trust strip, so nothing stands between
+ * Placement: below the Basic Freedom Check and the trust strip,
+ * so nothing stands between
  * the hero and the first input. Step 1 is where the visitor
  * already is, so it renders as a "You are here" marker instead
  * of a link back up the page; Steps 2-3 link onward with the

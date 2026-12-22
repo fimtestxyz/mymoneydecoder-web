@@ -42,6 +42,7 @@ export function buildReport(d: BlueprintDraftV1) {
   const emergencyTarget = monthlySpend * d.savings.emergencyFundMonths;
   const nonMortgageDebt = l.carOrPersonalLoans + l.creditCardDebt + l.otherLiabilities;
   const audit = {
+    inputMode: a.inputMode,
     cashAndTBills: a.inputMode === "rough" ? a.roughTotalLiquid : a.cashAndTBills,
     investmentsAndSRS: a.inputMode === "rough" ? 0 : a.investmentsAndSRS,
     cpfTotal: a.inputMode === "rough" ? 0 : a.cpfOA + a.cpfSA + a.cpfMA,
@@ -50,7 +51,7 @@ export function buildReport(d: BlueprintDraftV1) {
     mortgageBalance: l.mortgageBalance, nonMortgageDebt,
     debtDragMonthly: e.monthlyDebtServicing,
     emergencyTarget,
-    emergencyRunwayMonths: monthlySpend > 0 ? Math.max(0, a.cashAndTBills) / monthlySpend : 0,
+    emergencyRunwayMonths: a.inputMode === "rough" ? null : monthlySpend > 0 ? Math.max(0, a.cashAndTBills) / monthlySpend : 0,
     liquidAssets: base.liquidAssets, paperAssets: base.paperAssets,
   };
   const target = d.retirement.targetFreedomAge ?? 65;
@@ -117,7 +118,13 @@ export function buildReport(d: BlueprintDraftV1) {
       deltaYears: ageDelta(base.projectedFreedomAge,
         computeBlueprint(d, { extraMonthlySaving: e.monthlyDebtServicing }).projectedFreedomAge),
     });
-  if (a.cashAndTBills < emergencyTarget)
+  if (a.inputMode === "rough")
+    checklist.push({
+      title: "Check your cash buffer",
+      detail: `You entered rough totals, so we cannot see how much is cash. Aim for about S$${Math.round(emergencyTarget).toLocaleString("en-SG")} (${d.savings.emergencyFundMonths} months) in cash/T-bills before stretching investments.`,
+      deltaYears: null,
+    });
+  else if (a.cashAndTBills < emergencyTarget)
     checklist.push({
       title: `Build emergency buffer to ${d.savings.emergencyFundMonths} months`,
       detail: `Target about S$${Math.round(emergencyTarget).toLocaleString("en-SG")} in cash/T-bills before stretching investments.`,

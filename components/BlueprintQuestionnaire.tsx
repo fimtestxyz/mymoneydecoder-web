@@ -284,7 +284,7 @@ export default function BlueprintQuestionnaire() {
       // it and focus it, instead of leaving the error off-screen.
       requestAnimationFrame(() => {
         const el = document.getElementById(found[0].field);
-        if (!el) return;
+        if (!el) { headingRef.current?.focus(); return; }
         const drawerEl = el.closest("details");
         if (drawerEl && !drawerEl.open) drawerEl.open = true;
         el.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -334,11 +334,12 @@ export default function BlueprintQuestionnaire() {
       {hint && <p className="mt-1 text-sm text-slate">{hint}</p>}
       <input id={id} type="number" inputMode="numeric" className={`${inputClass} mt-2`}
         value={value ?? ""} aria-invalid={!!errors[id]}
+        aria-describedby={errors[id] ? `${id}-error` : undefined}
         onChange={(e) => update((d) => {
           set(d, e.target.value === "" ? null : Number(e.target.value));
           return d;
         })} />
-      {errors[id] && <p className="mt-1 text-sm font-medium text-red-700">{errors[id]}</p>}
+      {errors[id] && <p id={`${id}-error`} role="alert" className="mt-1 text-sm font-medium text-red-700">{errors[id]}</p>}
     </div>
   );
   const select = (
@@ -349,6 +350,8 @@ export default function BlueprintQuestionnaire() {
     <div key={id}>
       <label htmlFor={id} className={labelClass}>{label}</label>
       <select id={id} className={`${inputClass} mt-2`} value={value}
+        aria-invalid={!!errors[id]}
+        aria-describedby={errors[id] ? `${id}-error` : undefined}
         onChange={(e) => update((d) => { set(d, e.target.value); return d; })}>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
@@ -613,9 +616,11 @@ export default function BlueprintQuestionnaire() {
             {label}: <span className="text-emerald-dark">{value.toFixed(1)}%</span>
           </label>
           <input id={id} type="range" min={min} max={max} step={0.1} value={value}
+            aria-invalid={!!errors[id]}
+            aria-describedby={errors[id] ? `${id}-error` : undefined}
             className="mt-2 w-full accent-emerald-dark"
             onChange={(e) => update((d) => { set(d, Number(e.target.value)); return d; })} />
-          {errors[id] && <p className="mt-1 text-sm font-medium text-red-700">{errors[id]}</p>}
+          {errors[id] && <p id={`${id}-error`} role="alert" className="mt-1 text-sm font-medium text-red-700">{errors[id]}</p>}
         </div>
       );
       return (
@@ -1023,7 +1028,7 @@ export default function BlueprintQuestionnaire() {
             {step <= 8 ? stepBody() : summaryBody()}
           </div>
           {step <= 8 && (
-            <div className="blueprint-no-print sticky bottom-3 z-20 mt-8 rounded-2xl border border-sage bg-white/95 p-2 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
+            <div className="blueprint-no-print sticky bottom-[calc(var(--consent-banner-height,0px)+0.75rem)] z-20 mt-8 rounded-2xl border border-sage bg-white/95 p-2 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
               {Object.keys(errors).length > 0 && (
                 <p role="alert" className="px-2 pb-2 text-sm font-bold text-red-700">
                   {Object.values(errors)[0]}
