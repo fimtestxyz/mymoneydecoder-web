@@ -440,6 +440,11 @@ export default function FireCalculator() {
         </li>
       </ol>
 
+      <p className="mx-auto mt-6 max-w-xl rounded-full bg-gold/15 px-4 py-2 text-center text-sm font-semibold text-navy">
+        Starting example — change every figure to your own.
+        Free, no email asked. CPF is not included.
+      </p>
+
       {/* Step 1 — ages */}
       {step === 1 && (
         <section aria-labelledby="step-1-heading" className="mt-12">
@@ -501,7 +506,8 @@ export default function FireCalculator() {
             </label>
             <p className="mt-1 text-sm text-slate">
               Cash, investments and savings you could draw on in retirement —
-              <strong className="text-navy"> not including your home</strong>.
+              <strong className="text-navy"> not including CPF or your home</strong>.
+              CPF is counted in the Full Freedom Score and Blueprint.
             </p>
             <div className="mt-3 flex items-center gap-2">
               <span aria-hidden="true" className="text-lg font-bold text-navy">S$</span>

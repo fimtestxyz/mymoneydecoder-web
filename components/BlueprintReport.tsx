@@ -183,18 +183,29 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
         {scrollHint}
         <div className="overflow-x-auto">
           <table className={table}><tbody>
-            {([
-              ["Cash & T-bills", fmt(r.audit.cashAndTBills)],
-              ["Investments & SRS", fmt(r.audit.investmentsAndSRS)],
-              ["Spendable (liquid, after non-mortgage debt)", fmt(r.audit.liquidAssets)],
-              ["CPF OA / SA / MA", `${fmt(r.audit.cpfOA)} / ${fmt(r.audit.cpfSA)} / ${fmt(r.audit.cpfMA)}`],
-              ["Property equity (net)", fmt(r.audit.propertyEquity)],
-              ["Locked / paper total", fmt(r.audit.paperAssets)],
-              ["Mortgage balance", fmt(r.audit.mortgageBalance)],
-              ["Non-mortgage debt", fmt(r.audit.nonMortgageDebt)],
-              ["Emergency runway (cash ÷ monthly spend)", `${r.audit.emergencyRunwayMonths.toFixed(1)} months`],
-              ["Required saving to target age", r.requiredAtTarget === null ? "—" : `${fmt(r.requiredAtTarget)}/mo`],
-            ] as Array<[string, string]>).map(([k, v]) => (
+            {((r.audit.inputMode === "rough"
+              ? [
+                  ["Spendable assets (rough total you entered)", fmt(r.audit.cashAndTBills)],
+                  ["Spendable after non-mortgage debt", fmt(r.audit.liquidAssets)],
+                  ["Locked / paper assets (rough total: CPF + property, split not entered)", fmt(r.audit.propertyEquity)],
+                  ["CPF OA / SA / MA", "Split not entered"],
+                  ["Mortgage balance", fmt(r.audit.mortgageBalance)],
+                  ["Non-mortgage debt", fmt(r.audit.nonMortgageDebt)],
+                  ["Emergency runway", "Not shown — rough totals do not say how much is cash"],
+                  ["Required saving to target age", r.requiredAtTarget === null ? "—" : `${fmt(r.requiredAtTarget)}/mo`],
+                ]
+              : [
+                  ["Cash & T-bills", fmt(r.audit.cashAndTBills)],
+                  ["Investments & SRS", fmt(r.audit.investmentsAndSRS)],
+                  ["Spendable (liquid, after non-mortgage debt)", fmt(r.audit.liquidAssets)],
+                  ["CPF OA / SA / MA", `${fmt(r.audit.cpfOA)} / ${fmt(r.audit.cpfSA)} / ${fmt(r.audit.cpfMA)}`],
+                  ["Property equity (net)", fmt(r.audit.propertyEquity)],
+                  ["Locked / paper total", fmt(r.audit.paperAssets)],
+                  ["Mortgage balance", fmt(r.audit.mortgageBalance)],
+                  ["Non-mortgage debt", fmt(r.audit.nonMortgageDebt)],
+                  ["Emergency runway (cash ÷ monthly spend)", r.audit.emergencyRunwayMonths === null ? "—" : `${r.audit.emergencyRunwayMonths.toFixed(1)} months`],
+                  ["Required saving to target age", r.requiredAtTarget === null ? "—" : `${fmt(r.requiredAtTarget)}/mo`],
+                ]) as Array<[string, string]>).map(([k, v]) => (
               <tr key={k} className="border-b border-sage/60">
                 <th className={th}>{k}</th><td className={td}>{v}</td>
               </tr>
