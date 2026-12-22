@@ -93,7 +93,7 @@ export const BLUEPRINT_FAQS: Faq[] = [
   {
     question: "Is the downloadable Blueprint Report available?",
     answer:
-      "Not yet. The Blueprint Report, with scenarios, year-by-year projections and an actions checklist, is planned at S$29–S$49 one-time for individual plans first, household reports later. The exact launch price is not set, and there is no checkout yet — nothing here is for sale today. A free preview is available now in Step 9 of the Freedom Blueprint, and there is no notification signup.",
+      "Not yet. The Blueprint Report, with scenarios, year-by-year projections and an actions checklist, is planned at S$29–S$49 one-time for individual plans first, household reports later. The exact launch price is not set, and there is no checkout yet — nothing here is for sale today. A free preview is available now in Step 9 of the Freedom Blueprint, printing gives you the free summary only, and there is no notification signup.",
   },
   {
     question: "Is this financial advice?",

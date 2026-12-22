@@ -10,6 +10,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import BlueprintMoneyField from "@/components/BlueprintMoneyField";
 import BlueprintReport from "@/components/BlueprintReport";
+import GenericShareRow from "@/components/GenericShareRow";
+import { copyTextToClipboard } from "@/lib/share";
 import {
   trackBlueprintCompleted,
   trackBlueprintEntry,
@@ -17,6 +19,7 @@ import {
   trackBlueprintLeverToggled,
   trackBlueprintStepDone,
   trackBlueprintStepViewed,
+  trackBlueprintNextStep,
   trackBlueprintSummaryExported,
 } from "@/lib/analytics";
 import {
@@ -663,9 +666,9 @@ export default function BlueprintQuestionnaire() {
     return null;
   }
 
-  function copySummary() {
+  async function copySummary() {
     const text = [
-      "My Freedom plan — key numbers (today's dollars)",
+      "My Freedom Blueprint — key numbers (today's dollars)",
       `Freedom Number: ${fmt(summary.freedomNumber)}`,
       `Spendable assets: ${fmt(summary.liquidAssets)}`,
       `Locked / paper assets: ${fmt(summary.paperAssets)}`,
@@ -674,10 +677,10 @@ export default function BlueprintQuestionnaire() {
       `Saving a month: ${fmt(sav.monthlySavingsInvestment)}`,
       "Educational only, not financial advice. mymoneydecoder.com",
     ].join("\n");
-    navigator.clipboard?.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }).catch(() => undefined);
+    const ok = await copyTextToClipboard(text);
+    if (!ok) return;
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
     trackBlueprintSummaryExported({ format: "copy_text" });
   }
 
@@ -694,7 +697,7 @@ export default function BlueprintQuestionnaire() {
           <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
             Your Freedom Number
           </p>
-          <p className="mt-2 font-display text-4xl font-extrabold">
+          <p className="mt-2 font-display text-[clamp(2rem,9vw,3.75rem)] font-extrabold leading-none tabular-nums">
             {fmt(summary.freedomNumber)}
           </p>
           <p className="mt-2 text-sm text-white/80">
@@ -711,20 +714,31 @@ export default function BlueprintQuestionnaire() {
           </p>
         </div>
 
+        <div className="blueprint-no-print">
+          <GenericShareRow
+            text="I just built my Freedom Blueprint — a free plan that shows your freedom age and the lever that moves it most. Try yours:"
+            url="https://mymoneydecoder.com/tools/freedom-blueprint"
+            location="blueprint-result"
+          />
+          <p className="mt-1 text-xs text-slate">
+            Sharing sends the tool link only — none of your figures.
+          </p>
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-sage bg-white p-5">
             <h3 className="font-display font-bold text-navy">Spendable</h3>
-            <p className="mt-1 font-display text-2xl font-extrabold text-navy">
+            <p className="mt-1 font-display text-2xl font-extrabold tabular-nums text-navy">
               {fmt(summary.liquidAssets)}
             </p>
-            <p className="text-sm text-slate">Cash, investments &amp; SRS, minus non-mortgage debt.</p>
+            <p className="text-sm text-slate">Cash, investments &amp; SRS, minus non-mortgage debt. Today&apos;s dollars.</p>
           </div>
           <div className="rounded-2xl border border-sage bg-white p-5">
             <h3 className="font-display font-bold text-navy">Locked / paper</h3>
-            <p className="mt-1 font-display text-2xl font-extrabold text-navy">
+            <p className="mt-1 font-display text-2xl font-extrabold tabular-nums text-navy">
               {fmt(summary.paperAssets)}
             </p>
-            <p className="text-sm text-slate">CPF and property equity — real, but not spendable today.</p>
+            <p className="text-sm text-slate">CPF and property equity — real, but not spendable today. Today&apos;s dollars.</p>
           </div>
         </div>
 
@@ -751,13 +765,25 @@ export default function BlueprintQuestionnaire() {
           ))}
         </dl>
 
-        <div className="blueprint-no-print">
+        <div>
           <h3 className="font-display text-lg font-bold text-navy">Top 3 levers</h3>
-          <p className="mt-1 text-sm text-slate">
+          <p className="blueprint-no-print mt-1 text-sm text-slate">
             Tap one to see what it does to your freedom age. Your saved plan
             does not change.
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <ul className="blueprint-print-only mt-2 space-y-1 text-sm">
+            {leverDefs.map(([lever, label]) => {
+              const delta = leverDeltaYears(draft, lever);
+              return (
+                <li key={lever}>
+                  {label}: {delta === null
+                    ? "still not reached by 90 on these assumptions."
+                    : `freedom age moves ${Math.abs(delta).toFixed(1)} years ${delta < 0 ? "earlier" : "later"}.`}
+                </li>
+              );
+            })}
+          </ul>
+          <div className="blueprint-no-print mt-3 flex flex-wrap gap-2">
             {leverDefs.map(([lever, label]) => {
               const delta = leverDeltaYears(draft, lever);
               return (
@@ -774,6 +800,7 @@ export default function BlueprintQuestionnaire() {
               );
             })}
           </div>
+          <div className="blueprint-no-print">
           {leverDefs.filter(([lever]) => levers[lever]).map(([lever, label]) => {
             const delta = leverDeltaYears(draft, lever);
             return (
@@ -784,6 +811,7 @@ export default function BlueprintQuestionnaire() {
               </p>
             );
           })}
+          </div>
         </div>
 
         <div className="blueprint-no-print flex flex-wrap gap-3">
@@ -791,17 +819,55 @@ export default function BlueprintQuestionnaire() {
               trackBlueprintSummaryExported({ format: "print_pdf" });
               window.print();
             }}
-            className="rounded-full bg-navy px-5 py-3 font-display font-bold text-white">
-            Print / Save PDF
+            className="inline-flex min-h-11 items-center rounded-full bg-navy px-5 py-3 font-display font-bold text-white">
+            Print free summary
           </button>
           <button type="button" onClick={copySummary}
-            className="rounded-full border border-navy px-5 py-3 font-display font-bold text-navy">
+            className="inline-flex min-h-11 items-center rounded-full border border-navy px-5 py-3 font-display font-bold text-navy">
             {copied ? "Copied" : "Copy key numbers"}
           </button>
-          <button type="button" onClick={() => goTo(1)}
-            className="rounded-full border border-sage px-5 py-3 font-display font-bold text-slate">
+          <button type="button" onClick={() => goTo(8)}
+            className="inline-flex min-h-11 items-center rounded-full border border-sage px-5 py-3 font-display font-bold text-slate">
             Edit my answers
           </button>
+          <p className="w-full text-xs text-slate">
+            Print gives the free summary only. Copy includes your exact
+            figures — check before you share it anywhere.
+          </p>
+        </div>
+
+        <div className="blueprint-no-print rounded-2xl border border-sage bg-white p-5">
+          <h3 className="font-display text-lg font-bold text-navy">
+            Your next step
+          </h3>
+          <p className="mt-1 text-sm text-slate">
+            {l.creditCardDebt + l.carOrPersonalLoans + l.otherLiabilities > 0
+              ? "Debt is dragging your date. Read how the property-loan vs invest maths works, then decide your order."
+              : summary.spendableGap > 0
+                ? "Your gap closes with income that does not need your time. See what passive income could cover."
+                : "You are at or past your number on spendable assets. Check your CPF floor next."}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            {l.creditCardDebt + l.carOrPersonalLoans + l.otherLiabilities > 0 ? (
+              <Link href="/articles/pay-off-property-loan-or-invest-singapore"
+                onClick={() => trackBlueprintNextStep({ target: "property-loan-article" })}
+                className="inline-flex min-h-11 items-center rounded-full bg-emerald-dark px-5 py-2.5 font-display text-sm font-bold text-white">
+                Read: pay off loan or invest?
+              </Link>
+            ) : summary.spendableGap > 0 ? (
+              <Link href="/tools/passive-income"
+                onClick={() => trackBlueprintNextStep({ target: "passive-income" })}
+                className="inline-flex min-h-11 items-center rounded-full bg-emerald-dark px-5 py-2.5 font-display text-sm font-bold text-white">
+                Try the Passive Income Calculator
+              </Link>
+            ) : (
+              <Link href="/articles/hitting-full-retirement-sum-singapore"
+                onClick={() => trackBlueprintNextStep({ target: "cpf-frs-article" })}
+                className="inline-flex min-h-11 items-center rounded-full bg-emerald-dark px-5 py-2.5 font-display text-sm font-bold text-white">
+                Read: hitting the Full Retirement Sum
+              </Link>
+            )}
+          </div>
         </div>
         <BlueprintReport draft={draft} />
         <p className="text-xs text-slate">

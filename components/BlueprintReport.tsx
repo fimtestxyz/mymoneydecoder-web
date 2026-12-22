@@ -7,12 +7,14 @@
  */
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   REPORT_DISCLAIMER, REPORT_PRICE_BAND, buildReport, reportCsv,
 } from "@/lib/blueprint-report";
 import type { BlueprintDraftV1 } from "@/lib/freedom-blueprint-plan";
-import { trackBlueprintSummaryExported } from "@/lib/analytics";
+import {
+  trackBlueprintInterestClick, trackBlueprintSummaryExported,
+} from "@/lib/analytics";
 
 const fmt = (v: number) =>
   `${v < 0 ? "−" : ""}S$${Math.abs(Math.round(v)).toLocaleString("en-SG")}`;
@@ -20,8 +22,28 @@ const ageFmt = (a: number | null) => (a === null ? "90+" : `~${a.toFixed(1)}`);
 const deltaFmt = (d: number | null) =>
   d === null ? "—" : d === 0 ? "see note" : `${d < 0 ? "−" : "+"}${Math.abs(d).toFixed(1)} yrs`;
 
+const CHECKLIST_KEY = "mmd_blueprint_checklist_v1";
+const PRICE_POINTS = ["S$29", "S$39", "S$49"] as const;
+
 export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) {
   const r = useMemo(() => buildReport(draft), [draft]);
+  const [interest, setInterest] = useState<string | null>(null);
+  const [ticked, setTicked] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(CHECKLIST_KEY);
+      if (raw) setTicked(JSON.parse(raw) as string[]);
+    } catch { /* checklist ticks are a nicety, never blocking */ }
+  }, []);
+  function toggleTick(title: string) {
+    setTicked((prev) => {
+      const next = prev.includes(title)
+        ? prev.filter((x) => x !== title) : [...prev, title];
+      try { window.localStorage.setItem(CHECKLIST_KEY, JSON.stringify(next)); }
+      catch { /* ignore */ }
+      return next;
+    });
+  }
   const asm = draft.assumptions;
 
   function downloadCsv() {
@@ -35,13 +57,18 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
     trackBlueprintSummaryExported({ format: "csv_report" });
   }
 
-  const table = "w-full text-left text-sm";
+  const table = "w-full min-w-[520px] text-left text-sm";
   const th = "py-2 pr-3 font-bold text-navy";
-  const td = "py-2 pr-3 text-slate";
+  const td = "py-2 pr-3 text-slate tabular-nums";
   const h3 = "font-display text-lg font-bold text-navy";
+  const summaryClass =
+    "flex min-h-11 cursor-pointer items-center font-display text-lg font-bold text-navy";
+  const scrollHint = (
+    <p className="mt-1 text-xs text-slate sm:hidden">Scroll sideways to see all columns →</p>
+  );
 
   return (
-    <section aria-labelledby="blueprint-report-heading" className="space-y-6">
+    <section aria-labelledby="blueprint-report-heading" className="blueprint-no-print space-y-6">
       <div className="rounded-2xl border border-gold-dark/40 bg-gold/10 p-5">
         <p className="text-xs font-bold uppercase tracking-eyebrow text-gold-dark">
           Optional · Coming later — no checkout yet
@@ -101,18 +128,40 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
             plans first; a dual-partner household report follows later.
           </p>
         )}
-        <div className="blueprint-no-print mt-4 flex flex-wrap items-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
           <button type="button" onClick={downloadCsv}
             className="inline-flex min-h-11 items-center rounded-full border border-navy px-5 py-2.5 font-display text-sm font-bold text-navy">
             Download free CSV schedule
           </button>
-          <button type="button" onClick={() => {
-              trackBlueprintSummaryExported({ format: "print_pdf" });
-              window.print();
-            }}
-            className="inline-flex min-h-11 items-center text-sm font-medium text-emerald-dark underline underline-offset-2 hover:text-navy">
-            Stay with my free summary — Print / Save PDF
-          </button>
+          <p className="text-sm text-slate">
+            Print above gives the free summary only.
+          </p>
+        </div>
+        <div className="mt-4">
+          <p className="text-sm font-bold text-navy">
+            Optional: which price feels fair for the full report?
+          </p>
+          <p className="mt-1 text-xs text-slate">
+            One tap only — no email, no signup, nothing to buy today.
+            It just helps us set the launch price.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {PRICE_POINTS.map((price) => (
+              <button key={price} type="button" aria-pressed={interest === price}
+                onClick={() => {
+                  setInterest(price);
+                  trackBlueprintInterestClick({ price_point: price });
+                }}
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 font-display text-sm font-bold ${interest === price ? "border-emerald-dark bg-emerald-dark text-white" : "border-sage bg-white text-navy"}`}>
+                {price}
+              </button>
+            ))}
+          </div>
+          {interest && (
+            <p className="mt-2 text-sm text-slate" role="status">
+              Thanks — noted. No email taken, nothing to do next.
+            </p>
+          )}
         </div>
         <p className="mt-4 text-xs leading-relaxed text-slate">
           How your data is handled: your financial figures stay in
@@ -129,8 +178,9 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
         </p>
       </div>
 
-      <div>
-        <h3 className={h3}>Executive snapshot — paper vs spendable audit</h3>
+      <details className="rounded-2xl border border-sage bg-white p-5">
+        <summary className={summaryClass}>Executive snapshot — paper vs spendable audit</summary>
+        {scrollHint}
         <div className="overflow-x-auto">
           <table className={table}><tbody>
             {([
@@ -155,10 +205,11 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
           CPF is real but locked; it frames the floor (CPF LIFE from 65
           if included) and is not counted as spendable today.
         </p>
-      </div>
+      </details>
 
-      <div>
-        <h3 className={h3}>Scenario levers</h3>
+      <details className="rounded-2xl border border-sage bg-white p-5">
+        <summary className={summaryClass}>Scenario levers</summary>
+        {scrollHint}
         <div className="overflow-x-auto">
           <table className={table}>
             <thead><tr><th className={th}>Lever</th><th className={th}>Freedom age</th><th className={th}>Change</th><th className={th}>Note</th></tr></thead>
@@ -174,14 +225,15 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
             </tbody>
           </table>
         </div>
-      </div>
+      </details>
 
-      <div>
-        <h3 className={h3}>Milestones — nominal vs today&apos;s dollars</h3>
+      <details className="rounded-2xl border border-sage bg-white p-5">
+        <summary className={summaryClass}>Milestones — nominal vs today&apos;s dollars</summary>
         <p className="mt-1 text-sm text-slate">
           Two columns, never blended. Full year-by-year schedule is in
           the CSV download.
         </p>
+        {scrollHint}
         <div className="overflow-x-auto">
           <table className={table}>
             <thead><tr><th className={th}>Age</th><th className={th}>Balance (today&apos;s S$)</th><th className={th}>Balance (nominal S$)</th><th className={th}>Freedom Number (nominal)</th></tr></thead>
@@ -197,10 +249,11 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
             </tbody>
           </table>
         </div>
-      </div>
+      </details>
 
-      <div>
-        <h3 className={h3}>Sensitivity — freedom age</h3>
+      <details className="rounded-2xl border border-sage bg-white p-5">
+        <summary className={summaryClass}>Sensitivity — freedom age</summary>
+        {scrollHint}
         <div className="overflow-x-auto">
           <table className={table}>
             <thead><tr><th className={th}></th><th className={th}>Spend −10%</th><th className={th}>Spend as planned</th><th className={th}>Spend +10%</th></tr></thead>
@@ -219,26 +272,34 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
         <p className="mt-2 text-sm text-slate">
           Inflation +1% shock: freedom age {ageFmt(r.inflationShock)}.
         </p>
-      </div>
+      </details>
 
-      <div>
-        <h3 className={h3}>Prioritised action checklist</h3>
+      <details className="rounded-2xl border border-sage bg-white p-5">
+        <summary className={summaryClass}>Prioritised action checklist</summary>
+        <p className="mt-1 text-sm text-slate">
+          Tick items off as you do them — ticks stay on this device.
+        </p>
         <ol className="mt-3 space-y-3">
           {r.checklist.map((item, i) => (
             <li key={item.title} className="rounded-xl bg-emerald-dark/5 p-4">
-              <p className="font-bold text-navy">
+              <label className="flex min-h-11 cursor-pointer items-start gap-3">
+                <input type="checkbox" checked={ticked.includes(item.title)}
+                  onChange={() => toggleTick(item.title)}
+                  className="mt-1 h-5 w-5 shrink-0 accent-emerald-dark" />
+                <span className={`font-bold text-navy ${ticked.includes(item.title) ? "line-through opacity-60" : ""}`}>
                 {i + 1}. {item.title}
                 {item.deltaYears !== null && item.deltaYears < 0 &&
                   ` · about ${Math.abs(item.deltaYears).toFixed(1)} years earlier`}
-              </p>
+                </span>
+              </label>
               <p className="mt-1 text-sm text-slate">{item.detail}</p>
             </li>
           ))}
         </ol>
-      </div>
+      </details>
 
-      <div className="rounded-xl border border-sage p-4 text-sm leading-relaxed text-slate">
-        <h3 className={h3}>Methodology &amp; assumption ledger</h3>
+      <details className="rounded-2xl border border-sage bg-white p-5 text-sm leading-relaxed text-slate">
+        <summary className={summaryClass}>Methodology &amp; assumption ledger</summary>
         <p className="mt-2">
           Freedom Number = retirement monthly spend × 12 ÷ safe
           withdrawal rate ({asm.safeWithdrawalRate.toFixed(1)}%), rounded
@@ -253,11 +314,7 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
           are only as good as the inputs.
         </p>
         <p className="mt-2">{REPORT_DISCLAIMER}</p>
-        <p className="mt-2">
-          Which assumption felt least realistic for your household?
-          Tell us after launch — it guides v1.5.
-        </p>
-      </div>
+      </details>
     </section>
   );
 }

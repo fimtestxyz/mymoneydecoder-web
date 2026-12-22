@@ -28,7 +28,8 @@ export type ShareLocation =
   | "card"
   | "article-actions"
   | "freedom-check-result"
-  | "freedom-calculator-result";
+  | "freedom-calculator-result"
+  | "blueprint-result";
 
 export function linkedinShareUrl(url: string): string {
   return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
