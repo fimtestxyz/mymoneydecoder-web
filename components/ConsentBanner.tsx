@@ -102,21 +102,23 @@ export default function ConsentBanner() {
       ref={bannerRef}
       role="region"
       aria-label="Cookie consent"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-navy/20 bg-navy px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 text-ivory shadow-2xl sm:px-6"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-navy/20 bg-navy px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 text-ivory shadow-2xl sm:px-6"
     >
-      <div className="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-2xl text-sm leading-relaxed text-ivory/90">
-          We use Google Analytics to see how the site is used — page
-          views, calculator usage and choices such as funding or
-          lifestyle options, never exact figures, your name or
-          email. Accepting
-          allows analytics cookies only (we run no advertising), so
-          events are tied to a cookie identifier. If you decline, no
-          analytics cookies are set, though Google may still receive
-          limited cookieless signals — and Vercel Analytics records page
-          views either way. We remember your choice on this device
-          until you change it via “Cookie settings” in the footer.
-          Read the{" "}
+      <div className="mx-auto flex max-w-5xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        {/* Short form (mobile audit finding 11): same facts as the
+            long copy — GA usage/choices, never exact figures;
+            Vercel page views either way; Accept = analytics
+            cookies only, no advertising; Decline = no analytics
+            cookies, limited cookieless signals may still reach
+            Google; choice changeable in the footer. Full detail
+            stays in the Privacy Policy. */}
+        <p className="max-w-2xl text-sm leading-snug text-ivory/90">
+          Analytics only, no advertising: Google Analytics records
+          usage and choices — never exact figures — and Vercel
+          Analytics records page views either way. Accept allows
+          analytics cookies; decline sets none, though Google may
+          get limited cookieless signals. Change anytime via
+          “Cookie settings” in the footer.{" "}
           <Link
             href="/legal/privacy"
             className="font-semibold text-ivory underline underline-offset-2 hover:text-gold"

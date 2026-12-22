@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import MoneyInput from "@/components/MoneyInput";
+import TrackedLink from "@/components/TrackedLink";
+import { buttonClasses } from "@/lib/button-classes";
 import CalculatorField from "@/components/calculator/CalculatorField";
 import ResultsBar from "@/components/calculator/ResultsBar";
 import Disclosure from "@/components/calculator/Disclosure";
@@ -119,6 +122,12 @@ export default function PassiveIncomeCalculator() {
   const [whatIfNeedCut, setWhatIfNeedCut] = useState(0);
   const [saveDraft, setSaveDraft] = useState(false);
   const [draftExists, setDraftExists] = useState(false);
+  // Until the reader edits a figure (or a saved draft of their own
+  // entries is restored), the defaults are a starting example and
+  // are labelled as one (mobile audit finding 15) — they must not
+  // read as personal results. State, not the userEdited ref, so
+  // the label clears on the first edit render.
+  const [hasEdited, setHasEdited] = useState(false);
 
   const userEdited = useRef(false);
   const startedTracked = useRef(false);
@@ -148,6 +157,8 @@ export default function PassiveIncomeCalculator() {
     setMonthlyIncomeNeed(draft.monthlyIncomeNeed);
     setSaveDraft(true);
     setDraftExists(true);
+    // Restored entries are the reader's own, not the example.
+    setHasEdited(true);
   }, []);
 
   // Persist the draft while saving is switched on; remove it when
@@ -220,8 +231,13 @@ export default function PassiveIncomeCalculator() {
     });
   }, [result]);
 
-  /** Mark a genuine user edit; fires calculator_start once. */
-  function noteEdit() {
+  /**
+   * Mark a genuine user edit; fires calculator_start once.
+   * `figureEdit` is false for non-figure actions (saving/reset)
+   * so they do not clear the starting-example label by themselves.
+   */
+  function noteEdit(figureEdit = true) {
+    if (figureEdit) setHasEdited(true);
     userEdited.current = true;
     if (startedTracked.current) return;
     startedTracked.current = true;
@@ -234,7 +250,9 @@ export default function PassiveIncomeCalculator() {
   }
 
   function resetAll() {
-    noteEdit();
+    noteEdit(false);
+    // Back to the defaults: the starting-example label returns.
+    setHasEdited(false);
     setInvestablePortfolio(PASSIVE_INCOME_DEFAULTS.investablePortfolio);
     setAnnualYield(PASSIVE_INCOME_DEFAULTS.annualYield);
     setOtherMonthlyPassiveIncome(
@@ -255,7 +273,7 @@ export default function PassiveIncomeCalculator() {
   }
 
   function toggleSaveDraft(checked: boolean) {
-    noteEdit();
+    noteEdit(false);
     setSaveDraft(checked);
     if (!checked) {
       try {
@@ -293,6 +311,36 @@ export default function PassiveIncomeCalculator() {
       <h2 id="passive-income-heading" className="sr-only">
         Passive income calculator
       </h2>
+
+      {/* Live mini-summary + jump link (mobile audit finding 4):
+          the full result sits below the inputs, so while editing
+          on a phone the headline figure stays visible here with a
+          way straight to the result. */}
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-panel border border-sage bg-white/70 px-5 py-3">
+        <p className="text-sm leading-relaxed text-slate">
+          <strong className="font-display text-base font-extrabold tabular-nums text-navy">
+            {formatSGD(result.totalMonthlyPassiveIncome)}/month
+          </strong>
+          {coverage !== null && (
+            <>
+              {" "}
+              · covers {formatCoveragePercent(coverage)} of your
+              need
+            </>
+          )}
+          {!hasEdited && (
+            <span className="ml-2 rounded-full bg-gold/20 px-2 py-0.5 text-xs font-bold text-navy">
+              Starting example
+            </span>
+          )}
+        </p>
+        <a
+          href="#results-heading"
+          className="inline-flex min-h-11 items-center font-display text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+        >
+          See full result ↓
+        </a>
+      </div>
 
       {/* Inputs */}
       <div className="space-y-10">
@@ -424,10 +472,20 @@ export default function PassiveIncomeCalculator() {
       <div className="mt-14 border-t border-sage/80 pt-10">
         <h2
           id="results-heading"
-          className="font-display text-2xl font-extrabold text-navy"
+          tabIndex={-1}
+          className="scroll-mt-24 font-display text-2xl font-extrabold text-navy outline-none"
         >
           Your illustrative results
         </h2>
+        {!hasEdited && (
+          <p className="mt-2 text-sm leading-relaxed text-slate">
+            <span className="rounded-full bg-gold/20 px-2 py-0.5 text-xs font-bold text-navy">
+              Starting example
+            </span>{" "}
+            These figures use the starting example above — change any
+            figure to see your own.
+          </p>
+        )}
         <div className="mt-6 rounded-panel bg-navy px-6 py-10 text-center text-ivory">
           <p className="text-xs font-bold uppercase tracking-eyebrow text-ivory/70">
             Your total monthly passive income
@@ -506,6 +564,47 @@ export default function PassiveIncomeCalculator() {
           </div>
         </dl>
 
+
+        {/* One primary next-tool CTA (mobile audit finding 5),
+            directly under the key figures. Ranked actions below
+            are article-only and the page-level NextSteps section
+            is gone; the Full Freedom Score stays as a quiet
+            secondary link. */}
+        <div className="mt-5 rounded-panel border border-sage bg-white/70 p-5 text-center sm:flex sm:items-center sm:justify-between sm:gap-6 sm:text-left">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
+              Next step
+            </p>
+            <p className="mt-1 font-display text-lg font-extrabold text-navy">
+              Turn monthly coverage into a timeline
+            </p>
+            <p className="mt-1 text-sm leading-relaxed text-slate">
+              The Freedom Number planner estimates the portfolio and
+              age that make this income permanent.
+            </p>
+          </div>
+          <Link
+            href="/tools/fire"
+            className={buttonClasses({ variant: "primary", size: "lg", className: "mt-4 min-h-[52px] w-full whitespace-nowrap sm:mt-0 sm:w-auto sm:shrink-0" })}
+          >
+            Plan your path to freedom
+          </Link>
+        </div>
+        <p className="mt-2 text-center text-sm text-slate sm:text-left">
+          Or{" "}
+          <TrackedLink
+            href="/tools/freedom-calculator"
+            events={[
+              {
+                event: "full_freedom_score_click",
+                location: "passive-income-results",
+              },
+            ]}
+            className="inline-flex min-h-11 items-center font-semibold text-emerald-dark underline underline-offset-2 hover:text-navy"
+          >
+            get your Full Freedom Score →
+          </TrackedLink>
+        </p>
 
         {needEntered && insights.topLever && (
           <TopLeverPanel
@@ -630,23 +729,26 @@ export default function PassiveIncomeCalculator() {
                     linkLabel: "Financially independent without a salary",
                   }
                 : {
-                    title: `Put a date on it: coverage today is ${coverage !== null ? formatCoveragePercent(coverage) : "—"}`,
-                    detail: `The Freedom Number planner turns this monthly picture into a Freedom Number and an age — using your spending, not a rule of thumb.`,
-                    href: "/tools/fire",
-                    linkLabel: "Plan your path to freedom",
+                    title: `Keep a buffer beside the income`,
+                    detail: `Passive income can dip. Cash you can reach quickly covers the months it does — sizing that buffer is a decision, not a rule.`,
+                    href: "/articles/emergency-fund-size-singapore",
+                    linkLabel: "How big should your emergency fund be?",
                   },
-              {
-                title:
-                  insights.yieldNeededToCover !== null && !result.fullyCovered
-                    ? `Sanity-check the yield: ${formatPct(insights.yieldNeededToCover)} needed for full coverage`
-                    : `Turn monthly coverage into a timeline`,
-                detail:
-                  insights.yieldNeededToCover !== null && !result.fullyCovered
-                    ? `Versus the ${formatPct(annualYield)} you assumed. If that required yield looks heroic, the honest levers are a bigger portfolio, a smaller need, or more time — not a higher assumption.`
-                    : `Your passive income is ${formatSGD(result.totalMonthlyPassiveIncome)} a month. The planner shows what portfolio and timeline make that permanent.`,
-                href: "/tools/fire",
-                linkLabel: "Plan your path to freedom",
-              },
+              // Sanity-check action only when a required yield
+              // exists; the timeline/tool ask lives in the primary
+              // CTA under the key figures, not repeated here.
+              ...(insights.yieldNeededToCover !== null &&
+              !result.fullyCovered
+                ? [
+                    {
+                      title: `Sanity-check the yield: ${formatPct(insights.yieldNeededToCover)} needed for full coverage`,
+                      detail: `Versus the ${formatPct(annualYield)} you assumed. If that required yield looks heroic, the honest levers are a bigger portfolio, a smaller need, or more time — not a higher assumption.`,
+                      href: "/articles/financially-independent-without-a-salary",
+                      linkLabel:
+                        "Financially independent without a salary",
+                    },
+                  ]
+                : []),
             ]}
           />
         )}

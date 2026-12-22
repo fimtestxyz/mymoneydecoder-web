@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import TrackedCtaLink from "@/components/TrackedCtaLink";
 import { buttonClasses } from "@/lib/button-classes";
 
+/** Fired by BasicFreedomCheck when a result first renders. */
+export const BASIC_FREEDOM_RESULT_EVENT = "mmd:basic-freedom-result";
+
 /**
  * MobileCheckBar — sticky bottom bar, homepage only (homepage
  * redesign, 2026-12-11). The sticky nav CTA is desktop-only, so
@@ -14,11 +17,15 @@ import { buttonClasses } from "@/lib/button-classes";
  * — no storage). The `mobile-check-bar` class is the marker
  * globals.css uses to pad the footer end clear of the bar while
  * it is on screen (a spacer inside the page sits before the
- * footer, so it cannot protect the footer's last lines).
+ * footer, so it cannot protect the footer's last lines). Once a
+ * Basic Freedom Check result exists the bar hides for good
+ * (mobile audit finding 11): the result's own next-step CTA takes
+ * over, and "See my Freedom Number" would only compete with it.
  */
 export default function MobileCheckBar() {
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [resultExists, setResultExists] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > 600);
@@ -27,7 +34,19 @@ export default function MobileCheckBar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  if (dismissed || !visible) return null;
+  useEffect(() => {
+    // Cover both orders: a result already in the DOM when this
+    // mounts, and one rendered later (the normal path).
+    if (document.getElementById("basic-freedom-results")) {
+      setResultExists(true);
+    }
+    const onResult = () => setResultExists(true);
+    window.addEventListener(BASIC_FREEDOM_RESULT_EVENT, onResult);
+    return () =>
+      window.removeEventListener(BASIC_FREEDOM_RESULT_EVENT, onResult);
+  }, []);
+
+  if (dismissed || resultExists || !visible) return null;
 
   return (
     <div className="mobile-check-bar fixed inset-x-0 bottom-[var(--consent-banner-height,0px)] z-50 md:hidden">
