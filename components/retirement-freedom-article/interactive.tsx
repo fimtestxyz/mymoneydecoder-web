@@ -716,7 +716,7 @@ export function FreedomBlueprintArticleCta() {
         </div>
       </div>
       <Link
-        href="/tools/freedom-blueprint#blueprint-report-notify"
+        href="/tools/freedom-blueprint"
         onClick={() => trackFreedomBlueprintClick({ ...articleParams, cta_placement: "article-end-blueprint" })}
         className={buttonClasses({ variant: "gold", size: "hero", fullWidth: true, className: "mt-6 transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-80" })}
         style={{ backgroundImage: "none" }}

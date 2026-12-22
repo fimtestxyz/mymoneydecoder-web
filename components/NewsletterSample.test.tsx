@@ -46,24 +46,15 @@ describe("newsletter sample visual", () => {
     expect(html.toLowerCase()).not.toContain("join thousands");
   });
 
-  it("shows beside the contextual ask without changing the form", () => {
-    const html = renderToString(
-      <Newsletter source="homepage" variant="score" showSample />,
-    );
-    expect(html).toContain("Keep moving your score.");
-    expect(html).toContain("Sample issue");
-    expect(html).toContain("never sent with this form; only your email");
-    expect(html).toContain("Get the weekly email");
-    expect(html).toContain("confirmation email first");
-    expect(html).toContain("Unsubscribe anytime");
-  });
-
-  it("footer compact ask stays a one-liner with no sample", () => {
-    const html = renderToString(
-      <Newsletter source="footer" variant="compact" />,
-    );
-    expect(html).toContain("One email a week.");
-    expect(html).not.toContain("Sample issue");
+  it("email signup is disabled: every variant renders nothing", () => {
+    for (const variant of ["score", "compact", "default", "blueprint"] as const) {
+      const html = renderToString(
+        <Newsletter source="homepage" variant={variant} showSample />,
+      );
+      expect(html).toBe("");
+      expect(html).not.toContain("Get the weekly email");
+      expect(html).not.toContain("One email a week.");
+    }
   });
 });
 
@@ -89,13 +80,14 @@ describe("about page (Phase 3B)", () => {
     expect(html.toLowerCase()).not.toContain("instagram");
   });
 
-  it("puts the founder first and the newsletter ask early", () => {
+  it("puts the founder first and shows no newsletter ask", () => {
     const founder = html.indexOf("The founder");
-    const newsletter = html.indexOf("One email a week.");
     const pillars = html.indexOf("Six pillars, one journey");
     expect(founder).toBeGreaterThan(-1);
-    expect(newsletter).toBeGreaterThan(founder);
-    expect(pillars).toBeGreaterThan(newsletter);
-    expect(html).toContain("Sample issue");
+    expect(pillars).toBeGreaterThan(founder);
+    // Email signup disabled 2026-12-22.
+    expect(html).not.toContain("One email a week.");
+    expect(html).not.toContain("Sample issue");
+    expect(html).not.toContain("Get the weekly email");
   });
 });

@@ -5,11 +5,18 @@
  */
 
 /**
- * Show the newsletter signup section on the homepage. When true, the
- * signup form appears after the founder section on the homepage only
- * (article pages and /my-story do not mount it — the footer carries
- * the compact variant site-wide instead). The form posts to
- * /api/newsletter (Kit); if the Kit keys are not configured in Vercel
- * it shows "coming soon" instead of pretending the signup worked.
+ * Email signup (Kit newsletter + Blueprint Report notify/waitlist)
+ * is disabled by owner decision (2026-12-22). While false, no signup
+ * form renders anywhere on the site and /api/newsletter returns 410
+ * without contacting Kit. The form components stay in the codebase,
+ * dormant, so re-enabling later is a deliberate change here plus
+ * restoring the API route — never a silent side effect.
  */
-export const SHOW_NEWSLETTER_ON_HOMEPAGE = true;
+export const EMAIL_SIGNUP_ENABLED = false;
+
+/**
+ * Show the newsletter signup section on the homepage. Kept false
+ * while EMAIL_SIGNUP_ENABLED is false; the homepage section does
+ * not render at all, so no empty space remains.
+ */
+export const SHOW_NEWSLETTER_ON_HOMEPAGE = false;

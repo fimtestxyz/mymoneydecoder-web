@@ -66,14 +66,6 @@ export default function BlueprintReportOutline() {
         follow later. There is no price yet and no payment — nothing here
         is for sale.
       </p>
-      <p className="mt-4 text-sm leading-relaxed">
-        <a
-          href="#blueprint-report-notify"
-          className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
-        >
-          Notify me when the Freedom plan report launches →
-        </a>
-      </p>
     </div>
   );
 }

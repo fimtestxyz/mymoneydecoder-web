@@ -130,7 +130,6 @@ import FiProfileSection from "@/components/calculator/FiProfileSection";
 import ResultsInsights from "@/components/calculator/ResultsInsights";
 import { FullResultInsightsA } from "@/components/ResultInsightsA";
 import FreedomScoreShare from "@/components/FreedomScoreShare";
-import Newsletter from "@/components/Newsletter";
 import {
   humanizeMissing,
   keyFactorsFor,
@@ -5475,12 +5474,6 @@ export default function FreedomCalculator() {
                 )}
               </div>
 
-              {/* Email capture after result + Step 3 ask, tied to
-                  the score context; no figures are sent (see
-                  Newsletter score variant). */}
-              <div className="mt-6">
-                <Newsletter source="freedom-score" variant="score" />
-              </div>
 
               <Disclosure
                 title="Save or share your results"

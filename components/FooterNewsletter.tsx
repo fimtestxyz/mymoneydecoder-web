@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import Newsletter from "./Newsletter";
+import { EMAIL_SIGNUP_ENABLED } from "@/config/site";
 
 /**
  * The footer's compact newsletter — on every page EXCEPT the
@@ -24,6 +25,7 @@ import Newsletter from "./Newsletter";
  */
 export default function FooterNewsletter() {
   const pathname = usePathname();
+  if (!EMAIL_SIGNUP_ENABLED) return null;
   if (
     pathname === "/" ||
     pathname === "/about" ||

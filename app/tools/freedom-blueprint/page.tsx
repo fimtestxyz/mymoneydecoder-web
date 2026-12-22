@@ -1,6 +1,5 @@
 import Link from "next/link";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
-import BlueprintNotifyMe from "@/components/BlueprintNotifyMe";
 import BlueprintQuestionnaire from "@/components/BlueprintQuestionnaire";
 import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
 import Disclaimer from "@/components/Disclaimer";
@@ -141,13 +140,7 @@ export default function FreedomBlueprintPage() {
             <p className="mt-3 text-sm leading-relaxed text-slate">
               No checkout yet — nothing here is for sale today, and the
               core Freedom Number is never paywalled. No product
-              commissions, affiliate links or referral fees.{" "}
-              <a
-                href="#blueprint-report-notify"
-                className="font-medium text-emerald-dark underline underline-offset-2 hover:text-navy"
-              >
-                Notify me when it launches →
-              </a>
+              commissions, affiliate links or referral fees.
             </p>
           </div>
         </div>
@@ -180,16 +173,6 @@ export default function FreedomBlueprintPage() {
         </div>
       </section>
 
-      <div className="mt-16">
-        {/* Conversion (2026-12-13): the notify-me capture was
-            collapsed inside a disclosure at the page foot — the
-            one email ask on this page, hidden. It now renders
-            openly after the journey strip; copy stays honest
-            that the report is not available yet. */}
-        <div id="blueprint-report-notify" className="mt-16">
-          <BlueprintNotifyMe />
-        </div>
-      </div>
     </div>
   );
 }

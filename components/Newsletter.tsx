@@ -4,6 +4,7 @@ import { useState } from "react";
 import { trackNewsletterSignup } from "@/lib/analytics";
 import { buttonClasses } from "@/lib/button-classes";
 import NewsletterSample from "./NewsletterSample";
+import { EMAIL_SIGNUP_ENABLED } from "@/config/site";
 
 type Source = "homepage" | "article" | "my-story" | "contact" | "footer" | "blueprint" | "freedom-score" | "about";
 
@@ -58,6 +59,10 @@ export default function Newsletter({
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+
+  // Email signup disabled (2026-12-22): render nothing anywhere.
+  // Hooks above run unconditionally; no form, copy or sample shows.
+  if (!EMAIL_SIGNUP_ENABLED) return null;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

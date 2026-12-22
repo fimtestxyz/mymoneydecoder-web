@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/PageHeader";
 export const metadata = pageMetadata({
   title: "Contact",
   description:
-    "Contact MyMoneyDecoder in Singapore: email us, or join the newsletter for weekly wealth and financial freedom insights.",
+    "Contact MyMoneyDecoder in Singapore: email us with questions, corrections and conversation.",
   path: "/contact",
 });
 
@@ -35,9 +35,7 @@ export default function ContactPage() {
 
         <div className="mdx-content mt-10">
           <p>
-            Questions, corrections and conversation are welcome by email,
-            and the newsletter is the best place to follow along week by
-            week.
+            Questions, corrections and conversation are welcome by email.
           </p>
 
           <h2>Email</h2>
