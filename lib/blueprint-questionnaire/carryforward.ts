@@ -89,6 +89,7 @@ import type {
   QuestionnaireState,
 } from "./types";
 import { defaultPersonDraft } from "./types";
+import type { BlueprintDraftV1 } from "../freedom-blueprint-plan";
 
 export const CARRYFORWARD_VERSION = 1;
 
@@ -136,6 +137,18 @@ export interface FreedomCalculatorCarryForwardPayload {
   inflation: number;
   returnBefore: number;
   returnDuring: number;
+  /** Optional richer fields (conversion PR 1, 2026-12-22). Older
+   * payloads omit them; the draft adapter treats absence as
+   * "not collected", never as zero-entered. */
+  cpfOa?: number;
+  cpfSa?: number;
+  cpfRa?: number;
+  cpfMa?: number;
+  spouseMonthlyIncome?: number;
+  monthlyContribution?: number;
+  monthlyDebtPayments?: number;
+  withdrawalRate?: number;
+  unallocatedAssets?: number;
   freeResults: {
     freedomScore: number;
     freedomNumber: number;
@@ -526,4 +539,205 @@ function applyBasicFreedomCheckCarryForward(
   if (payload.fundingApproach !== undefined) mark("fundingApproach");
 
   return { state: { ...state, carriedFields: [...carried] }, carried };
+}
+
+/* ------------------------------------------------------------------ */
+/* Draft adapter (conversion PR 1, 2026-12-22)                         */
+/*                                                                     */
+/* The live questionnaire state is BlueprintDraftV1                     */
+/* (lib/freedom-blueprint-plan.ts), not the older QuestionnaireState    */
+/* above. This adapter is what BlueprintQuestionnaire actually calls   */
+/* on entry, so the Full Freedom Score CTA promise — "your answers     */
+/* carry forward, check them, don't re-enter them" — is true in        */
+/* practice, not only for age + investments.                           */
+/*                                                                     */
+/* No invented splits: take-home income lands in the gross-income      */
+/* field and expense totals land as a core/discretionary split only    */
+/* from the essential/desired totals the score itself collected;       */
+/* both are labelled "check" in the carried banner. A CPF lump with   */
+/* no OA/SA/MA split is NOT split by proportion — it is named in the   */
+/* banner notes for the reader to split in Step 2. Blank/absent stays  */
+/* absent; nothing here writes a computed result into the draft.       */
+/* ------------------------------------------------------------------ */
+
+export interface DraftCarryForwardResult {
+  draft: BlueprintDraftV1;
+  /** Plain-language labels of what carried, for the entry banner. */
+  carriedLabels: string[];
+  /** Check/split notes the reader should act on (local display only). */
+  carriedNotes: string[];
+  source: "basic_check" | "full_score";
+}
+
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, v));
+const money = (v: unknown) => Math.max(0, Math.round(num(v)));
+
+function countryCode(country: string): BlueprintDraftV1["profile"]["country"] {
+  const c = country.trim().toLowerCase();
+  if (c === "singapore" || c === "sg") return "SG";
+  if (c === "malaysia" || c === "my") return "MY";
+  if (c === "australia" || c === "au") return "AU";
+  if (c === "united kingdom" || c === "uk") return "UK";
+  if (c === "united states" || c === "us" || c === "usa") return "US";
+  return "OTHER";
+}
+
+function employmentCode(
+  status: string,
+): BlueprintDraftV1["profile"]["employmentStatus"] {
+  const s = status.trim().toLowerCase();
+  if (s.includes("semi")) return "semi_retired";
+  if (s.includes("part")) return "part_time";
+  if (s.includes("self")) return "self_employed";
+  if (s.includes("not working") || s.includes("unemployed") || s.includes("retired"))
+    return "not_working";
+  if (s.includes("full") || s.includes("employed")) return "full_time";
+  return null;
+}
+
+/** Apply a carry-forward payload to a fresh BlueprintDraftV1. */
+export function applyCarryForwardToDraft(
+  payload: CarryForwardPayload,
+  base: BlueprintDraftV1,
+): DraftCarryForwardResult {
+  const draft: BlueprintDraftV1 = structuredClone(base);
+  const labels: string[] = [];
+  const notes: string[] = [];
+  const label = (text: string) => labels.push(text);
+
+  if (payload.source === "basic-freedom-check") {
+    draft.sourceHydratedFrom = "basic_check";
+    draft.profile.age = Math.round(payload.currentAge);
+    label("your age");
+    draft.assets.investmentsAndSRS = money(payload.investableAssets);
+    label("investable assets (check the split in Step 2)");
+    if (payload.monthlyRetirementExpenses > 0) {
+      draft.expenses.monthlyCoreExpenses = money(
+        payload.monthlyRetirementExpenses,
+      );
+      draft.retirement.retirementMonthlySpend = money(
+        payload.monthlyRetirementExpenses,
+      );
+      label("monthly spending (check the split in Step 5)");
+    }
+    draft.assumptions.expectedAnnualReturn = clamp(payload.annualReturn, 2, 10);
+    draft.assumptions.inflationRate = clamp(payload.inflation, 1, 6);
+    draft.assumptions.safeWithdrawalRate = clamp(payload.withdrawalRate, 2.5, 5);
+    label("your assumptions");
+    return { draft, carriedLabels: labels, carriedNotes: notes, source: "basic_check" };
+  }
+
+  draft.sourceHydratedFrom = "full_score";
+  const household =
+    payload.maritalStatus === "Married / partnered" ||
+    num(payload.spouseMonthlyIncome) > 0;
+  draft.profile.mode = household ? "household" : "individual";
+  draft.profile.country = countryCode(payload.country || "Singapore");
+  draft.profile.age = Math.round(payload.currentAge);
+  draft.profile.employmentStatus = employmentCode(payload.employmentStatus || "");
+  draft.profile.dependantsCount = clamp(Math.round(num(payload.dependants)), 0, 15);
+  label("your profile");
+
+  // Assets — detailed mode, every collected bucket lands somewhere.
+  draft.assets.inputMode = "detailed";
+  draft.assets.cashAndTBills = money(payload.cash);
+  if (draft.assets.cashAndTBills > 0) label("cash");
+  const unallocated = money(payload.unallocatedAssets);
+  draft.assets.investmentsAndSRS = money(payload.investments) + unallocated;
+  if (draft.assets.investmentsAndSRS > 0)
+    label(
+      unallocated > 0
+        ? "investments (includes an amount you had not split — check Step 2)"
+        : "investments",
+    );
+  const cpfSplitKnown =
+    payload.cpfOa !== undefined || payload.cpfSa !== undefined ||
+    payload.cpfRa !== undefined || payload.cpfMa !== undefined;
+  if (cpfSplitKnown) {
+    draft.assets.cpfOA = money(payload.cpfOa);
+    draft.assets.cpfSA = money(payload.cpfSa) + money(payload.cpfRa);
+    draft.assets.cpfMA = money(payload.cpfMa);
+    if (draft.assets.cpfOA + draft.assets.cpfSA + draft.assets.cpfMA > 0)
+      label("CPF OA / SA / MediSave split");
+  } else if (num(payload.cpf) > 0) {
+    notes.push(
+      `Your CPF total was S$${money(payload.cpf).toLocaleString("en-SG")} — split it into OA, SA and MediSave in Step 2. We did not guess the split.`,
+    );
+  }
+  const propertyTotal =
+    money(payload.primaryResidence) + money(payload.investmentProperty) +
+    money(payload.otherProperty);
+  draft.assets.propertyEquity = Math.max(0, propertyTotal - money(payload.mortgage));
+  if (propertyTotal > 0) label("property (equity net of mortgage — check Step 2)");
+  draft.assets.otherIlliquidAssets = money(payload.otherAssets) + money(payload.businessValue);
+  if (draft.assets.otherIlliquidAssets > 0) label("other assets (check Step 2)");
+
+  // Liabilities.
+  draft.liabilities.mortgageBalance = money(payload.mortgage);
+  draft.liabilities.carOrPersonalLoans = money(payload.otherLoans);
+  draft.liabilities.creditCardDebt = money(payload.creditCardDebt);
+  draft.liabilities.otherLiabilities = money(payload.otherLiabilities);
+  if (
+    draft.liabilities.mortgageBalance + draft.liabilities.carOrPersonalLoans +
+      draft.liabilities.creditCardDebt + draft.liabilities.otherLiabilities > 0
+  )
+    label("loans and mortgage");
+
+  // Income — take-home total into the gross field, labelled check.
+  draft.income.monthlyGrossIncome = money(payload.monthlyTakeHome);
+  if (draft.income.monthlyGrossIncome > 0)
+    label("income (your take-home total — Step 4 asks gross, please check)");
+  draft.income.passiveIncomeMonthly =
+    money(payload.monthlyDividends) + money(payload.monthlyInterest) +
+    money(payload.monthlyRental) + money(payload.monthlyOtherPassive);
+  if (draft.income.passiveIncomeMonthly > 0) label("passive income");
+  draft.income.otherHouseholdIncome = money(payload.monthlyOtherActive);
+  draft.income.partnerMonthlyGrossIncome = money(payload.spouseMonthlyIncome);
+  if (draft.income.partnerMonthlyGrossIncome > 0)
+    label("partner income (check Step 4)");
+
+  // Expenses — essential/desired totals the score collected; the
+  // category rows are not re-invented here.
+  const categorySum = Object.values(payload.categories ?? {}).reduce(
+    (sum, v) => sum + money(v), 0,
+  );
+  const expenseTotal =
+    money(payload.knownMonthly) || categorySum || money(payload.desiredMonthly);
+  const essential = money(payload.essentialMonthly);
+  if (expenseTotal > 0) {
+    draft.expenses.monthlyCoreExpenses =
+      essential > 0 && essential <= expenseTotal ? essential : expenseTotal;
+    draft.expenses.monthlyDiscretionary = Math.max(
+      0, expenseTotal - draft.expenses.monthlyCoreExpenses,
+    );
+    label("monthly spending (check the split in Step 5)");
+  }
+  draft.expenses.monthlyDebtServicing = money(payload.monthlyDebtPayments);
+  if (draft.expenses.monthlyDebtServicing > 0) label("debt repayments");
+
+  // Savings — only the contribution the reader stated, never a
+  // derived surplus dressed up as stated savings.
+  if (payload.monthlyContribution !== undefined) {
+    draft.savings.monthlySavingsInvestment = money(payload.monthlyContribution);
+    if (draft.savings.monthlySavingsInvestment > 0) label("monthly contribution");
+  }
+
+  // Retirement + assumptions, so the Blueprint number starts from
+  // the same basis as the score number instead of silently resetting.
+  draft.retirement.targetFreedomAge =
+    payload.targetFreedomAge > payload.currentAge
+      ? Math.round(payload.targetFreedomAge)
+      : null;
+  draft.retirement.planUntilAge = clamp(Math.round(num(payload.longevityAge, 90)), 60, 110);
+  draft.retirement.retirementMonthlySpend = money(payload.desiredMonthly);
+  if (draft.retirement.targetFreedomAge !== null) label("target freedom age");
+  if (draft.retirement.retirementMonthlySpend > 0) label("retirement spending");
+  draft.assumptions.expectedAnnualReturn = clamp(num(payload.returnBefore, 5), 2, 10);
+  draft.assumptions.inflationRate = clamp(num(payload.inflation, 2.5), 1, 6);
+  if (payload.withdrawalRate !== undefined)
+    draft.assumptions.safeWithdrawalRate = clamp(payload.withdrawalRate, 2.5, 5);
+  label("your assumptions");
+
+  return { draft, carriedLabels: labels, carriedNotes: notes, source: "full_score" };
 }

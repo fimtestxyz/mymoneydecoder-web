@@ -681,23 +681,35 @@ export function trackFreedomCalculatorResultViewed(): void {
 }
 
 /**
- * Freedom results CTA — "Want to turn your Freedom Score into a
- * plan?" (Continue to your Blueprint). This opens the FREE Blueprint
+ * Freedom results CTA — "Build my Freedom Blueprint — Step 3".
+ * This opens the FREE Blueprint
  * questionnaire, not a purchase: the event is
  * `calculator_report_preview`, and the old misleading name
  * `paid_product_clicked` is deliberately NOT fired any more. The
  * generic cta_click fires alongside, as before.
  */
-export function trackFreedomReportPreview(): void {
+export function trackFreedomReportPreview(params: {
+  /** Which Step 3 CTA was clicked — compact under tiles vs end card. */
+  placement?: "compact" | "end";
+  /** Whether the carry-forward payload actually landed on device. */
+  carry_forward_status?: "written" | "failed" | "no_payload";
+} = {}): void {
   trackCalculatorReportPreview({
     calculator_type: FREEDOM_CALCULATOR_TYPE,
     calculator_version: FREEDOM_CALCULATOR_VERSION,
   });
   trackCtaClick({
-    cta_id: "build-freedom-plan",
-    cta_label: "Continue to your Freedom plan",
-    destination: "/tools/freedom-calculator",
-    location: "freedom-calculator-results",
+    cta_id: "build-freedom-blueprint",
+    cta_label: "Build my Freedom Blueprint — Step 3",
+    destination: "/tools/freedom-blueprint",
+    location:
+      params.placement === "end"
+        ? "freedom-calculator-results-end"
+        : "freedom-calculator-results-compact",
+  });
+  trackEvent("blueprint_cta_click", {
+    placement: params.placement ?? "compact",
+    carry_forward_status: params.carry_forward_status ?? "written",
   });
 }
 
@@ -713,8 +725,25 @@ export function trackFreedomReportPreview(): void {
  * Blueprint is a questionnaire, not a calculator, so its step
  * events keep their own names.
  */
-export function trackBlueprintStarted(): void {
-  trackEvent("blueprint_started");
+export function trackBlueprintStarted(params: {
+  entry_source?: "full_score" | "basic_check" | "direct" | "resumed";
+  prefilled?: boolean;
+} = {}): void {
+  trackEvent("blueprint_started", params);
+}
+
+/**
+ * Blueprint entry (conversion PR 1): how the reader arrived and how
+ * much carried forward — enums/bands only, never an exact figure.
+ * Headline funnel: cta_click → blueprint_entry (full_score) →
+ * blueprint_step_completed 1…8 → blueprint_completed.
+ */
+export function trackBlueprintEntry(params: {
+  source: "full_score" | "basic_check" | "direct" | "resumed";
+  entry_state: "fresh" | "prefilled" | "resumed" | "collision_prompt";
+  carried_field_band: "none" | "1-5" | "6-10" | "11+";
+}): void {
+  trackEvent("blueprint_entry", params);
 }
 
 export function trackBlueprintStepCompleted(step: number): void {

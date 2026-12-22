@@ -12,6 +12,8 @@ import BlueprintMoneyField from "@/components/BlueprintMoneyField";
 import BlueprintReport from "@/components/BlueprintReport";
 import {
   trackBlueprintCompleted,
+  trackBlueprintEntry,
+  trackBlueprintStarted,
   trackBlueprintLeverToggled,
   trackBlueprintStepDone,
   trackBlueprintStepViewed,
@@ -30,6 +32,13 @@ import {
   type BlueprintDraftV1,
   type BlueprintLever,
 } from "@/lib/freedom-blueprint-plan";
+import {
+  applyCarryForwardToDraft,
+  parseCarryForward,
+  type DraftCarryForwardResult,
+} from "@/lib/blueprint-questionnaire/carryforward";
+
+const CARRYFORWARD_KEY = "mmd-blueprint-carryforward-v1";
 
 const STEP_LABELS = ["Profile", "Assets", "Liabilities", "Income",
   "Expenses", "Savings", "Retirement", "Assumptions"] as const;
@@ -55,7 +64,7 @@ function storageRemove(key: string): void {
   try { window.localStorage.removeItem(key); } catch { /* ignore */ }
 }
 
-/** Loose numeric dig through a carry-forward payload of unknown shape. */
+/** Loose numeric dig through a legacy payload of unknown shape. */
 function digNumber(obj: unknown, keys: string[], depth = 0): number | null {
   if (!obj || typeof obj !== "object" || depth > 3) return null;
   const rec = obj as Record<string, unknown>;
@@ -68,11 +77,22 @@ function digNumber(obj: unknown, keys: string[], depth = 0): number | null {
   return null;
 }
 
-function readPrefill(): { draft: BlueprintDraftV1; age: number | null } | null {
+/**
+ * Entry prefill (conversion PR 1). The typed carry-forward payload
+ * written by the Full Freedom Score / Basic Freedom Check CTA is
+ * read first and mapped through applyCarryForwardToDraft, so cash,
+ * CPF split, property, mortgage, income, expenses, contribution and
+ * assumptions actually arrive — not only age + investments. Legacy
+ * loose keys remain a fallback for older saved payloads. The typed
+ * key is cleared by the caller once the reader chooses, so a stale
+ * payload can never re-apply after a delete.
+ */
+function readPrefill(): DraftCarryForwardResult | null {
+  const payload = parseCarryForward(storageGet(CARRYFORWARD_KEY));
+  if (payload) return applyCarryForwardToDraft(payload, emptyBlueprintDraft());
   const sources: Array<[string, "basic_check" | "full_score", boolean]> = [
     ["mmd_basic_check_v1", "basic_check", false],
     ["mmd_full_score_v1", "full_score", false],
-    ["mmd-blueprint-carryforward-v1", "full_score", false],
     ["mmd-freedom-score-carryforward-v1", "basic_check", true],
   ];
   for (const [key, source, session] of sources) {
@@ -94,26 +114,51 @@ function readPrefill(): { draft: BlueprintDraftV1; age: number | null } | null {
       continue;
     const draft = emptyBlueprintDraft();
     draft.sourceHydratedFrom = source;
-    if (age !== null) draft.profile.age = Math.round(age);
-    if (assets !== null) draft.assets.investmentsAndSRS = Math.max(0, Math.round(assets));
-    if (surplus !== null)
+    const labels: string[] = [];
+    if (age !== null) { draft.profile.age = Math.round(age); labels.push("your age"); }
+    if (assets !== null) {
+      draft.assets.investmentsAndSRS = Math.max(0, Math.round(assets));
+      labels.push("investable assets (check the split in Step 2)");
+    }
+    if (surplus !== null) {
       draft.savings.monthlySavingsInvestment = Math.max(0, Math.round(surplus));
+      labels.push("monthly surplus");
+    }
     if (expenses !== null) {
       draft.expenses.monthlyCoreExpenses = Math.max(0, Math.round(expenses));
       draft.retirement.retirementMonthlySpend = Math.max(0, Math.round(expenses));
+      labels.push("monthly spending (check the split in Step 5)");
     }
-    return { draft, age: draft.profile.age };
+    return { draft, carriedLabels: labels, carriedNotes: [], source };
   }
   return null;
 }
+
+/** A saved draft worth prompting over — not the empty shell a delete re-saves. */
+function isMeaningfulDraft(d: BlueprintDraftV1): boolean {
+  return (
+    d.currentStep > 1 ||
+    d.completedSteps.length > 0 ||
+    d.profile.age !== null ||
+    d.assets.cashAndTBills + d.assets.investmentsAndSRS + d.assets.cpfOA +
+      d.assets.cpfSA + d.assets.propertyEquity > 0 ||
+    d.expenses.monthlyCoreExpenses > 0 ||
+    d.retirement.retirementMonthlySpend > 0
+  );
+}
+
+const carriedBand = (n: number): "none" | "1-5" | "6-10" | "11+" =>
+  n === 0 ? "none" : n <= 5 ? "1-5" : n <= 10 ? "6-10" : "11+";
 
 export default function BlueprintQuestionnaire() {
   const [draft, setDraft] = useState<BlueprintDraftV1>(() => emptyBlueprintDraft());
   const [loaded, setLoaded] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showTrust, setShowTrust] = useState(false);
-  const [prefillAge, setPrefillAge] = useState<number | null>(null);
+  const [carried, setCarried] = useState<DraftCarryForwardResult | null>(null);
   const [showPrefill, setShowPrefill] = useState(false);
+  const [pendingCarry, setPendingCarry] =
+    useState<DraftCarryForwardResult | null>(null);
   const [snapshotOpen, setSnapshotOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [levers, setLevers] = useState<Record<BlueprintLever, boolean>>({
@@ -123,21 +168,62 @@ export default function BlueprintQuestionnaire() {
   const step = draft.currentStep;
   const summary = useMemo(() => computeBlueprint(draft), [draft]);
 
-  // Load draft, or prefill from the quick check / Freedom Score.
+  // Load draft, or prefill from the Basic Freedom Check / Full
+  // Freedom Score. Fresh carry-forward + a meaningful saved draft
+  // prompts every time (owner decision 2026-12-22) instead of the
+  // old silent override in either direction.
   useEffect(() => {
     const stored = parseBlueprintDraft(storageGet(BLUEPRINT_DRAFT_KEY));
-    if (stored) {
+    const prefill = readPrefill();
+    if (stored && isMeaningfulDraft(stored) && prefill) {
       setDraft(stored);
+      setPendingCarry(prefill);
+      trackBlueprintEntry({
+        source: prefill.source,
+        entry_state: "collision_prompt",
+        carried_field_band: carriedBand(prefill.carriedLabels.length),
+      });
+    } else if (prefill) {
+      setDraft(prefill.draft);
+      setCarried(prefill);
+      setShowPrefill(true);
+      storageRemove(CARRYFORWARD_KEY);
+      trackBlueprintEntry({
+        source: prefill.source,
+        entry_state: "prefilled",
+        carried_field_band: carriedBand(prefill.carriedLabels.length),
+      });
+      trackBlueprintStarted({ entry_source: prefill.source, prefilled: true });
+    } else if (stored && isMeaningfulDraft(stored)) {
+      setDraft(stored);
+      trackBlueprintEntry({
+        source: "resumed", entry_state: "resumed", carried_field_band: "none",
+      });
     } else {
-      const prefill = readPrefill();
-      if (prefill) {
-        setDraft(prefill.draft);
-        setPrefillAge(prefill.age);
-        setShowPrefill(true);
-      }
+      if (stored) setDraft(stored);
+      trackBlueprintEntry({
+        source: "direct", entry_state: "fresh", carried_field_band: "none",
+      });
+      trackBlueprintStarted({ entry_source: "direct", prefilled: false });
     }
     setLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  function resolveCollision(useNewAnswers: boolean) {
+    if (!pendingCarry) return;
+    storageRemove(CARRYFORWARD_KEY);
+    if (useNewAnswers) {
+      setDraft(pendingCarry.draft);
+      setCarried(pendingCarry);
+      setShowPrefill(true);
+      trackBlueprintStarted({
+        entry_source: pendingCarry.source, prefilled: true,
+      });
+    }
+    setPendingCarry(null);
+    window.scrollTo({ top: 0 });
+  }
 
   // Debounced persistence (300ms); step navigation writes immediately.
   useEffect(() => {
@@ -192,6 +278,9 @@ export default function BlueprintQuestionnaire() {
   }
   function deleteDraft() {
     storageRemove(BLUEPRINT_DRAFT_KEY);
+    storageRemove(CARRYFORWARD_KEY);
+    setPendingCarry(null);
+    setCarried(null);
     completedTracked.current = false;
     setShowTrust(false);
     setShowPrefill(false);
@@ -695,14 +784,51 @@ export default function BlueprintQuestionnaire() {
         </button>
       </div>
 
-      {showPrefill && step === 1 && (
-        <div className="blueprint-no-print mt-4 flex items-start justify-between gap-3 rounded-xl bg-emerald-dark/10 p-4 text-sm text-navy">
-          <p>
-            ✓ Carried over your age{prefillAge ? ` (${prefillAge})` : ""} and
-            rough figures from your Full Freedom Score. Edit anytime.
+      {pendingCarry && (
+        <div className="blueprint-no-print mt-4 rounded-xl border border-gold-dark/40 bg-gold/10 p-4 text-sm text-navy"
+          role="alertdialog" aria-labelledby="blueprint-collision-heading">
+          <p id="blueprint-collision-heading" className="font-display font-bold">
+            You have a saved plan on this device — and new{" "}
+            {pendingCarry.source === "full_score"
+              ? "Full Freedom Score"
+              : "Basic Freedom Check"}{" "}
+            answers just arrived.
           </p>
+          <p className="mt-1 leading-relaxed">
+            Use the new answers and start the Blueprint from them, or
+            keep your saved plan as it is? Nothing is sent anywhere —
+            both stay on this device.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => resolveCollision(true)}
+              className="inline-flex min-h-11 items-center rounded-full bg-emerald-dark px-5 py-2 font-display font-bold text-white">
+              Use my new answers
+            </button>
+            <button type="button" onClick={() => resolveCollision(false)}
+              className="inline-flex min-h-11 items-center rounded-full border border-sage bg-white px-5 py-2 font-display font-bold text-navy">
+              Keep my saved plan
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showPrefill && carried && step === 1 && (
+        <div className="blueprint-no-print mt-4 flex items-start justify-between gap-3 rounded-xl bg-emerald-dark/10 p-4 text-sm text-navy">
+          <div>
+            <p>
+              ✓ Carried from your{" "}
+              {carried.source === "full_score"
+                ? "Full Freedom Score"
+                : "Basic Freedom Check"}
+              : {carried.carriedLabels.join(", ")}. Check them as you
+              go — edit anytime.
+            </p>
+            {carried.carriedNotes.map((note) => (
+              <p key={note} className="mt-1">{note}</p>
+            ))}
+          </div>
           <button type="button" aria-label="Dismiss"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center font-bold" onClick={() => setShowPrefill(false)}>×</button>
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center font-bold" onClick={() => setShowPrefill(false)}>×</button>
         </div>
       )}
 

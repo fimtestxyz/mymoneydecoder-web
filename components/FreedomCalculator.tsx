@@ -2174,12 +2174,18 @@ export default function FreedomCalculator() {
   // detail than the v1 payload shape holds, so the mapping is lossy
   // in documented ways (mirroring the v1 mapping notes in
   // lib/blueprint-questionnaire/carryforward.ts):
-  // - Listed investments (7-way split) are summed back into one lump.
-  // - CPF OA/SA/RA/MA are summed into the lump (the questionnaire
-  //   needs OA and SA/RA separately and starts them empty).
+  // - Listed investments (7-way split) are summed back into one lump;
+  //   unallocated carried assets travel separately and are flagged
+  //   "check the split" in the Blueprint banner, never silently split.
+  // - CPF OA/SA/RA/MA travel as the split the reader entered
+  //   (conversion PR 1) as well as the lump, so Step 2 starts filled.
+  // - Cash is the liquid total (cash + savings + fixed deposits +
+  //   other liquid deposits), matching the engine's liquid bucket.
   // - Property values by type map to the three v1 property fields;
   //   mortgages are summed into one mortgage figure.
-  // - Monthly debt payments are not a v1 field and do not carry.
+  // - Spouse income, stated monthly contribution, monthly debt
+  //   payments and the withdrawal rate now carry too, so the
+  //   Blueprint number starts on the same basis as the score.
   // - freeResults.freedomNumber is 0 when the Freedom Number was not
   //   calculable (retirement expenses missing); the Blueprint only
   //   displays the score and the projected age from freeResults.
@@ -2239,7 +2245,11 @@ export default function FreedomCalculator() {
         ((form.annualEssentialExpenses ?? annualCurrentExpenses) ?? 0) /
           12,
       ),
-      cash: form.cash ?? 0,
+      cash:
+        (form.cash ?? 0) +
+        (form.savings ?? 0) +
+        (form.fixedDeposits ?? 0) +
+        (form.otherLiquidDeposits ?? 0),
       investments: listedTotal,
       cpf: cpfTotal,
       primaryResidence: propertyValue("owner-occupied"),
@@ -2254,6 +2264,23 @@ export default function FreedomCalculator() {
       inflation: form.inflation,
       returnBefore: form.nominalReturn,
       returnDuring: form.nominalReturn,
+      cpfOa: form.cpfOa ?? 0,
+      cpfSa: form.cpfSa ?? 0,
+      cpfRa: form.cpfRa ?? 0,
+      cpfMa: form.cpfMa ?? 0,
+      spouseMonthlyIncome: Math.round(
+        (form.spouseRecurringIncomeAnnual ?? 0) / 12,
+      ),
+      ...(form.monthlyInvestmentContribution !== null
+        ? { monthlyContribution: form.monthlyInvestmentContribution }
+        : {}),
+      ...(form.monthlyDebtPayments !== null
+        ? { monthlyDebtPayments: form.monthlyDebtPayments }
+        : {}),
+      withdrawalRate: form.withdrawalRate,
+      ...(form.unallocatedAssets !== null
+        ? { unallocatedAssets: form.unallocatedAssets }
+        : {}),
       freeResults: {
         freedomScore: results.score.total,
         freedomNumber: Math.round(results.freedomNumber.value ?? 0),
@@ -2265,17 +2292,21 @@ export default function FreedomCalculator() {
   // Step 3 CTA, shared by the compact block under the key-figure
   // tiles (mobile audit finding 1) and the navy end card, which
   // stays as the repeat after the detail disclosures.
-  function handleSeeFullPlan() {
-    trackFreedomReportPreview();
+  function handleSeeFullPlan(placement: "compact" | "end") {
     const payload = buildCarryForward();
     // Answers are written only on this click, after the
     // carry-forward line in the CTA copy. If the write fails,
     // stay here and say so —
     // never navigate with nothing carried forward.
-    if (
+    const written =
       payload !== null &&
-      writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload))
-    ) {
+      writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload));
+    trackFreedomReportPreview({
+      placement,
+      carry_forward_status:
+        payload === null ? "no_payload" : written ? "written" : "failed",
+    });
+    if (written) {
       router.push("/tools/freedom-blueprint");
     } else {
       setPlanNoteShown(true);
@@ -3988,29 +4019,40 @@ export default function FreedomCalculator() {
               <div className="mt-5 rounded-panel border border-sage bg-white/70 p-5 text-center sm:flex sm:items-center sm:justify-between sm:gap-6 sm:text-left">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
-                    Step 2 done · Next, Step 3 of 3
+                    Step 2 done · Next, Step 3 of 3 — Freedom Blueprint
                   </p>
                   <p className="mt-1 font-display text-lg font-extrabold text-navy">
                     Turn your score into a dated plan
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
-                    About 5–8 minutes · your answers carry forward ·
-                    no email asked.
+                    Your freedom age · the lever that moves it most ·
+                    what changes if life does.
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-slate">
+                    Free · about 5–8 minutes · your answers carry
+                    forward — check them, don&apos;t re-enter them · no
+                    email asked.
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={handleSeeFullPlan}
+                  onClick={() => handleSeeFullPlan("compact")}
                   className={buttonClasses({ variant: "primary", size: "lg", className: "mt-4 min-h-[52px] w-full whitespace-nowrap sm:mt-0 sm:w-auto sm:shrink-0" })}
                 >
-                  See my full plan — Step 3
+                  Build my Freedom Blueprint — Step 3
                 </button>
               </div>
               {planNoteShown && (
                 <p className="mt-3 rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
                   We couldn&apos;t save your answers on this device, so
-                  they won&apos;t carry forward — you can still start
-                  your Freedom plan and enter them there.
+                  they won&apos;t carry forward — you can still{" "}
+                  <Link
+                    href="/tools/freedom-blueprint"
+                    className="font-bold underline underline-offset-2"
+                  >
+                    start your Freedom Blueprint
+                  </Link>{" "}
+                  and enter them there.
                 </p>
               )}
 
@@ -5489,29 +5531,37 @@ export default function FreedomCalculator() {
                   time and value stated; progress framing). */}
               <div className="mt-4 rounded-card bg-navy px-6 py-8 text-center text-ivory">
                 <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
-                  Step 2 done · Next, Step 3 of 3
+                  Step 2 done · Next, Step 3 of 3 — Freedom Blueprint
                 </p>
                 <h3 className="mt-3 font-display text-xl font-extrabold text-ivory">
                   Turn your score into a dated plan
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
-                  See your Freedom plan: a date to
-                  aim for, what to do first, and what changes if
-                  life does. About 5–8 minutes, 8 short steps —
-                  your answers carry forward on this device, so
-                  you don&apos;t re-enter them. No email asked.
+                  Your freedom age · the lever that moves it most ·
+                  what changes if life does.
+                </p>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
+                  Free · about 5–8 minutes, 8 short steps — your
+                  answers carry forward on this device, so check
+                  them, don&apos;t re-enter them. No email asked.
                 </p>
                 <button
                   type="button"
-                  onClick={handleSeeFullPlan}
+                  onClick={() => handleSeeFullPlan("end")}
                   className={buttonClasses({ variant: "primary", size: "lg", className: "mt-5 min-h-[52px] w-full whitespace-nowrap sm:w-auto" })}
                 >
-                  See my full plan — Step 3
+                  Build my Freedom Blueprint — Step 3
                 </button>
                 {planNoteShown && (
                   <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
                     We couldn&apos;t save your answers on this device, so they
-                    won&apos;t carry forward — you can still start your Freedom plan
+                    won&apos;t carry forward — you can still{" "}
+                    <Link
+                      href="/tools/freedom-blueprint"
+                      className="font-bold underline underline-offset-2"
+                    >
+                      start your Freedom Blueprint
+                    </Link>{" "}
                     and enter them there.
                   </p>
                 )}
