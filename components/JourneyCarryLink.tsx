@@ -4,8 +4,15 @@ import type { ReactNode } from "react";
 import TrackedLink, {
   type TrackedClickEvent,
 } from "@/components/TrackedLink";
-import { writeScoreCarryFromBfcSession } from "@/lib/freedom-score-carryforward";
-import { writeBlueprintCarryFromBfcSession } from "@/lib/blueprint-questionnaire/carryforward";
+import {
+  readBfcSessionResult,
+  writeScoreCarryFromBfcSession,
+} from "@/lib/freedom-score-carryforward";
+import { buildBasicFreedomCheckCarryForwardPayload } from "@/lib/blueprint-questionnaire/carryforward";
+import {
+  CARRYFORWARD_KEY,
+  writeStorage,
+} from "@/lib/blueprint-questionnaire/storage";
 
 /**
  * JourneyCarryLink — Step 2 / Step 3 links on the homepage strip
@@ -39,7 +46,25 @@ export default function JourneyCarryLink({
         if (destination === "score") {
           writeScoreCarryFromBfcSession();
         } else {
-          writeBlueprintCarryFromBfcSession();
+          const result = readBfcSessionResult();
+          if (result !== null) {
+            const payload = buildBasicFreedomCheckCarryForwardPayload({
+              currentAge: result.age,
+              investableAssets: result.investableAssets,
+              monthlyRetirementExpenses: result.monthlyExpenses,
+              monthlySurplus: result.monthlySurplus,
+              withdrawalRate: result.withdrawalRate,
+              annualReturn: result.annualReturn,
+              inflation: result.inflation,
+              basicFreeResults: {
+                freedomNumber:
+                  result.basicFreeResults?.freedomNumber ?? null,
+                projectedFreedomAge: null,
+                fiProgressRatio: result.basicFreeResults?.fiProgress ?? null,
+              },
+            });
+            writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload));
+          }
         }
       }}
     >
