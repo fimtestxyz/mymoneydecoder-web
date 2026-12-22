@@ -37,6 +37,9 @@ export interface BlueprintMoneyFieldProps {
   prefix?: string;
   suffix?: string;
   placeholder?: string;
+  /** Show S$0 as an empty field (placeholder only) so readers can
+   *  type straight away instead of clearing a literal "0" first. */
+  emptyWhenZero?: boolean;
 }
 
 export default function BlueprintMoneyField({
@@ -51,9 +54,11 @@ export default function BlueprintMoneyField({
   prefix = "S$",
   suffix,
   placeholder,
+  emptyWhenZero = false,
 }: BlueprintMoneyFieldProps) {
   const [text, setText] = useState(() =>
-    value === null ? "" : fmtInput(toDisplay(value)),
+    value === null || (emptyWhenZero && value === 0)
+      ? "" : fmtInput(toDisplay(value)),
   );
   const inputRef = useRef<HTMLInputElement>(null);
   const errorId = `${id}-error`;
@@ -65,7 +70,9 @@ export default function BlueprintMoneyField({
   useEffect(() => {
     const input = inputRef.current;
     if (!input) return;
-    if (value === null) {
+    if (value === null
+        || (emptyWhenZero && value === 0
+            && document.activeElement !== input)) {
       if (input.value !== "") {
         input.value = "";
         setText("");
@@ -166,7 +173,8 @@ export default function BlueprintMoneyField({
             id={id}
             type="text"
             inputMode="decimal"
-            defaultValue={value === null ? "" : fmtInput(toDisplay(value))}
+            defaultValue={value === null || (emptyWhenZero && value === 0)
+              ? "" : fmtInput(toDisplay(value))}
             placeholder={placeholder}
             onChange={handleChange}
             onBlur={handleBlur}

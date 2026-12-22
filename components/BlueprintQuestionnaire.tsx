@@ -160,6 +160,8 @@ export default function BlueprintQuestionnaire() {
   const [pendingCarry, setPendingCarry] =
     useState<DraftCarryForwardResult | null>(null);
   const [snapshotOpen, setSnapshotOpen] = useState(false);
+  const [showResume, setShowResume] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const [copied, setCopied] = useState(false);
   const [levers, setLevers] = useState<Record<BlueprintLever, boolean>>({
     save_500: false, spend_minus_10: false, return_plus_1: false,
@@ -196,11 +198,15 @@ export default function BlueprintQuestionnaire() {
       trackBlueprintStarted({ entry_source: prefill.source, prefilled: true });
     } else if (stored && isMeaningfulDraft(stored)) {
       setDraft(stored);
+      setShowResume(true);
       trackBlueprintEntry({
         source: "resumed", entry_state: "resumed", carried_field_band: "none",
       });
     } else {
-      if (stored) setDraft(stored);
+      // Cold entry: rough totals first — two fields, no CPF lookups.
+      const fresh = stored ?? emptyBlueprintDraft();
+      if (!isMeaningfulDraft(fresh)) fresh.assets.inputMode = "rough";
+      setDraft(fresh);
       trackBlueprintEntry({
         source: "direct", entry_state: "fresh", carried_field_band: "none",
       });
@@ -254,17 +260,44 @@ export default function BlueprintQuestionnaire() {
   function goTo(next: number) {
     setErrors({});
     setDraft((d) => {
-      const updated = { ...d, currentStep: next,
-        updatedAt: new Date().toISOString() };
+      const updated = structuredClone(d);
+      // Step 7 spend prefill: start from current spending x preset
+      // instead of the old S$0 preset trap. Editable, never locked.
+      if (next === 7 && updated.retirement.retirementMonthlySpend <= 0) {
+        const mult = LIFESTYLE_MULTIPLIERS[updated.retirement.lifestylePreset] ?? 1;
+        const base = totalMonthlyExpenses(updated);
+        if (base > 0)
+          updated.retirement.retirementMonthlySpend = Math.round(base * mult);
+      }
+      updated.currentStep = next;
+      updated.updatedAt = new Date().toISOString();
       storageSet(BLUEPRINT_DRAFT_KEY, JSON.stringify(updated));
       return updated;
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    // Land on the step heading, not the page top — no re-scrolling
+    // past the hero and chips on every step.
+    requestAnimationFrame(() => {
+      const heading = headingRef.current;
+      if (!heading) return;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      heading.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      heading.focus({ preventScroll: true });
+    });
   }
   function continueStep() {
     const found = validateBlueprintStep(draft, step);
     if (found.length) {
       setErrors(Object.fromEntries(found.map((e) => [e.field, e.message])));
+      // Show the first problem: open its drawer if hidden, scroll to
+      // it and focus it, instead of leaving the error off-screen.
+      requestAnimationFrame(() => {
+        const el = document.getElementById(found[0].field);
+        if (!el) return;
+        const drawerEl = el.closest("details");
+        if (drawerEl && !drawerEl.open) drawerEl.open = true;
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.focus({ preventScroll: true });
+      });
       return;
     }
     trackBlueprintStepDone({
@@ -284,7 +317,10 @@ export default function BlueprintQuestionnaire() {
     completedTracked.current = false;
     setShowTrust(false);
     setShowPrefill(false);
-    setDraft(emptyBlueprintDraft());
+    setShowResume(false);
+    const fresh = emptyBlueprintDraft();
+    fresh.assets.inputMode = "rough";
+    setDraft(fresh);
     window.scrollTo({ top: 0 });
   }
 
@@ -293,6 +329,7 @@ export default function BlueprintQuestionnaire() {
     set: (d: BlueprintDraftV1, v: number) => void, hint?: string,
   ) => (
     <BlueprintMoneyField key={id} id={id} label={label} value={value}
+      emptyWhenZero placeholder="0"
       hint={hint} error={errors[id] ?? null}
       onChange={(v) => update((d) => { set(d, v ?? 0); return d; })} />
   );
@@ -327,7 +364,7 @@ export default function BlueprintQuestionnaire() {
   );
   const drawer = (title: string, children: ReactNode) => (
     <details className="rounded-xl border border-sage bg-white p-4">
-      <summary className="cursor-pointer font-display font-bold text-navy">{title}</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center font-display font-bold text-navy">{title}</summary>
       <div className="mt-4 space-y-5">{children}</div>
     </details>
   );
@@ -341,6 +378,14 @@ export default function BlueprintQuestionnaire() {
   function stepBody(): ReactNode {
     if (step === 1) return (
       <div className="space-y-5">
+        <div className="grid gap-2 sm:grid-cols-3" aria-label="What you get">
+          {["Your freedom age", "The lever that moves it most",
+            "What changes if life does"].map((tile) => (
+            <p key={tile} className="rounded-xl bg-emerald-dark/5 px-3 py-2.5 text-sm font-bold text-navy">
+              {tile}
+            </p>
+          ))}
+        </div>
         <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Plan for">
           {(["individual", "household"] as const).map((mode) => (
             <button key={mode} type="button" role="radio"
@@ -387,15 +432,32 @@ export default function BlueprintQuestionnaire() {
     if (step === 2) return (
       <div className="space-y-5">
         <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Asset detail">
-          {(["detailed", "rough"] as const).map((mode) => (
+          {(["rough", "detailed"] as const).map((mode) => (
             <button key={mode} type="button" role="radio"
               aria-checked={a.inputMode === mode}
-              onClick={() => update((d) => { d.assets.inputMode = mode; return d; })}
-              className={`rounded-xl border px-4 py-3 font-display font-bold ${a.inputMode === mode ? "border-emerald-dark bg-emerald-dark/10 text-navy" : "border-sage bg-white text-slate"}`}>
-              {mode === "detailed" ? "Detailed" : "Rough total"}
+              onClick={() => update((d) => {
+                // Carry detailed sums into rough totals so switching
+                // never zeroes what was already entered or carried.
+                if (mode === "rough"
+                    && d.assets.roughTotalLiquid === 0
+                    && d.assets.roughTotalPaper === 0) {
+                  d.assets.roughTotalLiquid = d.assets.cashAndTBills
+                    + d.assets.investmentsAndSRS + d.assets.otherLiquidAssets;
+                  d.assets.roughTotalPaper = d.assets.cpfOA + d.assets.cpfSA
+                    + d.assets.cpfMA + d.assets.propertyEquity
+                    + d.assets.otherIlliquidAssets;
+                }
+                d.assets.inputMode = mode;
+                return d;
+              })}
+              className={`min-h-11 rounded-xl border px-4 py-3 font-display font-bold ${a.inputMode === mode ? "border-emerald-dark bg-emerald-dark/10 text-navy" : "border-sage bg-white text-slate"}`}>
+              {mode === "rough" ? "Rough total — faster" : "Detailed split"}
             </button>
           ))}
         </div>
+        <p className="text-sm text-slate">
+          Rough numbers are fine. Leave a field empty if it is S$0.
+        </p>
         {a.inputMode === "rough" ? <>
           {money("roughTotalLiquid", "Spendable assets (cash + investments)",
             a.roughTotalLiquid, (d, v) => { d.assets.roughTotalLiquid = v; })}
@@ -566,6 +628,10 @@ export default function BlueprintQuestionnaire() {
       );
       return (
         <div className="space-y-6">
+          <p className="text-sm text-slate">
+            Most people keep these defaults. Change them only if you
+            have a reason.
+          </p>
           {slider("expectedAnnualReturn", "Expected annual return",
             asm.expectedAnnualReturn, 2, 10,
             (d, v) => { d.assumptions.expectedAnnualReturn = v; })}
@@ -746,23 +812,29 @@ export default function BlueprintQuestionnaire() {
     );
   }
 
+  // Honest snapshot: until Step 7 spending exists there is no
+  // Freedom Number or freedom age yet — say so instead of showing
+  // S$0 and the reader's current age as if they were results.
+  const hasRetirementSpend = ret.retirementMonthlySpend > 0;
   const snapshot = (
     <div className="space-y-3">
       <p className="text-xs font-bold uppercase tracking-eyebrow text-gold-dark">
         Live snapshot
       </p>
       <p className="font-display text-2xl font-extrabold text-navy">
-        {ageLabel(summary.projectedFreedomAge)}
+        {hasRetirementSpend
+          ? ageLabel(summary.projectedFreedomAge)
+          : "Freedom age after Step 7"}
       </p>
       <dl className="space-y-2 text-sm">
         <div className="flex justify-between"><dt className="text-slate">Freedom Number</dt>
-          <dd className="font-bold text-navy">{compact(summary.freedomNumber)}</dd></div>
+          <dd className="font-bold text-navy">{hasRetirementSpend ? compact(summary.freedomNumber) : "After Step 7"}</dd></div>
         <div className="flex justify-between"><dt className="text-slate">Spendable</dt>
           <dd className="font-bold text-navy">{compact(summary.liquidAssets)}</dd></div>
         <div className="flex justify-between"><dt className="text-slate">Gap</dt>
-          <dd className="font-bold text-navy">{compact(summary.spendableGap)}</dd></div>
+          <dd className="font-bold text-navy">{hasRetirementSpend ? compact(summary.spendableGap) : "—"}</dd></div>
         <div className="flex justify-between"><dt className="text-slate">Progress</dt>
-          <dd className="font-bold text-navy">{summary.progressPct.toFixed(0)}%</dd></div>
+          <dd className="font-bold text-navy">{hasRetirementSpend ? `${summary.progressPct.toFixed(0)}%` : "—"}</dd></div>
       </dl>
       <p className="text-xs text-slate">Today&apos;s dollars. Updates as you type.</p>
     </div>
@@ -783,6 +855,27 @@ export default function BlueprintQuestionnaire() {
           🔒 Saved on this device only
         </button>
       </div>
+
+      {showResume && !pendingCarry && (
+        <div className="blueprint-no-print mt-4 rounded-xl bg-emerald-dark/10 p-4 text-sm text-navy">
+          <p className="font-display font-bold">Welcome back.</p>
+          <p className="mt-1 leading-relaxed">
+            Your saved plan is on this device
+            {step <= 8 ? `, at Step ${step} of 8` : ", at your summary"}.
+            Carry on where you left off, or start over.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => setShowResume(false)}
+              className="inline-flex min-h-11 items-center rounded-full bg-emerald-dark px-5 py-2 font-display font-bold text-white">
+              Continue my plan
+            </button>
+            <button type="button" onClick={deleteDraft}
+              className="inline-flex min-h-11 items-center rounded-full border border-sage bg-white px-5 py-2 font-display font-bold text-navy">
+              Start over
+            </button>
+          </div>
+        </div>
+      )}
 
       {pendingCarry && (
         <div className="blueprint-no-print mt-4 rounded-xl border border-gold-dark/40 bg-gold/10 p-4 text-sm text-navy"
@@ -852,8 +945,10 @@ export default function BlueprintQuestionnaire() {
         <div className="blueprint-no-print sticky top-[72px] z-20 mt-4 rounded-xl border border-sage bg-white lg:hidden">
           <button type="button" className="flex h-12 w-full items-center justify-between px-4 text-sm font-bold text-navy"
             aria-expanded={snapshotOpen} onClick={() => setSnapshotOpen((o) => !o)}>
-            <span>Est. Freedom Age: {summary.projectedFreedomAge === null
-              ? "90+" : Math.round(summary.projectedFreedomAge)}</span>
+            <span>{hasRetirementSpend
+              ? `Est. Freedom Age: ${summary.projectedFreedomAge === null
+                  ? "90+" : Math.round(summary.projectedFreedomAge)}`
+              : "Freedom age after Step 7"}</span>
             <span>Spendable: {compact(summary.liquidAssets)}</span>
           </button>
           {snapshotOpen && <div className="border-t border-sage p-4">{snapshot}</div>}
@@ -865,24 +960,31 @@ export default function BlueprintQuestionnaire() {
         : "mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]"}>
         <section className="rounded-2xl border border-sage bg-white/60 p-5 sm:p-7"
           aria-labelledby="blueprint-step-heading">
-          <h2 id="blueprint-step-heading"
-            className="font-display text-2xl font-extrabold text-navy">
+          <h2 id="blueprint-step-heading" ref={headingRef} tabIndex={-1}
+            className="scroll-mt-24 font-display text-2xl font-extrabold text-navy focus:outline-none">
             {step <= 8 ? STEP_LABELS[step - 1] : "Freedom Blueprint summary"}
           </h2>
           <div className="mt-5">
             {step <= 8 ? stepBody() : summaryBody()}
           </div>
           {step <= 8 && (
-            <div className="blueprint-no-print mt-8 flex items-center justify-between gap-3">
-              <button type="button" disabled={step === 1}
-                onClick={() => goTo(step - 1)}
-                className="rounded-full border border-sage px-5 py-3 font-display font-bold text-slate disabled:opacity-40">
-                Back
-              </button>
-              <button type="button" onClick={continueStep}
-                className="rounded-full bg-emerald-dark px-6 py-3 font-display font-bold text-white">
-                {step === 8 ? "See my summary" : "Continue"}
-              </button>
+            <div className="blueprint-no-print sticky bottom-3 z-20 mt-8 rounded-2xl border border-sage bg-white/95 p-2 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
+              {Object.keys(errors).length > 0 && (
+                <p role="alert" className="px-2 pb-2 text-sm font-bold text-red-700">
+                  {Object.values(errors)[0]}
+                </p>
+              )}
+              <div className="flex items-center justify-between gap-3">
+                <button type="button" disabled={step === 1}
+                  onClick={() => goTo(step - 1)}
+                  className="inline-flex min-h-11 items-center rounded-full border border-sage px-5 py-3 font-display font-bold text-slate disabled:opacity-40">
+                  Back
+                </button>
+                <button type="button" onClick={continueStep}
+                  className="inline-flex min-h-11 items-center rounded-full bg-emerald-dark px-6 py-3 font-display font-bold text-white">
+                  {step === 8 ? "See my summary" : "Continue"}
+                </button>
+              </div>
             </div>
           )}
         </section>
