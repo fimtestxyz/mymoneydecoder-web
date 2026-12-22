@@ -118,61 +118,61 @@ export interface FreedomCalculatorCarryForwardPayload {
   maritalStatus: string;
   dependants: number;
   employmentStatus: string;
-  monthlyTakeHome: number | null;
-  monthlyOtherActive: number | null;
-  monthlyDividends: number | null;
-  monthlyInterest: number | null;
-  monthlyRental: number | null;
-  monthlyBusiness: number | null;
-  monthlyOtherPassive: number | null;
+  monthlyTakeHome: number;
+  monthlyOtherActive: number;
+  monthlyDividends: number;
+  monthlyInterest: number;
+  monthlyRental: number;
+  monthlyBusiness: number;
+  monthlyOtherPassive: number;
   expenseMode: "known" | "estimate";
-  knownMonthly: number | null;
-  categories: Record<string, number | null>;
-  desiredMonthly: number | null;
-  essentialMonthly: number | null;
-  cash: number | null;
-  investments: number | null;
-  cpf: number | null;
-  primaryResidence: number | null;
-  investmentProperty: number | null;
-  otherProperty: number | null;
-  businessValue: number | null;
-  otherAssets: number | null;
-  mortgage: number | null;
-  otherLoans: number | null;
-  creditCardDebt: number | null;
-  otherLiabilities: number | null;
+  knownMonthly: number;
+  categories: Record<string, number>;
+  desiredMonthly: number;
+  essentialMonthly: number;
+  cash: number;
+  investments: number;
+  cpf: number;
+  primaryResidence: number;
+  investmentProperty: number;
+  otherProperty: number;
+  businessValue: number;
+  otherAssets: number;
+  mortgage: number;
+  otherLoans: number;
+  creditCardDebt: number;
+  otherLiabilities: number;
   inflation: number;
   returnBefore: number;
   returnDuring: number;
   /** Optional richer fields (conversion PR 1, 2026-12-22). Older
    * payloads omit them; the draft adapter treats absence as
    * "not collected", never as zero-entered. */
-  cpfOa?: number | null;
-  cpfSa?: number | null;
-  cpfRa?: number | null;
-  cpfMa?: number | null;
-  spouseMonthlyIncome?: number | null;
-  monthlyContribution?: number | null;
-  monthlyDebtPayments?: number | null;
+  cpfOa?: number;
+  cpfSa?: number;
+  cpfRa?: number;
+  cpfMa?: number;
+  spouseMonthlyIncome?: number;
+  monthlyContribution?: number;
+  monthlyDebtPayments?: number;
   withdrawalRate?: number;
   /** CPF split provenance — "quick-total-only" means the split
    *  was NOT entered and must not be claimed as known. */
   cpfSplitProvenance?: CpfSplitProvenance;
   /** Monthly surplus carried BFC → Score → Blueprint (PR B),
    *  when no stated contribution was entered. Null = unknown. */
-  monthlySurplus?: number | null;
+  monthlySurplus?: number;
   /** Example/demo figures — labelled, carried only after the
    *  reader confirms they are not their own figures. */
   demoFigures?: boolean;
   /** The score was provisional (inputs missing) when carried. */
   provisional?: boolean;
-  unallocatedAssets?: number | null;
+  unallocatedAssets?: number;
   freeResults: {
     freedomScore: number;
     /** Null when not calculable — never coerced to S$0. */
-    freedomNumber: number | null;
-    projectedFreedomAge: number | null;
+    freedomNumber: number;
+    projectedFreedomAge: number;
   };
   /** Pathway selections — the full calculator does not collect them. */
   fundingApproach?: FundingApproach;
