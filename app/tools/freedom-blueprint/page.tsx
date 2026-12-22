@@ -65,9 +65,15 @@ export default function FreedomBlueprintPage() {
           into a dated plan — what to do first, and what changes if
           life does."
       >
-        <p className="mt-3 text-sm text-slate">
-          About 5–8 minutes · 8 short steps · Free · Saved on this
-          device until you clear it · Educational, not advice
+        <p className="mt-3 text-sm font-semibold text-navy">
+          Your freedom age · the lever that moves it most · what
+          changes if life does
+        </p>
+        <p className="mt-2 text-sm text-slate">
+          Free · about 5–8 minutes · 8 short steps · your answers
+          carry forward — check them, don&apos;t re-enter them · no
+          email asked · saved on this device until you clear it ·
+          educational, not advice
         </p>
       </PageHeader>
 
