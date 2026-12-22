@@ -581,14 +581,14 @@ export function ToolCta({
 
 /**
  * End-of-article monetisation pathway: free tool now, deeper
- * personalised Freedom Footprint later. Replaces the generic
+ * personalised Freedom Blueprint later. Replaces the generic
  * template CTA on articles that embed it.
  */
 export function BlueprintPathwayCta({
   slug,
   articleTitle,
   heading = "Want the fuller picture behind your number?",
-  toolLabel = "Freedom Score",
+  toolLabel = "Full Freedom Score",
   toolHref = "/tools/freedom-calculator",
   toolNote = "A free first read on where you stand.",
 }: {
@@ -601,7 +601,7 @@ export function BlueprintPathwayCta({
 }) {
   // Conversion hierarchy (2026-12-13): the free first tool is the
   // primary action; Step 3 is the secondary link. Previously the
-  // gold button skipped straight to the Footprint while the score
+  // gold button skipped straight to the Blueprint while the score
   // was a text link — the funnel asked for the biggest commitment
   // first. Custom toolHref articles keep their own tool as primary.
   const isScore = toolHref.startsWith("/tools/freedom-calculator");
@@ -644,13 +644,27 @@ export function BlueprintPathwayCta({
             {isScore ? "Start Step 2 →" : "Start free →"}
           </Link>
         </div>
-        <div className="rounded-card bg-ivory/10 px-4 py-4">
-          <p className="font-display font-extrabold">Step 3 · Your Freedom plan</p>
+        <Link
+          href="/tools/freedom-blueprint"
+          onClick={() =>
+            trackFreedomBlueprintClick({
+              article_slug: slug,
+              article_title: articleTitle,
+              cta_placement: "article-end-blueprint",
+            })
+          }
+          className="block rounded-card bg-ivory/10 px-4 py-4 transition hover:bg-ivory/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          style={{ backgroundImage: "none" }}
+        >
+          <p className="font-display font-extrabold">Step 3 · Freedom Blueprint</p>
           <p className="mt-1 text-sm leading-relaxed text-ivory/80">
             About 5–8 minutes, eight short steps: your score becomes
             a plan with a date on it. Free to use.
           </p>
-        </div>
+          <span className="mt-3 inline-flex min-h-11 items-center font-display font-extrabold text-gold underline-offset-4 hover:underline">
+            Open the Freedom Blueprint →
+          </span>
+        </Link>
       </div>
       <Link
         href={toolHref}

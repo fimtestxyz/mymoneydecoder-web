@@ -132,7 +132,7 @@ export default function PillarStartHere({
           </h2>
           <ol
             className={`mt-8 grid gap-6 sm:grid-cols-2 ${
-              resolved.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"
+              resolved.length === 3 ? "lg:grid-cols-3" : resolved.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"
             }`}
           >
             {resolved.map((step, index) => (

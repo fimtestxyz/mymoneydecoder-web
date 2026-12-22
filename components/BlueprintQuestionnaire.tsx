@@ -28,6 +28,7 @@ import {
   computeBlueprint,
   emptyBlueprintDraft,
   freedomAgeBand,
+  isMeaningfulBlueprintDraft,
   leverDeltaYears,
   parseBlueprintDraft,
   totalMonthlyExpenses,
@@ -138,18 +139,6 @@ function readPrefill(): DraftCarryForwardResult | null {
 }
 
 /** A saved draft worth prompting over — not the empty shell a delete re-saves. */
-function isMeaningfulDraft(d: BlueprintDraftV1): boolean {
-  return (
-    d.currentStep > 1 ||
-    d.completedSteps.length > 0 ||
-    d.profile.age !== null ||
-    d.assets.cashAndTBills + d.assets.investmentsAndSRS + d.assets.cpfOA +
-      d.assets.cpfSA + d.assets.propertyEquity > 0 ||
-    d.expenses.monthlyCoreExpenses > 0 ||
-    d.retirement.retirementMonthlySpend > 0
-  );
-}
-
 const carriedBand = (n: number): "none" | "1-5" | "6-10" | "11+" =>
   n === 0 ? "none" : n <= 5 ? "1-5" : n <= 10 ? "6-10" : "11+";
 
@@ -180,7 +169,7 @@ export default function BlueprintQuestionnaire() {
   useEffect(() => {
     const stored = parseBlueprintDraft(storageGet(BLUEPRINT_DRAFT_KEY));
     const prefill = readPrefill();
-    if (stored && isMeaningfulDraft(stored) && prefill) {
+    if (stored && isMeaningfulBlueprintDraft(stored) && prefill) {
       setDraft(stored);
       setPendingCarry(prefill);
       trackBlueprintEntry({
@@ -199,7 +188,7 @@ export default function BlueprintQuestionnaire() {
         carried_field_band: carriedBand(prefill.carriedLabels.length),
       });
       trackBlueprintStarted({ entry_source: prefill.source, prefilled: true });
-    } else if (stored && isMeaningfulDraft(stored)) {
+    } else if (stored && isMeaningfulBlueprintDraft(stored)) {
       setDraft(stored);
       setShowResume(true);
       trackBlueprintEntry({
@@ -208,7 +197,7 @@ export default function BlueprintQuestionnaire() {
     } else {
       // Cold entry: rough totals first — two fields, no CPF lookups.
       const fresh = stored ?? emptyBlueprintDraft();
-      if (!isMeaningfulDraft(fresh)) fresh.assets.inputMode = "rough";
+      if (!isMeaningfulBlueprintDraft(fresh)) fresh.assets.inputMode = "rough";
       setDraft(fresh);
       trackBlueprintEntry({
         source: "direct", entry_state: "fresh", carried_field_band: "none",

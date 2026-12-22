@@ -1938,7 +1938,7 @@ export default function BasicFreedomCheck() {
                   The Freedom Blueprint turns your score into a dated plan: what to do first, and what
                   changes if life does. About 5–8 minutes, 8 short
                   steps. You can start here directly — your figures
-                  below carry forward either way.
+                  above carry forward either way.
                 </p>
                 <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
                   Your age, investable assets and assumptions carry

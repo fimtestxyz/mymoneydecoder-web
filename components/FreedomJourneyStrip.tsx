@@ -32,7 +32,7 @@ const STEPS = [
     description:
       "The check-up: one score from 0 to 100 — how close you are, what is strong, what is missing. A score, not yet a plan.",
     cta: "Get your Full Freedom Score →",
-    href: "/tools/freedom-score",
+    href: "/tools/freedom-calculator",
     tool: "freedom-calculator",
   },
   {
@@ -43,7 +43,7 @@ const STEPS = [
     description:
       "The detailed plan, after your score: a date to aim for, what to do first, and what changes if life does.",
     cta: "See your Freedom Blueprint →",
-    href: "/calculators/freedom-blueprint",
+    href: "/tools/freedom-blueprint",
     tool: "freedom-blueprint",
   },
 ] as const;
@@ -51,9 +51,9 @@ const STEPS = [
 /**
  * FreedomJourneyStrip — "Your freedom, in three steps".
  *
- * The guide to the three freedom tiers: Basic Freedom Score (homepage
+ * The guide to the three freedom tiers: Basic Freedom Check (homepage
  * check) → Full Freedom Score (five-dimension assessment) → Freedom
- * Footprint (dated plan). Each step carries the user's figures forward,
+ * Blueprint (dated plan). Each step carries the user's figures forward,
  * so nothing is typed twice. Rendered on the homepage directly under
  * the Basic Freedom Check and at the top of the /tools index; the
  * tool pages link back here with a "Step N of 3" marker.
@@ -78,7 +78,7 @@ export default function FreedomJourneyStrip({
   // Homepage Plan stage: the page arc is Discover → Understand →
   // Plan → Improve, one action per stage. The Step 2/3 cards
   // were removed 2026-12-14 (confusing); Plan is now one plain
-  // invitation to the Full Freedom Score, the Freedom Footprint
+  // invitation to the Full Freedom Score, the Freedom Blueprint
   // as a secondary link, and the side calculators as text links
   // (their wealth_tool_click events are preserved).
   if (currentStep === 1) {
@@ -106,7 +106,7 @@ export default function FreedomJourneyStrip({
           </p>
           <div className="mt-8 text-center">
             <TrackedLink
-              href="/tools/freedom-score"
+              href="/tools/freedom-calculator"
               events={[
                 {
                   event: "wealth_tool_click",
@@ -129,7 +129,7 @@ export default function FreedomJourneyStrip({
             <p className="mt-3 text-sm text-slate">
               Then{" "}
               <TrackedLink
-                href="/calculators/freedom-blueprint"
+                href="/tools/freedom-blueprint"
                 events={[
                   {
                     event: "wealth_tool_click",

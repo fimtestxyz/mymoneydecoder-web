@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import TrackedLink from "@/components/TrackedLink";
 import {
   NET_WORTH_CALCULATOR_TYPE,
   NET_WORTH_CALCULATOR_VERSION,
@@ -688,6 +689,22 @@ export default function NetWorthCalculator() {
             >
               plan your path to freedom →
             </Link>
+          </p>
+          <p className="mt-1 text-center text-sm text-slate sm:text-left">
+            Already scored?{" "}
+            <TrackedLink
+              href="/tools/freedom-blueprint"
+              events={[
+                {
+                  event: "wealth_tool_click",
+                  tool: "freedom-blueprint",
+                  location: "net-worth-results",
+                },
+              ]}
+              className="inline-flex min-h-11 items-center font-semibold text-emerald-dark underline underline-offset-2 hover:text-navy"
+            >
+              Step 3: build your Freedom Blueprint →
+            </TrackedLink>
           </p>
 
           <TopLeverPanel

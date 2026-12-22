@@ -55,18 +55,18 @@ describe("tools roadmap", () => {
 
 /**
  * Pillar "Start here" paths (Journey Phase 3A, 2026-12-15): every
- * pillar gets one numbered path of 3–4 steps in reading order,
+ * pillar gets one numbered path of 3–5 steps in reading order,
  * ending in a live tool. Article steps must be unique across
  * pillars (an article belongs to one pillar, so it can only be on
  * that pillar's path); tool steps may only point at live TOOLS.
  */
 describe("pillar start-here paths", () => {
-  it("every pillar has a 3–4 step path ending in a live tool", () => {
+  it("every pillar has a 3–5 step path ending in a live tool", () => {
     const liveHrefs = new Set(TOOLS.map((t) => t.href));
     for (const pillar of PILLARS) {
       const steps = PILLAR_START_HERE[pillar.slug];
       expect(steps.length).toBeGreaterThanOrEqual(3);
-      expect(steps.length).toBeLessThanOrEqual(4);
+      expect(steps.length).toBeLessThanOrEqual(5);
       expect(steps[0].kind).toBe("article");
       expect(steps[steps.length - 1].kind).toBe("tool");
       for (const step of steps) {

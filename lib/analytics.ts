@@ -746,6 +746,35 @@ export function trackBlueprintEntry(params: {
   trackEvent("blueprint_entry", params);
 }
 
+/**
+ * Resume banner (homepage/tools, conversion PR 4): shown only when
+ * a meaningful Blueprint draft is saved on this device. Location
+ * + step only — never figures. New event names need GTM GA4 tags
+ * before they reach GA4 (same follow-up as other Blueprint events).
+ */
+export function trackBlueprintResumeShown(params: {
+  location: "homepage" | "tools";
+  current_step: number;
+}): void {
+  trackEvent("blueprint_resume_shown", params);
+}
+
+export function trackBlueprintResumeClick(params: {
+  location: "homepage" | "tools";
+  current_step: number;
+}): void {
+  trackEvent("blueprint_resume_click", params);
+  trackCtaClick({
+    cta_id: "blueprint-resume",
+    cta_label: "Continue my Freedom Blueprint",
+    destination: "/tools/freedom-blueprint",
+    location:
+      params.location === "homepage"
+        ? "homepage-resume-banner"
+        : "tools-resume-banner",
+  });
+}
+
 export function trackBlueprintStepCompleted(step: number): void {
   trackEvent("blueprint_step_completed", { step });
 }
@@ -796,7 +825,7 @@ export function trackBlueprintReviewed(params: {
 }
 
 /**
- * Your Freedom plan 8-step flow events. Banded/enum payloads only —
+ * Freedom Blueprint 8-step flow events. Banded/enum payloads only —
  * never an exact figure a visitor typed.
  */
 export function trackBlueprintStepViewed(params: {
@@ -923,7 +952,7 @@ export function trackFreedomCalculatorClick(params: {
   trackEvent("freedom_calculator_click", params);
   trackCtaClick({
     cta_id: "freedom-calculator-article",
-    cta_label: "Get your Freedom Score",
+    cta_label: "Get your Full Freedom Score",
     destination: "/tools/freedom-calculator",
     location: params.cta_placement,
   });
@@ -937,7 +966,7 @@ export function trackFreedomBlueprintClick(params: {
   trackEvent("freedom_blueprint_click", params);
   trackCtaClick({
     cta_id: "freedom-blueprint-article",
-    cta_label: "Explore your Freedom plan",
+    cta_label: "Explore your Freedom Blueprint",
     destination: "/tools/freedom-blueprint",
     location: params.cta_placement,
   });
@@ -1021,7 +1050,7 @@ export function trackHomepageFreedomScoreSectionView(): void {
 export function trackHomepageFreedomScoreCtaClick(): void {
   trackCtaClick({
     cta_id: "homepage-freedom-score-calculate",
-    cta_label: "Get your Freedom Score",
+    cta_label: "Get your Full Freedom Score",
     destination: "/tools/freedom-calculator",
     location: "homepage-freedom-score-section",
   });
@@ -1183,7 +1212,7 @@ export function trackBasicFreedomCheckBlueprintClick(params: {
   trackEvent("freedom_blueprint_click", params);
   trackCtaClick({
     cta_id: "freedom-blueprint-basic-freedom-check",
-    cta_label: "Build my Freedom plan",
+    cta_label: "Build my Freedom Blueprint",
     destination: "/tools/freedom-blueprint",
     location: params.location,
   });

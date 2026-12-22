@@ -1,5 +1,5 @@
 /**
- * Your Freedom plan (route /tools/freedom-blueprint) — pure state,
+ * Freedom Blueprint (route /tools/freedom-blueprint) — pure state,
  * validation and projection logic for the 8-step flow + Step 9 summary.
  * No React, no storage access, no analytics: the component owns those.
  * All projections are in today's real SGD.
@@ -126,6 +126,26 @@ const oneOf = <T extends string>(v: unknown, allowed: readonly T[], fallback: T)
   typeof v === "string" && (allowed as readonly string[]).includes(v) ? (v as T) : fallback;
 
 /** Defensive parse: unknown/corrupt/incompatible drafts return null. */
+/**
+ * A draft worth resuming/prompting about — not the empty shell a
+ * delete re-saves. One definition shared by the questionnaire
+ * (resume + carry-forward collision) and the homepage/tools
+ * resume banner, so they can never disagree.
+ */
+export function isMeaningfulBlueprintDraft(d: BlueprintDraftV1): boolean {
+  return (
+    d.currentStep > 1 ||
+    d.completedSteps.length > 0 ||
+    d.profile.age !== null ||
+    d.assets.cashAndTBills + d.assets.investmentsAndSRS + d.assets.cpfOA +
+      d.assets.cpfSA + d.assets.cpfMA + d.assets.propertyEquity +
+      d.assets.otherLiquidAssets + d.assets.otherIlliquidAssets +
+      d.assets.roughTotalLiquid + d.assets.roughTotalPaper > 0 ||
+    d.expenses.monthlyCoreExpenses > 0 ||
+    d.retirement.retirementMonthlySpend > 0
+  );
+}
+
 export function parseBlueprintDraft(raw: string | null): BlueprintDraftV1 | null {
   if (!raw) return null;
   let parsed: unknown;
