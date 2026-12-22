@@ -89,7 +89,7 @@ import type {
   QuestionnaireState,
 } from "./types";
 import { defaultPersonDraft } from "./types";
-import type { BlueprintDraftV1 } from "../../freedom-blueprint-plan";
+import type { BlueprintDraftV1 } from "../freedom-blueprint-plan";
 
 export const CARRYFORWARD_VERSION = 1;
 

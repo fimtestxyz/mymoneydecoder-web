@@ -2271,10 +2271,16 @@ export default function FreedomCalculator() {
       spouseMonthlyIncome: Math.round(
         (form.spouseRecurringIncomeAnnual ?? 0) / 12,
       ),
-      monthlyContribution: form.monthlyInvestmentContribution ?? undefined,
-      monthlyDebtPayments: form.monthlyDebtPayments ?? undefined,
+      ...(form.monthlyInvestmentContribution !== null
+        ? { monthlyContribution: form.monthlyInvestmentContribution }
+        : {}),
+      ...(form.monthlyDebtPayments !== null
+        ? { monthlyDebtPayments: form.monthlyDebtPayments }
+        : {}),
       withdrawalRate: form.withdrawalRate,
-      unallocatedAssets: form.unallocatedAssets ?? undefined,
+      ...(form.unallocatedAssets !== null
+        ? { unallocatedAssets: form.unallocatedAssets }
+        : {}),
       freeResults: {
         freedomScore: results.score.total,
         freedomNumber: Math.round(results.freedomNumber.value ?? 0),
