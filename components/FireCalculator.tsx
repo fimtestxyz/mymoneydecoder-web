@@ -909,6 +909,22 @@ export default function FireCalculator() {
               read about FIRE &amp; Freedom →
             </Link>
           </p>
+          <p className="mt-1 text-center text-sm text-slate sm:text-left">
+            Already scored?{" "}
+            <TrackedLink
+              href="/tools/freedom-blueprint"
+              events={[
+                {
+                  event: "wealth_tool_click",
+                  tool: "freedom-blueprint",
+                  location: "fire-results",
+                },
+              ]}
+              className="inline-flex min-h-11 items-center font-semibold text-emerald-dark underline underline-offset-2 hover:text-navy"
+            >
+              Step 3: build your Freedom Blueprint →
+            </TrackedLink>
+          </p>
 
           {/* Biggest lever + what-if + ranked actions */}
           <TopLeverPanel

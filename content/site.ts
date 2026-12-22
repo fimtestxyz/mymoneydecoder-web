@@ -389,8 +389,8 @@ export const PILLAR_INTROS: Record<PillarSlug, { title: string; intro: string }>
 
 /**
  * "Start here" path per pillar (Journey Phase 3A, 2026-12-15): the
- * recommended reading order, foundations first, ending in the one
- * live tool that acts on it. Article steps reference existing
+ * recommended reading order, foundations first, ending in the live
+ * tools that act on it. Article steps reference existing
  * pillar articles by slug (titles/descriptions come from
  * frontmatter, never duplicated here); tool steps reference live
  * TOOLS hrefs only. Every pillar article not on the path still
@@ -412,12 +412,14 @@ export const PILLAR_START_HERE: Record<PillarSlug, PillarStartStep[]> = {
     { kind: "article", slug: "how-singaporeans-make-first-million", why: "Paper vs spendable — and how the first million is built." },
     { kind: "article", slug: "rich-richer-richest-singapore-2027", why: "Then S$3m and S$5m: compounding, then the portfolio as engine." },
     { kind: "tool", href: "/tools/fire", why: "Put a date on your number." },
+    { kind: "tool", href: "/tools/freedom-blueprint", why: "Step 3 — turn that date into a dated plan." },
   ],
   "fire-and-freedom": [
     { kind: "article", slug: "problem-with-chasing-a-number-financial-freedom", why: "Question the 25× rule before you trust it." },
     { kind: "article", slug: "fat-fire-vs-lean-fire", why: "Choose the month you are actually building towards." },
     { kind: "article", slug: "is-one-million-enough-early-retirement-singapore", why: "Test whether S$1m bridges to CPF LIFE." },
     { kind: "tool", href: "/tools/fire", why: "Run your own number and year." },
+    { kind: "tool", href: "/tools/freedom-blueprint", why: "Step 3 — turn your number into a dated plan." },
   ],
   "wealth-optimisation": [
     { kind: "article", slug: "multi-asset-portfolio-construction", why: "Give each asset a role before picking products." },

@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero";
+import BlueprintResumeBanner from "@/components/BlueprintResumeBanner";
 import HomepageJourneyStepper from "@/components/HomepageStepsBanner";
 import EditorialPromise from "@/components/EditorialPromise";
 import HomepageViewTracker from "@/components/HomepageViewTracker";
@@ -18,7 +19,7 @@ export const metadata = pageMetadata({
   // ("Decode Money. Design Freedom.") is unchanged.
   title: "FIRE Calculator Singapore: How Much Is Enough?",
   description:
-    "How much is enough to make work optional in Singapore? Find your Freedom Number and Freedom Score — free, private, no commissions or affiliate links.",
+    "How much is enough to make work optional in Singapore? Find your Freedom Number and Full Freedom Score — free, private, no commissions or affiliate links.",
   path: "/",
   ogImage: "/og/home.png",
 });
@@ -66,7 +67,11 @@ export default function HomePage() {
           check sits immediately after the hero; trust copy,
           the three-step stepper and the pillars follow the
           first result instead of preceding the first input. */}
+      {/* Resume banner renders only for a returning Blueprint
+          drafter (saved draft on this device); null for everyone
+          else, so the calculator-first spine is unchanged. */}
       <Hero />
+      <BlueprintResumeBanner location="homepage" />
       <BasicFreedomCheck />
       {SHOW_NEWSLETTER_ON_HOMEPAGE && (
         <section aria-label="Weekly email" className="bg-white">

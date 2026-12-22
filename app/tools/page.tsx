@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import BlueprintResumeBanner from "@/components/BlueprintResumeBanner";
 import Disclaimer from "@/components/Disclaimer";
 import PrivacyPill from "@/components/PrivacyPill";
 import Disclosure from "@/components/calculator/Disclosure";
@@ -20,7 +21,8 @@ export const metadata = pageMetadata({
  * every tool is an icon card: name, one short line, time chip, arrow.
  * All 10 entries, honest labels, URLs and analytics events preserved
  * from the Phase 2 layout. Only live tools are presented as live;
- * the Blueprint report is labelled coming later.
+ * the Blueprint is live and free;
+ * only the paid Blueprint Report is coming later.
  */
 const SIDE_TOOLS: Record<string, SideTool> = Object.fromEntries(
   SIDE_TOOL_GROUPS.flatMap((group) =>
@@ -89,7 +91,7 @@ const STEPS: {
     main: {
       title: "Full Freedom Score",
       line: "One score. Strengths and gaps.",
-      href: "/tools/freedom-score",
+      href: "/tools/freedom-calculator",
       tool: "freedom-calculator",
       time: "2 min",
       icon: "gauge",
@@ -102,10 +104,10 @@ const STEPS: {
     main: {
       title: "Freedom Blueprint",
       line: "Your dated plan, step by step.",
-      href: "/calculators/freedom-blueprint",
+      href: "/tools/freedom-blueprint",
       tool: "freedom-blueprint",
       time: "5–8 min",
-      tag: "Report coming later",
+      tag: "Free",
       icon: "map",
     },
     deeper: [],
@@ -280,6 +282,9 @@ export default function ToolsPage() {
   return (
     <div className="mx-auto max-w-container-standard px-4 py-10 sm:px-6 sm:py-14">
       <BreadcrumbJsonLd trail={[{ name: "Calculators", path: "/tools" }]} />
+      <div className="mb-8">
+        <BlueprintResumeBanner location="tools" />
+      </div>
 
       <header className="text-center">
         <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
