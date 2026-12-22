@@ -52,6 +52,7 @@ import { buildBasicFreedomCheckCarryForwardPayload } from "@/lib/blueprint-quest
 import {
   buildFreedomScoreCarryForwardPayload,
   peekFreedomScoreCarryForward,
+  writeBfcSessionResult,
   writeFreedomScoreCarryForward,
 } from "@/lib/freedom-score-carryforward";
 import {
@@ -740,6 +741,34 @@ export default function BasicFreedomCheck() {
     }
     const calculated = calculateBasicFreedomCheck(input);
     setCalculation({ input, result: calculated });
+    // Session result snapshot (PR B): proves a result exists in
+    // this tab so the journey strip / homepage stepper Step 2/3
+    // clicks can write the real carry payload. Inputs alone
+    // cannot prove that — they persist before any calculation.
+    if (calculated.freedomNumber !== null) {
+      writeBfcSessionResult({
+        age: input.age,
+        investableAssets: input.investableAssets,
+        monthlySurplus: input.monthlySavingsSurplus,
+        monthlyExpenses: input.monthlyRetirementExpenses,
+        withdrawalRate: input.withdrawalRate,
+        annualReturn: input.annualReturn,
+        inflation: input.inflation,
+        ...(calculated.fiProgressRatio !== null
+          ? {
+              basicFreeResults: {
+                freedomNumber: calculated.freedomNumber,
+                fiProgress: calculated.fiProgressRatio,
+                projectedWealthAt65: calculated.projectedWealthNominal,
+                projectedFreedomAge:
+                  calculated.projectedFreedom !== null
+                    ? `Around age ${Math.round(calculated.projectedFreedom.ageAtFreedom)}`
+                    : "Not yet projected",
+              },
+            }
+          : {}),
+      });
+    }
     setCalculated(true);
     setStale(false);
     setSubmitError(
@@ -770,8 +799,8 @@ export default function BasicFreedomCheck() {
   // Carry forward to the Blueprint (redesign Phase 4, spec Part 12,
   // decision 8): write the snapshot inputs — never the live edited
   // inputs — plus the three assumptions and any pathway selections,
-  // then navigate. The monthly surplus is deliberately NOT carried
-  // (stated savings must come from the user); the single expenses
+  // then navigate. The monthly surplus carries too (PR B),
+  // labelled as surplus to check in the Blueprint; the single expenses
   // total is not carried as categories either. If the write fails,
   // stay here and say so — never navigate with nothing carried.
   function handleBlueprintClick() {
@@ -786,6 +815,7 @@ export default function BasicFreedomCheck() {
       currentAge: snapshot.age,
       investableAssets: snapshot.investableAssets,
       monthlyRetirementExpenses: snapshot.monthlyRetirementExpenses,
+      monthlySurplus: snapshot.monthlySavingsSurplus,
       withdrawalRate: snapshot.withdrawalRate,
       annualReturn: snapshot.annualReturn,
       inflation: snapshot.inflation,
@@ -830,6 +860,7 @@ export default function BasicFreedomCheck() {
         age: snapshot.age,
         investableAssets: snapshot.investableAssets,
         monthlyRetirementExpenses: snapshot.monthlyRetirementExpenses,
+        monthlySurplus: snapshot.monthlySavingsSurplus,
         withdrawalRate: snapshot.withdrawalRate,
         annualReturn: snapshot.annualReturn,
         inflation: snapshot.inflation,
@@ -1941,12 +1972,12 @@ export default function BasicFreedomCheck() {
                   above carry forward either way.
                 </p>
                 <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate">
-                  Your age, investable assets, monthly spending figure
-                  and assumptions carry forward, along with any
-                  funding or lifestyle choice
-                  above — so you don&apos;t re-enter them. Your
-                  monthly surplus is not carried: your plan asks
-                  for your savings directly.
+                  Your age, investable assets, monthly spending,
+                  monthly surplus and assumptions carry forward,
+                  along with any funding or lifestyle choice
+                  above — so you don&apos;t re-enter them. Check
+                  the surplus in your plan: it is what is left
+                  over each month, not yet a savings plan.
                 </p>
                 <button
                   type="button"

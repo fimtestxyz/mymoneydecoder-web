@@ -53,12 +53,17 @@ export default function TrackedLink({
   events,
   className,
   ariaLabel,
+  onClick,
   children,
 }: {
   href: string;
   events: TrackedClickEvent[];
   className?: string;
   ariaLabel?: string;
+  /** Extra click work (e.g. writing a carry-forward payload on
+   *  this device) — runs before navigation, never sends figures
+   *  to analytics. */
+  onClick?: () => void;
   children: ReactNode;
 }) {
   return (
@@ -67,6 +72,7 @@ export default function TrackedLink({
       className={className}
       aria-label={ariaLabel}
       onClick={() => {
+        onClick?.();
         for (const tracked of events) {
           if (tracked.event === "pillar_click") {
             trackPillarClick({

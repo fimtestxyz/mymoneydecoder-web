@@ -4,11 +4,44 @@
  * One figure per group replaces the split with a single bucket.
  * The engine only ever scores group totals (liquid, listed,
  * passive), so same total -> same score, whichever bucket holds it.
- * CPF is net-worth only, so its total is likewise bucket-neutral.
+ * CPF is net-worth only, so its total is likewise bucket-neutral
+ * for the score — but a quick CPF total must never become a
+ * claimed OA/SA/RA/MA split (PR B): the split fields stay null,
+ * the total is held separately with provenance
+ * "quick-total-only", and the Blueprint is told the split was
+ * not entered. No invented splits, ever.
  * Null = not provided (never zero), matching the engine contract.
  */
 
 export type QuickTotalKind = "liquid" | "investments" | "cpf";
+
+/** How the CPF figures were entered — carried through the
+ *  Score → Blueprint payload so the Blueprint never claims a
+ *  split is known when only a total was given. */
+export type CpfSplitProvenance =
+  | "split-entered"
+  | "quick-total-only"
+  | "not-entered";
+
+export function cpfSplitProvenance(
+  split: {
+    cpfOa: number | null;
+    cpfSa: number | null;
+    cpfRa: number | null;
+    cpfMa: number | null;
+  },
+  quickTotal: number | null,
+): CpfSplitProvenance {
+  if (
+    split.cpfOa !== null ||
+    split.cpfSa !== null ||
+    split.cpfRa !== null ||
+    split.cpfMa !== null
+  ) {
+    return "split-entered";
+  }
+  return quickTotal !== null ? "quick-total-only" : "not-entered";
+}
 
 export interface QuickTotalFields {
   cash: number | null;
@@ -65,7 +98,12 @@ export function quickTotalPatch(
       unitTrusts: null,
       otherMarketableSecurities: value,
     };
-  return { cpfOa: value, cpfSa: null, cpfRa: null, cpfMa: null };
+  // CPF quick total: the split fields stay null (not entered).
+  // The caller stores `value` as the separate quick total with
+  // provenance "quick-total-only" — parking it in cpfOa would
+  // claim a 100% OA split the reader never entered.
+  void value;
+  return { cpfOa: null, cpfSa: null, cpfRa: null, cpfMa: null };
 }
 
 export function passiveTotalPatch(

@@ -169,7 +169,7 @@ export interface QuestionnaireState {
    */
   freeResults: {
     freedomScore: number;
-    freedomNumber: number;
+    freedomNumber: number | null;
     projectedFreedomAge: number | null;
   } | null;
   /**

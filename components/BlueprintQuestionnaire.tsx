@@ -972,7 +972,9 @@ export default function BlueprintQuestionnaire() {
               ✓ Carried from your{" "}
               {carried.source === "full_score"
                 ? "Full Freedom Score"
-                : "Basic Freedom Check"}
+                : carried.source === "fire_planner"
+                  ? "FIRE planner"
+                  : "Basic Freedom Check"}
               : {carried.carriedLabels.join(", ")}. Check them as you
               go — edit anytime.
             </p>
