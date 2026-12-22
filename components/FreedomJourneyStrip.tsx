@@ -1,6 +1,5 @@
 import Link from "next/link";
 import TrackedLink from "@/components/TrackedLink";
-import JourneyCarryLink from "@/components/JourneyCarryLink";
 import { buttonClasses } from "@/lib/button-classes";
 
 /**
@@ -102,13 +101,12 @@ export default function FreedomJourneyStrip({
           <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-slate">
             You have your number. The Full Freedom Score shows how
             close you are, what is strong and what is missing — one
-            score from 0 to 100, about 2 minutes. Done the check
-            above? Your figures carry over from here too — if not,
-            you will enter them in Step 2.
+            score from 0 to 100, about 2 minutes. Use the button in
+            your result above and your figures carry over — starting
+            from here instead, you will enter them in Step 2.
           </p>
           <div className="mt-8 text-center">
-            <JourneyCarryLink
-              destination="score"
+            <TrackedLink
               href="/tools/freedom-calculator"
               events={[
                 {
@@ -128,11 +126,10 @@ export default function FreedomJourneyStrip({
               })}
             >
               Get your Full Freedom Score — about 2 minutes
-            </JourneyCarryLink>
+            </TrackedLink>
             <p className="mt-3 text-sm text-slate">
               Then{" "}
-              <JourneyCarryLink
-                destination="blueprint"
+              <TrackedLink
                 href="/tools/freedom-blueprint"
                 events={[
                   {
@@ -144,7 +141,7 @@ export default function FreedomJourneyStrip({
                 className="inline-flex min-h-[44px] items-center font-semibold text-emerald-dark hover:text-navy"
               >
                 see your Freedom Blueprint →
-              </JourneyCarryLink>
+              </TrackedLink>
             </p>
           </div>
           <p className="mt-6 text-center text-sm text-slate">
@@ -224,8 +221,8 @@ export default function FreedomJourneyStrip({
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-slate">
             See your number. Then score yourself. Then see your full
-            plan. Do Step 1 first and your figures carry forward —
-            starting at Step 2 or 3, you will enter them there.
+            plan. Each step carries your figures forward — you never
+            type the same numbers twice.
           </p>
           <ol className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-6">
             {STEPS.map((step, index) => {
@@ -249,14 +246,8 @@ export default function FreedomJourneyStrip({
                     <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-dark">
                       <span aria-hidden="true">●</span> You are here
                     </p>
-                  ) : step.tool === "freedom-calculator" ||
-                    step.tool === "freedom-blueprint" ? (
-                    <JourneyCarryLink
-                      destination={
-                        step.tool === "freedom-calculator"
-                          ? "score"
-                          : "blueprint"
-                      }
+                  ) : (
+                    <TrackedLink
                       href={step.href}
                       events={
                         step.tool
@@ -277,14 +268,6 @@ export default function FreedomJourneyStrip({
                             ]
                           : []
                       }
-                      className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-emerald-dark hover:text-navy"
-                    >
-                      {step.cta}
-                    </JourneyCarryLink>
-                  ) : (
-                    <TrackedLink
-                      href={step.href}
-                      events={[]}
                       className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-emerald-dark hover:text-navy"
                     >
                       {step.cta}

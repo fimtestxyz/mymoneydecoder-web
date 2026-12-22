@@ -1,4 +1,4 @@
-import JourneyCarryLink from "@/components/JourneyCarryLink";
+import TrackedLink from "@/components/TrackedLink";
 
 /**
  * HomepageJourneyStepper — the one journey language (Journey
@@ -91,12 +91,7 @@ export default function HomepageJourneyStepper() {
                     {step.title}
                   </span>
                 ) : (
-                  <JourneyCarryLink
-                    destination={
-                      step.tool === "freedom-blueprint"
-                        ? "blueprint"
-                        : "score"
-                    }
+                  <TrackedLink
                     href={step.href}
                     events={[
                       {
@@ -116,7 +111,7 @@ export default function HomepageJourneyStepper() {
                     className="mt-1 inline-flex min-h-[44px] items-center font-display text-lg font-extrabold leading-tight text-navy hover:text-emerald-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-dark focus-visible:ring-offset-2 sm:min-h-0"
                   >
                     {step.title} →
-                  </JourneyCarryLink>
+                  </TrackedLink>
                 )}
                 <span className="mt-0.5 block text-xs font-semibold uppercase tracking-eyebrow text-gold-dark">
                   {step.name}
@@ -130,10 +125,6 @@ export default function HomepageJourneyStepper() {
             </li>
           ))}
         </ol>
-        <p className="mt-6 text-center text-sm text-slate">
-          Done Step 1? Your figures carry into Steps 2 and 3 from
-          here. Starting at Step 2 or 3, you will enter them there.
-        </p>
       </div>
     </section>
   );

@@ -944,9 +944,7 @@ export default function BlueprintQuestionnaire() {
             You have a saved plan on this device — and new{" "}
             {pendingCarry.source === "full_score"
               ? "Full Freedom Score"
-              : pendingCarry.source === "fire_planner"
-                ? "FIRE planner"
-                : "Basic Freedom Check"}{" "}
+              : "Basic Freedom Check"}{" "}
             answers just arrived.
           </p>
           <p className="mt-1 leading-relaxed">
@@ -974,9 +972,7 @@ export default function BlueprintQuestionnaire() {
               ✓ Carried from your{" "}
               {carried.source === "full_score"
                 ? "Full Freedom Score"
-                : carried.source === "fire_planner"
-                  ? "FIRE planner"
-                  : "Basic Freedom Check"}
+                : "Basic Freedom Check"}
               : {carried.carriedLabels.join(", ")}. Check them as you
               go — edit anytime.
             </p>
