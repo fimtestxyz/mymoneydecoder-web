@@ -444,16 +444,6 @@ export default function PassiveIncomeCalculator() {
               : ""}
             . An illustrative estimate based on your own assumptions.
           </p>
-          {needEntered && coverage !== null && (
-            <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
-              That covers{" "}
-              <strong>{formatCoveragePercent(coverage)}</strong> of your{" "}
-              {formatSGD(monthlyIncomeNeed)} monthly need
-              {result.fullyCovered
-                ? " — your passive income covers your needs."
-                : ` — a gap of ${formatSGD(Math.abs(gapOrSurplus))} a month.`}
-            </p>
-          )}
         </div>
 
         <dl className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -472,7 +462,9 @@ export default function PassiveIncomeCalculator() {
           </div>
           <div className="rounded-panel bg-white/70 p-5">
             <dt className="text-xs font-bold uppercase tracking-wide text-slate">
-              Monthly {gapOrSurplus >= 0 ? "surplus" : "gap"}
+              {needEntered
+                ? `Monthly ${gapOrSurplus >= 0 ? "surplus" : "gap"}`
+                : "Monthly passive income"}
             </dt>
             <dd className="mt-2 font-display text-2xl font-extrabold text-navy">
               {needEntered
@@ -535,7 +527,7 @@ export default function PassiveIncomeCalculator() {
               {insights.levers
                 .map(
                   (l) =>
-                    `${l.label.toLowerCase()} (${gainLabel(l.coverageGainPp)})`,
+                    `${l.label.charAt(0).toLowerCase() + l.label.slice(1)} (${gainLabel(l.coverageGainPp)})`,
                 )
                 .join("; ")}
               .
@@ -619,20 +611,20 @@ export default function PassiveIncomeCalculator() {
                   }
                 : insights.portfolioShortfall !== null
                   ? {
-                      title: `Full coverage at a ${formatPct(annualYield)} yield takes about ${formatSGD(insights.portfolioShortfall)} more portfolio`,
+                      title: `Full coverage takes about ${formatSGD(insights.portfolioShortfall)} more portfolio`,
                       detail: `That is the distance from your ${formatSGD(investablePortfolio)} to the ${formatSGD(result.portfolioNeededForFullCoverage ?? 0)} that would cover your ${formatSGD(monthlyIncomeNeed)} monthly need from yield alone. Arithmetic on your assumptions, not a target or recommendation.`,
                       href: "/articles/how-to-optimise-500k-cash-singapore",
                       linkLabel: "How to optimise S$500k cash in Singapore",
                     }
                   : {
-                      title: `At a ${formatPct(annualYield)} yield, no portfolio size covers the ${formatSGD(Math.abs(gapOrSurplus))} monthly gap`,
+                      title: `At a ${formatPct(annualYield)} yield, portfolio size alone won't cover it`,
                       detail: `Coverage is ${coverage !== null ? formatCoveragePercent(coverage) : "—"} of your ${formatSGD(monthlyIncomeNeed)} monthly need. At a 0% yield a bigger portfolio produces no more income, so the levers are a higher assumed yield, more other passive income, or a smaller need — try them above.`,
                       href: "/articles/financially-independent-without-a-salary",
                       linkLabel: "Financially independent without a salary",
                     },
               !result.fullyCovered
                 ? {
-                    title: `Or shrink the need: ${formatSGD(insights.needCutToCover)} less a month is fully covered today`,
+                    title: `Or need ${formatSGD(insights.needCutToCover)} less a month`,
                     detail: `Your current ${formatSGD(result.totalMonthlyPassiveIncome)} a month already covers a ${formatSGD(result.totalMonthlyPassiveIncome)} monthly need in full. The gap is as much about the spending line as the income line.`,
                     href: "/articles/financially-independent-without-a-salary",
                     linkLabel: "Financially independent without a salary",
@@ -646,7 +638,7 @@ export default function PassiveIncomeCalculator() {
               {
                 title:
                   insights.yieldNeededToCover !== null && !result.fullyCovered
-                    ? `Sanity-check the yield: full coverage on today's portfolio would need ${formatPct(insights.yieldNeededToCover)}`
+                    ? `Sanity-check the yield: ${formatPct(insights.yieldNeededToCover)} needed for full coverage`
                     : `Turn monthly coverage into a timeline`,
                 detail:
                   insights.yieldNeededToCover !== null && !result.fullyCovered
@@ -716,19 +708,19 @@ export default function PassiveIncomeCalculator() {
 
         {/* Draft saving (opt-in) + reset */}
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-sage/80 pt-6">
-          <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-navy">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-navy">
             <input
               type="checkbox"
               checked={saveDraft}
               onChange={(e) => toggleSaveDraft(e.target.checked)}
-              className="h-4 w-4 accent-emerald"
+              className="h-5 w-5 accent-emerald"
             />
             Save my entries on this device
           </label>
           <button
             type="button"
             onClick={resetAll}
-            className="font-display text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+            className="inline-flex min-h-11 items-center font-display text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
           >
             Reset to defaults
           </button>
@@ -736,7 +728,7 @@ export default function PassiveIncomeCalculator() {
             <button
               type="button"
               onClick={deleteSavedEntries}
-              className="font-display text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+              className="inline-flex min-h-11 items-center font-display text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
             >
               Delete saved entries
             </button>

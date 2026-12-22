@@ -611,7 +611,7 @@ export default function BlueprintQuestionnaire() {
                     setLevers((s) => ({ ...s, [lever]: !s[lever] }));
                     trackBlueprintLeverToggled({ lever });
                   }}
-                  className={`rounded-full border px-4 py-2 font-display text-sm font-bold ${levers[lever] ? "border-emerald-dark bg-emerald-dark text-white" : "border-sage bg-white text-navy"}`}>
+                  className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 font-display text-sm font-bold ${levers[lever] ? "border-emerald-dark bg-emerald-dark text-white" : "border-sage bg-white text-navy"}`}>
                   {label}
                   {delta !== null && ` · ${delta.toFixed(1)} yrs`}
                   {delta === null && " · —"}
@@ -690,7 +690,7 @@ export default function BlueprintQuestionnaire() {
             : "Your summary"}
         </p>
         <button type="button" onClick={() => setShowTrust(true)}
-          className="rounded-full border border-sage bg-white px-4 py-2 text-sm font-bold text-navy">
+          className="inline-flex min-h-11 items-center rounded-full border border-sage bg-white px-4 py-2 text-sm font-bold text-navy">
           🔒 Saved on this device only
         </button>
       </div>
@@ -702,7 +702,7 @@ export default function BlueprintQuestionnaire() {
             rough figures from your Full Freedom Score. Edit anytime.
           </p>
           <button type="button" aria-label="Dismiss"
-            className="font-bold" onClick={() => setShowPrefill(false)}>×</button>
+            className="inline-flex min-h-11 min-w-11 items-center justify-center font-bold" onClick={() => setShowPrefill(false)}>×</button>
         </div>
       )}
 
@@ -713,7 +713,7 @@ export default function BlueprintQuestionnaire() {
               <button type="button" disabled={i + 1 > step && !draft.completedSteps.includes(i + 1)}
                 onClick={() => goTo(i + 1)}
                 aria-current={step === i + 1 ? "step" : undefined}
-                className={`rounded-full px-3 py-1 text-xs font-bold ${step === i + 1 ? "bg-emerald-dark text-white" : draft.completedSteps.includes(i + 1) ? "bg-emerald-dark/10 text-navy" : "bg-white text-slate"}`}>
+                className={`inline-flex min-h-11 items-center rounded-full px-3 py-1 text-xs font-bold ${step === i + 1 ? "bg-emerald-dark text-white" : draft.completedSteps.includes(i + 1) ? "bg-emerald-dark/10 text-navy" : "bg-white text-slate"}`}>
                 {i + 1}. {label}
               </button>
             </li>
@@ -723,7 +723,7 @@ export default function BlueprintQuestionnaire() {
 
       {/* Mobile live snapshot bar */}
       {step >= 2 && step <= 8 && (
-        <div className="blueprint-no-print sticky top-0 z-20 mt-4 rounded-xl border border-sage bg-white lg:hidden">
+        <div className="blueprint-no-print sticky top-[72px] z-20 mt-4 rounded-xl border border-sage bg-white lg:hidden">
           <button type="button" className="flex h-12 w-full items-center justify-between px-4 text-sm font-bold text-navy"
             aria-expanded={snapshotOpen} onClick={() => setSnapshotOpen((o) => !o)}>
             <span>Est. Freedom Age: {summary.projectedFreedomAge === null
@@ -772,7 +772,7 @@ export default function BlueprintQuestionnaire() {
       {showTrust && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4"
           role="dialog" aria-modal="true" aria-labelledby="trust-heading">
-          <div className="max-w-md rounded-2xl bg-white p-6">
+          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6">
             <h2 id="trust-heading" className="font-display text-xl font-extrabold text-navy">
               Saved on this device only
             </h2>
@@ -791,11 +791,11 @@ export default function BlueprintQuestionnaire() {
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <button type="button" onClick={() => setShowTrust(false)}
-                className="rounded-full bg-navy px-5 py-2.5 font-display font-bold text-white">
+                className="inline-flex min-h-11 items-center rounded-full bg-navy px-5 py-2.5 font-display font-bold text-white">
                 Keep my draft
               </button>
               <button type="button" onClick={deleteDraft}
-                className="rounded-full border border-red-700 px-5 py-2.5 font-display font-bold text-red-700">
+                className="inline-flex min-h-11 items-center rounded-full border border-red-700 px-5 py-2.5 font-display font-bold text-red-700">
                 Delete my draft
               </button>
             </div>

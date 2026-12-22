@@ -1347,6 +1347,11 @@ export default function BasicFreedomCheck() {
                         {formatWithdrawalRate(snapshot.withdrawalRate)} of
                         your savings each year.
                       </dd>
+                      <dd className="mt-1 text-xs leading-relaxed text-slate">
+                        Assumes {formatWithdrawalRate(snapshot.annualReturn)}{" "}
+                        growth and {formatWithdrawalRate(snapshot.inflation)}{" "}
+                        inflation a year.
+                      </dd>
                     </div>
                     <div className="border-t border-sage/80 pt-6">
                       <dt className="font-display text-base font-bold text-navy">
@@ -1402,9 +1407,9 @@ export default function BasicFreedomCheck() {
                           : `${formatSgd(snapshot.investableAssets)} today`
                       : result.projectedFreedom !== null
                         ? result.projectedFreedom.monthsToFreedom === 0
-                          ? `Already covered · ${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`
-                          : `Around age ${Math.round(result.projectedFreedom.ageAtFreedom)} · ${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`
-                        : `${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}`
+                          ? `Already covered · ${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}, nominal`
+                          : `Around age ${Math.round(result.projectedFreedom.ageAtFreedom)} (today's dollars) · ${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}, nominal`
+                        : `${formatSgd(result.projectedWealthNominal)} at ${BASIC_FREEDOM_CHECK_RETIREMENT_AGE}, nominal`
                   }
                   className="mt-12"
                 >
@@ -1848,9 +1853,9 @@ export default function BasicFreedomCheck() {
                       <button
                         type="button"
                         onClick={handleFullFreedomScoreClick}
-                        className={buttonClasses({ variant: "gold", size: "lg", className: "min-h-[52px]" })}
+                        className={buttonClasses({ variant: "gold", size: "lg", className: "min-h-[52px] w-full whitespace-nowrap sm:w-auto" })}
                       >
-                        Get your Full Freedom Score — about 2 minutes
+                        Get your Full Freedom Score
                       </button>
                       <p className="mt-3 text-sm text-ivory/70">
                         Not now?{" "}

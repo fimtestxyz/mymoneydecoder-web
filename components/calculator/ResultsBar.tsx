@@ -31,7 +31,7 @@ export default function ResultsBar({
     return (
       <div>
         {label !== undefined && (
-          <p className="font-display text-base font-bold text-navy">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate">
             {label}
           </p>
         )}
@@ -54,7 +54,7 @@ export default function ResultsBar({
     <div>
       <p className="flex flex-wrap items-baseline justify-between gap-2">
         {label !== undefined && (
-          <span className="font-display text-base font-bold text-navy">
+          <span className="text-xs font-bold uppercase tracking-wide text-slate">
             {label}
           </span>
         )}

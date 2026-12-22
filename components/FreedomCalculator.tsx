@@ -2331,7 +2331,7 @@ export default function FreedomCalculator() {
               <button
                 type="button"
                 onClick={() => goTo("results")}
-                className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
               >
                 See your results so far →
               </button>
@@ -2499,7 +2499,7 @@ export default function FreedomCalculator() {
           </Disclosure>
           <p className="mt-4 text-sm text-slate">
             Short on figures?{" "}
-            <button type="button" onClick={loadDemoFigures} className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy">
+            <button type="button" onClick={loadDemoFigures} className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy">
               See an example result
             </button>
             {demoNoteShown && " — example figures loaded, change any of them."}
@@ -3702,7 +3702,7 @@ export default function FreedomCalculator() {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
               >
                 Change it
               </button>
@@ -3715,7 +3715,7 @@ export default function FreedomCalculator() {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
               >
                 Add it now
               </button>
@@ -3846,7 +3846,7 @@ export default function FreedomCalculator() {
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     Freedom Number
                   </p>
-                  <p className="mt-1 font-display text-lg font-extrabold leading-tight text-navy tabular-nums sm:text-2xl">
+                  <p className="mt-1 whitespace-nowrap font-display text-[clamp(1rem,5vw,1.25rem)] font-extrabold leading-tight text-navy tabular-nums sm:text-2xl">
                     {results.freedomNumber.value !== null
                       ? formatSGDOrDash(results.freedomNumber.value)
                       : "Not set yet"}
@@ -3862,7 +3862,7 @@ export default function FreedomCalculator() {
                       <button
                         type="button"
                         onClick={() => setStep(4)}
-                        className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                        className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Add retirement spending on the Confirm screen →
                       </button>
@@ -3873,7 +3873,7 @@ export default function FreedomCalculator() {
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     Projected Freedom Age
                   </p>
-                  <p className="mt-1 font-display text-xl font-extrabold text-navy tabular-nums sm:text-2xl">
+                  <p className="mt-1 whitespace-nowrap font-display text-[clamp(1rem,5vw,1.25rem)] font-extrabold leading-tight text-navy tabular-nums sm:text-2xl">
                     {results.projectedFreedomAge.status ===
                     "already-covered"
                       ? `Age ${form.currentAge}`
@@ -3891,7 +3891,7 @@ export default function FreedomCalculator() {
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     FI progress
                   </p>
-                  <p className="mt-1 font-display text-xl font-extrabold text-navy tabular-nums sm:text-2xl">
+                  <p className="mt-1 whitespace-nowrap font-display text-[clamp(1rem,5vw,1.25rem)] font-extrabold leading-tight text-navy tabular-nums sm:text-2xl">
                     {results.fiStatus.freedomRatio !== null
                       ? formatCoverage(results.fiStatus.freedomRatio)
                       : "Not set yet"}
@@ -3903,7 +3903,7 @@ export default function FreedomCalculator() {
                       <button
                         type="button"
                         onClick={() => setStep(4)}
-                        className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                        className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Add retirement spending on the Confirm screen →
                       </button>
@@ -3911,7 +3911,7 @@ export default function FreedomCalculator() {
                       <button
                         type="button"
                         onClick={() => setStep(3)}
-                        className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                        className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Add your assets on the Your assets screen →
                       </button>
@@ -3922,25 +3922,29 @@ export default function FreedomCalculator() {
                   <p className="text-xs font-bold uppercase tracking-wide text-slate">
                     Freedom Gap
                   </p>
-                  <p className="mt-1 font-display text-lg font-extrabold leading-tight text-navy tabular-nums sm:text-2xl">
+                  <p className="mt-1 whitespace-nowrap font-display text-[clamp(1rem,5vw,1.25rem)] font-extrabold leading-tight text-navy tabular-nums sm:text-2xl">
                     {results.freedomNumber.value !== null &&
                     results.accessibleInvestableAssets !== null
                       ? results.freedomNumber.value -
                           results.accessibleInvestableAssets >
                         0
-                        ? `${formatSGD(results.freedomNumber.value - results.accessibleInvestableAssets)} short`
+                        ? formatSGD(results.freedomNumber.value - results.accessibleInvestableAssets)
                         : "Covered"
                       : "Not calculable yet"}
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-slate">
                     {results.freedomNumber.value !== null &&
                     results.accessibleInvestableAssets !== null ? (
-                      "Freedom Number minus accessible assets"
+                      results.freedomNumber.value -
+                        results.accessibleInvestableAssets >
+                      0
+                        ? "Short — Freedom Number minus accessible assets"
+                        : "Freedom Number minus accessible assets"
                     ) : form.annualRetirementExpenses === null ? (
                       <button
                         type="button"
                         onClick={() => setStep(4)}
-                        className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                        className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Add retirement spending on the Confirm screen →
                       </button>
@@ -3948,7 +3952,7 @@ export default function FreedomCalculator() {
                       <button
                         type="button"
                         onClick={() => setStep(3)}
-                        className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                        className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Add your assets on the Your assets screen →
                       </button>
@@ -4021,7 +4025,7 @@ export default function FreedomCalculator() {
                       <button
                         type="button"
                         onClick={() => setStep(3)}
-                        className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                        className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Add your assets on the Your assets screen →
                       </button>
@@ -4030,7 +4034,7 @@ export default function FreedomCalculator() {
                       <button
                         type="button"
                         onClick={() => setStep(4)}
-                        className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                        className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                       >
                         Add retirement spending on the Confirm screen →
                       </button>
@@ -4077,7 +4081,7 @@ export default function FreedomCalculator() {
                           <button
                             type="button"
                             onClick={() => setStep(target)}
-                            className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                            className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                           >
                             Complete in Step {target} →
                           </button>
@@ -4495,7 +4499,7 @@ export default function FreedomCalculator() {
                                     stepForMissingInput(d.missingInputs[0]),
                                   )
                                 }
-                                className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                                className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                               >
                                 Complete in Step{" "}
                                 {stepForMissingInput(d.missingInputs[0])} →
@@ -5023,7 +5027,7 @@ export default function FreedomCalculator() {
                   <button
                     type="button"
                     onClick={() => setStep(4)}
-                    className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                    className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                   >
                     Change the return, inflation or withdrawal-rate
                     assumptions on the Confirm screen →
@@ -5110,7 +5114,7 @@ export default function FreedomCalculator() {
                   <button
                     type="button"
                     onClick={() => setStep(4)}
-                    className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                    className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                   >
                     Edit scenario incomes on the Confirm screen →
                   </button>
@@ -5151,7 +5155,7 @@ export default function FreedomCalculator() {
                           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                             <Link
                               href={links.pillarHref}
-                              className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                              className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                             >
                               {links.pillarLabel} →
                             </Link>
@@ -5159,7 +5163,7 @@ export default function FreedomCalculator() {
                               <Link
                                 key={r.href}
                                 href={r.href}
-                                className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                                className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                               >
                                 {r.label} →
                               </Link>
@@ -5191,7 +5195,7 @@ export default function FreedomCalculator() {
                     <button
                       type="button"
                       onClick={() => setStep(4)}
-                      className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                      className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
                       Edit on the Confirm screen
                     </button>
@@ -5204,7 +5208,7 @@ export default function FreedomCalculator() {
                     <button
                       type="button"
                       onClick={() => setStep(4)}
-                      className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                      className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
                       Edit on the Confirm screen
                     </button>
@@ -5223,7 +5227,7 @@ export default function FreedomCalculator() {
                     <button
                       type="button"
                       onClick={() => setStep(4)}
-                      className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                      className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
                       Edit on the Confirm screen
                     </button>
@@ -5241,7 +5245,7 @@ export default function FreedomCalculator() {
                     <button
                       type="button"
                       onClick={() => setStep(4)}
-                      className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                      className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
                       Edit on the Money in screen
                     </button>
@@ -5254,7 +5258,7 @@ export default function FreedomCalculator() {
                     <button
                       type="button"
                       onClick={() => setStep(3)}
-                      className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                      className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                     >
                       Edit on the Your assets screen
                     </button>
@@ -5412,7 +5416,7 @@ export default function FreedomCalculator() {
                   <button
                     type="button"
                     onClick={() => setStep(4)}
-                    className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                    className="inline-flex min-h-11 items-center text-left font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
                   >
                     edit them on the Confirm screen →
                   </button>{" "}
