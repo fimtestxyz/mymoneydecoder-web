@@ -36,8 +36,8 @@ import {
 export interface RtsInputs {
   sgRent: number;
   jbRent: number;
-  /** One-way fare. Estimate only — no fare has been announced. */
-  fare: number;
+  /** Round-trip fare in S$ (announced S$9 + RM9 ≈ S$11.79 at 22 Dec 2026 FX). */
+  roundTripFare: number;
   days: number;
   weekendSaving: number;
   /** Commuters on the RTS. Defaults to 1 (the original model). */
@@ -69,7 +69,7 @@ function sanitizeRtsInputs(inputs: RtsInputs): Required<RtsInputs> {
   return {
     sgRent: nonNegativeFinite(inputs.sgRent),
     jbRent: nonNegativeFinite(inputs.jbRent),
-    fare: nonNegativeFinite(inputs.fare),
+    roundTripFare: nonNegativeFinite(inputs.roundTripFare),
     days: nonNegativeFinite(inputs.days),
     weekendSaving: nonNegativeFinite(inputs.weekendSaving),
     // A non-finite commuter count falls back to the 1-commuter model.
@@ -83,7 +83,7 @@ function sanitizeRtsInputs(inputs: RtsInputs): Required<RtsInputs> {
 export function rtsOutcome(rawInputs: RtsInputs): RtsOutcome {
   const inputs = sanitizeRtsInputs(rawInputs);
   const commuters = inputs.commuters;
-  const commute = inputs.fare * 2 * inputs.days * commuters;
+  const commute = inputs.roundTripFare * inputs.days * commuters;
   const sgMonthly = inputs.sgRent;
   const jbMonthly = inputs.jbRent + commute - inputs.weekendSaving;
   const monthlySaving = sgMonthly - jbMonthly;
@@ -122,9 +122,9 @@ export interface RtsInsights {
   levers: RtsLever[];
   topLever: RtsLever;
   /**
-   * One-way fare at which the monthly saving is exactly S$0, or null
-   * when there is no commute to price (days or commuters = 0).
-   * Compared against the S$5–S$7 ministerial estimate in the UI.
+   * Round-trip fare (S$) at which the monthly saving is exactly S$0,
+   * or null when there is no commute to price (days/commuters = 0).
+   * Compared against the announced ≈S$11.79 round trip in the UI.
    */
   breakevenFare: number | null;
   /** JB rent at which the monthly saving is exactly S$0. */
@@ -133,8 +133,8 @@ export interface RtsInsights {
 
 /**
  * Ranked sensitivities, each the engine re-run with one input moved
- * by a realistic step: a second commuter, the fare moving S$1 (half
- * the S$5–S$7 estimate range), JB rent S$100, two fewer commute
+ * by a realistic step: a second commuter, the round-trip fare moving
+ * S$1 (fare rise or ringgit move), JB rent S$100, two fewer commute
  * days, S$100 more weekend saving.
  */
 export function rtsInsights(rawInputs: RtsInputs): RtsInsights {
@@ -147,7 +147,7 @@ export function rtsInsights(rawInputs: RtsInputs): RtsInsights {
   };
   const levers = [
     step("second-commuter", { ...inputs, commuters: commuters + 1 }),
-    step("fare-range", { ...inputs, fare: inputs.fare + 1 }),
+    step("fare-range", { ...inputs, roundTripFare: inputs.roundTripFare + 1 }),
     step("jb-rent", { ...inputs, jbRent: Math.max(0, inputs.jbRent - 100) }),
     step("commute-days", { ...inputs, days: Math.max(0, inputs.days - 2) }),
     step("weekend-saving", {
@@ -156,7 +156,7 @@ export function rtsInsights(rawInputs: RtsInputs): RtsInsights {
     }),
   ].sort((a, b) => Math.abs(b.deltaMonthly) - Math.abs(a.deltaMonthly));
 
-  const trips = 2 * inputs.days * commuters;
+  const trips = inputs.days * commuters;
   const breakevenFare =
     trips > 0
       ? (inputs.sgRent - inputs.jbRent + inputs.weekendSaving) / trips
