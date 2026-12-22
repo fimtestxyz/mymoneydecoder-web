@@ -1,7 +1,8 @@
 /**
  * BlueprintReport — v1 local-first report preview on Step 9.
  * Generated entirely in the browser from the on-device draft.
- * No payment/checkout yet: waitlist states deliverables + price band.
+ * No payment/checkout yet: copy states deliverables + price band.
+ * Email waitlist capture disabled 2026-12-22 — no join promise.
  * Educational model output; not licensed financial advice (MAS).
  */
 "use client";
@@ -43,7 +44,7 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
     <section aria-labelledby="blueprint-report-heading" className="space-y-6">
       <div className="rounded-2xl border border-gold-dark/40 bg-gold/10 p-5">
         <p className="text-xs font-bold uppercase tracking-eyebrow text-gold-dark">
-          Optional · Coming later — waitlist open, no checkout yet
+          Optional · Coming later — no checkout yet
         </p>
         <h3 id="blueprint-report-heading" className={`${h3} mt-2`}>
           Take the full maths with you
@@ -97,15 +98,10 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
           <p className="mt-4 rounded-xl bg-white/60 p-3 text-sm leading-relaxed text-slate">
             You used household mode, so this preview uses the inputs
             you entered. The paid download is planned for individual
-            plans first; a dual-partner household report follows later
-            — join the list for launch notes.
+            plans first; a dual-partner household report follows later.
           </p>
         )}
         <div className="blueprint-no-print mt-4 flex flex-wrap items-center gap-3">
-          <a href="#blueprint-report-notify"
-            className="rounded-full bg-navy px-5 py-2.5 font-display text-sm font-bold text-white">
-            Join the {REPORT_PRICE_BAND} waitlist →
-          </a>
           <button type="button" onClick={downloadCsv}
             className="rounded-full border border-navy px-5 py-2.5 font-display text-sm font-bold text-navy">
             Download free CSV schedule
@@ -123,8 +119,7 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
           this browser, in your on-device draft, and are used only to
           generate this preview and downloads. They are not stored in
           our database and exact figures are never sent to analytics.
-          Joining the waitlist shares only the email you enter, for
-          launch notes. MyMoneyDecoder is an independent,
+          MyMoneyDecoder is an independent,
           reader-funded publication — we do not earn product
           commissions, affiliate fees or sponsored placements. This
           report is an educational model based on your inputs and

@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "@/content/site";
 export const metadata = pageMetadata({
   title: "Privacy Policy",
   description:
-    "How MyMoneyDecoder handles data: analytics, cookie choice, calculators that keep inputs in your browser, newsletter and your rights.",
+    "How MyMoneyDecoder handles data: analytics, cookie choice, calculators that keep inputs in your browser, comments and your rights.",
   path: "/legal/privacy",
 });
 
@@ -23,7 +23,7 @@ export default function PrivacyPage() {
 
       <div className="mdx-content mt-10">
         <p>
-          <em>Last updated: 19 December 2026.</em>
+          <em>Last updated: 22 December 2026.</em>
         </p>
         <p>
           MyMoneyDecoder operates this site and collects as little data as
@@ -138,30 +138,17 @@ export default function PrivacyPage() {
           Analytics and cookies above).
         </p>
 
-        <h2>Newsletter</h2>
+        <h2>Email signup</h2>
         <p>
-          When you join the newsletter, the email address you enter is sent
-          through our website server to <strong>Kit</strong> (formerly
-          ConvertKit), our email provider, and added to our mailing list.
-          The purpose is to send MyMoneyDecoder&apos;s weekly email
-          newsletter. The Freedom plan report notify form joins the{" "}
-          <strong>same list</strong> — there is no separate
-          Freedom-plan-only list — so signing up there means you will receive
-          both the report launch email and the weekly newsletter; the form
-          says so before you subscribe.
-        </p>
-        <p>
-          Subscribing requires ticking a consent checkbox on the form, and
-          the subscription is designed to become active only after you
-          click the confirmation link Kit emails you (double opt-in).
-          What is recorded is your email address, your subscription
-          status, and a coarse label for where you signed up (for example
-          “homepage”, “footer” or “blueprint”), which Kit stores with the
-          subscriber record. Our code does not record the time of
-          consent, the exact page, or a form version. Your address is not
-          sold or shared with advertisers. Every newsletter email includes
-          an unsubscribe link; unsubscribing stops the emails, and you can
-          email us to ask for your address to be deleted from the list.
+          Email signup is currently disabled on this website: there is
+          no newsletter or report-notify form, and this site does not
+          collect email addresses for a mailing list. If you subscribed
+          earlier, your email address, subscription status and a coarse
+          signup-source label remain with <strong>Kit</strong> (formerly
+          ConvertKit), our email provider, until you unsubscribe or ask
+          us to delete your address. Your address is not sold or shared
+          with advertisers. Every email we send includes an unsubscribe
+          link.
         </p>
 
         <h2>Comments</h2>
@@ -195,12 +182,12 @@ export default function PrivacyPage() {
           The site is hosted by Vercel. Like most hosting, Vercel&apos;s
           platform may record technical request data — such as IP address,
           page requested and browser type — in its logs for operating and
-          securing the service. Our newsletter, comment (including
+          securing the service. Our comment (including
           comment-report) and share-image endpoints also use your IP
           address to rate-limit abuse: recent attempt times are held
           against it in server memory for the rate-limit window, for as
           long as that server instance stays running. It is not stored
-          in the newsletter or comment records.
+          in comment records.
         </p>
 
         <h2>Storage on your device</h2>
@@ -227,7 +214,7 @@ export default function PrivacyPage() {
         <p>
           We use three main service providers, and each may process data
           outside Singapore, including in the United States:{" "}
-          <strong>Kit</strong> for the newsletter list,{" "}
+          <strong>Kit</strong> for any existing email list records,{" "}
           <strong>Google</strong> for Tag Manager and Analytics, and{" "}
           <strong>Vercel</strong> for hosting, analytics and comment
           storage. Contact email is processed by Google (Gmail). We only
@@ -238,7 +225,7 @@ export default function PrivacyPage() {
         <h2>How long we keep data</h2>
         <ul>
           <li>
-            <strong>Newsletter:</strong> until you unsubscribe; after
+            <strong>Email list (existing subscribers):</strong> until you unsubscribe; after
             that, Kit may keep a suppression record so you are not emailed
             again, and you can ask us to delete your address.
           </li>
@@ -302,6 +289,13 @@ export default function PrivacyPage() {
         <p>
           If data practices change, this page will be updated and the
           change noted here.
+        </p>
+        <p>
+          22 December 2026: email signup disabled on this website — the
+          newsletter and report-notify forms were removed and no new
+          addresses are collected for a mailing list. Existing
+          subscriber records remain with Kit until unsubscribe or a
+          deletion request.
         </p>
         <p>
           19 December 2026: calculator storage stated tool by tool —

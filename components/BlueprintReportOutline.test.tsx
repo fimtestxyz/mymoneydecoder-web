@@ -23,8 +23,9 @@ describe("BlueprintReportOutline", () => {
     expect(html).toContain("Methodology");
     expect(html).toContain("individual plans first");
     expect(html).toContain("no payment");
-    expect(html).toContain("Notify me when the Freedom plan report launches");
-    expect(html).toContain('href="#blueprint-report-notify"');
+    // Email waitlist capture disabled 2026-12-22: no notify promise.
+    expect(html).not.toContain("Notify me");
+    expect(html).not.toContain("blueprint-report-notify");
     expect(html).not.toContain("Buy");
     expect(html).not.toContain("Checkout");
   });
