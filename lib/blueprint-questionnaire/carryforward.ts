@@ -902,16 +902,16 @@ export function applyCarryForwardToDraft(
 
   // Null-preserving check list: blanks stay unknown, named here
   // instead of arriving as S$0 the reader supposedly entered.
-  const unknown: string[] = [];
-  if (payload.monthlyTakeHome === null) unknown.push("take-home pay (Step 4)");
+  const unknownFields: string[] = [];
+  if (payload.monthlyTakeHome === null) unknownFields.push("take-home pay (Step 4)");
   if (payload.knownMonthly === null && categorySum === 0)
-    unknown.push("monthly spending (Step 5)");
+    unknownFields.push("monthly spending (Step 5)");
   if (payload.cash === null && payload.investments === null)
-    unknown.push("cash and investments (Step 2)");
-  if (payload.cpf === null) unknown.push("CPF (Step 2)");
-  if (unknown.length > 0) {
+    unknownFields.push("cash and investments (Step 2)");
+  if (payload.cpf === null) unknownFields.push("CPF (Step 2)");
+  if (unknownFields.length > 0) {
     notes.push(
-      `Check list — not entered yet, so left blank rather than S$0: ${unknown.join(", ")}.`,
+      `Check list — not entered yet, so left blank rather than S$0: ${unknownFields.join(", ")}.`,
     );
   }
   if (payload.demoFigures) {

@@ -944,7 +944,9 @@ export default function BlueprintQuestionnaire() {
             You have a saved plan on this device — and new{" "}
             {pendingCarry.source === "full_score"
               ? "Full Freedom Score"
-              : "Basic Freedom Check"}{" "}
+              : pendingCarry.source === "fire_planner"
+                ? "FIRE planner"
+                : "Basic Freedom Check"}{" "}
             answers just arrived.
           </p>
           <p className="mt-1 leading-relaxed">

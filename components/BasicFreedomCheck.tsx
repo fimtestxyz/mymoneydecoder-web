@@ -745,7 +745,8 @@ export default function BasicFreedomCheck() {
     // this tab so the journey strip / homepage stepper Step 2/3
     // clicks can write the real carry payload. Inputs alone
     // cannot prove that — they persist before any calculation.
-    if (calculated.freedomNumber !== null) {
+    const sessionFreedomNumber = calculated.freedomNumber;
+    if (sessionFreedomNumber !== null) {
       writeBfcSessionResult({
         age: input.age,
         investableAssets: input.investableAssets,
@@ -757,7 +758,7 @@ export default function BasicFreedomCheck() {
         ...(calculated.fiProgressRatio !== null
           ? {
               basicFreeResults: {
-                freedomNumber: calculated.freedomNumber,
+                freedomNumber: sessionFreedomNumber,
                 fiProgress: calculated.fiProgressRatio,
                 projectedWealthAt65: calculated.projectedWealthNominal,
                 projectedFreedomAge:
