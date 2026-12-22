@@ -751,14 +751,21 @@ export function trackBlueprintStepCompleted(step: number): void {
 }
 
 /**
- * Blueprint Report interest — DORMANT since email signup was disabled
- * (owner decision 2026-12-22, PR #117): the notify-me form no longer
- * renders, so nothing calls this. Kept only for a deliberate
- * re-enable decision. No financial inputs or PII are sent — the event
- * carries no parameters at all.
+ * Blueprint Report price interest (conversion PR 3): optional
+ * no-email tap on Step 9 — not a waitlist, no signup, nothing is
+ * collected. Enum price point only; no financial inputs or PII.
  */
-export function trackBlueprintInterestClick(): void {
-  trackEvent("blueprint_interest_click");
+export function trackBlueprintInterestClick(params: {
+  price_point: "S$29" | "S$39" | "S$49";
+}): void {
+  trackEvent("blueprint_interest_click", params);
+}
+
+/** Step 9 matched next step. Target enum only, never figures. */
+export function trackBlueprintNextStep(params: {
+  target: "passive-income" | "property-loan-article" | "cpf-frs-article";
+}): void {
+  trackEvent("blueprint_next_step_click", params);
 }
 
 export function trackBlueprintReviewed(params: {
