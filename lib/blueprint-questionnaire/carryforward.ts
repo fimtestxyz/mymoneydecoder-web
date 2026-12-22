@@ -742,34 +742,6 @@ export function applyCarryForwardToDraft(
     draft.sourceHydratedFrom = "fire_planner";
     draft.profile.age = Math.round(payload.currentAge);
     label("your age");
-    draft.retirement.targetFreedomAge =
-      payload.targetFreedomAge > payload.currentAge
-        ? Math.round(payload.targetFreedomAge)
-        : null;
-    if (draft.retirement.targetFreedomAge !== null) label("target freedom age");
-    draft.assets.investmentsAndSRS = money(payload.investableAssets);
-    label("investable assets excluding CPF (check the split in Step 2)");
-    if (payload.monthlySpending > 0) {
-      draft.expenses.monthlyCoreExpenses = money(payload.monthlySpending);
-      draft.retirement.retirementMonthlySpend = money(payload.monthlySpending);
-      label("monthly spending (check the split in Step 5)");
-    }
-    if (payload.monthlyContribution !== null) {
-      draft.savings.monthlySavingsInvestment = money(payload.monthlyContribution);
-      label("monthly contribution (check it in Step 6)");
-    }
-    draft.assumptions.expectedAnnualReturn = clamp(pct(payload.annualReturn, 5), 2, 10);
-    draft.assumptions.inflationRate = clamp(pct(payload.inflation, 2.5), 1, 6);
-    draft.assumptions.safeWithdrawalRate = clamp(pct(payload.withdrawalRate, 4), 2.5, 5);
-    label("your assumptions");
-    if (payload.exampleDefaults) {
-      notes.push(
-        "These are the FIRE planner's starting example figures, not figures you entered — change every one to your own before you rely on this plan.",
-      );
-    }
-    notes.push(
-      "Check list: add CPF in Step 2 — the FIRE planner does not include CPF — and check your spending split in Step 5.",
-    );
     return { draft, carriedLabels: labels, carriedNotes: notes, source: "fire_planner" };
   }
 
@@ -929,31 +901,6 @@ function applyFirePlannerCarryForward(
   payload: FirePlannerCarryForwardPayload,
   base: QuestionnaireState,
 ): { state: QuestionnaireState; carried: Set<string> } {
-  const carried = new Set<string>();
-  const person1 = {
-    ...defaultPersonDraft(),
-    age: payload.currentAge,
-    targetFreedomAge: payload.targetFreedomAge,
-    cpfLifeStartAge: 65 as const,
-  };
-  carried.add("persons[0].age");
-  carried.add("persons[0].targetFreedomAge");
-  const assets = base.assets.map((row) =>
-    row.kind === "stocks-etfs"
-      ? { ...row, owner: "person-1" as OwnerChoice, value: num(payload.investableAssets) }
-      : row,
-  );
-  carried.add("assets.stocks-etfs");
-  const state: QuestionnaireState = {
-    ...base,
-    persons: [person1, base.persons[1]],
-    assets,
-    inflation: num(payload.inflation, base.inflation),
-    returnBefore: num(payload.annualReturn, base.returnBefore),
-    withdrawalRate: num(payload.withdrawalRate, base.withdrawalRate),
-    carrySource: null,
-    carriedFields: [...carried],
-  };
-  return { state, carried };
+  void payload;
+  return { state: base, carried: new Set<string>() };
 }
-
