@@ -3,7 +3,6 @@ import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
 import MethodologyBox from "@/components/calculator/MethodologyBox";
-import NextSteps from "@/components/calculator/NextSteps";
 import PrivacyControls from "@/components/calculator/PrivacyControls";
 import RelatedReading from "@/components/calculator/RelatedReading";
 import { NET_WORTH_DRAFT_KEY } from "@/config/net-worth-assumptions";
@@ -80,24 +79,11 @@ export default function NetWorthPage() {
         <NetWorthCalculator />
       </div>
 
-      <NextSteps
-        plain
-        location="calculator-next-steps"
-        links={[
-          {
-            href: "/tools/passive-income",
-            title: "See what your wealth could earn",
-            description:
-              "Work out how much monthly income your portfolio could produce — and how much of your spending that covers.",
-          },
-          {
-            href: "/tools/fire",
-            title: "Plan your path to freedom",
-            description:
-              "Estimate your Freedom Number and the timeline to reach it.",
-          },
-        ]}
-      />
+      {/* No page-level NextSteps (mobile audit finding 5): the
+          calculator result carries one primary next-tool CTA
+          under its key figures, so a second next-step section
+          here only duplicated it — and rendered before the
+          reader had finished. */}
 
       <section aria-label="More about this calculator" className="mt-16">
         <h2 className="font-display text-2xl font-extrabold leading-tight text-navy">

@@ -158,6 +158,11 @@ export default function NetWorthCalculator() {
     NET_WORTH_DEFAULTS.creditCardDebt,
   );
   const [showResults, setShowResults] = useState(false);
+  // Scroll/focus to the results heading when the reader asks for
+  // results (mobile audit finding 4) — set in seeResults,
+  // consumed by the effect below once results have rendered.
+  const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
+  const scrollToResults = useRef(false);
   // What-if deltas start at zero (scenario = base result), are not
   // saved in the draft, and reset with Clear all.
   const [whatIfSavedMonthly, setWhatIfSavedMonthly] = useState(0);
@@ -274,7 +279,29 @@ export default function NetWorthCalculator() {
   // the reader clicked "See my net worth" with at least one figure
   // entered. The amount is bucketed before sending — no exact
   // dollar figure and no typed input ever leaves the browser.
+  function scrollResultsIntoView() {
+    const heading = resultsHeadingRef.current;
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+        .matches
+        ? "auto"
+        : "smooth",
+      block: "start",
+    });
+  }
+
   function seeResults() {
+    // Scroll only for a real result: an empty click shows the
+    // "enter a figure" prompt and must not yank the reader away
+    // from the inputs when they start typing. If results are
+    // already showing, scroll now; otherwise the effect below
+    // scrolls once they render.
+    if (!results.isEmpty) {
+      if (showResults) scrollResultsIntoView();
+      else scrollToResults.current = true;
+    }
     setShowResults(true);
     if (!resultViewTracked.current) {
       resultViewTracked.current = true;
@@ -296,6 +323,22 @@ export default function NetWorthCalculator() {
     trackEvent("calculator_complete", bucketed);
     trackEvent("calculator_completed", bucketed);
   }
+
+  // Bring the results heading into view and move focus to it.
+  // Only on an explicit "See my net worth" click (the ref), never
+  // when figures are edited while results are already showing.
+  // scroll-mt clears the sticky nav; scroll-padding-bottom
+  // (globals.css) clears the consent banner.
+  useEffect(() => {
+    if (!showResults || results.isEmpty || !scrollToResults.current) {
+      return;
+    }
+    scrollToResults.current = false;
+    scrollResultsIntoView();
+    // scrollResultsIntoView only reads refs; deps are the render
+    // state that makes the heading exist.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showResults, results.isEmpty]);
 
   function clearAll() {
     setCashSavings(NET_WORTH_DEFAULTS.cashSavings);
@@ -562,7 +605,9 @@ export default function NetWorthCalculator() {
         >
           <h2
             id="results-heading"
-            className="font-display text-2xl font-extrabold text-navy"
+            ref={resultsHeadingRef}
+            tabIndex={-1}
+            className="scroll-mt-24 font-display text-2xl font-extrabold text-navy outline-none"
           >
             Your illustrative results
           </h2>
@@ -607,6 +652,43 @@ export default function NetWorthCalculator() {
             </div>
           </dl>
 
+
+          {/* One primary next-tool CTA (mobile audit finding 5),
+              directly under the key-figure cards. Ranked actions
+              below are article-only and the page-level NextSteps
+              section is gone; the Freedom Number planner stays as
+              a quiet secondary link. */}
+          <div className="mt-5 rounded-panel border border-sage bg-white/70 p-5 text-center sm:flex sm:items-center sm:justify-between sm:gap-6 sm:text-left">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
+                Next step
+              </p>
+              <p className="mt-1 font-display text-lg font-extrabold text-navy">
+                See what your wealth could earn
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-slate">
+                Property and CPF do not pay monthly income. Test
+                your {formatSGD(results.investableWealth)} of
+                investable wealth against a monthly need, at a
+                yield you choose.
+              </p>
+            </div>
+            <Link
+              href="/tools/passive-income"
+              className={buttonClasses({ variant: "primary", size: "lg", className: "mt-4 min-h-[52px] w-full whitespace-nowrap sm:mt-0 sm:w-auto sm:shrink-0" })}
+            >
+              See what your wealth could earn
+            </Link>
+          </div>
+          <p className="mt-2 text-center text-sm text-slate sm:text-left">
+            Or{" "}
+            <Link
+              href="/tools/fire"
+              className="inline-flex min-h-11 items-center font-semibold text-emerald-dark underline underline-offset-2 hover:text-navy"
+            >
+              plan your path to freedom →
+            </Link>
+          </p>
 
           <TopLeverPanel
             title={
@@ -718,16 +800,11 @@ export default function NetWorthCalculator() {
                     linkLabel: "How big should your emergency fund be?",
                   },
               {
-                title: `See what your ${formatSGD(results.investableWealth)} of investable wealth could earn`,
-                detail: `Property and CPF do not pay monthly income. The Passive Income Calculator tests your investable wealth against a monthly need at a yield you choose.`,
-                href: "/tools/passive-income",
-                linkLabel: "See what your wealth could earn",
-              },
-              {
-                title: `Put the ${formatSGD(results.netWorth)} on a timeline`,
-                detail: `Net worth is a snapshot. The Freedom Number planner uses investable assets and saving to estimate a Freedom Number and the age you could reach it.`,
-                href: "/tools/fire",
-                linkLabel: "Plan your path to freedom",
+                title: `Net worth is a snapshot — what would "enough" be?`,
+                detail: `Your ${formatSGD(results.netWorth)} only means something against the spending it has to cover. How much wealth retirement in Singapore actually takes depends on that month, not a headline figure.`,
+                href: "/articles/how-much-wealth-retire-singapore",
+                linkLabel:
+                  "How much wealth do you need to retire in Singapore?",
               },
             ]}
           />

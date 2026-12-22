@@ -31,6 +31,7 @@ import {
   trackFireStepCompleted,
 } from "@/lib/analytics";
 import AnimatedNumber from "@/components/AnimatedNumber";
+import TrackedLink from "@/components/TrackedLink";
 import FireChart from "@/components/FireChart";
 import MoneyInput from "@/components/MoneyInput";
 import ResultsBar from "@/components/calculator/ResultsBar";
@@ -130,6 +131,11 @@ export default function FireCalculator() {
   const completedTracked = useRef(false);
   const startedTracked = useRef(false);
   const resultViewTracked = useRef(false);
+  // Scroll/focus to the results heading when the reader asks for
+  // results (mobile audit finding 4) — set in goToStep, consumed
+  // by the effect below once the results have rendered.
+  const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
+  const scrollToResults = useRef(false);
   // Current year is read client-side only: reading it during render
   // would bake the prerender date into the static page. Deferred to
   // the next frame (not a synchronous setState in the effect body),
@@ -243,8 +249,29 @@ export default function FireCalculator() {
       startedTracked.current = true;
       trackFireCalculatorStarted();
     }
+    if (next === "results") scrollToResults.current = true;
     setStep(next);
   }
+
+  // Bring the results heading into view and move focus to it, so
+  // "See your results" does not leave the reader at the old scroll
+  // position on a phone. scroll-mt on the heading clears the
+  // sticky nav; scroll-padding-bottom (globals.css) clears the
+  // consent banner. Reduced-motion gets the instant jump.
+  useEffect(() => {
+    if (step !== "results" || !scrollToResults.current) return;
+    scrollToResults.current = false;
+    const heading = resultsHeadingRef.current;
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+        .matches
+        ? "auto"
+        : "smooth",
+      block: "start",
+    });
+  }, [step]);
 
   // Single 300ms shimmer across the results panel on first appearance.
   useEffect(() => {
@@ -742,7 +769,12 @@ export default function FireCalculator() {
           {!resultsShimmerDone && (
             <div aria-hidden="true" className="results-shimmer" />
           )}
-          <h2 id="results-heading" className="font-display text-2xl font-extrabold text-navy">
+          <h2
+            id="results-heading"
+            ref={resultsHeadingRef}
+            tabIndex={-1}
+            className="scroll-mt-24 font-display text-2xl font-extrabold text-navy outline-none"
+          >
             Your illustrative results
           </h2>
 
@@ -834,6 +866,49 @@ export default function FireCalculator() {
             </div>
           </dl>
 
+
+          {/* One primary next-tool CTA (mobile audit finding 5),
+              directly under the key figures. The ranked actions
+              below are article-only and the page-level NextSteps
+              section is gone, so this is the single next-tool ask;
+              the pillar hub stays as a quiet secondary link. */}
+          <div className="mt-5 rounded-panel border border-sage bg-white/70 p-5 text-center sm:flex sm:items-center sm:justify-between sm:gap-6 sm:text-left">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
+                Next step
+              </p>
+              <p className="mt-1 font-display text-lg font-extrabold text-navy">
+                See the full picture
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-slate">
+                You are {formatFundedPercent(results.funded)} funded
+                so far. The Full Freedom Score checks the dimensions
+                this planner does not — protection, liquidity and
+                more. About 2 minutes.
+              </p>
+            </div>
+            <TrackedLink
+              href="/tools/freedom-calculator"
+              events={[
+                {
+                  event: "full_freedom_score_click",
+                  location: "fire-results",
+                },
+              ]}
+              className={buttonClasses({ variant: "primary", size: "lg", className: "mt-4 min-h-[52px] w-full whitespace-nowrap sm:mt-0 sm:w-auto sm:shrink-0" })}
+            >
+              Get your Full Freedom Score
+            </TrackedLink>
+          </div>
+          <p className="mt-2 text-center text-sm text-slate sm:text-left">
+            Or{" "}
+            <Link
+              href="/fire-and-freedom"
+              className="inline-flex min-h-11 items-center font-semibold text-emerald-dark underline underline-offset-2 hover:text-navy"
+            >
+              read about FIRE &amp; Freedom →
+            </Link>
+          </p>
 
           {/* Biggest lever + what-if + ranked actions */}
           <TopLeverPanel
@@ -966,12 +1041,6 @@ export default function FireCalculator() {
                     href: "/articles/fat-fire-vs-lean-fire",
                     linkLabel: "Fat FIRE vs Lean FIRE: what each lifestyle costs",
                   },
-              {
-                title: `See the full picture: you are ${formatFundedPercent(results.funded)} funded so far`,
-                detail: `${formatSGD(investableAssets)} of ${formatSGD(results.number)}. The Freedom Score checks the other dimensions this planner does not — protection, liquidity and more.`,
-                href: "/tools/freedom-calculator",
-                linkLabel: "Get your Freedom Score",
-              },
             ]}
           />
 
@@ -1166,7 +1235,7 @@ export default function FireCalculator() {
           <button
             type="button"
             onClick={() => setStep(1)}
-            className={buttonClasses({ variant: "primary", size: "lg", className: "pressable sm:ml-auto" })}
+            className={buttonClasses({ variant: "secondary", size: "lg", className: "pressable sm:ml-auto" })}
           >
             <ResetIcon className="mr-2 inline-block align-[-3px]" />
             Start again

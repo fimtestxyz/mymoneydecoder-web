@@ -2262,6 +2262,26 @@ export default function FreedomCalculator() {
     });
   }
 
+  // Step 3 CTA, shared by the compact block under the key-figure
+  // tiles (mobile audit finding 1) and the navy end card, which
+  // stays as the repeat after the detail disclosures.
+  function handleSeeFullPlan() {
+    trackFreedomReportPreview();
+    const payload = buildCarryForward();
+    // Answers are written only on this click, after the
+    // carry-forward line in the CTA copy. If the write fails,
+    // stay here and say so —
+    // never navigate with nothing carried forward.
+    if (
+      payload !== null &&
+      writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload))
+    ) {
+      router.push("/tools/freedom-blueprint");
+    } else {
+      setPlanNoteShown(true);
+    }
+  }
+
   return (
     <div
       ref={calculatorRef}
@@ -3961,6 +3981,39 @@ export default function FreedomCalculator() {
                 </div>
               </div>
 
+              {/* Compact primary CTA (mobile audit finding 1):
+                  directly under the headline tiles, so the next
+                  step is not several screens below the score.
+                  The navy Step 3 end card stays as the repeat. */}
+              <div className="mt-5 rounded-panel border border-sage bg-white/70 p-5 text-center sm:flex sm:items-center sm:justify-between sm:gap-6 sm:text-left">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
+                    Step 2 done · Next, Step 3 of 3
+                  </p>
+                  <p className="mt-1 font-display text-lg font-extrabold text-navy">
+                    Turn your score into a dated plan
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-slate">
+                    About 5–8 minutes · your answers carry forward ·
+                    no email asked.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSeeFullPlan}
+                  className={buttonClasses({ variant: "primary", size: "lg", className: "mt-4 min-h-[52px] w-full whitespace-nowrap sm:mt-0 sm:w-auto sm:shrink-0" })}
+                >
+                  See my full plan — Step 3
+                </button>
+              </div>
+              {planNoteShown && (
+                <p className="mt-3 rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
+                  We couldn&apos;t save your answers on this device, so
+                  they won&apos;t carry forward — you can still start
+                  your Freedom plan and enter them there.
+                </p>
+              )}
+
               <p className="mt-5 text-center text-sm text-slate">
                 Educational estimate — not financial advice.
               </p>
@@ -5450,22 +5503,8 @@ export default function FreedomCalculator() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => {
-                    trackFreedomReportPreview();
-                    const payload = buildCarryForward();
-                    // The consent line above is shown before anything is
-                    // written. If the write fails, stay here and say so —
-                    // never navigate with nothing carried forward.
-                    if (
-                      payload !== null &&
-                      writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload))
-                    ) {
-                      router.push("/tools/freedom-blueprint");
-                    } else {
-                      setPlanNoteShown(true);
-                    }
-                  }}
-                  className={buttonClasses({ variant: "primary", size: "lg", className: "mt-5" })}
+                  onClick={handleSeeFullPlan}
+                  className={buttonClasses({ variant: "primary", size: "lg", className: "mt-5 min-h-[52px] w-full whitespace-nowrap sm:w-auto" })}
                 >
                   See my full plan — Step 3
                 </button>

@@ -476,6 +476,11 @@ body {
    Respects reduced-motion: those users get the instant jump. */
 html {
   scroll-behavior: smooth;
+  /* While the first-visit consent banner is on screen it publishes
+     its height as --consent-banner-height; keep scrolled-to
+     targets (result headings, CTAs) clear of it at the bottom of
+     the viewport (mobile audit finding 11). */
+  scroll-padding-bottom: calc(var(--consent-banner-height, 0px) + 1rem);
 }
 
 @media (prefers-reduced-motion: reduce) {

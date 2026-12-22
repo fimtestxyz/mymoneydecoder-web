@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import MoneyInput from "@/components/MoneyInput";
+import { BASIC_FREEDOM_RESULT_EVENT } from "@/components/MobileCheckBar";
 import BasicFreedomCheckShare from "@/components/BasicFreedomCheckShare";
 import PrivacyPill from "@/components/PrivacyPill";
 import { BasicResultInsightsA } from "@/components/ResultInsightsA";
@@ -659,7 +660,13 @@ export default function BasicFreedomCheck() {
   // calculation, when its results render. Each Recalculate creates
   // a new calculation object, so the effect runs once per run.
   useEffect(() => {
-    if (calculation !== null) trackFreedomCheckResultView();
+    if (calculation !== null) {
+      trackFreedomCheckResultView();
+      // A result now exists: the homepage MobileCheckBar hides so
+      // it stops competing with the result's own next-step CTA
+      // (mobile audit finding 11).
+      window.dispatchEvent(new Event(BASIC_FREEDOM_RESULT_EVENT));
+    }
   }, [calculation]);
 
   // freedom_check_pathway_view fires once per calculation whose
@@ -1219,7 +1226,7 @@ export default function BasicFreedomCheck() {
               <p className="mt-2 text-sm text-slate">
                 An estimate for learning. Not a plan, and not advice.
               </p>
-              <div className="mt-6 sm:mt-10">
+              <div className="mt-5 sm:mt-10">
                 {result.freedomNumber === null ? (
                   <div>
                     <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
@@ -1237,21 +1244,105 @@ export default function BasicFreedomCheck() {
                   </div>
                 ) : (
                   <>
-                    {/* Visual summary (redesign Phase 3, spec
-                        Part 7): the FI-progress ring, the Freedom
-                        Status from the engine helper, and the key
-                        insight — in that order. The ring is a
-                        progress visual, never a score: the check
+                    {/* Hierarchy (mobile audit finding 7): the
+                        Freedom Number block leads — the heading
+                        promises the number, so it is the first
+                        thing under it — then the compact primary
+                        CTA (finding 1), then the FI-progress ring,
+                        Freedom Status and key insight. The ring is
+                        a progress visual, never a score: the check
                         produces no 0–100 score (decision 2), and the
                         ring still shows FI progress %, not a score.
                         Stacked on mobile so the status text is never
                         squeezed beside the ring; side by side from
-                        sm up. The bar below (ResultsBar) and the
-                        metric cards are unchanged — the numbers are
-                        the same. */}
+                        sm up. Same engine values throughout. */}
+                    <dl className="grid gap-6 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-10">
+                    <div className="sm:col-span-2">
+                      <dt className="font-display text-base font-bold text-navy">
+                        Your Freedom Number, estimated
+                      </dt>
+                      <dd className="mt-1 whitespace-nowrap font-display text-[clamp(1.75rem,9vw,2.5rem)] font-extrabold leading-none tracking-tight text-navy tabular-nums sm:text-6xl">
+                        {formatSgd(result.freedomNumber)}
+                      </dd>
+                      <dd className="mt-2 text-sm leading-relaxed text-slate">
+                        Based on spending{" "}
+                        {formatSgd(result.annualRetirementExpenses)} a
+                        year, taking out{" "}
+                        {formatWithdrawalRate(snapshot.withdrawalRate)} of
+                        your savings each year.
+                      </dd>
+                      <dd className="mt-1 text-xs leading-relaxed text-slate">
+                        Assumes {formatWithdrawalRate(snapshot.annualReturn)}{" "}
+                        growth and {formatWithdrawalRate(snapshot.inflation)}{" "}
+                        inflation a year.
+                      </dd>
+                    </div>
+                    <div className="border-t border-sage/80 pt-6">
+                      <dt className="font-display text-base font-bold text-navy">
+                        Money you can invest today
+                      </dt>
+                      <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
+                        {formatSgd(snapshot.investableAssets)}
+                      </dd>
+                    </div>
+                    <div className="border-t border-sage/80 pt-6">
+                      <dt className="font-display text-base font-bold text-navy">
+                        Still to find, estimated
+                      </dt>
+                      <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
+                        {(result.wealthGap ?? 0) < 1
+                          ? "S$0"
+                          : formatSgd(result.wealthGap ?? 0)}
+                      </dd>
+                      <dd className="mt-2 text-sm leading-relaxed text-slate">
+                        {(result.wealthGap ?? 0) < 1
+                          ? "Your existing assets already cover your estimated Freedom Number."
+                          : "How much more you would need today to reach your number, before any future growth."}
+                      </dd>
+                    </div>
+                  </dl>
+                    {/* Compact primary CTA (mobile audit findings
+                        1 + 7): directly under the headline numbers,
+                        Full Freedom Score first. The navy end card
+                        below stays as the repeat after the detail;
+                        both use the same carry-forward handler. */}
+                    <div className="mt-6 rounded-panel border border-sage bg-white/70 p-5 text-center sm:flex sm:items-center sm:justify-between sm:gap-6 sm:text-left">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-eyebrow text-emerald-dark">
+                          Next step
+                        </p>
+                        <p className="mt-1 font-display text-lg font-extrabold text-navy">
+                          Score yourself
+                        </p>
+                        <p className="mt-1 text-sm leading-relaxed text-slate">
+                          About 2 minutes · your figures carry over ·
+                          no email asked.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleFullFreedomScoreClick}
+                        className={buttonClasses({ variant: "primary", size: "lg", className: "mt-4 min-h-[52px] w-full whitespace-nowrap sm:mt-0 sm:w-auto sm:shrink-0" })}
+                      >
+                        Get your Full Freedom Score
+                      </button>
+                    </div>
+                    {fullScoreNoteShown && (
+                      <p className="mt-3 rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
+                        We couldn&apos;t save your figures on this device,
+                        so they won&apos;t carry forward —{" "}
+                        <Link
+                          href="/tools/freedom-calculator"
+                          className="font-bold text-emerald-dark underline underline-offset-2 hover:text-navy"
+                        >
+                          open the Full Freedom Score
+                        </Link>{" "}
+                        and enter them there, or try again.
+                      </p>
+                    )}
                     {result.fiProgressRatio !== null && (
-                      <div className="mb-8 sm:mb-12">
-                      <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+                      <div className="mt-8 sm:mt-10">
+                      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
                         <svg
                           width="120"
                           height="120"
@@ -1327,56 +1418,11 @@ export default function BasicFreedomCheck() {
                           )}
                         </div>
                       </div>
-                      <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate">
+                      <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate sm:mt-6">
                         {keyInsightFor(result, snapshot)}
                       </p>
                       </div>
                     )}
-                    <dl className="grid gap-10 sm:grid-cols-2 sm:gap-x-8">
-                    <div className="sm:col-span-2">
-                      <dt className="font-display text-base font-bold text-navy">
-                        Your Freedom Number, estimated
-                      </dt>
-                      <dd className="mt-1 whitespace-nowrap font-display text-[clamp(1.75rem,9vw,2.5rem)] font-extrabold leading-none tracking-tight text-navy tabular-nums sm:text-6xl">
-                        {formatSgd(result.freedomNumber)}
-                      </dd>
-                      <dd className="mt-2 text-sm leading-relaxed text-slate">
-                        Based on spending{" "}
-                        {formatSgd(result.annualRetirementExpenses)} a
-                        year, taking out{" "}
-                        {formatWithdrawalRate(snapshot.withdrawalRate)} of
-                        your savings each year.
-                      </dd>
-                      <dd className="mt-1 text-xs leading-relaxed text-slate">
-                        Assumes {formatWithdrawalRate(snapshot.annualReturn)}{" "}
-                        growth and {formatWithdrawalRate(snapshot.inflation)}{" "}
-                        inflation a year.
-                      </dd>
-                    </div>
-                    <div className="border-t border-sage/80 pt-6">
-                      <dt className="font-display text-base font-bold text-navy">
-                        Money you can invest today
-                      </dt>
-                      <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
-                        {formatSgd(snapshot.investableAssets)}
-                      </dd>
-                    </div>
-                    <div className="border-t border-sage/80 pt-6">
-                      <dt className="font-display text-base font-bold text-navy">
-                        Still to find, estimated
-                      </dt>
-                      <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy tabular-nums">
-                        {(result.wealthGap ?? 0) < 1
-                          ? "S$0"
-                          : formatSgd(result.wealthGap ?? 0)}
-                      </dd>
-                      <dd className="mt-2 text-sm leading-relaxed text-slate">
-                        {(result.wealthGap ?? 0) < 1
-                          ? "Your existing assets already cover your estimated Freedom Number."
-                          : "How much more you would need today to reach your number, before any future growth."}
-                      </dd>
-                    </div>
-                  </dl>
                   </>
                 )}
 
