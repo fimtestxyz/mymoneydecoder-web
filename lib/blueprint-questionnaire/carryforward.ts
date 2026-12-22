@@ -409,9 +409,367 @@ export function applyCarryForward(
     return applyBasicFreedomCheckCarryForward(payload, base);
   }
   if (payload.source === "fire-planner") {
+    return applyFirePlannerCarryForward(payload, base);
+  }
+  return applyFreedomCalculatorCarryForward(payload, base);
+}
+
+function applyFreedomCalculatorCarryForward(
+  payload: FreedomCalculatorCarryForwardPayload,
+  base: QuestionnaireState,
+): { state: QuestionnaireState; carried: Set<string> } {
+  const carried = new Set<string>();
+  const mark = (key: string): void => {
+    carried.add(key);
+  };
+
+  const person1 = {
+    ...defaultPersonDraft(),
+    age: payload.currentAge,
+    targetFreedomAge: payload.targetFreedomAge,
+    longevityAge: payload.longevityAge,
+    employmentIncomeMonthly: num(payload.monthlyTakeHome),
+    otherActiveIncomeMonthly: num(payload.monthlyOtherActive),
+    businessIncomeMonthly: num(payload.monthlyBusiness),
+    cpfLifeStartAge: 65 as const,
+  };
+  mark("persons[0].age");
+  mark("persons[0].targetFreedomAge");
+  mark("persons[0].longevityAge");
+  mark("persons[0].employmentIncomeMonthly");
+  if (num(payload.monthlyOtherActive) > 0) {
+    mark("persons[0].otherActiveIncomeMonthly");
+  }
+  if (num(payload.monthlyBusiness) > 0) {
+    mark("persons[0].businessIncomeMonthly");
+  }
+
+  const income: IncomeRow[] = base.income.map((row) => {
+    const owner: OwnerChoice = "person-1";
+    switch (row.kind) {
+      case "dividends":
+        mark("income.dividends");
+        return { ...row, owner, monthlyAmount: num(payload.monthlyDividends), reliability: "actual" as const };
+      case "interest":
+        mark("income.interest");
+        return { ...row, owner, monthlyAmount: num(payload.monthlyInterest), reliability: "actual" as const };
+      case "rental":
+        mark("income.rental");
+        return { ...row, owner, monthlyAmount: num(payload.monthlyRental), reliability: "actual" as const };
+      case "other-passive":
+        mark("income.other-passive");
+        return { ...row, owner, monthlyAmount: num(payload.monthlyOtherPassive), reliability: "estimated" as const };
+      default:
+        return row;
+    }
+  });
+
+  const expenses = BLUEPRINT_EXPENSE_CATEGORIES.map((category) => {
+    const freeId = Object.keys(EXPENSE_CATEGORY_MAP).find(
+      (key) => EXPENSE_CATEGORY_MAP[key] === category.id,
+    );
+    const rawAmount =
+      freeId !== undefined ? payload.categories?.[freeId] : null;
+    // Null-preserving: a blank category stays blank, never S$0.
+    const amount =
+      rawAmount === null || rawAmount === undefined
+        ? null
+        : num(rawAmount);
+    if (amount !== null) mark(`expenses.${category.id}`);
+    return {
+      id: category.id,
+      essential: amount,
+      desired: amount,
+    };
+  });
+  const categorySum = expenses.reduce(
+    (sum, row) => sum + (row.desired ?? 0),
+    0,
+  );
+  const carriedExpenseTotals =
+    num(payload.desiredMonthly) !== categorySum ||
+    num(payload.essentialMonthly) !== categorySum
+      ? {
+          essential: num(payload.essentialMonthly),
+          desired: num(payload.desiredMonthly),
+        }
+      : null;
+
+  const assets = base.assets.map((row) => {
+    switch (row.kind) {
+      case "cash":
+        mark("assets.cash");
+        return { ...row, owner: "person-1" as OwnerChoice, value: num(payload.cash) };
+      case "stocks-etfs":
+        // Whole lump carried as stocks-etfs; the user can split it in Step 2.
+        mark("assets.stocks-etfs");
+        return { ...row, owner: "person-1" as OwnerChoice, value: num(payload.investments) };
+      case "primary-residence":
+        mark("assets.primary-residence");
+        return { ...row, owner: "person-1" as OwnerChoice, value: num(payload.primaryResidence) };
+      case "investment-property":
+        mark("assets.investment-property");
+        return { ...row, owner: "person-1" as OwnerChoice, value: num(payload.investmentProperty) };
+      case "other": {
+        const summed =
+          num(payload.otherProperty) +
+          num(payload.businessValue) +
+          num(payload.otherAssets);
+        if (summed > 0) mark("assets.other");
+        return { ...row, owner: "person-1" as OwnerChoice, value: summed };
+      }
+      default:
+        return row;
+    }
+  });
+
+  const liabilities = base.liabilities.map((row) => {
+    switch (row.kind) {
+      case "mortgage":
+        mark("liabilities.mortgage");
+        return { ...row, owner: "person-1" as OwnerChoice, balance: num(payload.mortgage) };
+      case "personal":
+        mark("liabilities.personal");
+        return { ...row, owner: "person-1" as OwnerChoice, balance: num(payload.otherLoans) };
+      case "credit-card":
+        mark("liabilities.credit-card");
+        return { ...row, owner: "person-1" as OwnerChoice, balance: num(payload.creditCardDebt) };
+      case "other":
+        mark("liabilities.other");
+        return { ...row, owner: "person-1" as OwnerChoice, balance: num(payload.otherLiabilities) };
+      default:
+        return row;
+    }
+  });
+
+  const state: QuestionnaireState = {
+    ...base,
+    mode:
+      payload.maritalStatus === "Married / partnered" ? "household" : "individual",
+    country: payload.country || base.country,
+    employmentStatus: payload.employmentStatus || base.employmentStatus,
+    dependants: num(payload.dependants),
+    persons: [person1, base.persons[1]],
+    income,
+    expenses,
+    assets,
+    liabilities,
+    inflation: num(payload.inflation, base.inflation),
+    returnBefore: num(payload.returnBefore, base.returnBefore),
+    returnDuring: num(payload.returnDuring, base.returnDuring),
+    freeResults: payload.freeResults ?? null,
+    carriedExpenseTotals,
+    // The CPF lump cannot be split without the user: kept as a
+    // reference only; OA/SA fields stay empty and required.
+    carriedCpfLump: num(payload.cpf) > 0 ? num(payload.cpf) : null,
+    carrySource: "freedom-calculator",
+    carriedFields: [],
+  };
+  mark("country");
+  mark("dependants");
+  mark("assumptions.inflation");
+  mark("assumptions.returnBefore");
+  mark("assumptions.returnDuring");
+  if (state.carriedCpfLump !== null) mark("persons[0].cpf");
+  if (state.mode === "household") mark("mode");
+
+  return { state: { ...state, carriedFields: [...carried] }, carried };
+}
+
+/**
+ * Apply a Basic Freedom Check payload to a fresh questionnaire state.
+ * Only what the check collected is touched: age, the investable-assets
+ * lump, the three assumptions, the optional pathway selections, and
+ * the display-only results. Everything else stays exactly as it was
+ * in the base state (empty) — in particular the income rows, the
+ * expense categories, the CPF fields and the savings fields, which
+ * the check never asked for.
+ */
+function applyBasicFreedomCheckCarryForward(
+  payload: BasicFreedomCheckCarryForwardPayload,
+  base: QuestionnaireState,
+): { state: QuestionnaireState; carried: Set<string> } {
+  const carried = new Set<string>();
+  const mark = (key: string): void => {
+    carried.add(key);
+  };
+
+  const person1 = {
+    ...defaultPersonDraft(),
+    age: payload.currentAge,
+    cpfLifeStartAge: 65 as const,
+  };
+  mark("persons[0].age");
+
+  const assets = base.assets.map((row) => {
+    if (row.kind === "stocks-etfs") {
+      // Whole lump carried as stocks-etfs; the user can split it in Step 2.
+      mark("assets.stocks-etfs");
+      return {
+        ...row,
+        owner: "person-1" as OwnerChoice,
+        value: num(payload.investableAssets),
+      };
+    }
+    return row;
+  });
+
+  const state: QuestionnaireState = {
+    ...base,
+    persons: [person1, base.persons[1]],
+    assets,
+    inflation: num(payload.inflation, base.inflation),
+    returnBefore: num(payload.annualReturn, base.returnBefore),
+    withdrawalRate: num(payload.withdrawalRate, base.withdrawalRate),
+    lifestyle: payload.lifestyle ?? base.lifestyle,
+    fundingApproach: payload.fundingApproach ?? null,
+    basicFreeResults: payload.basicFreeResults,
+    carrySource: "basic-freedom-check",
+    carriedFields: [],
+  };
+  mark("assumptions.inflation");
+  mark("assumptions.returnBefore");
+  mark("assumptions.withdrawalRate");
+  if (payload.lifestyle !== undefined) mark("lifestyle");
+  if (payload.fundingApproach !== undefined) mark("fundingApproach");
+
+  return { state: { ...state, carriedFields: [...carried] }, carried };
+}
+
+/* ------------------------------------------------------------------ */
+/* Draft adapter (conversion PR 1, 2026-12-22)                         */
+/*                                                                     */
+/* The live questionnaire state is BlueprintDraftV1                     */
+/* (lib/freedom-blueprint-plan.ts), not the older QuestionnaireState    */
+/* above. This adapter is what BlueprintQuestionnaire actually calls   */
+/* on entry, so the Full Freedom Score CTA promise — "your answers     */
+/* carry forward, check them, don't re-enter them" — is true in        */
+/* practice, not only for age + investments.                           */
+/*                                                                     */
+/* No invented splits: take-home income lands in the gross-income      */
+/* field and expense totals land as a core/discretionary split only    */
+/* from the essential/desired totals the score itself collected;       */
+/* both are labelled "check" in the carried banner. A CPF lump with   */
+/* no OA/SA/MA split is NOT split by proportion — it is named in the   */
+/* banner notes for the reader to split in Step 2. Blank/absent stays  */
+/* absent; nothing here writes a computed result into the draft.       */
+/* ------------------------------------------------------------------ */
+
+export interface DraftCarryForwardResult {
+  draft: BlueprintDraftV1;
+  /** Plain-language labels of what carried, for the entry banner. */
+  carriedLabels: string[];
+  /** Check/split notes the reader should act on (local display only). */
+  carriedNotes: string[];
+  source: "basic_check" | "full_score" | "fire_planner";
+}
+
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, v));
+const money = (v: unknown) => Math.max(0, Math.round(num(v)));
+/** Carry payloads store rates as fractions (0.05); the Blueprint
+ *  draft stores percents (5.0). Convert, never clamp a fraction
+ *  up to the percent floor. */
+const pct = (v: unknown, fallbackPercent: number) => {
+  const n = num(v, NaN);
+  if (!Number.isFinite(n)) return fallbackPercent;
+  return n <= 1 ? n * 100 : n;
+};
+
+function countryCode(country: string): BlueprintDraftV1["profile"]["country"] {
+  const c = country.trim().toLowerCase();
+  if (c === "singapore" || c === "sg") return "SG";
+  if (c === "malaysia" || c === "my") return "MY";
+  if (c === "australia" || c === "au") return "AU";
+  if (c === "united kingdom" || c === "uk") return "UK";
+  if (c === "united states" || c === "us" || c === "usa") return "US";
+  return "OTHER";
+}
+
+function employmentCode(
+  status: string,
+): BlueprintDraftV1["profile"]["employmentStatus"] {
+  const s = status.trim().toLowerCase();
+  if (s.includes("semi")) return "semi_retired";
+  if (s.includes("part")) return "part_time";
+  if (s.includes("self")) return "self_employed";
+  if (s.includes("not working") || s.includes("unemployed") || s.includes("retired"))
+    return "not_working";
+  if (s.includes("full") || s.includes("employed")) return "full_time";
+  return null;
+}
+
+/** Apply a carry-forward payload to a fresh BlueprintDraftV1. */
+export function applyCarryForwardToDraft(
+  payload: CarryForwardPayload,
+  base: BlueprintDraftV1,
+): DraftCarryForwardResult {
+  const draft: BlueprintDraftV1 = structuredClone(base);
+  const labels: string[] = [];
+  const notes: string[] = [];
+  const label = (text: string) => labels.push(text);
+
+  if (payload.source === "basic-freedom-check") {
+    draft.sourceHydratedFrom = "basic_check";
+    draft.profile.age = Math.round(payload.currentAge);
+    label("your age");
+    draft.assets.investmentsAndSRS = money(payload.investableAssets);
+    label("investable assets (check the split in Step 2)");
+    if (payload.monthlyRetirementExpenses > 0) {
+      draft.expenses.monthlyCoreExpenses = money(
+        payload.monthlyRetirementExpenses,
+      );
+      draft.retirement.retirementMonthlySpend = money(
+        payload.monthlyRetirementExpenses,
+      );
+      label("monthly spending (check the split in Step 5)");
+    }
+    if (payload.monthlySurplus !== undefined && payload.monthlySurplus !== null) {
+      draft.savings.monthlySavingsInvestment = money(payload.monthlySurplus);
+      label("monthly surplus (check it in Step 6 — it is what is left over, not yet a savings plan)");
+    }
+    draft.assumptions.expectedAnnualReturn = clamp(pct(payload.annualReturn, 5), 2, 10);
+    draft.assumptions.inflationRate = clamp(pct(payload.inflation, 2.5), 1, 6);
+    draft.assumptions.safeWithdrawalRate = clamp(pct(payload.withdrawalRate, 4), 2.5, 5);
+    label("your assumptions");
+    notes.push(
+      "Check list: split your investable assets in Step 2, check your spending split in Step 5, and add CPF in Step 2 — the homepage check did not collect it.",
+    );
+    return { draft, carriedLabels: labels, carriedNotes: notes, source: "basic_check" };
+  }
+
+  if (payload.source === "fire-planner") {
     draft.sourceHydratedFrom = "fire_planner";
     draft.profile.age = Math.round(payload.currentAge);
     label("your age");
+    draft.retirement.targetFreedomAge =
+      payload.targetFreedomAge > payload.currentAge
+        ? Math.round(payload.targetFreedomAge)
+        : null;
+    if (draft.retirement.targetFreedomAge !== null) label("target freedom age");
+    draft.assets.investmentsAndSRS = money(payload.investableAssets);
+    label("investable assets excluding CPF (check the split in Step 2)");
+    if (payload.monthlySpending > 0) {
+      draft.expenses.monthlyCoreExpenses = money(payload.monthlySpending);
+      draft.retirement.retirementMonthlySpend = money(payload.monthlySpending);
+      label("monthly spending (check the split in Step 5)");
+    }
+    if (payload.monthlyContribution !== null) {
+      draft.savings.monthlySavingsInvestment = money(payload.monthlyContribution);
+      label("monthly contribution (check it in Step 6)");
+    }
+    draft.assumptions.expectedAnnualReturn = clamp(pct(payload.annualReturn, 5), 2, 10);
+    draft.assumptions.inflationRate = clamp(pct(payload.inflation, 2.5), 1, 6);
+    draft.assumptions.safeWithdrawalRate = clamp(pct(payload.withdrawalRate, 4), 2.5, 5);
+    label("your assumptions");
+    if (payload.exampleDefaults) {
+      notes.push(
+        "These are the FIRE planner's starting example figures, not figures you entered — change every one to your own before you rely on this plan.",
+      );
+    }
+    notes.push(
+      "Check list: add CPF in Step 2 — the FIRE planner does not include CPF — and check your spending split in Step 5.",
+    );
     return { draft, carriedLabels: labels, carriedNotes: notes, source: "fire_planner" };
   }
 
@@ -571,6 +929,31 @@ function applyFirePlannerCarryForward(
   payload: FirePlannerCarryForwardPayload,
   base: QuestionnaireState,
 ): { state: QuestionnaireState; carried: Set<string> } {
-  void payload;
-  return { state: base, carried: new Set<string>() };
+  const carried = new Set<string>();
+  const person1 = {
+    ...defaultPersonDraft(),
+    age: payload.currentAge,
+    targetFreedomAge: payload.targetFreedomAge,
+    cpfLifeStartAge: 65 as const,
+  };
+  carried.add("persons[0].age");
+  carried.add("persons[0].targetFreedomAge");
+  const assets = base.assets.map((row) =>
+    row.kind === "stocks-etfs"
+      ? { ...row, owner: "person-1" as OwnerChoice, value: num(payload.investableAssets) }
+      : row,
+  );
+  carried.add("assets.stocks-etfs");
+  const state: QuestionnaireState = {
+    ...base,
+    persons: [person1, base.persons[1]],
+    assets,
+    inflation: num(payload.inflation, base.inflation),
+    returnBefore: num(payload.annualReturn, base.returnBefore),
+    withdrawalRate: num(payload.withdrawalRate, base.withdrawalRate),
+    carrySource: null,
+    carriedFields: [...carried],
+  };
+  return { state, carried };
 }
+
