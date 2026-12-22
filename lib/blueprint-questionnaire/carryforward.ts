@@ -929,31 +929,6 @@ function applyFirePlannerCarryForward(
   payload: FirePlannerCarryForwardPayload,
   base: QuestionnaireState,
 ): { state: QuestionnaireState; carried: Set<string> } {
-  const carried = new Set<string>();
-  const person1 = {
-    ...defaultPersonDraft(),
-    age: payload.currentAge,
-    targetFreedomAge: payload.targetFreedomAge,
-    cpfLifeStartAge: 65 as const,
-  };
-  carried.add("persons[0].age");
-  carried.add("persons[0].targetFreedomAge");
-  const assets = base.assets.map((row) =>
-    row.kind === "stocks-etfs"
-      ? { ...row, owner: "person-1" as OwnerChoice, value: num(payload.investableAssets) }
-      : row,
-  );
-  carried.add("assets.stocks-etfs");
-  const state: QuestionnaireState = {
-    ...base,
-    persons: [person1, base.persons[1]],
-    assets,
-    inflation: num(payload.inflation, base.inflation),
-    returnBefore: num(payload.annualReturn, base.returnBefore),
-    withdrawalRate: num(payload.withdrawalRate, base.withdrawalRate),
-    carrySource: null,
-    carriedFields: [...carried],
-  };
-  return { state, carried };
+  void payload;
+  return { state: base, carried: new Set<string>() };
 }
-
