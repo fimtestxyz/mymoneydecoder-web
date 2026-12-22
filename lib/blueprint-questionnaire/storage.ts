@@ -283,7 +283,7 @@ export function sanitizeQuestionnaireDraft(
   merged.freeResults =
     isRecord(raw.freeResults) &&
     isFiniteNumber(raw.freeResults.freedomScore) &&
-    isMoney(raw.freeResults.freedomNumber) &&
+    isFiniteNumber(raw.freeResults.freedomNumber) &&
     isAgeOrNull(raw.freeResults.projectedFreedomAge)
       ? (raw.freeResults as QuestionnaireState["freeResults"])
       : null;

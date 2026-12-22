@@ -12,7 +12,7 @@ export interface BlueprintDraftV1 {
   updatedAt: string;
   currentStep: number; // 1..9
   completedSteps: number[];
-  sourceHydratedFrom: "basic_check" | "full_score" | "fire_planner" | null;
+  sourceHydratedFrom: "basic_check" | "full_score" | null;
   profile: {
     mode: "individual" | "household";
     country: "SG" | "MY" | "AU" | "UK" | "US" | "OTHER";
@@ -164,7 +164,7 @@ export function parseBlueprintDraft(raw: string | null): BlueprintDraftV1 | null
     completedSteps: Array.isArray(d.completedSteps)
       ? d.completedSteps.filter((x: unknown) => typeof x === "number" && x >= 1 && x <= 8)
       : [],
-    sourceHydratedFrom: d.sourceHydratedFrom === "basic_check" || d.sourceHydratedFrom === "full_score" || d.sourceHydratedFrom === "fire_planner" ? d.sourceHydratedFrom : null,
+    sourceHydratedFrom: d.sourceHydratedFrom === "basic_check" || d.sourceHydratedFrom === "full_score" ? d.sourceHydratedFrom : null,
     profile: {
       mode: oneOf(p.mode, ["individual", "household"] as const, "individual"),
       country: oneOf(p.country, ["SG", "MY", "AU", "UK", "US", "OTHER"] as const, "SG"),

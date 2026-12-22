@@ -726,7 +726,7 @@ export function trackFreedomReportPreview(params: {
  * events keep their own names.
  */
 export function trackBlueprintStarted(params: {
-  entry_source?: "full_score" | "basic_check" | "fire_planner" | "direct" | "resumed";
+  entry_source?: "full_score" | "basic_check" | "direct" | "resumed";
   prefilled?: boolean;
 } = {}): void {
   trackEvent("blueprint_started", params);
@@ -739,7 +739,7 @@ export function trackBlueprintStarted(params: {
  * blueprint_step_completed 1…8 → blueprint_completed.
  */
 export function trackBlueprintEntry(params: {
-  source: "full_score" | "basic_check" | "fire_planner" | "direct" | "resumed";
+  source: "full_score" | "basic_check" | "direct" | "resumed";
   entry_state: "fresh" | "prefilled" | "resumed" | "collision_prompt";
   carried_field_band: "none" | "1-5" | "6-10" | "11+";
 }): void {
