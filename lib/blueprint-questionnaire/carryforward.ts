@@ -64,9 +64,8 @@
  *     `returnBefore` only — the check has one return assumption and
  *     the questionnaire's `returnDuring` keeps its default for the
  *     user to confirm in Step 8; `inflation` → `inflation`.
- *   - `monthlySurplus` IS carried (PR B, reversing the earlier
- *     rule), labelled as carried surplus to check in Step 6 —
- *     never presented as a stated savings plan.
+ *   - `monthlySavingsSurplus` is deliberately NOT carried — stated
+ *     savings must come from the user (same §2.5 rule as above).
  *   - `monthlyRetirementExpenses` (one total) is NOT carried as
  *     expense category rows — no category split exists, so none is
  *     invented — and NOT as `carriedExpenseTotals` either: that
@@ -82,11 +81,7 @@
  */
 
 import { BLUEPRINT_EXPENSE_CATEGORIES } from "../../config/blueprint-assumptions";
-import { CARRYFORWARD_KEY, parseStoredJson, writeStorage } from "./storage";
-import {
-  readBfcSessionResult,
-  type BfcSessionResult,
-} from "../freedom-score-carryforward";
+import { parseStoredJson } from "./storage";
 import type {
   FundingApproach,
   IncomeRow,
@@ -101,14 +96,7 @@ export const CARRYFORWARD_VERSION = 1;
 /** Which free tool wrote the payload. */
 export type CarryForwardSource =
   | "freedom-calculator"
-  | "basic-freedom-check"
-  | "fire-planner";
-
-/** CPF provenance (PR B): a quick total is not a split. */
-export type CpfSplitProvenance =
-  | "split-entered"
-  | "quick-total-only"
-  | "not-entered";
+  | "basic-freedom-check";
 
 /** Raw free-calculator state + display-only results, as written by the free calculator. */
 export interface FreedomCalculatorCarryForwardPayload {
@@ -122,60 +110,48 @@ export interface FreedomCalculatorCarryForwardPayload {
   maritalStatus: string;
   dependants: number;
   employmentStatus: string;
-  monthlyTakeHome: number | null;
-  monthlyOtherActive: number | null;
-  monthlyDividends: number | null;
-  monthlyInterest: number | null;
-  monthlyRental: number | null;
-  monthlyBusiness: number | null;
-  monthlyOtherPassive: number | null;
+  monthlyTakeHome: number;
+  monthlyOtherActive: number;
+  monthlyDividends: number;
+  monthlyInterest: number;
+  monthlyRental: number;
+  monthlyBusiness: number;
+  monthlyOtherPassive: number;
   expenseMode: "known" | "estimate";
-  knownMonthly: number | null;
-  categories: Record<string, number | null>;
-  desiredMonthly: number | null;
-  essentialMonthly: number | null;
-  cash: number | null;
-  investments: number | null;
-  cpf: number | null;
-  primaryResidence: number | null;
-  investmentProperty: number | null;
-  otherProperty: number | null;
-  businessValue: number | null;
-  otherAssets: number | null;
-  mortgage: number | null;
-  otherLoans: number | null;
-  creditCardDebt: number | null;
-  otherLiabilities: number | null;
+  knownMonthly: number;
+  categories: Record<string, number>;
+  desiredMonthly: number;
+  essentialMonthly: number;
+  cash: number;
+  investments: number;
+  cpf: number;
+  primaryResidence: number;
+  investmentProperty: number;
+  otherProperty: number;
+  businessValue: number;
+  otherAssets: number;
+  mortgage: number;
+  otherLoans: number;
+  creditCardDebt: number;
+  otherLiabilities: number;
   inflation: number;
   returnBefore: number;
   returnDuring: number;
   /** Optional richer fields (conversion PR 1, 2026-12-22). Older
    * payloads omit them; the draft adapter treats absence as
    * "not collected", never as zero-entered. */
-  cpfOa?: number | null;
-  cpfSa?: number | null;
-  cpfRa?: number | null;
-  cpfMa?: number | null;
-  spouseMonthlyIncome?: number | null;
-  monthlyContribution?: number | null;
-  monthlyDebtPayments?: number | null;
+  cpfOa?: number;
+  cpfSa?: number;
+  cpfRa?: number;
+  cpfMa?: number;
+  spouseMonthlyIncome?: number;
+  monthlyContribution?: number;
+  monthlyDebtPayments?: number;
   withdrawalRate?: number;
-  /** CPF split provenance — "quick-total-only" means the split
-   *  was NOT entered and must not be claimed as known. */
-  cpfSplitProvenance?: CpfSplitProvenance;
-  /** Monthly surplus carried BFC → Score → Blueprint (PR B),
-   *  when no stated contribution was entered. Null = unknown. */
-  monthlySurplus?: number | null;
-  /** Example/demo figures — labelled, carried only after the
-   *  reader confirms they are not their own figures. */
-  demoFigures?: boolean;
-  /** The score was provisional (inputs missing) when carried. */
-  provisional?: boolean;
-  unallocatedAssets?: number | null;
+  unallocatedAssets?: number;
   freeResults: {
     freedomScore: number;
-    /** Null when not calculable — never coerced to S$0. */
-    freedomNumber: number | null;
+    freedomNumber: number;
     projectedFreedomAge: number | null;
   };
   /** Pathway selections — the full calculator does not collect them. */
@@ -200,9 +176,6 @@ export interface BasicFreedomCheckCarryForwardPayload {
   withdrawalRate: number;
   annualReturn: number;
   inflation: number;
-  /** Monthly surplus (PR B) — carries to stated savings,
-   *  labelled as carried surplus to check. Null = not entered. */
-  monthlySurplus?: number | null;
   /** Optional pathway selections (spec Parts 10–11). */
   fundingApproach?: FundingApproach;
   lifestyle?: string;
@@ -214,50 +187,10 @@ export interface BasicFreedomCheckCarryForwardPayload {
   };
 }
 
-/**
- * FIRE planner (side calculator) payload — sparse like the BFC:
- * age, target age, investable assets excluding CPF, monthly
- * spending, monthly contribution (annual investment / 12) and
- * assumptions. Provenance is explicit; untouched starting-example
- * figures are flagged, never passed off as personal.
- */
-export interface FirePlannerCarryForwardPayload {
-  version: 1;
-  savedAt: string;
-  source: "fire-planner";
-  currentAge: number;
-  targetFreedomAge: number;
-  /** Investable assets excluding CPF and home. */
-  investableAssets: number;
-  monthlySpending: number;
-  monthlyContribution: number | null;
-  withdrawalRate: number;
-  annualReturn: number;
-  inflation: number;
-  exampleDefaults?: boolean;
-}
-
 /** Either free tool's payload, discriminated by `source`. */
 export type CarryForwardPayload =
   | FreedomCalculatorCarryForwardPayload
-  | BasicFreedomCheckCarryForwardPayload
-  | FirePlannerCarryForwardPayload;
-
-export type FirePlannerCarryState = Omit<
-  FirePlannerCarryForwardPayload,
-  "version" | "savedAt" | "source"
->;
-
-export function buildFirePlannerCarryForwardPayload(
-  state: FirePlannerCarryState,
-): FirePlannerCarryForwardPayload {
-  return {
-    version: CARRYFORWARD_VERSION,
-    savedAt: new Date().toISOString(),
-    source: "fire-planner",
-    ...state,
-  };
-}
+  | BasicFreedomCheckCarryForwardPayload;
 
 /** Input to buildCarryForwardPayload: the free calculator's raw state plus its display results. */
 export type FreeCalculatorCarryState = Omit<
@@ -349,31 +282,7 @@ export function parseCarryForward(raw: string | null): CarryForwardPayload | nul
     ) {
       return null;
     }
-    if (
-      bfc.monthlySurplus !== undefined &&
-      bfc.monthlySurplus !== null &&
-      !isFiniteNumber(bfc.monthlySurplus)
-    ) {
-      return null;
-    }
     return parsed as BasicFreedomCheckCarryForwardPayload;
-  }
-  if (p.source === "fire-planner") {
-    const fire = p as Partial<FirePlannerCarryForwardPayload>;
-    if (!isFiniteNumber(fire.currentAge)) return null;
-    if (!isFiniteNumber(fire.targetFreedomAge)) return null;
-    if (!isFiniteNumber(fire.investableAssets)) return null;
-    if (!isFiniteNumber(fire.monthlySpending)) return null;
-    if (
-      fire.monthlyContribution !== null &&
-      !isFiniteNumber(fire.monthlyContribution)
-    ) {
-      return null;
-    }
-    if (!isFiniteNumber(fire.withdrawalRate)) return null;
-    if (!isFiniteNumber(fire.annualReturn)) return null;
-    if (!isFiniteNumber(fire.inflation)) return null;
-    return parsed as FirePlannerCarryForwardPayload;
   }
   return null;
 }
@@ -411,9 +320,6 @@ export function applyCarryForward(
 ): { state: QuestionnaireState; carried: Set<string> } {
   if (payload.source === "basic-freedom-check") {
     return applyBasicFreedomCheckCarryForward(payload, base);
-  }
-  if (payload.source === "fire-planner") {
-    return applyFirePlannerCarryForward(payload, base);
   }
   return applyFreedomCalculatorCarryForward(payload, base);
 }
@@ -472,13 +378,8 @@ function applyFreedomCalculatorCarryForward(
     const freeId = Object.keys(EXPENSE_CATEGORY_MAP).find(
       (key) => EXPENSE_CATEGORY_MAP[key] === category.id,
     );
-    const rawAmount =
-      freeId !== undefined ? payload.categories?.[freeId] : null;
-    // Null-preserving: a blank category stays blank, never S$0.
     const amount =
-      rawAmount === null || rawAmount === undefined
-        ? null
-        : num(rawAmount);
+      freeId !== undefined ? num(payload.categories?.[freeId]) : null;
     if (amount !== null) mark(`expenses.${category.id}`);
     return {
       id: category.id,
@@ -665,20 +566,12 @@ export interface DraftCarryForwardResult {
   carriedLabels: string[];
   /** Check/split notes the reader should act on (local display only). */
   carriedNotes: string[];
-  source: "basic_check" | "full_score" | "fire_planner";
+  source: "basic_check" | "full_score";
 }
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 const money = (v: unknown) => Math.max(0, Math.round(num(v)));
-/** Carry payloads store rates as fractions (0.05); the Blueprint
- *  draft stores percents (5.0). Convert, never clamp a fraction
- *  up to the percent floor. */
-const pct = (v: unknown, fallbackPercent: number) => {
-  const n = num(v, NaN);
-  if (!Number.isFinite(n)) return fallbackPercent;
-  return n <= 1 ? n * 100 : n;
-};
 
 function countryCode(country: string): BlueprintDraftV1["profile"]["country"] {
   const c = country.trim().toLowerCase();
@@ -728,53 +621,11 @@ export function applyCarryForwardToDraft(
       );
       label("monthly spending (check the split in Step 5)");
     }
-    if (payload.monthlySurplus !== undefined && payload.monthlySurplus !== null) {
-      draft.savings.monthlySavingsInvestment = money(payload.monthlySurplus);
-      label("monthly surplus (check it in Step 6 — it is what is left over, not yet a savings plan)");
-    }
-    draft.assumptions.expectedAnnualReturn = clamp(pct(payload.annualReturn, 5), 2, 10);
-    draft.assumptions.inflationRate = clamp(pct(payload.inflation, 2.5), 1, 6);
-    draft.assumptions.safeWithdrawalRate = clamp(pct(payload.withdrawalRate, 4), 2.5, 5);
+    draft.assumptions.expectedAnnualReturn = clamp(payload.annualReturn, 2, 10);
+    draft.assumptions.inflationRate = clamp(payload.inflation, 1, 6);
+    draft.assumptions.safeWithdrawalRate = clamp(payload.withdrawalRate, 2.5, 5);
     label("your assumptions");
-    notes.push(
-      "Check list: split your investable assets in Step 2, check your spending split in Step 5, and add CPF in Step 2 — the homepage check did not collect it.",
-    );
     return { draft, carriedLabels: labels, carriedNotes: notes, source: "basic_check" };
-  }
-
-  if (payload.source === "fire-planner") {
-    draft.sourceHydratedFrom = "fire_planner";
-    draft.profile.age = Math.round(payload.currentAge);
-    label("your age");
-    draft.retirement.targetFreedomAge =
-      payload.targetFreedomAge > payload.currentAge
-        ? Math.round(payload.targetFreedomAge)
-        : null;
-    if (draft.retirement.targetFreedomAge !== null) label("target freedom age");
-    draft.assets.investmentsAndSRS = money(payload.investableAssets);
-    label("investable assets excluding CPF (check the split in Step 2)");
-    if (payload.monthlySpending > 0) {
-      draft.expenses.monthlyCoreExpenses = money(payload.monthlySpending);
-      draft.retirement.retirementMonthlySpend = money(payload.monthlySpending);
-      label("monthly spending (check the split in Step 5)");
-    }
-    if (payload.monthlyContribution !== null) {
-      draft.savings.monthlySavingsInvestment = money(payload.monthlyContribution);
-      label("monthly contribution (check it in Step 6)");
-    }
-    draft.assumptions.expectedAnnualReturn = clamp(pct(payload.annualReturn, 5), 2, 10);
-    draft.assumptions.inflationRate = clamp(pct(payload.inflation, 2.5), 1, 6);
-    draft.assumptions.safeWithdrawalRate = clamp(pct(payload.withdrawalRate, 4), 2.5, 5);
-    label("your assumptions");
-    if (payload.exampleDefaults) {
-      notes.push(
-        "These are the FIRE planner's starting example figures, not figures you entered — change every one to your own before you rely on this plan.",
-      );
-    }
-    notes.push(
-      "Check list: add CPF in Step 2 — the FIRE planner does not include CPF — and check your spending split in Step 5.",
-    );
-    return { draft, carriedLabels: labels, carriedNotes: notes, source: "fire_planner" };
   }
 
   draft.sourceHydratedFrom = "full_score";
@@ -800,24 +651,18 @@ export function applyCarryForwardToDraft(
         ? "investments (includes an amount you had not split — check Step 2)"
         : "investments",
     );
-  // CPF provenance (PR B): only a split the reader actually
-  // entered is claimed as a split. A quick total arrives with
-  // cpfSplitProvenance "quick-total-only" and null split fields —
-  // the total is named for the reader to split, never parked in OA.
   const cpfSplitKnown =
-    payload.cpfSplitProvenance === "split-entered" ||
-    (payload.cpfSplitProvenance === undefined &&
-      (payload.cpfOa != null || payload.cpfSa != null ||
-        payload.cpfRa != null || payload.cpfMa != null));
+    payload.cpfOa !== undefined || payload.cpfSa !== undefined ||
+    payload.cpfRa !== undefined || payload.cpfMa !== undefined;
   if (cpfSplitKnown) {
     draft.assets.cpfOA = money(payload.cpfOa);
     draft.assets.cpfSA = money(payload.cpfSa) + money(payload.cpfRa);
     draft.assets.cpfMA = money(payload.cpfMa);
     if (draft.assets.cpfOA + draft.assets.cpfSA + draft.assets.cpfMA > 0)
-      label("CPF OA / SA / MediSave split (check it in Step 2)");
+      label("CPF OA / SA / MediSave split");
   } else if (num(payload.cpf) > 0) {
     notes.push(
-      `Check list — CPF split not entered: your CPF total was S$${money(payload.cpf).toLocaleString("en-SG")}, but the OA / SA / MediSave split was not entered. Split it in Step 2. We did not guess the split.`,
+      `Your CPF total was S$${money(payload.cpf).toLocaleString("en-SG")} — split it into OA, SA and MediSave in Step 2. We did not guess the split.`,
     );
   }
   const propertyTotal =
@@ -873,15 +718,9 @@ export function applyCarryForwardToDraft(
 
   // Savings — only the contribution the reader stated, never a
   // derived surplus dressed up as stated savings.
-  if (payload.monthlyContribution !== undefined && payload.monthlyContribution !== null) {
+  if (payload.monthlyContribution !== undefined) {
     draft.savings.monthlySavingsInvestment = money(payload.monthlyContribution);
     if (draft.savings.monthlySavingsInvestment > 0) label("monthly contribution");
-  } else if (payload.monthlySurplus !== undefined && payload.monthlySurplus !== null) {
-    // BFC surplus carried through the Score (PR B), labelled as
-    // surplus to check — not a stated savings plan.
-    draft.savings.monthlySavingsInvestment = money(payload.monthlySurplus);
-    if (draft.savings.monthlySavingsInvestment > 0)
-      label("monthly surplus (check it in Step 6)");
   }
 
   // Retirement + assumptions, so the Blueprint number starts from
@@ -894,95 +733,11 @@ export function applyCarryForwardToDraft(
   draft.retirement.retirementMonthlySpend = money(payload.desiredMonthly);
   if (draft.retirement.targetFreedomAge !== null) label("target freedom age");
   if (draft.retirement.retirementMonthlySpend > 0) label("retirement spending");
-  draft.assumptions.expectedAnnualReturn = clamp(pct(payload.returnBefore, 5), 2, 10);
-  draft.assumptions.inflationRate = clamp(pct(payload.inflation, 2.5), 1, 6);
+  draft.assumptions.expectedAnnualReturn = clamp(num(payload.returnBefore, 5), 2, 10);
+  draft.assumptions.inflationRate = clamp(num(payload.inflation, 2.5), 1, 6);
   if (payload.withdrawalRate !== undefined)
-    draft.assumptions.safeWithdrawalRate = clamp(pct(payload.withdrawalRate, 4), 2.5, 5);
+    draft.assumptions.safeWithdrawalRate = clamp(payload.withdrawalRate, 2.5, 5);
   label("your assumptions");
 
-  // Null-preserving check list: blanks stay unknown, named here
-  // instead of arriving as S$0 the reader supposedly entered.
-  const unknownFields: string[] = [];
-  if (payload.monthlyTakeHome === null) unknownFields.push("take-home pay (Step 4)");
-  if (payload.knownMonthly === null && categorySum === 0)
-    unknownFields.push("monthly spending (Step 5)");
-  if (payload.cash === null && payload.investments === null)
-    unknownFields.push("cash and investments (Step 2)");
-  if (payload.cpf === null) unknownFields.push("CPF (Step 2)");
-  if (unknownFields.length > 0) {
-    notes.push(
-      `Check list — not entered yet, so left blank rather than S$0: ${unknownFields.join(", ")}.`,
-    );
-  }
-  if (payload.demoFigures) {
-    notes.push(
-      "These are example figures from the Full Freedom Score, not your own — change every one before you rely on this plan.",
-    );
-  }
-  if (payload.provisional) {
-    notes.push(
-      "Your Full Freedom Score was provisional — some inputs were missing — so check each step as you go.",
-    );
-  }
-
   return { draft, carriedLabels: labels, carriedNotes: notes, source: "full_score" };
-}
-
-/** Legacy QuestionnaireState apply for a FIRE planner payload. */
-function applyFirePlannerCarryForward(
-  payload: FirePlannerCarryForwardPayload,
-  base: QuestionnaireState,
-): { state: QuestionnaireState; carried: Set<string> } {
-  const carried = new Set<string>();
-  const person1 = {
-    ...defaultPersonDraft(),
-    age: payload.currentAge,
-    targetFreedomAge: payload.targetFreedomAge,
-    cpfLifeStartAge: 65 as const,
-  };
-  carried.add("persons[0].age");
-  carried.add("persons[0].targetFreedomAge");
-  const assets = base.assets.map((row) =>
-    row.kind === "stocks-etfs"
-      ? { ...row, owner: "person-1" as OwnerChoice, value: num(payload.investableAssets) }
-      : row,
-  );
-  carried.add("assets.stocks-etfs");
-  const state: QuestionnaireState = {
-    ...base,
-    persons: [person1, base.persons[1]],
-    assets,
-    inflation: num(payload.inflation, base.inflation),
-    returnBefore: num(payload.annualReturn, base.returnBefore),
-    withdrawalRate: num(payload.withdrawalRate, base.withdrawalRate),
-    carrySource: null,
-    carriedFields: [...carried],
-  };
-  return { state, carried };
-}
-
-/**
- * Strip/stepper Step 3 click (PR B): if a Basic Freedom Check
- * result exists in this session, write the Blueprint carry
- * payload (surplus included) and return true. Otherwise write
- * nothing — the reader enters figures in the Blueprint.
- */
-export function writeBlueprintCarryFromBfcSession(): boolean {
-  const result: BfcSessionResult | null = readBfcSessionResult();
-  if (result === null) return false;
-  const payload = buildBasicFreedomCheckCarryForwardPayload({
-    currentAge: result.age,
-    investableAssets: result.investableAssets,
-    monthlyRetirementExpenses: result.monthlyExpenses,
-    monthlySurplus: result.monthlySurplus,
-    withdrawalRate: result.withdrawalRate,
-    annualReturn: result.annualReturn,
-    inflation: result.inflation,
-    basicFreeResults: {
-      freedomNumber: result.basicFreeResults?.freedomNumber ?? null,
-      projectedFreedomAge: null,
-      fiProgressRatio: result.basicFreeResults?.fiProgress ?? null,
-    },
-  });
-  return writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload));
 }
