@@ -128,16 +128,17 @@ export const TOOL_NAMES = {
  * Main navigation (unified naming/nav spec) — five links plus
  * one CTA: Score yourself, Calculators, Freedom Blueprint,
  * Articles, About, and the "See my number" CTA to the homepage
- * Basic Freedom Check. Destinations use the spec routes
- * (/tools/freedom-score, /calculators, /calculators/*); each
- * permanently redirects to the live route in next.config.ts, so
+ * Basic Freedom Check. Destinations use the canonical live
+ * routes directly; the old spec routes (/tools/freedom-score,
+ * /calculators, /calculators/*) still permanently redirect to
+ * them in next.config.ts for external and bookmarked links, so
  * no live URL moves. The six topics stay in the footer and the
  * mobile menu, not as separate desktop links.
  */
 export const NAV_LINKS = [
-  { label: "Score yourself", href: "/tools/freedom-score" },
-  { label: "Calculators", href: "/calculators" },
-  { label: "Freedom Blueprint", href: "/calculators/freedom-blueprint" },
+  { label: "Score yourself", href: "/tools/freedom-calculator" },
+  { label: "Calculators", href: "/tools" },
+  { label: "Freedom Blueprint", href: "/tools/freedom-blueprint" },
   { label: "Articles", href: "/articles" },
   { label: "About", href: "/about" },
 ] as const;
@@ -308,10 +309,10 @@ export const SIDE_TOOL_GROUPS: SideToolGroup[] = [
 
 /**
  * Footer — three columns (unified naming/nav spec):
- * Calculators (canonical tool names, spec routes that redirect
- * to the live pages), Topics (the six pillars, spec
- * /articles/<topic> routes that redirect to the pillar hubs),
- * and About & legal. Positioning and the educational / not
+ * Calculators (canonical tool names and canonical live routes),
+ * Topics (the six pillar hubs at their canonical routes; the
+ * old /articles/<topic> routes still redirect there), and
+ * About & legal. Positioning and the educational / not
  * MAS-licensed disclaimer render in components/Footer.tsx.
  */
 export const FOOTER_COLUMNS = [
@@ -319,22 +320,22 @@ export const FOOTER_COLUMNS = [
     heading: "Calculators",
     links: [
       { label: "Basic Freedom Check", href: "/#basic-check" },
-      { label: "Full Freedom Score", href: "/tools/freedom-score" },
-      { label: "Freedom Blueprint", href: "/calculators/freedom-blueprint" },
-      { label: "Freedom Number planner (FIRE)", href: "/calculators/fire" },
-      { label: "Passive Income Calculator", href: "/calculators/passive-income" },
-      { label: "Net Worth Decoder", href: "/calculators/net-worth" },
+      { label: "Full Freedom Score", href: "/tools/freedom-calculator" },
+      { label: "Freedom Blueprint", href: "/tools/freedom-blueprint" },
+      { label: "Freedom Number planner (FIRE)", href: "/tools/fire" },
+      { label: "Passive Income Calculator", href: "/tools/passive-income" },
+      { label: "Net Worth Decoder", href: "/tools/net-worth" },
     ],
   },
   {
     heading: "Topics",
     links: [
-      { label: "Wealth Foundations", href: "/articles/foundations" },
-      { label: "Wealth Building", href: "/articles/building" },
-      { label: "FIRE & Freedom", href: "/articles/fire-and-freedom" },
-      { label: "Wealth Optimisation", href: "/articles/optimisation" },
-      { label: "Wealth Preservation", href: "/articles/preservation" },
-      { label: "Life & Money", href: "/articles/life-and-money" },
+      { label: "Wealth Foundations", href: "/wealth-foundations" },
+      { label: "Wealth Building", href: "/wealth-building" },
+      { label: "FIRE & Freedom", href: "/fire-and-freedom" },
+      { label: "Wealth Optimisation", href: "/wealth-optimisation" },
+      { label: "Wealth Preservation", href: "/wealth-preservation" },
+      { label: "Life & Money", href: "/life-and-money" },
     ],
   },
   {
