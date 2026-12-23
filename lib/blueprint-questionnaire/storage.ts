@@ -269,6 +269,7 @@ export function sanitizeQuestionnaireDraft(
   merged.carrySource = oneOf([
     "freedom-calculator",
     "basic-freedom-check",
+    "fire-planner",
   ])(raw.carrySource)
     ? (raw.carrySource as QuestionnaireState["carrySource"])
     : null;

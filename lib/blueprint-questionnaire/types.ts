@@ -189,7 +189,11 @@ export interface QuestionnaireState {
    * Check only asked for four figures, so its banner says so).
    * Null when the draft was started fresh in the questionnaire.
    */
-  carrySource: "freedom-calculator" | "basic-freedom-check" | null;
+  carrySource:
+    | "freedom-calculator"
+    | "basic-freedom-check"
+    | "fire-planner"
+    | null;
   /**
    * Funding-approach preference carried from the Basic Freedom Check
    * (spec Part 10). Display-only: shown in Step 1 and on the review

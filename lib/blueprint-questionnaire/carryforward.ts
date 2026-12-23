@@ -118,61 +118,61 @@ export interface FreedomCalculatorCarryForwardPayload {
   maritalStatus: string;
   dependants: number;
   employmentStatus: string;
-  monthlyTakeHome: number;
-  monthlyOtherActive: number;
-  monthlyDividends: number;
-  monthlyInterest: number;
-  monthlyRental: number;
-  monthlyBusiness: number;
-  monthlyOtherPassive: number;
+  monthlyTakeHome: number | null;
+  monthlyOtherActive: number | null;
+  monthlyDividends: number | null;
+  monthlyInterest: number | null;
+  monthlyRental: number | null;
+  monthlyBusiness: number | null;
+  monthlyOtherPassive: number | null;
   expenseMode: "known" | "estimate";
-  knownMonthly: number;
-  categories: Record<string, number>;
-  desiredMonthly: number;
-  essentialMonthly: number;
-  cash: number;
-  investments: number;
-  cpf: number;
-  primaryResidence: number;
-  investmentProperty: number;
-  otherProperty: number;
-  businessValue: number;
-  otherAssets: number;
-  mortgage: number;
-  otherLoans: number;
-  creditCardDebt: number;
-  otherLiabilities: number;
+  knownMonthly: number | null;
+  categories: Record<string, number | null>;
+  desiredMonthly: number | null;
+  essentialMonthly: number | null;
+  cash: number | null;
+  investments: number | null;
+  cpf: number | null;
+  primaryResidence: number | null;
+  investmentProperty: number | null;
+  otherProperty: number | null;
+  businessValue: number | null;
+  otherAssets: number | null;
+  mortgage: number | null;
+  otherLoans: number | null;
+  creditCardDebt: number | null;
+  otherLiabilities: number | null;
   inflation: number;
   returnBefore: number;
   returnDuring: number;
   /** Optional richer fields (conversion PR 1, 2026-12-22). Older
    * payloads omit them; the draft adapter treats absence as
    * "not collected", never as zero-entered. */
-  cpfOa?: number;
-  cpfSa?: number;
-  cpfRa?: number;
-  cpfMa?: number;
-  spouseMonthlyIncome?: number;
-  monthlyContribution?: number;
-  monthlyDebtPayments?: number;
+  cpfOa?: number | null;
+  cpfSa?: number | null;
+  cpfRa?: number | null;
+  cpfMa?: number | null;
+  spouseMonthlyIncome?: number | null;
+  monthlyContribution?: number | null;
+  monthlyDebtPayments?: number | null;
   withdrawalRate?: number;
   /** CPF split provenance — "quick-total-only" means the split
    *  was NOT entered and must not be claimed as known. */
   cpfSplitProvenance?: CpfSplitProvenance;
   /** Monthly surplus carried BFC → Score → Blueprint (PR B),
    *  when no stated contribution was entered. Null = unknown. */
-  monthlySurplus?: number;
+  monthlySurplus?: number | null;
   /** Example/demo figures — labelled, carried only after the
    *  reader confirms they are not their own figures. */
   demoFigures?: boolean;
   /** The score was provisional (inputs missing) when carried. */
   provisional?: boolean;
-  unallocatedAssets?: number;
+  unallocatedAssets?: number | null;
   freeResults: {
     freedomScore: number;
     /** Null when not calculable — never coerced to S$0. */
-    freedomNumber: number;
-    projectedFreedomAge: number;
+    freedomNumber: number | null;
+    projectedFreedomAge: number | null;
   };
   /** Pathway selections — the full calculator does not collect them. */
   fundingApproach?: FundingApproach;
@@ -742,6 +742,34 @@ export function applyCarryForwardToDraft(
     draft.sourceHydratedFrom = "fire_planner";
     draft.profile.age = Math.round(payload.currentAge);
     label("your age");
+    draft.retirement.targetFreedomAge =
+      payload.targetFreedomAge > payload.currentAge
+        ? Math.round(payload.targetFreedomAge)
+        : null;
+    if (draft.retirement.targetFreedomAge !== null) label("target freedom age");
+    draft.assets.investmentsAndSRS = money(payload.investableAssets);
+    label("investable assets excluding CPF (check the split in Step 2)");
+    if (payload.monthlySpending > 0) {
+      draft.expenses.monthlyCoreExpenses = money(payload.monthlySpending);
+      draft.retirement.retirementMonthlySpend = money(payload.monthlySpending);
+      label("monthly spending (check the split in Step 5)");
+    }
+    if (payload.monthlyContribution !== null) {
+      draft.savings.monthlySavingsInvestment = money(payload.monthlyContribution);
+      label("monthly contribution (check it in Step 6)");
+    }
+    draft.assumptions.expectedAnnualReturn = clamp(pct(payload.annualReturn, 5), 2, 10);
+    draft.assumptions.inflationRate = clamp(pct(payload.inflation, 2.5), 1, 6);
+    draft.assumptions.safeWithdrawalRate = clamp(pct(payload.withdrawalRate, 4), 2.5, 5);
+    label("your assumptions");
+    if (payload.exampleDefaults) {
+      notes.push(
+        "These are the FIRE planner's starting example figures, not figures you entered — change every one to your own before you rely on this plan.",
+      );
+    }
+    notes.push(
+      "Check list: add CPF in Step 2 — the FIRE planner does not include CPF — and check your spending split in Step 5.",
+    );
     return { draft, carriedLabels: labels, carriedNotes: notes, source: "fire_planner" };
   }
 
@@ -901,6 +929,31 @@ function applyFirePlannerCarryForward(
   payload: FirePlannerCarryForwardPayload,
   base: QuestionnaireState,
 ): { state: QuestionnaireState; carried: Set<string> } {
-  void payload;
-  return { state: base, carried: new Set<string>() };
+  const carried = new Set<string>();
+  const person1 = {
+    ...defaultPersonDraft(),
+    age: payload.currentAge,
+    targetFreedomAge: payload.targetFreedomAge,
+    cpfLifeStartAge: 65 as const,
+  };
+  carried.add("persons[0].age");
+  carried.add("persons[0].targetFreedomAge");
+  const assets = base.assets.map((row) =>
+    row.kind === "stocks-etfs"
+      ? { ...row, owner: "person-1" as OwnerChoice, value: num(payload.investableAssets) }
+      : row,
+  );
+  carried.add("assets.stocks-etfs");
+  const state: QuestionnaireState = {
+    ...base,
+    persons: [person1, base.persons[1]],
+    assets,
+    inflation: num(payload.inflation, base.inflation),
+    returnBefore: num(payload.annualReturn, base.returnBefore),
+    withdrawalRate: num(payload.withdrawalRate, base.withdrawalRate),
+    carrySource: "fire-planner",
+    carriedFields: [...carried],
+  };
+  return { state, carried };
 }
+

@@ -155,6 +155,7 @@ import {
 } from "@/components/CalculatorExport";
 import { buildCarryForwardPayload } from "@/lib/blueprint-questionnaire/carryforward";
 import {
+  cpfSplitProvenance,
   passiveTotalPatch,
   quickTotalPatch,
   type QuickTotalKind,
@@ -594,6 +595,10 @@ interface FormState {
    * (or already split). NOT counted in any result until the user
    * allocates it — the engine never sees this field. */
   unallocatedAssets: number | null;
+  /** CPF entered as one quick total, split NOT entered (PR B).
+   *  Held separately so it never becomes a claimed 100% OA
+   *  split; provenance travels to the Blueprint. */
+  cpfQuickTotal: number | null;
   cpfOa: number | null;
   cpfSa: number | null;
   cpfRa: number | null;
@@ -776,6 +781,7 @@ function initialForm(): FormState {
     unitTrusts: null,
     otherMarketableSecurities: null,
     unallocatedAssets: null,
+    cpfQuickTotal: null,
     cpfOa: null,
     cpfSa: null,
     cpfRa: null,
@@ -1057,6 +1063,7 @@ export function parseFreedomDraft(raw: string | null): {
     "unitTrusts",
     "otherMarketableSecurities",
     "unallocatedAssets",
+    "cpfQuickTotal",
     "cpfOa",
     "cpfSa",
     "cpfRa",
@@ -1254,11 +1261,26 @@ export default function FreedomCalculator() {
   >(null);
   const [carriedWithdrawalRateRaw, setCarriedWithdrawalRateRaw] =
     useState<number | null>(null);
+  // PR B continuity: where the carry came from (homepage check or
+  // FIRE planner), the carried monthly spending offered one-tap on
+  // Screen 1, the carried surplus behind the contribution field,
+  // and whether the source figures were the starting example.
+  const [carriedSource, setCarriedSource] = useState<
+    "basic-freedom-check" | "fire-planner" | null
+  >(null);
+  const [carriedMonthlySpending, setCarriedMonthlySpending] =
+    useState<number | null>(null);
+  const [carriedSurplus, setCarriedSurplus] = useState<number | null>(null);
+  const [carriedExampleDefaults, setCarriedExampleDefaults] =
+    useState(false);
+  const [demoCarryConfirmed, setDemoCarryConfirmed] = useState(false);
 
   // Shared "From your homepage check" badge for carried fields.
   const carriedBadge = (
     <span className="ml-2 rounded-full bg-emerald/10 px-2 py-0.5 text-xs font-bold text-emerald-dark">
-      From your homepage check
+      {carriedSource === "fire-planner"
+        ? "From the FIRE planner"
+        : "From your homepage check"}
     </span>
   );
 
@@ -1274,6 +1296,10 @@ export default function FreedomCalculator() {
     setCarried(new Set());
     setCarriedBasicResults(null);
     setCarriedWithdrawalRateRaw(null);
+    setCarriedSource(null);
+    setCarriedMonthlySpending(null);
+    setCarriedSurplus(null);
+    setCarriedExampleDefaults(false);
   };
 
   // One-tap reset: carried values back to the calculator defaults,
@@ -1286,6 +1312,9 @@ export default function FreedomCalculator() {
     if (carried.has("unallocatedAssets")) defaults.unallocatedAssets = null;
     if (carried.has("annualRetirementExpenses"))
       defaults.annualRetirementExpenses = null;
+    if (carried.has("knownMonthly")) defaults.knownMonthly = null;
+    if (carried.has("monthlyInvestmentContribution"))
+      defaults.monthlyInvestmentContribution = null;
     if (carried.has("withdrawalRate"))
       defaults.withdrawalRate = DEFAULT_WITHDRAWAL_RATE;
     if (carried.has("nominalReturn"))
@@ -1497,6 +1526,21 @@ export default function FreedomCalculator() {
     }
     if (payload.realReturn !== undefined) keys.push("nominalReturn");
     if (payload.inflation !== undefined) keys.push("inflation");
+    if (payload.monthlySurplus !== undefined && payload.monthlySurplus !== null)
+      keys.push("monthlyInvestmentContribution");
+    if (payload.targetFreedomAge !== undefined)
+      keys.push("targetFreedomAge");
+    setCarriedSource(payload.source);
+    setCarriedExampleDefaults(payload.exampleDefaults === true);
+    if (payload.retirementExpensesAnnual !== undefined) {
+      // Offered one-tap on Screen 1 — not silently copied into
+      // current spending, because the source figure was
+      // retirement spending.
+      setCarriedMonthlySpending(payload.retirementExpensesAnnual / 12);
+    }
+    if (payload.monthlySurplus !== undefined && payload.monthlySurplus !== null) {
+      setCarriedSurplus(payload.monthlySurplus);
+    }
     setForm((f) => {
       const next = { ...f };
       if (payload.age !== undefined) {
@@ -1537,6 +1581,21 @@ export default function FreedomCalculator() {
       }
       if (payload.inflation !== undefined) {
         next.inflation = payload.inflation.value;
+      }
+      if (
+        payload.monthlySurplus !== undefined &&
+        payload.monthlySurplus !== null
+      ) {
+        next.monthlyInvestmentContribution = payload.monthlySurplus;
+      }
+      if (payload.targetFreedomAge !== undefined) {
+        const ages = normalizeAgeTriple(
+          next.currentAge,
+          payload.targetFreedomAge,
+          next.longevityAge,
+        );
+        next.targetFreedomAge = ages.targetFreedomAge;
+        next.longevityAge = ages.longevityAge;
       }
       return next;
     });
@@ -1631,11 +1690,22 @@ export default function FreedomCalculator() {
     setForm((f) => ({
       ...f,
       ...quickTotalPatch(kind, v),
+      // CPF quick total is held separately with provenance
+      // "quick-total-only" — the split fields stay blank.
+      ...(kind === "cpf" ? { cpfQuickTotal: v } : {}),
       ...(kind === "investments" && v !== null
         ? { unallocatedAssets: null }
         : {}),
     }));
     if (kind === "investments" && v !== null) clearCarried("unallocatedAssets");
+  }
+  // Editing a CPF split field means the split is now being
+  // entered: the quick total no longer stands in for it.
+  function setCpfSplit(
+    key: "cpfOa" | "cpfSa" | "cpfRa" | "cpfMa",
+    v: number | null,
+  ) {
+    setForm((f) => ({ ...f, [key]: v, cpfQuickTotal: null }));
   }
   // Freedom spending defaults to today's spending (explicit in copy,
   // editable on the Confirm screen). Once the user edits it there,
@@ -1672,7 +1742,9 @@ export default function FreedomCalculator() {
     form.unitTrusts,
     form.otherMarketableSecurities,
   ]);
-  const cpfTotal = sumOrNull([form.cpfOa, form.cpfSa, form.cpfRa, form.cpfMa]);
+  const cpfSplitTotal = sumOrNull([form.cpfOa, form.cpfSa, form.cpfRa, form.cpfMa]);
+  const cpfTotal = cpfSplitTotal ?? form.cpfQuickTotal;
+  const cpfProvenance = cpfSplitProvenance(form, form.cpfQuickTotal);
   const propertyEquityTotal = sumOrNull(
     form.properties.map((p) =>
       p.marketValue !== null && p.mortgageOutstanding !== null
@@ -1763,7 +1835,12 @@ export default function FreedomCalculator() {
       unitTrusts: form.unitTrusts,
       otherMarketableSecurities: form.otherMarketableSecurities,
       cpf: {
-        oa: form.cpfOa,
+        // Quick-total-only CPF: the total rides in the OA bucket
+        // internally because the engine counts CPF toward net
+        // worth only (bucket-neutral, score unchanged). It is
+        // never displayed or carried as an OA split — provenance
+        // travels with the payload instead.
+        oa: form.cpfOa ?? form.cpfQuickTotal,
         sa: form.cpfSa,
         ra: form.cpfRa,
         ma: form.cpfMa,
@@ -1967,6 +2044,7 @@ export default function FreedomCalculator() {
     }));
     nextPropertyId.current += 1;
     setDemoNoteShown(true);
+    setDemoCarryConfirmed(false);
     // The demo figures replace everything, carried values included.
     clearAllCarried();
     goTo("results");
@@ -1976,6 +2054,7 @@ export default function FreedomCalculator() {
     suppressNextDraftSave.current = true;
     setForm(initialForm());
     setDemoNoteShown(false);
+    setDemoCarryConfirmed(false);
     setPlanNoteShown(false);
     clearAllCarried();
     // The saved draft goes too, and the visitor lands back at the
@@ -2076,7 +2155,9 @@ export default function FreedomCalculator() {
       "Assets & liabilities:",
       `- Liquid: cash ${formatSGD(form.cash)}, savings ${formatSGD(form.savings)}, fixed deposits ${formatSGD(form.fixedDeposits)}, other liquid deposits ${formatSGD(form.otherLiquidDeposits)}`,
       `- Listed investments: SG stocks ${formatSGD(form.sgStocks)}, overseas stocks ${formatSGD(form.overseasStocks)}, ETFs ${formatSGD(form.etfs)}, REITs ${formatSGD(form.reits)}, bonds ${formatSGD(form.bonds)}, unit trusts ${formatSGD(form.unitTrusts)}, other ${formatSGD(form.otherMarketableSecurities)}`,
-      `- CPF: OA ${formatSGD(form.cpfOa)}, SA ${formatSGD(form.cpfSa)}, RA ${formatSGD(form.cpfRa)}, MA ${formatSGD(form.cpfMa)}; CPF LIFE ${formatSGD(form.cpfLifeMonthlyPayout)} a month from age ${form.cpfLifeCommencementAge ?? "not set"}`,
+      form.cpfQuickTotal !== null
+        ? `- CPF: ${formatSGD(form.cpfQuickTotal)} total — split not entered; CPF LIFE ${formatSGD(form.cpfLifeMonthlyPayout)} a month from age ${form.cpfLifeCommencementAge ?? "not set"}`
+        : `- CPF: OA ${formatSGD(form.cpfOa)}, SA ${formatSGD(form.cpfSa)}, RA ${formatSGD(form.cpfRa)}, MA ${formatSGD(form.cpfMa)}; CPF LIFE ${formatSGD(form.cpfLifeMonthlyPayout)} a month from age ${form.cpfLifeCommencementAge ?? "not set"}`,
       ...form.properties.map(
         (p, i) =>
           `- Property ${i + 1} (${p.type}): value ${formatSGD(p.marketValue)}, mortgage ${formatSGD(p.mortgageOutstanding)}, gross rent ${formatSGD(p.monthlyGrossRent)} a month, operating expenses ${formatSGD(p.monthlyOperatingExpenses)} a month${p.saleEnabled && p.salePrice !== null ? `, planned sale at age ${p.plannedAge ?? "—"} for ${formatSGD(p.salePrice)}` : ""}`,
@@ -2191,28 +2272,35 @@ export default function FreedomCalculator() {
   //   displays the score and the projected age from freeResults.
   function buildCarryForward() {
     if (results === null) return null;
-    const propertyValue = (t: PropertyType) =>
-      form.properties
-        .filter((p) => p.type === t)
-        .reduce((s, p) => s + (p.marketValue ?? 0), 0);
-    const totalMortgage = form.properties.reduce(
-      (s, p) => s + (p.mortgageOutstanding ?? 0),
-      0,
+    // Null-preserving (PR B): a blank field travels as null
+    // (unknown), never coerced to S$0. Sums are null when no
+    // part was entered. Fields this wizard never collects as a
+    // separate figure (other active/business income, loan split)
+    // are null, not zero.
+    const monthlyOrNull = (annual: number | null): number | null =>
+      annual === null ? null : Math.round(annual / 12);
+    const propertyValue = (t: PropertyType): number | null =>
+      sumOrNull(
+        form.properties
+          .filter((p) => p.type === t)
+          .map((p) => p.marketValue),
+      );
+    const totalMortgage = sumOrNull(
+      form.properties.map((p) => p.mortgageOutstanding),
     );
-    const listedTotal =
-      (form.sgStocks ?? 0) +
-      (form.overseasStocks ?? 0) +
-      (form.etfs ?? 0) +
-      (form.reits ?? 0) +
-      (form.bonds ?? 0) +
-      (form.unitTrusts ?? 0) +
-      (form.otherMarketableSecurities ?? 0);
-    const cpfTotal =
-      (form.cpfOa ?? 0) +
-      (form.cpfSa ?? 0) +
-      (form.cpfRa ?? 0) +
-      (form.cpfMa ?? 0);
-    const netRentalAnnual = results.passiveIncome.netRentalIncome;
+    const listedTotal = sumOrNull([
+      form.sgStocks,
+      form.overseasStocks,
+      form.etfs,
+      form.reits,
+      form.bonds,
+      form.unitTrusts,
+      form.otherMarketableSecurities,
+    ]);
+    const cpfSplit = sumOrNull([form.cpfOa, form.cpfSa, form.cpfRa, form.cpfMa]);
+    const netRentalAnnual = hasRentalInput
+      ? results.passiveIncome.netRentalIncome
+      : null;
     return buildCarryForwardPayload({
       currentAge: form.currentAge,
       targetFreedomAge: form.targetFreedomAge,
@@ -2221,69 +2309,63 @@ export default function FreedomCalculator() {
       maritalStatus: form.maritalStatus,
       dependants: form.dependants,
       employmentStatus: form.employmentStatus,
-      monthlyTakeHome: Math.round((form.annualIncomeAfterTax ?? 0) / 12),
-      monthlyOtherActive: 0,
-      monthlyDividends: Math.round((form.sustainableDividends ?? 0) / 12),
-      monthlyInterest: Math.round(
-        ((form.bankInterest ?? 0) + (form.bondInterest ?? 0)) / 12,
+      monthlyTakeHome: monthlyOrNull(form.annualIncomeAfterTax),
+      monthlyOtherActive: null,
+      monthlyDividends: monthlyOrNull(form.sustainableDividends),
+      monthlyInterest: monthlyOrNull(
+        sumOrNull([form.bankInterest, form.bondInterest]),
       ),
-      monthlyRental: Math.round(netRentalAnnual / 12),
-      monthlyBusiness: 0,
-      monthlyOtherPassive: Math.round(
-        (form.otherRecurringPassiveIncome ?? 0) / 12,
-      ),
+      monthlyRental: monthlyOrNull(netRentalAnnual),
+      monthlyBusiness: null,
+      monthlyOtherPassive: monthlyOrNull(form.otherRecurringPassiveIncome),
       expenseMode: form.expenseMode,
-      knownMonthly: form.knownMonthly ?? 0,
-      categories: Object.fromEntries(
-        Object.entries(form.categories).map(([k, v]) => [k, v ?? 0]),
-      ),
-      desiredMonthly: Math.round(
-        ((form.annualRetirementExpenses ?? annualCurrentExpenses) ?? 0) /
-          12,
-      ),
-      essentialMonthly: Math.round(
-        ((form.annualEssentialExpenses ?? annualCurrentExpenses) ?? 0) /
-          12,
-      ),
-      cash:
-        (form.cash ?? 0) +
-        (form.savings ?? 0) +
-        (form.fixedDeposits ?? 0) +
-        (form.otherLiquidDeposits ?? 0),
+      knownMonthly: form.knownMonthly,
+      categories: { ...form.categories },
+      desiredMonthly: monthlyOrNull(form.annualRetirementExpenses),
+      essentialMonthly: monthlyOrNull(form.annualEssentialExpenses),
+      cash: sumOrNull([
+        form.cash,
+        form.savings,
+        form.fixedDeposits,
+        form.otherLiquidDeposits,
+      ]),
       investments: listedTotal,
-      cpf: cpfTotal,
+      cpf: cpfSplit ?? form.cpfQuickTotal,
       primaryResidence: propertyValue("owner-occupied"),
       investmentProperty: propertyValue("investment"),
       otherProperty: propertyValue("other"),
-      businessValue: 0,
-      otherAssets: form.otherAssets ?? 0,
+      businessValue: null,
+      otherAssets: form.otherAssets,
       mortgage: totalMortgage,
-      otherLoans: 0,
-      creditCardDebt: 0,
-      otherLiabilities: form.otherLiabilities ?? 0,
+      otherLoans: null,
+      creditCardDebt: null,
+      otherLiabilities: form.otherLiabilities,
       inflation: form.inflation,
       returnBefore: form.nominalReturn,
       returnDuring: form.nominalReturn,
-      cpfOa: form.cpfOa ?? 0,
-      cpfSa: form.cpfSa ?? 0,
-      cpfRa: form.cpfRa ?? 0,
-      cpfMa: form.cpfMa ?? 0,
-      spouseMonthlyIncome: Math.round(
-        (form.spouseRecurringIncomeAnnual ?? 0) / 12,
-      ),
-      ...(form.monthlyInvestmentContribution !== null
-        ? { monthlyContribution: form.monthlyInvestmentContribution }
-        : {}),
-      ...(form.monthlyDebtPayments !== null
-        ? { monthlyDebtPayments: form.monthlyDebtPayments }
-        : {}),
+      // Split fields preserve null; provenance says whether a
+      // split was entered at all.
+      cpfOa: form.cpfOa,
+      cpfSa: form.cpfSa,
+      cpfRa: form.cpfRa,
+      cpfMa: form.cpfMa,
+      cpfSplitProvenance: cpfProvenance,
+      spouseMonthlyIncome: monthlyOrNull(form.spouseRecurringIncomeAnnual),
+      monthlyContribution: form.monthlyInvestmentContribution,
+      monthlySurplus: carriedSurplus,
+      monthlyDebtPayments: form.monthlyDebtPayments,
       withdrawalRate: form.withdrawalRate,
-      ...(form.unallocatedAssets !== null
-        ? { unallocatedAssets: form.unallocatedAssets }
-        : {}),
+      unallocatedAssets: form.unallocatedAssets,
+      // Demo/provisional guard (PR B): labelled in the payload
+      // and in the Blueprint banner, never carried as real.
+      ...(demoNoteShown ? { demoFigures: true } : {}),
+      ...(results.score.provisional ? { provisional: true } : {}),
       freeResults: {
         freedomScore: results.score.total,
-        freedomNumber: Math.round(results.freedomNumber.value ?? 0),
+        freedomNumber:
+          results.freedomNumber.value === null
+            ? null
+            : Math.round(results.freedomNumber.value),
         projectedFreedomAge: results.projectedFreedomAge.age,
       },
     });
@@ -2292,7 +2374,16 @@ export default function FreedomCalculator() {
   // Step 3 CTA, shared by the compact block under the key-figure
   // tiles (mobile audit finding 1) and the navy end card, which
   // stays as the repeat after the detail disclosures.
-  function handleSeeFullPlan(placement: "compact" | "end") {
+  function handleSeeFullPlan(
+    placement: "compact" | "end",
+    demoConfirmed = false,
+  ) {
+    // Demo guard: example figures carry only after an explicit
+    // confirm (label + confirm), never silently as real figures.
+    if (demoNoteShown && !demoCarryConfirmed && !demoConfirmed) {
+      setPlanNoteShown(true);
+      return;
+    }
     const payload = buildCarryForward();
     // Answers are written only on this click, after the
     // carry-forward line in the CTA copy. If the write fails,
@@ -2403,12 +2494,33 @@ export default function FreedomCalculator() {
           {(carried.size > 0 || carriedBasicResults !== null) && (
             <div className="mt-4 rounded-xl border border-emerald/40 bg-emerald/5 px-5 py-4">
               <p className="text-sm text-navy">
-                <strong>Carried from your homepage check</strong> — marked
-                below, change anything.
+                <strong>
+                  Carried from{" "}
+                  {carriedSource === "fire-planner"
+                    ? "the FIRE planner"
+                    : "your homepage check"}
+                </strong>{" "}
+                — marked below, change anything.
                 {carriedBasicResults !== null && (
                   <> Freedom Number there: <strong>{formatSGD(carriedBasicResults.freedomNumber)}</strong>, {formatCoverage(carriedBasicResults.fiProgress)} funded.</>
                 )}
               </p>
+              {carriedExampleDefaults && (
+                <p className="mt-1 text-sm font-semibold text-navy">
+                  These are the FIRE planner&apos;s starting example
+                  figures, not figures you entered — change every
+                  one to your own.
+                </p>
+              )}
+              {form.unallocatedAssets !== null &&
+                form.unallocatedAssets > 0 && (
+                  <p className="mt-1 text-sm text-navy">
+                    Heads up: {formatSGD(form.unallocatedAssets)} of
+                    carried assets is not split yet, so it is{" "}
+                    <strong>not counted</strong> in your score until
+                    you split it on the Your assets screen.
+                  </p>
+                )}
               <button type="button" onClick={resetCarriedValues} className="mt-2 text-sm font-bold text-emerald-dark underline underline-offset-2 hover:text-navy">
                 Start fresh instead
               </button>
@@ -2446,9 +2558,35 @@ export default function FreedomCalculator() {
                 id="known-monthly-spending"
                 label="Monthly spending (S$)"
                 value={form.knownMonthly}
-                onChange={(v) => setKnownMonthly(v)}
+                onChange={(v) => {
+                  setKnownMonthly(v);
+                  clearCarried("knownMonthly");
+                }}
                 hint="Rough is fine. This sets your Freedom Number."
               />
+              {carriedMonthlySpending !== null &&
+                form.knownMonthly !== carriedMonthlySpending && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setKnownMonthly(carriedMonthlySpending);
+                      setCarried((prev) => new Set(prev).add("knownMonthly"));
+                    }}
+                    className="mt-2 inline-flex min-h-11 items-center rounded-full border border-emerald bg-emerald/10 px-4 py-2 text-sm font-bold text-emerald-dark hover:bg-emerald/20"
+                  >
+                    Use carried {formatSGD(carriedMonthlySpending)} a
+                    month
+                  </button>
+                )}
+              {carriedMonthlySpending !== null &&
+                form.knownMonthly === carriedMonthlySpending && (
+                  <p className="mt-2 text-sm text-slate">
+                    Using your carried spending — change it if your
+                    spending today is different from retirement
+                    spending.
+                    {carried.has("knownMonthly") && carriedBadge}
+                  </p>
+                )}
               <SliderField
                 id="monthly-spending"
                 label="Or slide"
@@ -2588,9 +2726,22 @@ export default function FreedomCalculator() {
                 id="monthly-investment-contribution"
                 label="You invest (S$ / month)"
                 value={form.monthlyInvestmentContribution}
-                onChange={(v) => set("monthlyInvestmentContribution", v)}
-                hint="Blank = we use your surplus instead."
+                onChange={(v) => {
+                  set("monthlyInvestmentContribution", v);
+                  clearCarried("monthlyInvestmentContribution");
+                }}
+                hint={
+                  carriedSurplus !== null &&
+                  carried.has("monthlyInvestmentContribution")
+                    ? "Carried monthly surplus — change it to what you actually invest. Blank = we use your surplus instead."
+                    : "Blank = we use your surplus instead."
+                }
               />
+              {carried.has("monthlyInvestmentContribution") && (
+                <p className="mt-1 text-sm text-slate">
+                  Carried surplus{carriedBadge}
+                </p>
+              )}
               {results !== null &&
                 results.flow.monthlySurplus !== null && (
                   <p className="mt-3 rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
@@ -2743,7 +2894,14 @@ export default function FreedomCalculator() {
             <NullableMoneyField id="quick-investments" label="Investments (S$)" value={investmentsTotal}
               onChange={(v) => setQuickTotal("investments", v)} hint="Stocks, ETFs, REITs, bonds, funds — one total." />
             <NullableMoneyField id="quick-cpf" label="CPF total (S$)" value={cpfTotal}
-              onChange={(v) => setQuickTotal("cpf", v)} hint="All accounts together. Shown separately — never counted as spendable before retirement." />
+              onChange={(v) => setQuickTotal("cpf", v)} hint="All accounts together. One total is fine — we will not guess the OA / SA / MediSave split. Shown separately, never counted as spendable before retirement." />
+            {cpfProvenance === "quick-total-only" && (
+              <p className="text-sm text-slate">
+                Split not entered — your Blueprint will ask you to
+                split this total there. Nothing is assumed to be
+                in OA.
+              </p>
+            )}
           </div>
           <Disclosure title="Split assets, CPF & property" detail="Optional detail">
           <div className={sectionClass}>
@@ -2909,31 +3067,33 @@ export default function FreedomCalculator() {
                 toward net worth only. CPF LIFE is a future income stream
                 from its commencement age, not a lump sum you can spend
                 today.
+                {form.cpfQuickTotal !== null &&
+                  ` You entered one total of ${formatSGD(form.cpfQuickTotal)} with no split — filling in any account below replaces that total with your split.`}
               </p>
               <div className="mt-4 grid gap-5 sm:grid-cols-2">
                 <NullableMoneyField
                   id="cpf-oa"
                   label="CPF Ordinary Account (OA)"
                   value={form.cpfOa}
-                  onChange={(v) => set("cpfOa", v)}
+                  onChange={(v) => setCpfSplit("cpfOa", v)}
                 />
                 <NullableMoneyField
                   id="cpf-sa"
                   label="CPF Special Account (SA)"
                   value={form.cpfSa}
-                  onChange={(v) => set("cpfSa", v)}
+                  onChange={(v) => setCpfSplit("cpfSa", v)}
                 />
                 <NullableMoneyField
                   id="cpf-ra"
                   label="CPF Retirement Account (RA)"
                   value={form.cpfRa}
-                  onChange={(v) => set("cpfRa", v)}
+                  onChange={(v) => setCpfSplit("cpfRa", v)}
                 />
                 <NullableMoneyField
                   id="cpf-ma"
                   label="CPF MediSave Account (MA)"
                   value={form.cpfMa}
-                  onChange={(v) => set("cpfMa", v)}
+                  onChange={(v) => setCpfSplit("cpfMa", v)}
                 />
                 <NullableMoneyField
                   id="cpf-life-payout"
@@ -4032,6 +4192,10 @@ export default function FreedomCalculator() {
                     Free · about 5–8 minutes · your answers carry
                     forward — check them, don&apos;t re-enter them · no
                     email asked.
+                    {results.score.provisional &&
+                      " Your score is provisional — anything you left blank stays blank in your Blueprint, not S$0."}
+                    {demoNoteShown &&
+                      " These are example figures, not your own."}
                   </p>
                 </div>
                 <button
@@ -4042,7 +4206,36 @@ export default function FreedomCalculator() {
                   Build my Freedom Blueprint — Step 3
                 </button>
               </div>
-              {planNoteShown && (
+              {planNoteShown && demoNoteShown && !demoCarryConfirmed && (
+                <div className="mt-3 rounded-lg border border-gold bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
+                  <p>
+                    <strong>These are example figures</strong>, not
+                    your own. Carry them into a Blueprint only to
+                    see how it works — or go back and enter your
+                    own figures first.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDemoCarryConfirmed(true);
+                        handleSeeFullPlan("compact", true);
+                      }}
+                      className="inline-flex min-h-11 items-center rounded-full bg-emerald-dark px-4 py-2 font-bold text-white"
+                    >
+                      I understand — carry the example anyway
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStep(1)}
+                      className="inline-flex min-h-11 items-center rounded-full border border-sage bg-white px-4 py-2 font-bold text-navy"
+                    >
+                      Enter my own figures
+                    </button>
+                  </div>
+                </div>
+              )}
+              {planNoteShown && !(demoNoteShown && !demoCarryConfirmed) && (
                 <p className="mt-3 rounded-lg bg-sage/50 px-4 py-3 text-sm leading-relaxed text-navy">
                   We couldn&apos;t save your answers on this device, so
                   they won&apos;t carry forward — you can still{" "}
@@ -5552,7 +5745,15 @@ export default function FreedomCalculator() {
                 >
                   Build my Freedom Blueprint — Step 3
                 </button>
-                {planNoteShown && (
+                {planNoteShown && demoNoteShown && !demoCarryConfirmed && (
+                  <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
+                    These are <strong>example figures</strong>, not
+                    your own — confirm in the box under your score
+                    above before carrying them into a Blueprint, or
+                    enter your own figures first.
+                  </p>
+                )}
+                {planNoteShown && !(demoNoteShown && !demoCarryConfirmed) && (
                   <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
                     We couldn&apos;t save your answers on this device, so they
                     won&apos;t carry forward — you can still{" "}
