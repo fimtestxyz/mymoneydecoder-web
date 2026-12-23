@@ -147,7 +147,7 @@ export default function FreedomJourneyStrip({
           <p className="mt-6 text-center text-sm text-slate">
             Side calculators, one question each:{" "}
             <TrackedLink
-              href="/calculators/fire"
+              href="/tools/fire"
               events={[
                 {
                   event: "wealth_tool_click",
@@ -161,7 +161,7 @@ export default function FreedomJourneyStrip({
             </TrackedLink>
             {" · "}
             <TrackedLink
-              href="/calculators/passive-income"
+              href="/tools/passive-income"
               events={[
                 {
                   event: "wealth_tool_click",
@@ -175,7 +175,7 @@ export default function FreedomJourneyStrip({
             </TrackedLink>
             {" · "}
             <TrackedLink
-              href="/calculators/net-worth"
+              href="/tools/net-worth"
               events={[
                 {
                   event: "wealth_tool_click",
@@ -189,7 +189,7 @@ export default function FreedomJourneyStrip({
             </TrackedLink>
             {" · "}
             <Link
-              href="/calculators"
+              href="/tools"
               className="inline-flex min-h-[44px] items-center font-semibold text-emerald-dark hover:text-navy"
             >
               All calculators →
