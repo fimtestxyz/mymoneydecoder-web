@@ -48,6 +48,15 @@ import {
 } from "@/components/CalculatorExport";
 import { buttonClasses } from "@/lib/button-classes";
 import {
+  buildFreedomScoreCarryForwardPayload,
+  writeFreedomScoreCarryForward,
+} from "@/lib/freedom-score-carryforward";
+import { buildFirePlannerCarryForwardPayload } from "@/lib/blueprint-questionnaire/carryforward";
+import {
+  CARRYFORWARD_KEY,
+  writeStorage,
+} from "@/lib/blueprint-questionnaire/storage";
+import {
   fireInsights,
   fireScenario,
   fireWhatIfSliderMax,
@@ -402,6 +411,52 @@ export default function FireCalculator() {
   );
 
   const stepNumber = step === "results" ? 5 : step;
+
+  // Carry-out (PR B): the result CTAs write a real payload —
+  // age, target age, assets excluding CPF, spending, monthly
+  // contribution and assumptions — with provenance
+  // source="fire-planner". Untouched starting-example figures
+  // are flagged and labelled, never passed off as personal.
+  const isUntouchedExample =
+    currentAge === FIRE_DEFAULTS.currentAge &&
+    targetFireAge === FIRE_DEFAULTS.targetFireAge &&
+    investableAssets === FIRE_DEFAULTS.investableAssets &&
+    lifestyleId === "comfortable" &&
+    customSpending === 90_000 &&
+    annualInvestment === FIRE_DEFAULTS.annualInvestment &&
+    expectedReturn === FIRE_DEFAULTS.expectedReturn &&
+    inflation === FIRE_DEFAULTS.inflation &&
+    withdrawalRate === FIRE_DEFAULTS.withdrawalRate;
+  function writeFireCarryToScore() {
+    writeFreedomScoreCarryForward(
+      buildFreedomScoreCarryForwardPayload({
+        source: "fire-planner",
+        age: currentAge,
+        targetFreedomAge: targetFireAge,
+        investableAssets,
+        monthlyRetirementExpenses: annualSpending / 12,
+        monthlySurplus: annualInvestment / 12,
+        withdrawalRate,
+        annualReturn: expectedReturn,
+        inflation,
+        exampleDefaults: isUntouchedExample,
+      }),
+    );
+  }
+  function writeFireCarryToBlueprint() {
+    const payload = buildFirePlannerCarryForwardPayload({
+      currentAge,
+      targetFreedomAge: targetFireAge,
+      investableAssets,
+      monthlySpending: annualSpending / 12,
+      monthlyContribution: annualInvestment / 12,
+      withdrawalRate,
+      annualReturn: expectedReturn,
+      inflation,
+      ...(isUntouchedExample ? { exampleDefaults: true } : {}),
+    });
+    writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload));
+  }
 
   return (
     <div>
@@ -890,11 +945,15 @@ export default function FireCalculator() {
                 You are {formatFundedPercent(results.funded)} funded
                 so far. The Full Freedom Score checks the dimensions
                 this planner does not — protection, liquidity and
-                more. About 2 minutes.
+                more. About 2 minutes. Your figures here carry
+                over — check them there, don&apos;t re-enter them.
+                {isUntouchedExample &&
+                  " These are still the starting example figures, not your own — they will be labelled as example figures there."}
               </p>
             </div>
             <TrackedLink
               href="/tools/freedom-calculator"
+              onClick={writeFireCarryToScore}
               events={[
                 {
                   event: "full_freedom_score_click",
@@ -919,6 +978,7 @@ export default function FireCalculator() {
             Already scored?{" "}
             <TrackedLink
               href="/tools/freedom-blueprint"
+              onClick={writeFireCarryToBlueprint}
               events={[
                 {
                   event: "wealth_tool_click",

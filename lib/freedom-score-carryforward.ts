@@ -31,9 +31,11 @@ import { MAX_MONEY_INPUT } from "./money-limits";
  *   passive income" and "Selected freedom type" rows are dropped —
  *   the BFC collects neither, and inventing values for them would
  *   violate the carry-forward rule against invented proportions.
- *   Monthly surplus is deliberately NOT carried: the BFC surplus is
- *   an aggregate, and the full calculator wants the monthly
- *   investment contribution split out. Funding approach and
+ *   Monthly surplus IS carried (PR B continuity, 2026-12-22,
+ *   reversing the earlier not-carried rule): it lands as the
+ *   monthly investment contribution, labelled as carried surplus
+ *   the reader can change — never presented as a split they
+ *   entered. Funding approach and
  *   lifestyle preference are likewise NOT carried here — they live
  *   on the Blueprint carry-forward
  *   (lib/blueprint-questionnaire/carryforward.ts), not on this one.
@@ -54,7 +56,7 @@ export const FREEDOM_SCORE_CARRYFORWARD_KEY =
 /** Where a carried value came from — "from your homepage check"
  *  (Decisions 3–4). The UI renders this label and offers the
  *  one-tap reset to the calculator default. */
-export type CarriedValueSource = "homepage-check";
+export type CarriedValueSource = "homepage-check" | "fire-planner";
 
 /** A value carried from the homepage Basic Freedom Check, with its
  *  provenance. The calculator default is never stored here — the UI
@@ -148,15 +150,15 @@ export const FREEDOM_ASPIRATIONS: FreedomAspiration[] = [
  * - aspiration (optional, UI only): the selected freedom
  *   aspiration, if the user picked one on the homepage.
  *
- * Deliberately NOT carried: monthly surplus (an aggregate — the
- *   full calculator wants the monthly investment contribution split
- *   out; the user enters it), monthly passive income (the BFC does
+ * Monthly surplus carries as the monthly investment contribution,
+ *   labelled as carried surplus (PR B). Deliberately NOT carried:
+ *   monthly passive income (the BFC does
  *   not collect it), funding approach / lifestyle preference (they
  *   belong to the Blueprint carry-forward, not this one).
  */
 export interface FreedomScoreCarryForwardPayload {
-  /** Discriminator — always "basic-freedom-check" for this payload. */
-  source: "basic-freedom-check";
+  /** Discriminator — which tool wrote this payload. */
+  source: "basic-freedom-check" | "fire-planner";
   /** The BFC age input. */
   age: number;
   /** The BFC investable-assets lump, as one unallocated holding. */
@@ -183,6 +185,16 @@ export interface FreedomScoreCarryForwardPayload {
   };
   /** The selected freedom aspiration, UI only. */
   aspiration?: FreedomAspirationId;
+  /** Monthly surplus / contribution (S$ / month). Null = not
+   *  entered — never coerced to S$0. Carried BFC → Score →
+   *  Blueprint and FIRE → Score / Blueprint (PR B). */
+  monthlySurplus?: number | null;
+  /** Target freedom age, when the source tool collected one (FIRE). */
+  targetFreedomAge?: number;
+  /** True when the source figures are the untouched starting
+   *  example (FIRE defaults) — labelled, never passed off as
+   *  personal figures. */
+  exampleDefaults?: boolean;
 }
 
 /* ------------------------------------------------------------------ */
@@ -203,6 +215,12 @@ export interface BuildFreedomScoreCarryForwardInput {
   annualReturn: number;
   inflation: number;
   basicFreeResults?: FreedomScoreCarryForwardPayload["basicFreeResults"];
+  /** Monthly surplus / contribution; omit or null = not entered. */
+  monthlySurplus?: number | null;
+  targetFreedomAge?: number;
+  /** "fire-planner" for the FIRE side calculator; default BFC. */
+  source?: FreedomScoreCarryForwardPayload["source"];
+  exampleDefaults?: boolean;
 }
 
 /**
@@ -217,14 +235,25 @@ export interface BuildFreedomScoreCarryForwardInput {
 export function buildFreedomScoreCarryForwardPayload(
   input: BuildFreedomScoreCarryForwardInput,
 ): FreedomScoreCarryForwardPayload {
+  const assumptionSource: CarriedValueSource =
+    input.source === "fire-planner" ? "fire-planner" : "homepage-check";
   return {
-    source: "basic-freedom-check",
+    source: input.source ?? "basic-freedom-check",
     age: input.age,
     investableAssets: { allocation: "not-yet-split", total: input.investableAssets },
     retirementExpensesAnnual: input.monthlyRetirementExpenses * 12,
-    withdrawalRate: { value: input.withdrawalRate, source: "homepage-check" },
-    realReturn: { value: input.annualReturn, source: "homepage-check" },
-    inflation: { value: input.inflation, source: "homepage-check" },
+    withdrawalRate: { value: input.withdrawalRate, source: assumptionSource },
+    realReturn: { value: input.annualReturn, source: assumptionSource },
+    inflation: { value: input.inflation, source: assumptionSource },
+    // Null-preserving: an unentered surplus stays null/absent,
+    // never S$0.
+    ...(input.monthlySurplus !== undefined
+      ? { monthlySurplus: input.monthlySurplus }
+      : {}),
+    ...(input.targetFreedomAge !== undefined
+      ? { targetFreedomAge: input.targetFreedomAge }
+      : {}),
+    ...(input.exampleDefaults ? { exampleDefaults: true } : {}),
     ...(input.basicFreeResults !== undefined
       ? { basicFreeResults: input.basicFreeResults }
       : {}),
@@ -290,7 +319,7 @@ function isValidCarriedAssumption(
     isFiniteNumber(a.value) &&
     (minExclusive ? a.value > min : a.value >= min) &&
     a.value <= max &&
-    a.source === "homepage-check"
+    (a.source === "homepage-check" || a.source === "fire-planner")
   );
 }
 
@@ -313,7 +342,7 @@ const ASPIRATION_IDS: FreedomAspirationId[] = [
  * object, or a different source) — there is nothing to apply.
  */
 export type ParsedFreedomScoreCarryForward = {
-  source: "basic-freedom-check";
+  source: FreedomScoreCarryForwardPayload["source"];
 } & Partial<Omit<FreedomScoreCarryForwardPayload, "source">>;
 
 export function parseFreedomScoreCarryForward(
@@ -328,8 +357,9 @@ export function parseFreedomScoreCarryForward(
   }
   if (!parsed || typeof parsed !== "object") return null;
   const p = parsed as Partial<FreedomScoreCarryForwardPayload>;
-  if (p.source !== "basic-freedom-check") return null;
-  const out: ParsedFreedomScoreCarryForward = { source: "basic-freedom-check" };
+  if (p.source !== "basic-freedom-check" && p.source !== "fire-planner")
+    return null;
+  const out: ParsedFreedomScoreCarryForward = { source: p.source };
   if (
     isFiniteNumber(p.age) &&
     Number.isInteger(p.age) &&
@@ -385,6 +415,27 @@ export function parseFreedomScoreCarryForward(
   ) {
     out.aspiration = p.aspiration;
   }
+  // Null-preserving surplus: explicit null stays null (not
+  // entered); a finite in-range figure carries; anything else
+  // is dropped, never coerced to S$0.
+  if (p.monthlySurplus === null) {
+    out.monthlySurplus = null;
+  } else if (
+    isFiniteNumber(p.monthlySurplus) &&
+    p.monthlySurplus >= 0 &&
+    p.monthlySurplus <= MAX_MONEY_INPUT
+  ) {
+    out.monthlySurplus = p.monthlySurplus;
+  }
+  if (
+    isFiniteNumber(p.targetFreedomAge) &&
+    Number.isInteger(p.targetFreedomAge) &&
+    p.targetFreedomAge >= 19 &&
+    p.targetFreedomAge <= 100
+  ) {
+    out.targetFreedomAge = p.targetFreedomAge;
+  }
+  if (p.exampleDefaults === true) out.exampleDefaults = true;
   return out;
 }
 
@@ -412,5 +463,116 @@ export function consumeFreedomScoreCarryForward(): ParsedFreedomScoreCarryForwar
 export function peekFreedomScoreCarryForward(): ParsedFreedomScoreCarryForward | null {
   return parseFreedomScoreCarryForward(
     readSession(FREEDOM_SCORE_CARRYFORWARD_KEY),
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* BFC session result — homepage strip / stepper carry (PR B)          */
+/*                                                                     */
+/* The Basic Freedom Check inputs are persisted in sessionStorage     */
+/* even before a result exists (zeros included), so they cannot       */
+/* prove a result was calculated. On a successful calculation the     */
+/* check writes this snapshot; the journey strip and homepage         */
+/* stepper read it on a Step 2 / Step 3 click and write the real      */
+/* carry payload then. No snapshot = no carry, and the copy stays     */
+/* honest about entering figures in the next step. Session only,      */
+/* never a URL, never analytics.                                      */
+/* ------------------------------------------------------------------ */
+
+export const BFC_SESSION_RESULT_KEY = "mmd-basic-freedom-check-result-v1";
+
+export interface BfcSessionResult {
+  age: number;
+  investableAssets: number;
+  monthlySurplus: number;
+  monthlyExpenses: number;
+  withdrawalRate: number;
+  annualReturn: number;
+  inflation: number;
+  basicFreeResults?: FreedomScoreCarryForwardPayload["basicFreeResults"];
+}
+
+export function writeBfcSessionResult(result: BfcSessionResult): boolean {
+  return writeSession(BFC_SESSION_RESULT_KEY, JSON.stringify(result));
+}
+
+export function readBfcSessionResult(): BfcSessionResult | null {
+  const raw = readSession(BFC_SESSION_RESULT_KEY);
+  if (!raw) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== "object") return null;
+  const r = parsed as Partial<BfcSessionResult>;
+  const money = (v: unknown): v is number =>
+    isFiniteNumber(v) && v >= 0 && v <= MAX_MONEY_INPUT;
+  if (
+    !isFiniteNumber(r.age) ||
+    !Number.isInteger(r.age) ||
+    r.age < 18 ||
+    r.age > 99 ||
+    !money(r.investableAssets) ||
+    !money(r.monthlySurplus) ||
+    !money(r.monthlyExpenses) ||
+    r.monthlyExpenses <= 0 ||
+    !isFiniteNumber(r.withdrawalRate) ||
+    r.withdrawalRate <= 0 ||
+    r.withdrawalRate > 0.2 ||
+    !isFiniteNumber(r.annualReturn) ||
+    r.annualReturn < 0 ||
+    r.annualReturn > 0.3 ||
+    !isFiniteNumber(r.inflation) ||
+    r.inflation < 0 ||
+    r.inflation > 0.2
+  ) {
+    return null;
+  }
+  const out: BfcSessionResult = {
+    age: r.age,
+    investableAssets: r.investableAssets,
+    monthlySurplus: r.monthlySurplus,
+    monthlyExpenses: r.monthlyExpenses,
+    withdrawalRate: r.withdrawalRate,
+    annualReturn: r.annualReturn,
+    inflation: r.inflation,
+  };
+  const b = r.basicFreeResults;
+  if (
+    b &&
+    typeof b === "object" &&
+    isFiniteNumber(b.freedomNumber) &&
+    isFiniteNumber(b.fiProgress) &&
+    isFiniteNumber(b.projectedWealthAt65) &&
+    typeof b.projectedFreedomAge === "string"
+  ) {
+    out.basicFreeResults = b;
+  }
+  return out;
+}
+
+/**
+ * Strip/stepper Step 2 click: if a BFC result exists in this
+ * session, write the Full Freedom Score carry payload (surplus
+ * included) and return true. Otherwise write nothing.
+ */
+export function writeScoreCarryFromBfcSession(): boolean {
+  const result = readBfcSessionResult();
+  if (result === null) return false;
+  return writeFreedomScoreCarryForward(
+    buildFreedomScoreCarryForwardPayload({
+      age: result.age,
+      investableAssets: result.investableAssets,
+      monthlyRetirementExpenses: result.monthlyExpenses,
+      monthlySurplus: result.monthlySurplus,
+      withdrawalRate: result.withdrawalRate,
+      annualReturn: result.annualReturn,
+      inflation: result.inflation,
+      ...(result.basicFreeResults !== undefined
+        ? { basicFreeResults: result.basicFreeResults }
+        : {}),
+    }),
   );
 }

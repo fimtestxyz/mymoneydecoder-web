@@ -269,6 +269,7 @@ export function sanitizeQuestionnaireDraft(
   merged.carrySource = oneOf([
     "freedom-calculator",
     "basic-freedom-check",
+    "fire-planner",
   ])(raw.carrySource)
     ? (raw.carrySource as QuestionnaireState["carrySource"])
     : null;
@@ -283,7 +284,7 @@ export function sanitizeQuestionnaireDraft(
   merged.freeResults =
     isRecord(raw.freeResults) &&
     isFiniteNumber(raw.freeResults.freedomScore) &&
-    isFiniteNumber(raw.freeResults.freedomNumber) &&
+    isMoney(raw.freeResults.freedomNumber) &&
     isAgeOrNull(raw.freeResults.projectedFreedomAge)
       ? (raw.freeResults as QuestionnaireState["freeResults"])
       : null;
