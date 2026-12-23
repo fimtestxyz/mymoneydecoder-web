@@ -127,6 +127,35 @@ export function trackEvent(
   dataLayer.push({ event, ...params, ...extra });
 }
 
+
+/* Funnel ordering guard (GA fix 2026-12-23): completes exceeded starts
+ * in GA4 because complete could fire on recalculation/result render
+ * without a start in the same page session, and could repeat.
+ * Session-scoped flags guarantee: start fires at most once per tool
+ * per page load, complete fires only after start (synthesising the
+ * start first if the call site missed it), complete at most once
+ * until a new start resets it. No financial inputs, bands only. */
+const funnelStarted = new Set<string>();
+const funnelCompleted = new Set<string>();
+export function ensureFunnelStart(key: string, fire: () => void): void {
+  if (funnelStarted.has(key)) return;
+  funnelStarted.add(key);
+  funnelCompleted.delete(key);
+  fire();
+}
+export function ensureFunnelComplete(key: string, fireStart: () => void, fireComplete: () => void): void {
+  ensureFunnelStart(key, fireStart);
+  if (funnelCompleted.has(key)) return;
+  funnelCompleted.add(key);
+  fireComplete();
+}
+/** Canonical GA4 event inventory for GTM tag verification. */
+export const GA4_FUNNEL_EVENTS = [
+  "freedom_check_start","freedom_check_complete","freedom_score_start","freedom_score_complete",
+  "calculator_start","calculator_complete","cta_click",
+  "blueprint_entry","blueprint_started","blueprint_step_completed","blueprint_completed","blueprint_cta_click",
+] as const;
+
 /* ------------------------------------------------------------------ */
 /* Consent Mode v2 (G12)                                               */
 /* ------------------------------------------------------------------ */
@@ -562,6 +591,9 @@ export function trackFreedomCalculatorOpened(): void {
 }
 
 export function trackFreedomCalculatorStarted(): void {
+  ensureFunnelStart("freedom-score", () => trackFreedomCalculatorStartedInner());
+}
+function trackFreedomCalculatorStartedInner(): void {
   trackCalculatorStart({
     calculator_type: FREEDOM_CALCULATOR_TYPE,
     calculator_version: FREEDOM_CALCULATOR_VERSION,
@@ -664,6 +696,7 @@ export function trackFreedomCalculatorCompleted(params: {
         }),
     freedom_age_decade: projectedAgeDecade(params.freedom_age),
   };
+  ensureFunnelComplete("freedom-score", trackFreedomCalculatorStartedInner, () => {
   trackEvent("calculator_complete", bucketed);
   trackEvent("freedom_calculator_complete", bucketed);
   trackEvent("calculator_completed", bucketed);
@@ -671,6 +704,7 @@ export function trackFreedomCalculatorCompleted(params: {
   // Article-brief alias for the same valid completion, with the
   // same bucketed parameters and success-only gate.
   trackEvent("freedom_score_complete", bucketed);
+  });
 }
 
 export function trackFreedomCalculatorResultViewed(): void {
@@ -1129,11 +1163,15 @@ export function trackHomepageView(): void {
  * attached — the check's inputs stay in the page's React state.
  */
 export function trackFreedomCheckStart(): void {
-  trackEvent("freedom_check_start");
+  ensureFunnelStart("freedom-check", () => trackEvent("freedom_check_start"));
 }
 
 export function trackFreedomCheckComplete(): void {
-  trackEvent("freedom_check_complete");
+  ensureFunnelComplete(
+    "freedom-check",
+    () => trackEvent("freedom_check_start"),
+    () => trackEvent("freedom_check_complete"),
+  );
 }
 
 export function trackFreedomCheckResultView(): void {
