@@ -69,74 +69,40 @@ function storageRemove(key: string): void {
   try { window.localStorage.removeItem(key); } catch { /* ignore */ }
 }
 
-/** Loose numeric dig through a legacy payload of unknown shape. */
-function digNumber(obj: unknown, keys: string[], depth = 0): number | null {
-  if (!obj || typeof obj !== "object" || depth > 3) return null;
-  const rec = obj as Record<string, unknown>;
-  for (const k of keys)
-    if (typeof rec[k] === "number" && Number.isFinite(rec[k])) return rec[k] as number;
-  for (const v of Object.values(rec)) {
-    const found = digNumber(v, keys, depth + 1);
-    if (found !== null) return found;
+/** Legacy loose keys from older builds. They have no timestamp or
+ *  shape validation, so they are never read any more — only cleared,
+ *  so deleted/stale figures cannot resurrect (P1). */
+const LEGACY_PREFILL_LOCAL_KEYS = ["mmd_basic_check_v1", "mmd_full_score_v1"];
+const LEGACY_PREFILL_SESSION_KEYS = [
+  "mmd-freedom-score-carryforward-v1",
+  "mmd-basic-freedom-check-result-v1",
+];
+function clearLegacyPrefill() {
+  for (const key of LEGACY_PREFILL_LOCAL_KEYS) storageRemove(key);
+  for (const key of LEGACY_PREFILL_SESSION_KEYS) {
+    try { window.sessionStorage.removeItem(key); } catch { /* ignore */ }
   }
-  return null;
+}
+function clearCarryForwardKeys() {
+  clearCarryForwardKeys();
+  clearLegacyPrefill();
 }
 
 /**
- * Entry prefill (conversion PR 1). The typed carry-forward payload
- * written by the Full Freedom Score / Basic Freedom Check CTA is
- * read first and mapped through applyCarryForwardToDraft, so cash,
- * CPF split, property, mortgage, income, expenses, contribution and
- * assumptions actually arrive — not only age + investments. Legacy
- * loose keys remain a fallback for older saved payloads. The typed
- * key is cleared by the caller once the reader chooses, so a stale
- * payload can never re-apply after a delete.
+ * Entry prefill. Only the typed, timestamped carry-forward payload
+ * is read (parseCarryForward rejects stale/corrupt payloads). The
+ * key is cleared by the caller once the reader chooses, and legacy
+ * loose keys are cleared on entry so they can never re-apply.
  */
 function readPrefill(): DraftCarryForwardResult | null {
   const payload = parseCarryForward(storageGet(CARRYFORWARD_KEY));
-  if (payload) return applyCarryForwardToDraft(payload, emptyBlueprintDraft());
-  const sources: Array<[string, "basic_check" | "full_score", boolean]> = [
-    ["mmd_basic_check_v1", "basic_check", false],
-    ["mmd_full_score_v1", "full_score", false],
-    ["mmd-freedom-score-carryforward-v1", "basic_check", true],
-  ];
-  for (const [key, source, session] of sources) {
-    let raw: string | null = null;
-    try {
-      raw = session ? window.sessionStorage.getItem(key)
-        : window.localStorage.getItem(key);
-    } catch { raw = null; }
-    if (!raw) continue;
-    let parsed: unknown;
-    try { parsed = JSON.parse(raw); } catch { continue; }
-    const age = digNumber(parsed, ["age", "currentAge"]);
-    const assets = digNumber(parsed,
-      ["investableAssets", "totalInvestableAssets", "investments", "assets"]);
-    const surplus = digNumber(parsed, ["monthlySurplus", "monthlySavings", "surplus"]);
-    const expenses = digNumber(parsed,
-      ["monthlyExpenses", "expensesMonthly", "monthlySpending"]);
-    if (age === null && assets === null && surplus === null && expenses === null)
-      continue;
-    const draft = emptyBlueprintDraft();
-    draft.sourceHydratedFrom = source;
-    const labels: string[] = [];
-    if (age !== null) { draft.profile.age = Math.round(age); labels.push("your age"); }
-    if (assets !== null) {
-      draft.assets.investmentsAndSRS = Math.max(0, Math.round(assets));
-      labels.push("investable assets (check the split in Step 2)");
-    }
-    if (surplus !== null) {
-      draft.savings.monthlySavingsInvestment = Math.max(0, Math.round(surplus));
-      labels.push("monthly surplus");
-    }
-    if (expenses !== null) {
-      draft.expenses.monthlyCoreExpenses = Math.max(0, Math.round(expenses));
-      draft.retirement.retirementMonthlySpend = Math.max(0, Math.round(expenses));
-      labels.push("monthly spending (check the split in Step 5)");
-    }
-    return { draft, carriedLabels: labels, carriedNotes: [], source };
+  clearLegacyPrefill();
+  if (!payload) {
+    // Stale/corrupt typed payload: drop it, never fall through.
+    clearCarryForwardKeys();
+    return null;
   }
-  return null;
+  return applyCarryForwardToDraft(payload, emptyBlueprintDraft());
 }
 
 /** A saved draft worth prompting over — not the empty shell a delete re-saves. */
@@ -183,7 +149,7 @@ export default function BlueprintQuestionnaire() {
       setDraft(prefill.draft);
       setCarried(prefill);
       setShowPrefill(true);
-      storageRemove(CARRYFORWARD_KEY);
+      clearCarryForwardKeys();
       trackBlueprintEntry({
         source: prefill.source,
         entry_state: "prefilled",
@@ -212,7 +178,7 @@ export default function BlueprintQuestionnaire() {
 
   function resolveCollision(useNewAnswers: boolean) {
     if (!pendingCarry) return;
-    storageRemove(CARRYFORWARD_KEY);
+    clearCarryForwardKeys();
     if (useNewAnswers) {
       setDraft(pendingCarry.draft);
       setCarried(pendingCarry);
@@ -312,7 +278,9 @@ export default function BlueprintQuestionnaire() {
     // replacement draft after the reader deletes their answers.
     skipNextDraftSave.current = true;
     storageRemove(BLUEPRINT_DRAFT_KEY);
-    storageRemove(CARRYFORWARD_KEY);
+    // Typed + legacy carry-forward and BFC session snapshot, so
+    // nothing deleted here can resurrect on the next visit.
+    clearCarryForwardKeys();
     setPendingCarry(null);
     setCarried(null);
     completedTracked.current = false;
@@ -478,6 +446,18 @@ export default function BlueprintQuestionnaire() {
           {money("cpfMA", "CPF MediSave", a.cpfMA, (d, v) => { d.assets.cpfMA = v; })}
           {money("propertyEquity", "Property equity (net of mortgage)",
             a.propertyEquity, (d, v) => { d.assets.propertyEquity = v; })}
+          {(a.unallocatedAssets > 0 || a.cpfUnsplitTotal > 0) && <>
+            <p className="rounded-xl bg-gold/10 p-4 text-sm text-slate">
+              Amounts below are <strong>not counted</strong> in your plan
+              until you split them into the fields above. Move each amount
+              into cash, investments or CPF, then set it back to S$0 here
+              so it is not counted twice.
+            </p>
+            {money("unallocatedAssets", "Not yet split (not counted)",
+              a.unallocatedAssets, (d, v) => { d.assets.unallocatedAssets = v; })}
+            {money("cpfUnsplitTotal", "CPF total not yet split (not counted)",
+              a.cpfUnsplitTotal, (d, v) => { d.assets.cpfUnsplitTotal = v; })}
+          </>}
           {drawer("Other assets", <>
             {money("otherLiquidAssets", "Other spendable assets", a.otherLiquidAssets,
               (d, v) => { d.assets.otherLiquidAssets = v; })}

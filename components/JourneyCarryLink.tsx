@@ -11,6 +11,7 @@ import {
 import { buildBasicFreedomCheckCarryForwardPayload } from "@/lib/blueprint-questionnaire/carryforward";
 import {
   CARRYFORWARD_KEY,
+  removeStorage,
   writeStorage,
 } from "@/lib/blueprint-questionnaire/storage";
 
@@ -47,7 +48,11 @@ export default function JourneyCarryLink({
           writeScoreCarryFromBfcSession();
         } else {
           const result = readBfcSessionResult();
-          if (result !== null) {
+          if (result === null) {
+            // No current BFC result: an older Blueprint payload
+            // must not be consumed by this click.
+            removeStorage(CARRYFORWARD_KEY);
+          } else {
             const payload = buildBasicFreedomCheckCarryForwardPayload({
               currentAge: result.age,
               investableAssets: result.investableAssets,
@@ -63,7 +68,8 @@ export default function JourneyCarryLink({
                 fiProgressRatio: result.basicFreeResults?.fiProgress ?? null,
               },
             });
-            writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload));
+            if (!writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload)))
+              removeStorage(CARRYFORWARD_KEY);
           }
         }
       }}

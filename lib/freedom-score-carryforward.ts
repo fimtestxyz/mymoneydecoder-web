@@ -159,6 +159,8 @@ export const FREEDOM_ASPIRATIONS: FreedomAspiration[] = [
 export interface FreedomScoreCarryForwardPayload {
   /** Discriminator — which tool wrote this payload. */
   source: "basic-freedom-check" | "fire-planner";
+  /** Write time; payloads older than 24h are stale and rejected. */
+  savedAt?: string;
   /** The BFC age input. */
   age: number;
   /** The BFC investable-assets lump, as one unallocated holding. */
@@ -239,6 +241,7 @@ export function buildFreedomScoreCarryForwardPayload(
     input.source === "fire-planner" ? "fire-planner" : "homepage-check";
   return {
     source: input.source ?? "basic-freedom-check",
+    savedAt: new Date().toISOString(),
     age: input.age,
     investableAssets: { allocation: "not-yet-split", total: input.investableAssets },
     retirementExpensesAnnual: input.monthlyRetirementExpenses * 12,
@@ -359,6 +362,11 @@ export function parseFreedomScoreCarryForward(
   const p = parsed as Partial<FreedomScoreCarryForwardPayload>;
   if (p.source !== "basic-freedom-check" && p.source !== "fire-planner")
     return null;
+  if (p.savedAt !== undefined) {
+    const t = typeof p.savedAt === "string" ? Date.parse(p.savedAt) : NaN;
+    if (!Number.isFinite(t) || t > Date.now() + 5 * 60 * 1000 ||
+        Date.now() - t > 24 * 60 * 60 * 1000) return null;
+  }
   const out: ParsedFreedomScoreCarryForward = { source: p.source };
   if (
     isFiniteNumber(p.age) &&
@@ -492,6 +500,11 @@ export interface BfcSessionResult {
   basicFreeResults?: FreedomScoreCarryForwardPayload["basicFreeResults"];
 }
 
+export function clearBfcSessionResult(): void {
+  removeSession(BFC_SESSION_RESULT_KEY);
+  removeSession(FREEDOM_SCORE_CARRYFORWARD_KEY);
+}
+
 export function writeBfcSessionResult(result: BfcSessionResult): boolean {
   return writeSession(BFC_SESSION_RESULT_KEY, JSON.stringify(result));
 }
@@ -560,7 +573,12 @@ export function readBfcSessionResult(): BfcSessionResult | null {
  */
 export function writeScoreCarryFromBfcSession(): boolean {
   const result = readBfcSessionResult();
-  if (result === null) return false;
+  if (result === null) {
+    // No current result: clear any older payload so the strip
+    // click cannot resurrect stale figures.
+    removeSession(FREEDOM_SCORE_CARRYFORWARD_KEY);
+    return false;
+  }
   return writeFreedomScoreCarryForward(
     buildFreedomScoreCarryForwardPayload({
       age: result.age,

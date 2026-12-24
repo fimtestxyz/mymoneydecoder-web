@@ -958,6 +958,8 @@ const FREEDOM_DRAFT_KEY = "mmd-freedom-calculator-draft-v1";
 export function parseFreedomDraft(raw: string | null): {
   form: FormState;
   step: Step;
+  demoFigures: boolean;
+  profileTouched: string[];
 } | null {
   const parsed = parseStoredJson(raw);
   if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed))
@@ -1187,7 +1189,15 @@ export function parseFreedomDraft(raw: string | null): {
       : boundedInt(stepRaw, 1, 4) !== null
         ? (boundedInt(stepRaw, 1, 4) as Step)
         : 1;
-  return { form, step };
+  const profileTouched = Array.isArray(obj.profileTouched)
+    ? obj.profileTouched.filter(
+        (v): v is string =>
+          v === "maritalStatus" || v === "dependants" ||
+          v === "employmentStatus",
+      )
+    : // Older drafts: assume profile values were entered.
+      ["maritalStatus", "dependants", "employmentStatus"];
+  return { form, step, demoFigures: obj.demoFigures === true, profileTouched };
 }
 
 export default function FreedomCalculator() {
@@ -1274,6 +1284,12 @@ export default function FreedomCalculator() {
   const [carriedExampleDefaults, setCarriedExampleDefaults] =
     useState(false);
   const [demoCarryConfirmed, setDemoCarryConfirmed] = useState(false);
+  const [profileTouched, setProfileTouched] = useState<Set<string>>(new Set());
+  const [pendingCarryPayload, setPendingCarryPayload] =
+    useState<import("@/lib/freedom-score-carryforward").ParsedFreedomScoreCarryForward | null>(null);
+  const restoredDraftMeaningful = useRef(false);
+  const touchProfile = (key: string) =>
+    setProfileTouched((prev) => new Set(prev).add(key));
 
   // Shared "From your homepage check" badge for carried fields.
   const carriedBadge = (
@@ -1428,8 +1444,14 @@ export default function FreedomCalculator() {
     if (params.get("demo") !== null) return;
     const draft = parseFreedomDraft(readStorage(FREEDOM_DRAFT_KEY));
     if (draft === null) return;
+    restoredDraftMeaningful.current =
+      draft.step !== 1 ||
+      JSON.stringify(draft.form) !== JSON.stringify(initialForm());
     setForm(draft.form);
     setStep(draft.step);
+    setProfileTouched(new Set(draft.profileTouched));
+    // Demo figures restore labelled as demo, never as own figures.
+    if (draft.demoFigures) setDemoNoteShown(true);
   }, []);
 
   // Draft save: every change to the form or step is written to
@@ -1442,6 +1464,8 @@ export default function FreedomCalculator() {
   // initial form at step 1, so a genuine edit after clearing an
   // already-blank form still saves normally.
   useEffect(() => {
+    // Example figures are never saved over a real draft.
+    if (demoNoteShown) return;
     if (!draftSaveSkipped.current) {
       draftSaveSkipped.current = true;
       return;
@@ -1459,12 +1483,16 @@ export default function FreedomCalculator() {
       draftSaveTimer.current = null;
       writeStorage(
         FREEDOM_DRAFT_KEY,
-        JSON.stringify({ version: 1, form, step }),
+        JSON.stringify({
+          version: 1, form, step,
+          demoFigures: demoNoteShown,
+          profileTouched: [...profileTouched],
+        }),
       );
     }, 400);
     draftSaveTimer.current = timer;
     return () => window.clearTimeout(timer);
-  }, [form, step]);
+  }, [form, step, demoNoteShown, profileTouched]);
 
   // "Clear my data" (PrivacyControls, below the calculator) removes
   // the draft key; cancel any debounced write still queued here so
@@ -1498,18 +1526,14 @@ export default function FreedomCalculator() {
   // payload the visitor has just created). A partial payload applies
   // only the fields present; nothing is invented for the rest.
   // Direct entry (no payload) changes nothing.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("demo") !== null) return;
-    const payload = consumeFreedomScoreCarryForward();
-    if (payload === null) return;
+  function applyCarryPayload(
+    payload: import("@/lib/freedom-score-carryforward").ParsedFreedomScoreCarryForward,
+    clearSplitForUnallocated = false,
+  ) {
     const keys: string[] = [];
     if (payload.age !== undefined) keys.push("currentAge");
-    if (
-      payload.investableAssets !== undefined &&
-      payload.investableAssets.total > 0
-    ) {
+    if (payload.investableAssets !== undefined) {
+      // Even S$0: a carried zero clears a stale unallocated lump.
       keys.push("unallocatedAssets");
     }
     if (payload.retirementExpensesAnnual !== undefined) {
@@ -1556,11 +1580,20 @@ export default function FreedomCalculator() {
         next.targetFreedomAge = ages.targetFreedomAge;
         next.longevityAge = ages.longevityAge;
       }
-      if (
-        payload.investableAssets !== undefined &&
-        payload.investableAssets.total > 0
-      ) {
-        next.unallocatedAssets = payload.investableAssets.total;
+      if (payload.investableAssets !== undefined) {
+        if (clearSplitForUnallocated && payload.investableAssets.total > 0) {
+          // Homepage lump replaces the draft split, so counting it
+          // later cannot double-count the same money.
+          next.cash = null; next.savings = null; next.fixedDeposits = null;
+          next.otherLiquidDeposits = null; next.sgStocks = null;
+          next.overseasStocks = null; next.etfs = null; next.reits = null;
+          next.bonds = null; next.unitTrusts = null;
+          next.otherMarketableSecurities = null;
+        }
+        next.unallocatedAssets =
+          payload.investableAssets.total > 0
+            ? payload.investableAssets.total
+            : null;
       }
       if (payload.retirementExpensesAnnual !== undefined) {
         next.annualRetirementExpenses = payload.retirementExpensesAnnual;
@@ -1603,6 +1636,22 @@ export default function FreedomCalculator() {
     if (payload.basicFreeResults !== undefined) {
       setCarriedBasicResults(payload.basicFreeResults);
     }
+  }
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("demo") !== null) return;
+    const payload = consumeFreedomScoreCarryForward();
+    if (payload === null) return;
+    // Collision: never silently merge homepage figures onto a
+    // meaningful saved draft (old splits/income/debts would mix).
+    if (restoredDraftMeaningful.current) {
+      setPendingCarryPayload(payload);
+      return;
+    }
+    applyCarryPayload(payload);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -1705,7 +1754,12 @@ export default function FreedomCalculator() {
     key: "cpfOa" | "cpfSa" | "cpfRa" | "cpfMa",
     v: number | null,
   ) {
-    setForm((f) => ({ ...f, [key]: v, cpfQuickTotal: null }));
+    setForm((f) => {
+      const next = { ...f, [key]: v };
+      const complete =
+        next.cpfOa !== null && next.cpfSa !== null && next.cpfMa !== null;
+      return { ...next, cpfQuickTotal: complete ? null : f.cpfQuickTotal };
+    });
   }
   // Freedom spending defaults to today's spending (explicit in copy,
   // editable on the Confirm screen). Once the user edits it there,
@@ -1743,8 +1797,11 @@ export default function FreedomCalculator() {
     form.otherMarketableSecurities,
   ]);
   const cpfSplitTotal = sumOrNull([form.cpfOa, form.cpfSa, form.cpfRa, form.cpfMa]);
-  const cpfTotal = cpfSplitTotal ?? form.cpfQuickTotal;
   const cpfProvenance = cpfSplitProvenance(form, form.cpfQuickTotal);
+  const cpfTotal =
+    cpfProvenance === "split-entered"
+      ? cpfSplitTotal
+      : form.cpfQuickTotal ?? cpfSplitTotal;
   const propertyEquityTotal = sumOrNull(
     form.properties.map((p) =>
       p.marketValue !== null && p.mortgageOutstanding !== null
@@ -1840,10 +1897,13 @@ export default function FreedomCalculator() {
         // worth only (bucket-neutral, score unchanged). It is
         // never displayed or carried as an OA split — provenance
         // travels with the payload instead.
-        oa: form.cpfOa ?? form.cpfQuickTotal,
-        sa: form.cpfSa,
-        ra: form.cpfRa,
-        ma: form.cpfMa,
+        oa:
+          cpfProvenance === "split-partial" && form.cpfQuickTotal !== null
+            ? form.cpfQuickTotal
+            : form.cpfOa ?? form.cpfQuickTotal,
+        sa: cpfProvenance === "split-partial" && form.cpfQuickTotal !== null ? null : form.cpfSa,
+        ra: cpfProvenance === "split-partial" && form.cpfQuickTotal !== null ? null : form.cpfRa,
+        ma: cpfProvenance === "split-partial" && form.cpfQuickTotal !== null ? null : form.cpfMa,
         lifeMonthlyPayout: form.cpfLifeMonthlyPayout,
         lifeCommencementAge: form.cpfLifeCommencementAge,
       },
@@ -2045,6 +2105,7 @@ export default function FreedomCalculator() {
     nextPropertyId.current += 1;
     setDemoNoteShown(true);
     setDemoCarryConfirmed(false);
+    setProfileTouched(new Set(["maritalStatus", "dependants", "employmentStatus"]));
     // The demo figures replace everything, carried values included.
     clearAllCarried();
     goTo("results");
@@ -2055,6 +2116,9 @@ export default function FreedomCalculator() {
     setForm(initialForm());
     setDemoNoteShown(false);
     setDemoCarryConfirmed(false);
+    setProfileTouched(new Set());
+    setPendingCarryPayload(null);
+    restoredDraftMeaningful.current = false;
     setPlanNoteShown(false);
     clearAllCarried();
     // The saved draft goes too, and the visitor lands back at the
@@ -2330,7 +2394,10 @@ export default function FreedomCalculator() {
         form.otherLiquidDeposits,
       ]),
       investments: listedTotal,
-      cpf: cpfSplit ?? form.cpfQuickTotal,
+      cpf:
+        cpfProvenance === "split-entered"
+          ? cpfSplit
+          : form.cpfQuickTotal ?? cpfSplit,
       primaryResidence: propertyValue("owner-occupied"),
       investmentProperty: propertyValue("investment"),
       otherProperty: propertyValue("other"),
@@ -2358,6 +2425,11 @@ export default function FreedomCalculator() {
       unallocatedAssets: form.unallocatedAssets,
       // Demo/provisional guard (PR B): labelled in the payload
       // and in the Blueprint banner, never carried as real.
+      profileEntered: {
+        maritalStatus: profileTouched.has("maritalStatus"),
+        dependants: profileTouched.has("dependants"),
+        employmentStatus: profileTouched.has("employmentStatus"),
+      },
       ...(demoNoteShown ? { demoFigures: true } : {}),
       ...(results.score.provisional ? { provisional: true } : {}),
       freeResults: {
@@ -2447,6 +2519,26 @@ export default function FreedomCalculator() {
           ))}
         </div>
       </div>
+
+      {pendingCarryPayload !== null && (
+        <div className="mt-4 rounded-xl border border-gold bg-gold/10 px-5 py-4" role="alert">
+          <p className="text-sm leading-relaxed text-navy">
+            <strong>Homepage figures arrived, but you already have a saved draft here.</strong>{" "}
+            Use the homepage figures on top of your draft, or keep your
+            saved draft as it is? Nothing has been merged yet.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <button type="button" className="min-h-11 rounded-full bg-emerald-dark px-5 py-2 font-display font-bold text-ivory"
+              onClick={() => { applyCarryPayload(pendingCarryPayload, true); setPendingCarryPayload(null); }}>
+              Use homepage figures
+            </button>
+            <button type="button" className="min-h-11 rounded-full border border-sage bg-white px-5 py-2 font-display font-bold text-navy"
+              onClick={() => setPendingCarryPayload(null)}>
+              Keep my saved draft
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Provisional score so far (steps 5–7): an early value moment
           before the heaviest step, labelled as provisional — it can
@@ -2635,7 +2727,7 @@ export default function FreedomCalculator() {
                 <select
                   id="marital-status"
                   value={form.maritalStatus}
-                  onChange={(e) => set("maritalStatus", e.target.value)}
+                  onChange={(e) => { set("maritalStatus", e.target.value); touchProfile("maritalStatus"); }}
                   className={inputClass}
                 >
                   {MARITAL_STATUSES.map((s) => (
@@ -2649,12 +2741,10 @@ export default function FreedomCalculator() {
                 <MoneyInput
                   id="dependants"
                   value={form.dependants}
-                  onChange={(v) =>
-                    set(
-                      "dependants",
-                      Math.min(10, Math.max(0, Math.round(v))),
-                    )
-                  }
+                  onChange={(v) => {
+                    set("dependants", Math.min(10, Math.max(0, Math.round(v))));
+                    touchProfile("dependants");
+                  }}
                   ariaLabel="Number of dependants"
                 />
               </CalculatorField>
@@ -2667,7 +2757,7 @@ export default function FreedomCalculator() {
               <select
                 id="employment-status"
                 value={form.employmentStatus}
-                onChange={(e) => set("employmentStatus", e.target.value)}
+                onChange={(e) => { set("employmentStatus", e.target.value); touchProfile("employmentStatus"); }}
                 className={inputClass}
               >
                 {EMPLOYMENT_STATUSES.map((s) => (
@@ -2729,6 +2819,10 @@ export default function FreedomCalculator() {
                 onChange={(v) => {
                   set("monthlyInvestmentContribution", v);
                   clearCarried("monthlyInvestmentContribution");
+                  // Clearing the contribution also clears the carried
+                  // surplus behind it, so it cannot reappear in the
+                  // Blueprint as savings.
+                  if (v === null) setCarriedSurplus(null);
                 }}
                 hint={
                   carriedSurplus !== null &&
