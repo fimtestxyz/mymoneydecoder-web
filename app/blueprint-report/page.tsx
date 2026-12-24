@@ -1,4 +1,5 @@
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import BlueprintCheckoutButton from "@/components/BlueprintCheckoutButton";
 import BlueprintReportViewTracker from "@/components/BlueprintReportViewTracker";
 import TrackedLink from "@/components/TrackedLink";
 import { pageMetadata } from "@/lib/seo";
@@ -11,7 +12,7 @@ export const metadata = pageMetadata({
 });
 
 /**
- * Dedicated sales page (review draft — checkout is NOT live).
+ * Dedicated sales page with Stripe Checkout (S$29 SGD).
  * Paid value defined 2026-12-24 (owner: "Fix it"): S$29 adds a
  * scenario pack, an annual refresh and a formatted PDF pack on
  * top of the free Blueprint. The free Freedom Blueprint, its
@@ -26,10 +27,10 @@ export const metadata = pageMetadata({
  * successful payment; a failed payment grants no access.
  * Stripe fees checked 2026-12-24 on stripe.com/en-sg:
  * domestic card 3.4% + S$0.50 (S$1.49 on S$29), PayNow
- * 1.3% (S$0.38 on S$29), no monthly fee. Stripe is not
- * connected yet, so
- * the buy button stays disabled and labelled opening soon;
- * no fake purchase path, no waitlist/email (Kit disabled).
+ * 1.3% (S$0.38 on S$29), no monthly fee, no setup fee.
+ * Checkout runs only when server env vars are configured
+ * (docs/stripe-blueprint-checkout.md); otherwise the button
+ * reports not-configured and charges nothing. No waitlist.
  *
  * Sample household — every input shown on the page so the
  * output can be reproduced: age 40, invested S$200,000, saving
@@ -241,18 +242,10 @@ export default function BlueprintReportPage() {
             formatted PDF pack. Priced in Singapore dollars: S$29
             is the total you review and confirm before paying. We
             are not GST-registered, so no GST is charged. Checkout
-            is opening soon via Stripe — payment is not live yet,
-            and nothing is charged today. When it opens, payment
-            details go to Stripe, not to us.
+            is handled by Stripe; payment details go to Stripe,
+            not to us.
           </p>
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            className="mt-5 min-h-11 w-full cursor-not-allowed rounded-full bg-navy/40 px-6 py-3 text-sm font-bold text-white"
-          >
-            Checkout opening soon — S$29
-          </button>
+          <BlueprintCheckoutButton />
           <div className="mt-3 space-y-2 text-xs leading-relaxed text-slate">
             <p>
               <strong className="text-navy">7-day refund, before download.</strong>{" "}
@@ -263,7 +256,7 @@ export default function BlueprintReportPage() {
               Blueprint stays yours either way.
             </p>
             <p>
-              <strong className="text-navy">How checkout will work.</strong>{" "}
+              <strong className="text-navy">How checkout works.</strong>{" "}
               Review the S$29 total on Stripe Checkout before you
               pay. After a successful payment, a confirmation email
               carries your access link to the paid report pack. If
