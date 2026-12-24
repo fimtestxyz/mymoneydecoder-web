@@ -17,9 +17,18 @@ describe("quick totals", () => {
     const patch = quickTotalPatch("investments", 400_000);
     expect(sumProvided(Object.values(patch))).toBe(400_000);
     expect(quickTotalPatch("liquid", null).cash).toBeNull();
-    expect(sumProvided(Object.values(quickTotalPatch("cpf", 250_000)))).toBe(
-      250_000,
-    );
+    // CPF quick total (PR B): the split fields stay null — the
+    // total is held separately with provenance "quick-total-only",
+    // never parked in OA as a claimed 100% split.
+    expect(quickTotalPatch("cpf", 250_000)).toEqual({
+      cpfOa: null,
+      cpfSa: null,
+      cpfRa: null,
+      cpfMa: null,
+    });
+    expect(
+      sumProvided(Object.values(quickTotalPatch("cpf", 250_000))),
+    ).toBeNull();
     expect(sumProvided(Object.values(passiveTotalPatch(12_000)))).toBe(12_000);
   });
 
@@ -84,7 +93,11 @@ describe("quick totals", () => {
       ...quickTotalPatch("investments", 400_000),
       cpf: {
         ...base.cpf,
-        oa: quickTotalPatch("cpf", 250_000).cpfOa ?? null,
+        // Internally the quick total rides the engine's CPF bucket
+        // (net-worth-only, bucket-neutral — see FreedomCalculator),
+        // so the score matches the detailed split; it is never
+        // displayed or carried as an OA split.
+        oa: quickTotalPatch("cpf", 250_000).cpfOa ?? 250_000,
       },
       ...passiveTotalPatch(12_000),
     });
