@@ -111,7 +111,7 @@ export const PILLARS: Pillar[] = [
  * - Basic Freedom Check — the homepage quick check. Its output
  *   is your Freedom Number (the concept, kept).
  * - Full Freedom Score — the five-dimension assessment.
- * - Freedom Blueprint — the dated plan built from your score.
+ * - Freedom Blueprint — the illustrative educational action plan built from your score.
  * NOTE (owner decision flagged in the PR): this partially
  * reverses the PR #107 two-name system ("Your Freedom Number —
  * quick check" / "Freedom Score" / "Your Freedom plan"). URLs,
@@ -165,7 +165,7 @@ export interface Tool {
 
 /**
  * The tools roadmap, simplified (2026-12-13). One main path —
- * See your number → Score yourself → See your full plan, owned by
+ * See your number → Score yourself → See your action plan, owned by
  * FreedomJourneyStrip — then side calculators grouped by the job
  * they do, one question each. Before this, /tools showed the
  * three steps and then repeated Steps 2–3 in a five-tool list led
@@ -184,7 +184,7 @@ export const TOOLS: Tool[] = [
   {
     title: "Freedom Blueprint",
     description:
-      "Step 3 — see your full plan: turns your score into a dated plan with what to do first. About 5–8 minutes, 8 short steps. Free, illustrative and educational. Not financial advice.",
+      "Step 3 — see your action plan: turns your score into an illustrative educational action plan with what to do first. About 5–8 minutes, 8 short steps. Free. Not personalised financial advice.",
     href: "/tools/freedom-blueprint",
     pillar: "life-and-money",
   },
@@ -414,14 +414,14 @@ export const PILLAR_START_HERE: Record<PillarSlug, PillarStartStep[]> = {
     { kind: "article", slug: "how-singaporeans-make-first-million", why: "Paper vs spendable — and how the first million is built." },
     { kind: "article", slug: "rich-richer-richest-singapore-2027", why: "Then S$3m and S$5m: compounding, then the portfolio as engine." },
     { kind: "tool", href: "/tools/fire", why: "Put a date on your number." },
-    { kind: "tool", href: "/tools/freedom-blueprint", why: "Step 3 — turn that date into a dated plan." },
+    { kind: "tool", href: "/tools/freedom-blueprint", why: "Step 3 — turn that date into an action plan." },
   ],
   "fire-and-freedom": [
     { kind: "article", slug: "problem-with-chasing-a-number-financial-freedom", why: "Question the 25× rule before you trust it." },
     { kind: "article", slug: "fat-fire-vs-lean-fire", why: "Choose the month you are actually building towards." },
     { kind: "article", slug: "is-one-million-enough-early-retirement-singapore", why: "Test whether S$1m bridges to CPF LIFE." },
     { kind: "tool", href: "/tools/fire", why: "Run your own number and year." },
-    { kind: "tool", href: "/tools/freedom-blueprint", why: "Step 3 — turn your number into a dated plan." },
+    { kind: "tool", href: "/tools/freedom-blueprint", why: "Step 3 — turn your number into an action plan." },
   ],
   "wealth-optimisation": [
     { kind: "article", slug: "multi-asset-portfolio-construction", why: "Give each asset a role before picking products." },
@@ -438,7 +438,7 @@ export const PILLAR_START_HERE: Record<PillarSlug, PillarStartStep[]> = {
     { kind: "article", slug: "lifestyle-and-legacy-planning", why: "Price the life first, then plan the legacy." },
     { kind: "article", slug: "continue-working-after-financial-independence", why: "Work after FI as a choice, not a habit." },
     { kind: "article", slug: "financially-independent-without-a-salary", why: "The practical side: banks, mortgages, no payslip." },
-    { kind: "tool", href: "/tools/freedom-blueprint", why: "Turn the life you priced into a dated plan." },
+    { kind: "tool", href: "/tools/freedom-blueprint", why: "Turn the life you priced into an action plan." },
   ],
 };
 

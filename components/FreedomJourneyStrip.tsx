@@ -8,7 +8,7 @@ import { buttonClasses } from "@/lib/button-classes";
  * "Freedom + noun", and Step 2 already promises a number and an
  * age, so "Full Freedom Score" vs "Freedom Footprint" did not say
  * which does what. The card title now states the job in plain
- * words — See your number → Score yourself → See your full plan —
+ * words — See your number → Score yourself → See your action plan —
  * with the proper name kept underneath for recognition, search
  * and the canonical CTA. URLs, events and calculator_type are
  * unchanged; this is display copy only.
@@ -39,10 +39,10 @@ const STEPS = [
   {
     step: "Step 3",
     time: "About 5–8 minutes · 8 short steps",
-    title: "See your full plan",
+    title: "See your action plan",
     name: "Freedom Blueprint",
     description:
-      "The detailed plan, after your score: a date to aim for, what to do first, and what changes if life does.",
+      "An illustrative educational action plan, after your score: a date to aim for, what to do first, and what changes if life does. Not personalised financial advice.",
     cta: "See your Freedom Blueprint →",
     href: "/tools/freedom-blueprint",
     tool: "freedom-blueprint",
@@ -54,7 +54,7 @@ const STEPS = [
  *
  * The guide to the three freedom tiers: Basic Freedom Check (homepage
  * check) → Full Freedom Score (five-dimension assessment) → Freedom
- * Blueprint (dated plan). Each step carries the user's figures forward,
+ * Blueprint (illustrative educational action plan). Each step carries the user's figures forward,
  * so nothing is typed twice. Rendered on the homepage directly under
  * the Basic Freedom Check and at the top of the /tools index; the
  * tool pages link back here with a "Step N of 3" marker.
@@ -97,7 +97,7 @@ export default function FreedomJourneyStrip({
             id="freedom-journey-heading"
             className="mt-3 text-center font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl"
           >
-            Turn your number into a plan
+            Turn your number into an action plan
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-slate">
             You have your number. The Full Freedom Score shows how
@@ -223,8 +223,8 @@ export default function FreedomJourneyStrip({
             Your freedom, in three steps
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-slate">
-            See your number. Then score yourself. Then see your full
-            plan. Do Step 1 first and your figures carry forward —
+            See your number. Then score yourself. Then see your
+            action plan. Do Step 1 first and your figures carry forward —
             starting at Step 2 or 3, you will enter them there.
           </p>
           <ol className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-6">

@@ -34,11 +34,11 @@ describe("conversion hierarchy", () => {
     );
     expect(html).toContain("Score yourself — about 2 minutes");
     expect(html).toContain("Already scored?");
-    expect(html).toContain("See your full plan (Step 3)");
+    expect(html).toContain("See your action plan (Step 3)");
     expect(html).not.toContain("Explore your Freedom plan");
     // Primary (score) appears before the Step 3 secondary link.
     expect(html.indexOf("Score yourself")).toBeLessThan(
-      html.indexOf("See your full plan (Step 3)"),
+      html.indexOf("See your action plan (Step 3)"),
     );
   });
 
@@ -52,7 +52,7 @@ describe("conversion hierarchy", () => {
       />,
     );
     expect(html).toContain("Start free: Net Worth Decoder");
-    expect(html).toContain("Want the dated plan?");
+    expect(html).toContain("Want the action plan?");
   });
 
   it("email signup is disabled and renders nothing", () => {

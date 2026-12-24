@@ -611,15 +611,15 @@ export function BlueprintPathwayCta({
       aria-label={heading}
     >
       <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
-        {isScore ? "Step 2 first · Step 3 when you want the plan" : "Free tool first · Deeper plan later"}
+        {isScore ? "Step 2 first · Step 3 when you want the action plan" : "Free tool first · Action plan later"}
       </p>
       <p className="mt-3 font-display text-3xl font-extrabold leading-tight">
         {heading}
       </p>
       <p className="mt-3 max-w-2xl leading-relaxed text-ivory/85">
         {isScore
-          ? "Score where you stand first — about 2 minutes, no sign-up, your figures stay on your device. Then, if you want the detail, Step 3 turns that score into a dated plan."
-          : "Start with the free tool — no sign-up, your figures stay on your device. Then, if you want the detail, Step 3 turns the picture into a dated plan."}
+          ? "Score where you stand first — about 2 minutes, no sign-up, your figures stay on your device. Then, if you want the detail, Step 3 turns that score into an illustrative educational action plan."
+          : "Start with the free tool — no sign-up, your figures stay on your device. Then, if you want the detail, Step 3 turns the picture into an illustrative educational action plan."}
       </p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <div className="rounded-card bg-ivory/10 px-4 py-4">
@@ -659,7 +659,7 @@ export function BlueprintPathwayCta({
           <p className="font-display font-extrabold">Step 3 · Freedom Blueprint</p>
           <p className="mt-1 text-sm leading-relaxed text-ivory/80">
             About 5–8 minutes, eight short steps: your score becomes
-            a plan with a date on it. Free to use.
+            an illustrative educational action plan with a date on it. Free to use.
           </p>
           <span className="mt-3 inline-flex min-h-11 items-center font-display font-extrabold text-gold underline-offset-4 hover:underline">
             Open the Freedom Blueprint →
@@ -683,7 +683,7 @@ export function BlueprintPathwayCta({
         {isScore ? "Score yourself — about 2 minutes" : `Start free: ${toolLabel}`}
       </Link>
       <p className="mt-3 text-sm text-ivory/80">
-        {isScore ? "Already scored?" : "Want the dated plan?"}{" "}
+        {isScore ? "Already scored?" : "Want the action plan?"}{" "}
         <Link
           href="/tools/freedom-blueprint"
           onClick={() =>
@@ -696,7 +696,7 @@ export function BlueprintPathwayCta({
           className="inline-flex min-h-[44px] items-center font-semibold text-gold underline-offset-4 hover:underline"
           style={{ backgroundImage: "none" }}
         >
-          See your full plan (Step 3) →
+          See your action plan (Step 3) →
         </Link>
       </p>
       <p className="mt-4 text-sm leading-relaxed text-ivory/70">

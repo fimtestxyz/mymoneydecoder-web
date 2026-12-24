@@ -5,7 +5,7 @@ import JourneyCarryLink from "@/components/JourneyCarryLink";
  * Phase 1, 2026-12-15). Retires the homepage "Four steps"
  * Discover/Understand/Plan/Improve banner in favour of the same
  * three steps /tools already uses: See your number → Score
- * yourself → See your full plan. Titles, proper names and times
+ * yourself → See your action plan. Titles, proper names and times
  * match FreedomJourneyStrip's STEPS so the two never drift in
  * wording; this is the compact stepper visual, not the card
  * strip (the Step 2/3 cards were removed 2026-12-14 as
@@ -45,7 +45,7 @@ const STEPS = [
     number: "3",
     step: "Step 3",
     time: "About 5–8 minutes · 8 short steps",
-    title: "See your full plan",
+    title: "See your action plan",
     name: "Freedom Blueprint",
     href: "/tools/freedom-blueprint",
     tool: "freedom-blueprint",
