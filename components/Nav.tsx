@@ -70,15 +70,16 @@ export default function Nav() {
   }, [open]);
 
   const isActive = (href: string): boolean => {
-    // Nav hrefs are spec routes; the browser pathname is the
-    // live route they redirect to, so match on the live paths.
-    if (href === "/tools/freedom-score") {
+    // Nav hrefs are the canonical live routes; match the
+    // browser pathname against them (plus each section's
+    // related pages).
+    if (href === "/tools/freedom-calculator") {
       return (
         pathname === "/tools/freedom-calculator" ||
         pathname === "/freedom-score-methodology"
       );
     }
-    if (href === "/calculators") {
+    if (href === "/tools") {
       return (
         pathname === "/tools" ||
         (pathname.startsWith("/tools/") &&
@@ -86,7 +87,7 @@ export default function Nav() {
           pathname !== "/tools/freedom-blueprint")
       );
     }
-    if (href === "/calculators/freedom-blueprint") {
+    if (href === "/tools/freedom-blueprint") {
       return pathname === "/tools/freedom-blueprint";
     }
     if (href === "/articles") {
