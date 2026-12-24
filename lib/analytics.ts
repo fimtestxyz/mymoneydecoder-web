@@ -1156,22 +1156,37 @@ export function trackHomepageView(): void {
 }
 
 /**
- * Basic Freedom Check lifecycle — zero parameters, always. Start is
+ * Basic Freedom Check lifecycle — freedom_check_* zero parameters;
+ * calculator_start/complete dual-fire carries enum identity/status only. Start is
  * the first Recalculate / Calculate click (the calculation action);
  * complete is a calculation that passed validation; result view is
  * the results rendering. No figure, no identifier, no PII is ever
  * attached — the check's inputs stay in the page's React state.
  */
+function fireFreedomCheckStart(): void {
+  trackEvent("freedom_check_start");
+  // GTM v4 tags calculator_start/complete; homepage BFC previously
+  // pushed only freedom_check_*, so calculator funnel stayed zero.
+  // Enum identity/status only — no figure, age or input, ever.
+  trackCalculatorStart({
+    calculator_type: BASIC_FREEDOM_CHECK_TYPE,
+    calculator_version: BASIC_FREEDOM_CHECK_VERSION,
+  });
+}
+
 export function trackFreedomCheckStart(): void {
-  ensureFunnelStart("freedom-check", () => trackEvent("freedom_check_start"));
+  ensureFunnelStart("freedom-check", fireFreedomCheckStart);
 }
 
 export function trackFreedomCheckComplete(): void {
-  ensureFunnelComplete(
-    "freedom-check",
-    () => trackEvent("freedom_check_start"),
-    () => trackEvent("freedom_check_complete"),
-  );
+  ensureFunnelComplete("freedom-check", fireFreedomCheckStart, () => {
+    trackEvent("freedom_check_complete");
+    trackEvent("calculator_complete", {
+      calculator_type: BASIC_FREEDOM_CHECK_TYPE,
+      calculator_version: BASIC_FREEDOM_CHECK_VERSION,
+      completion_status: "completed" satisfies CalculatorCompletionStatus,
+    });
+  });
 }
 
 export function trackFreedomCheckResultView(): void {

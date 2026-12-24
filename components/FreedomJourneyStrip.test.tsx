@@ -38,8 +38,8 @@ describe("FreedomJourneyStrip job-first labels", () => {
     expect(html).toContain("About 5–8 minutes");
     expect(html).toContain("A score, not yet a plan");
     expect(html).toContain("Get your Full Freedom Score — about 2 minutes");
-    expect(html).toContain('href="/tools/freedom-score"');
-    expect(html).toContain('href="/calculators/freedom-blueprint"');
+    expect(html).toContain('href="/tools/freedom-calculator"');
+    expect(html).toContain('href="/tools/freedom-blueprint"');
     expect(html).not.toContain("See your number");
   });
 

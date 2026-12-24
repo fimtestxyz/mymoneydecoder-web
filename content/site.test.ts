@@ -98,7 +98,8 @@ describe("pillar start-here paths", () => {
 
 /**
  * Unified naming/nav spec: five nav links + "See my number" CTA
- * on spec routes (redirected in next.config.ts), canonical tool
+ * on canonical live routes (old spec routes redirect to them in
+ * next.config.ts), canonical tool
  * names in the footer, three footer columns. The commissions
  * wording is deliberately NOT reverted to "nothing to sell you".
  */
@@ -112,9 +113,9 @@ describe("unified naming and navigation", () => {
       "About",
     ]);
     expect(NAV_LINKS.map((l) => l.href)).toEqual([
-      "/tools/freedom-score",
-      "/calculators",
-      "/calculators/freedom-blueprint",
+      "/tools/freedom-calculator",
+      "/tools",
+      "/tools/freedom-blueprint",
       "/articles",
       "/about",
     ]);
