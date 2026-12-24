@@ -23,7 +23,7 @@ export default function PrivacyPage() {
 
       <div className="mdx-content mt-10">
         <p>
-          <em>Last updated: 22 December 2026.</em>
+          <em>Last updated: 24 December 2026.</em>
         </p>
         <p>
           MyMoneyDecoder operates this site and collects as little data as
@@ -73,30 +73,42 @@ export default function PrivacyPage() {
         <p>
           The figures you type into a calculator are processed in your
           browser. They are not sent to MyMoneyDecoder&apos;s servers, and
-          export and download files are generated on your device. How
+          export and download files are generated on your device.
+          Once you save, copy or share a report or image, that file,
+          text or image contains the figures shown in it, under your
+          control. How
           long entries stay on your device depends on the tool:
         </p>
         <ul>
           <li>
-            <strong>Your Freedom Number — quick check</strong> (the
-            homepage check) keeps its entries only in that browser
-            tab. They are still there if you go back a page, and they
+            <strong>Basic Freedom Check</strong> (Step 1, on the
+            homepage) keeps its entries only in that browser tab.
+            They are still there if you go back a page, and they
             clear when you close the tab. There is no separate clear
-            button for the quick check, and the site sets no other
-            expiry on them.
+            button for the Basic Check, and the site sets no other
+            expiry on them — unless you carry answers forward, as
+            explained below.
           </li>
           <li>
-            <strong>Your Freedom Score</strong> saves a draft on your
-            device automatically as you go, so you can come back to
-            it. That draft stays saved on this device, with no
-            expiry, until you delete it with the tool&apos;s
-            “Clear my data” control or clear your browser storage.
+            <strong>Full Freedom Score</strong> (Step 2) saves a
+            draft on your device automatically as you go, so you can
+            come back to it. That draft stays saved on this device,
+            with no expiry, until you delete it with “Clear my
+            data” in the tool&apos;s Privacy section or clear your
+            browser storage. Clearing deletes the saved draft and
+            any Blueprint carry-forward answers; it does not erase
+            figures still on screen, and editing them may save a
+            fresh draft.
           </li>
           <li>
-            <strong>Your Freedom plan</strong> saves as you go once
-            you tick its consent box. That draft also stays saved on
-            this device, with no expiry, until you clear it in the
-            tool or clear your browser storage.
+            <strong>Freedom Blueprint</strong> (Step 3) also saves
+            a draft automatically as you go — there is no separate
+            consent box to tick. That draft stays saved on this
+            device, with no expiry, until you use “Delete my draft”
+            in the tool or clear your browser storage. Deleting
+            there removes the Blueprint draft and carry-forward
+            answers only; it does not delete a Full Freedom Score
+            draft or your cookie choice.
           </li>
           <li>
             The Net Worth and Passive Income calculators save only if
@@ -105,15 +117,17 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          Moving from one tool to the next is the exception to the
-          quick check&apos;s tab-only story. If you continue from the
-          quick check to your Freedom Score, your answers are
-          carried forward in that tab only and used once to pre-fill
-          the score. If you continue to your Freedom plan — from the
-          quick check or from your Freedom Score — your answers are
-          saved on this device for the plan, where they stay until
-          you clear them there or clear your browser storage.
-          Carried-forward answers are still not sent to our servers.
+          Moving from one step to the next is the exception to the
+          Basic Check&apos;s tab-only story. If you continue from
+          the Basic Check to the Full Freedom Score, your answers
+          are carried forward in that tab only and used once to
+          pre-fill the score, which then saves its own draft on
+          this device as above. If you continue to the Freedom
+          Blueprint — from the Basic Check or the Full Freedom
+          Score — your answers are saved on this device for the
+          Blueprint, where they stay until you clear them there or
+          clear your browser storage. Carried-forward answers are
+          still not sent to our servers.
         </p>
         <p>
           One exception to be precise about: analytics records{" "}
@@ -127,9 +141,14 @@ export default function PrivacyPage() {
           the decade of a projected age, or a five-year band for a
           projected date (or that the date was not reached). A few
           events record a category you selected rather than a figure:
-          a funding approach or desired lifestyle in the Freedom Number quick check, a household scenario or inflation assumption in an
-          interactive article, or the name of the field you changed in
-          the Freedom Number explorer — never the value you typed. Your
+          a funding approach or desired lifestyle in the Basic
+          Freedom Check (which sends no result band); step progress
+          in the Full Freedom Score; and, in the Freedom Blueprint,
+          where you entered from, a band for how many fields carried
+          forward, step and individual/household mode, a lever you
+          toggled, the next step you chose, or a download format.
+          Other tools and articles may record similar categories,
+          such as a household scenario — never the value you typed. Your
           typed figures, name and email address are never included in
           these events. Accepting analytics cookies ties this record to
           a cookie identifier; declining sets no analytics cookies,
@@ -200,10 +219,10 @@ export default function PrivacyPage() {
           our own testing out of the analytics figures (set only if a
           link with an internal-testing flag is visited), and — for
           offline reading — copies of pages and assets you have visited.
-          Quick-check entries and the Freedom Score carry-forward
+          Basic Check entries and the Full Freedom Score carry-forward
           are kept only in the tab and are removed when the tab
           closes; your cookie choice is remembered on this device
-          until you change it, and saved drafts, Freedom plan
+          until you change it, and saved drafts, Blueprint
           answers and the rest stay until you delete them — the
           site sets no expiry on those. Form submissions are not stored in the offline
           cache. You can remove all of this by clearing site data in
@@ -246,11 +265,12 @@ export default function PrivacyPage() {
             aggregates it.
           </li>
           <li>
-            <strong>On your device:</strong> quick-check entries and
-            the Freedom Score carry-forward are kept only in the tab
-            and are removed when the tab closes. Your Freedom Score
-            draft, your Freedom plan draft and carried-forward plan
-            answers, your remembered cookie choice, other
+            <strong>On your device:</strong> Basic Check entries and
+            the Full Freedom Score carry-forward are kept only in the
+            tab and are removed when the tab closes. Your Full
+            Freedom Score draft, your Freedom Blueprint draft and
+            carried-forward Blueprint answers, your remembered
+            cookie choice, other
             preferences and the offline cache stay on this device
             until you delete them or clear browser storage; the site
             sets no expiry on those.
@@ -289,6 +309,16 @@ export default function PrivacyPage() {
         <p>
           If data practices change, this page will be updated and the
           change noted here.
+        </p>
+        <p>
+          24 December 2026: privacy wording aligned across the Basic
+          Freedom Check, Full Freedom Score and Freedom Blueprint —
+          canonical step names throughout, tab-only versus
+          automatically saved device drafts (with delete paths and
+          no expiry) stated at the point of use, analytics described
+          as usage, choices and banded results with a cookie
+          identifier only on acceptance, and the Blueprint draft
+          corrected to automatic saving with no separate consent box.
         </p>
         <p>
           22 December 2026: email signup disabled on this website — the

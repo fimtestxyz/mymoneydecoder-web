@@ -114,10 +114,12 @@ export default function ConsentBanner() {
             stays in the Privacy Policy. */}
         <p className="max-w-2xl text-sm leading-snug text-ivory/90">
           Analytics only, no advertising: Google Analytics records
-          usage and choices — never exact figures — and Vercel
-          Analytics records page views either way. Accept allows
-          analytics cookies; decline sets none, though Google may
-          get limited cookieless signals. Change anytime via
+          usage, choices and banded results — never exact figures —
+          and Vercel Analytics records page views either way.
+          Accept allows analytics cookies (a cookie identifier);
+          decline sets none, though Google may get limited
+          cookieless signals. Your choice is stored on this device.
+          Change anytime via
           “Cookie settings” in the footer.{" "}
           <Link
             href="/legal/privacy"

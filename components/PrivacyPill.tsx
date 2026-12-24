@@ -56,7 +56,7 @@ export default function PrivacyPill({
         }
       >
         <span aria-hidden="true">🔒</span>
-        Your figures stay in your browser
+        Exact figures are not sent to us
         <span aria-hidden="true" className="underline underline-offset-2">
           How privacy works
         </span>
@@ -79,7 +79,7 @@ export default function PrivacyPill({
                 id="privacy-pill-heading"
                 className="font-display text-2xl font-extrabold leading-tight text-navy"
               >
-                Your figures stay in your browser
+                Exact figures are not sent to us
               </h2>
               <button
                 ref={closeRef}
@@ -93,29 +93,55 @@ export default function PrivacyPill({
             </div>
             <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate">
               <p>
-                The figures you type into our calculators stay in
-                your browser. They are never sent to us, and they
-                are never included in analytics. Some tools keep a
-                draft on this device so you can come back to it;
-                the homepage Basic Freedom Check keeps entries only
-                in its tab, until you close it.
+                The exact figures you type are calculated in your
+                browser. They are not sent to MyMoneyDecoder and
+                are never included in analytics. Where they are
+                kept differs by step:
               </p>
+              <ul className="space-y-2">
+                <li>
+                  <strong className="text-navy">Basic Freedom Check:</strong>{" "}
+                  this tab only. Entries clear when you close the
+                  tab, unless you choose to continue to Step 2 or 3
+                  and carry them forward in your browser.
+                </li>
+                <li>
+                  <strong className="text-navy">Full Freedom Score:</strong>{" "}
+                  a draft saves automatically on this device, with
+                  no expiry, until you use “Clear my data” in its
+                  Privacy section or clear browser storage.
+                </li>
+                <li>
+                  <strong className="text-navy">Freedom Blueprint:</strong>{" "}
+                  a draft also saves automatically on this device,
+                  with no expiry, until you use “Delete my draft”
+                  in the tool or clear browser storage.
+                </li>
+              </ul>
               <p>
-                Analytics records usage events (such as starting
-                and finishing a tool), categories you select (such
-                as a funding or lifestyle option) and, for some
-                calculators, a banded result — a score band or a
-                broad range, never exact figures, your name or
-                your email.
+                Analytics is separate. It records usage (such as
+                starting, steps and finishing), choices you select
+                (such as funding, lifestyle or individual/household
+                mode) and banded results where a tool produces one
+                — for example a 10-point score band, broad amount
+                range or age band. It never records exact typed
+                figures, your name or your email. The Basic Check
+                sends no result band.
               </p>
               <p>
                 If you accept analytics cookies, those events are
-                tied to a cookie identifier. If you decline, no
-                analytics cookies are set, though Google may still
-                receive limited cookieless signals — and Vercel
-                Analytics records page views either way. We do not
-                claim this is fully anonymous, because a cookie
-                identifier is not.
+                tied to a cookie identifier, so they are
+                pseudonymous, not fully anonymous. If you decline,
+                no analytics cookies are set, though Google may
+                still receive limited cookieless signals — and
+                Vercel Analytics records page views either way.
+                Your cookie choice is remembered on this device;
+                change it via “Cookie settings” in the footer.
+              </p>
+              <p>
+                Downloads, copied text and share images are made on
+                your device. Once you save or share one, that file
+                or image contains the figures shown in it.
               </p>
               <p>
                 <Link

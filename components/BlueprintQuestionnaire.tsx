@@ -160,6 +160,7 @@ export default function BlueprintQuestionnaire() {
     save_500: false, spend_minus_10: false, return_plus_1: false,
   });
   const completedTracked = useRef(false);
+  const skipNextDraftSave = useRef(false);
   const step = draft.currentStep;
   const summary = useMemo(() => computeBlueprint(draft), [draft]);
 
@@ -227,6 +228,10 @@ export default function BlueprintQuestionnaire() {
   // Debounced persistence (300ms); step navigation writes immediately.
   useEffect(() => {
     if (!loaded) return;
+    if (skipNextDraftSave.current) {
+      skipNextDraftSave.current = false;
+      return;
+    }
     const t = setTimeout(() => {
       storageSet(BLUEPRINT_DRAFT_KEY,
         JSON.stringify({ ...draft, updatedAt: new Date().toISOString() }));
@@ -303,6 +308,9 @@ export default function BlueprintQuestionnaire() {
     goTo(Math.min(9, step + 1));
   }
   function deleteDraft() {
+    // Do not let the autosave effect immediately re-save the empty
+    // replacement draft after the reader deletes their answers.
+    skipNextDraftSave.current = true;
     storageRemove(BLUEPRINT_DRAFT_KEY);
     storageRemove(CARRYFORWARD_KEY);
     setPendingCarry(null);
@@ -991,7 +999,7 @@ export default function BlueprintQuestionnaire() {
         </p>
         <button type="button" onClick={() => setShowTrust(true)}
           className="inline-flex min-h-11 items-center rounded-full border border-sage bg-white px-4 py-2 text-sm font-bold text-navy">
-          🔒 Saved on this device only
+          🔒 Draft on this device · Privacy
         </button>
       </div>
 
@@ -1030,8 +1038,8 @@ export default function BlueprintQuestionnaire() {
           </p>
           <p className="mt-1 leading-relaxed">
             Use the new answers and start the Blueprint from them, or
-            keep your saved plan as it is? Nothing is sent anywhere —
-            both stay on this device.
+            keep your saved plan as it is? Your exact figures are
+            not sent to us — both sets stay in this browser.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={() => resolveCollision(true)}
@@ -1145,14 +1153,23 @@ export default function BlueprintQuestionnaire() {
           role="dialog" aria-modal="true" aria-labelledby="trust-heading">
           <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6">
             <h2 id="trust-heading" className="font-display text-xl font-extrabold text-navy">
-              Saved on this device only
+              Draft saved on this device
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate">
-              Your answers are stored in this browser on this device until
-              you clear them — the same arrangement as the Full Freedom Score
-              draft. The Basic Freedom Check is different: tab-only.
-              Analytics records usage events and banded results, never your
-              exact figures.
+              Your draft saves automatically in this browser on this
+              device, with no expiry, until you delete it here or clear
+              browser storage — the same arrangement as the Full Freedom
+              Score draft. The Basic Freedom Check is different:
+              tab-only, unless you carry answers forward. Exact figures
+              are not sent to MyMoneyDecoder. Analytics records usage,
+              choices (such as individual/household mode and export
+              format) and banded results, never exact figures. A cookie
+              identifier is used only if you accept analytics cookies;
+              if you decline, Google may still receive limited
+              cookieless signals, and Vercel Analytics records page
+              views either way. Deleting here removes this Blueprint
+              draft and carry-forward answers only — not your Full
+              Freedom Score draft or cookie choice.
             </p>
             <p className="mt-3 text-sm">
               <Link href="/legal/privacy"

@@ -9,6 +9,7 @@ import { BLUEPRINT_FAQS } from "@/lib/tool-faqs";
 import { faqPageJsonLd, pageMetadata, webApplicationJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/content/site";
 import { PageHeader } from "@/components/PageHeader";
+import PrivacyPill from "@/components/PrivacyPill";
 
 export const metadata = pageMetadata({
   title: "Freedom Blueprint — Singapore",
@@ -76,9 +77,17 @@ export default function FreedomBlueprintPage() {
         <p className="mt-2 text-sm text-slate">
           Free · about 5–8 minutes · 8 short steps · your answers
           carry forward — check them, don&apos;t re-enter them · no
-          email asked · saved on this device until you clear it ·
-          educational, not advice
+          email asked · draft saves automatically on this device
+          until you delete it · educational, not advice
         </p>
+        <p className="mt-2 text-sm text-slate">
+          Exact figures are not sent to us. Analytics records usage,
+          choices and banded results, never exact figures; a cookie
+          identifier is used only if you accept analytics cookies.
+        </p>
+        <div className="mt-3">
+          <PrivacyPill />
+        </div>
       </PageHeader>
 
       <div className="mt-10 sm:mt-12">
@@ -159,9 +168,13 @@ export default function FreedomBlueprintPage() {
         <div className="mt-6">
           <Disclosure title="About this questionnaire">
             <p className="max-w-2xl text-sm leading-relaxed text-slate">
-              Eight short steps. Answers stay on this device. Estimates
-              for learning, not advice — change a figure and the result
-              changes.
+              Eight short steps. Exact figures are not sent to us;
+              your draft saves automatically in this browser on this
+              device, with no expiry, until you delete it in the tool
+              or clear browser storage. Analytics records usage,
+              choices and banded results, never exact figures; a
+              cookie identifier is used only if you accept analytics
+              cookies. Estimates for learning, not advice.
             </p>
           </Disclosure>
           <Disclosure title="Frequently asked questions">

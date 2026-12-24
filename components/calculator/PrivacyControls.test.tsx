@@ -33,7 +33,7 @@ describe("PrivacyControls", () => {
     expect(html).toContain(
       "The figures you type stay in your browser.",
     );
-    expect(html).not.toContain("Freedom plan");
+    expect(html).not.toContain("Freedom Blueprint carry-forward");
     expect(html).toContain("Clear my data");
   });
 });

@@ -88,7 +88,7 @@ export const BLUEPRINT_FAQS: Faq[] = [
   {
     question: "Where are my answers saved?",
     answer:
-      "On this device. You can review your answers, with the figures they produce, before you finish.",
+      "In this browser on this device. Your draft saves automatically as you go, with no expiry, until you use “Delete my draft” in the tool or clear browser storage. Exact figures are not sent to MyMoneyDecoder or included in analytics; analytics records usage, choices and banded results, and a cookie identifier is used only if you accept analytics cookies.",
   },
   {
     question: "Is the downloadable Blueprint Report available?",

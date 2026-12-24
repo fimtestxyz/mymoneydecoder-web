@@ -199,8 +199,9 @@ export default function FreedomJourneyStrip({
             </Link>
           </p>
           <p className="mx-auto mt-4 max-w-xl text-center text-xs leading-relaxed text-slate/80">
-            Your figures stay in your browser. Analytics records
-            usage, choices and banded results, never exact figures.
+            Exact figures are not sent to us. Analytics records
+            usage, choices and banded results; a cookie identifier
+            is used only if you accept analytics cookies.
             Estimates for learning, not advice.
           </p>
         </div>
@@ -301,8 +302,11 @@ export default function FreedomJourneyStrip({
             </em>
           </p>
           <p className="mx-auto mt-2 max-w-xl text-center text-xs leading-relaxed text-slate/80">
-            Your inputs stay on your device; analytics records
-            usage, choices and banded results, never exact figures.
+            Exact figures are not sent to us. Basic Check is
+            tab-only; Full Score and Blueprint drafts stay on this
+            device until you delete them. Analytics records usage,
+            choices and banded results; a cookie identifier is used
+            only if you accept analytics cookies.
             These are
             estimates for learning, not advice — change any figure and the
             answers change with it.
