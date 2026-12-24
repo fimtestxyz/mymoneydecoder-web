@@ -44,6 +44,21 @@ describe("Blueprint Report v1", () => {
     expect(csv).toContain("Sensitivity - freedom age");
     expect(csv).toContain("Methodology");
   });
+  it("primary outputs answer the seven Blueprint questions", () => {
+    const d = draft();
+    d.income.passiveIncomeMonthly = 1000;
+    const r = buildReport(d);
+    expect(r.primary.freedomAge).toBe(r.base.projectedFreedomAge);
+    expect(r.primary.biggestLever).not.toBeNull();
+    expect(r.primary.biggestLever!.deltaYears!).toBeLessThan(0);
+    expect(r.primary.topActions).toHaveLength(3);
+    expect(r.primary.passiveCoveragePct).toBe(20);
+    expect(r.primary.incomeStopRunwayMonths).toBe(10);
+    expect(r.primary.spendUpAge!).toBeGreaterThan(r.primary.freedomAge!);
+    expect(reportHtml(d)).toContain("Your Blueprint in seven answers");
+    expect(reportHtml(d)).toContain("illustrative educational action plan");
+    expect(reportCsv(d)).toContain("Passive income coverage,20%");
+  });
   it("required saving falls when target moves later", () => {
     const d = draft();
     expect(requiredMonthlySaving(d, 62)!).toBeLessThan(requiredMonthlySaving(d, 60)!);

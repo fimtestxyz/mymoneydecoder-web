@@ -13,7 +13,7 @@ import { PageHeader } from "@/components/PageHeader";
 export const metadata = pageMetadata({
   title: "Freedom Blueprint — Singapore",
   description:
-    "Build your free Freedom Blueprint: eight short steps that turn your Full Freedom Score into an illustrative plan. Educational only, not financial advice.",
+    "Build your free Freedom Blueprint: eight short steps that turn your Full Freedom Score into an illustrative educational action plan. Not personalised financial advice.",
   path: "/tools/freedom-blueprint",
 });
 
@@ -37,7 +37,7 @@ export default function FreedomBlueprintPage() {
               name: "Freedom Blueprint",
               url: `${SITE_URL}/tools/freedom-blueprint`,
               description:
-                "Build your free Freedom Blueprint: eight short steps that turn your Full Freedom Score into an illustrative plan. Educational only, not financial advice.",
+                "Build your free Freedom Blueprint: eight short steps that turn your Full Freedom Score into an illustrative educational action plan. Not personalised financial advice.",
             }),
           ),
         }}
@@ -62,14 +62,16 @@ export default function FreedomBlueprintPage() {
           </Link>
         </p>
         )}
-        title="Turn your score into a full plan"
+        title="Turn your score into an action plan"
         lede="Step 2 scored where you stand. This step turns that score
-          into a dated plan — what to do first, and what changes if
-          life does."
+          into a dated, illustrative educational action plan — your
+          freedom age, your biggest lever, three prioritised actions,
+          and what changes if life does. Not personalised financial
+          advice."
       >
         <p className="mt-3 text-sm font-semibold text-navy">
-          Your freedom age · the lever that moves it most · what
-          changes if life does
+          Your freedom age · biggest lever · three actions · passive
+          coverage · income-stop and spending-up checks · year-by-year
         </p>
         <p className="mt-2 text-sm text-slate">
           Free · about 5–8 minutes · 8 short steps · your answers

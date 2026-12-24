@@ -83,7 +83,7 @@ export const BLUEPRINT_FAQS: Faq[] = [
   {
     question: "What is the Freedom Blueprint?",
     answer:
-      "Step 3 of 3: an eight-step questionnaire that turns your Full Freedom Score into a dated, illustrative plan — what to do first, and what changes if life does. It takes about 5–8 minutes and is free.",
+      "Step 3 of 3: an eight-step questionnaire that turns your Full Freedom Score into a dated, illustrative educational action plan — your estimated financial independence age, biggest lever, three prioritised actions, passive income coverage, what happens if income stops or spending rises, and a year-by-year projection. It takes about 5–8 minutes and is free.",
   },
   {
     question: "Where are my answers saved?",
@@ -98,6 +98,6 @@ export const BLUEPRINT_FAQS: Faq[] = [
   {
     question: "Is this financial advice?",
     answer:
-      "No. The figures are illustrative estimates for education, based on the assumptions you enter — not a plan and not advice. Change any assumption and the results change with it.",
+      "No. It is an illustrative educational action plan based on the figures and assumptions you enter — a dated set of actions to consider, not personalised financial advice. Change any assumption and the results change with it.",
   },
 ];

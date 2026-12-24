@@ -3962,6 +3962,105 @@ export default function FreedomCalculator() {
 
           {results !== null && (
             <>
+              {/* Value first: the four answers before score detail,
+                  methodology or disclaimers. Same engine values. */}
+              {results.score.provisional && (
+                <div role="alert" className="mt-6 rounded-panel border-2 border-gold bg-gold/15 px-5 py-5">
+                  <p className="font-display text-xl font-extrabold leading-snug text-navy">
+                    Incomplete score — this does not mean you are behind.
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-navy">
+                    Some information is still missing
+                    {results.score.missingInputs.length > 0 && (
+                      <> ({results.score.missingInputs.map(humanizeMissing).join(", ")})</>
+                    )}, so parts of your score could not be calculated.
+                    Those parts count as 0 for now and their weight is
+                    not shared out to the rest — that alone can make the
+                    total look low. Treat it as{" "}
+                    <strong>incomplete, not a verdict</strong> on where
+                    you stand. Assessment completeness:{" "}
+                    {results.score.completeness.completenessPercent}%.
+                    Complete the missing inputs below and the score
+                    will move — up or down.
+                  </p>
+                </div>
+              )}
+              <section aria-labelledby="four-answers-heading" className="mt-6">
+                <h3 id="four-answers-heading" className="font-display text-xl font-extrabold text-navy">
+                  Your four answers
+                </h3>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-panel bg-white/70 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate">
+                      Am I financially on track?
+                    </p>
+                    <p className="mt-1 font-display text-lg font-extrabold leading-snug text-navy">
+                      {results.score.provisional
+                        ? "Not assessed yet — score incomplete"
+                        : results.fiStatus.label}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate">
+                      {results.score.provisional
+                        ? "Complete the missing inputs before reading this as on track or behind."
+                        : results.score.band.description}
+                    </p>
+                  </div>
+                  <div className="rounded-panel bg-white/70 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate">
+                      What is my biggest weakness?
+                    </p>
+                    <p className="mt-1 font-display text-lg font-extrabold leading-snug text-navy">
+                      {results.score.weakest !== null
+                        ? `${results.score.weakest.label} (${displayDimensionScore(results.score.weakest.score ?? 0)} / 100)`
+                        : "Not assessed yet"}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate">
+                      {results.score.provisional
+                        ? "Weakest of the parts assessed so far — a missing part could change this."
+                        : "Your biggest opportunity to improve the score."}
+                    </p>
+                  </div>
+                  <div className="rounded-panel bg-white/70 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate">
+                      When could I stop working?
+                    </p>
+                    <p className="mt-1 font-display text-lg font-extrabold leading-snug text-navy">
+                      {results.projectedFreedomAge.status === "already-covered"
+                        ? `Already covered at age ${form.currentAge}`
+                        : projectedAge !== null
+                          ? `Around age ${projectedAge}`
+                          : "Not yet projected"}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate">
+                      {freedomYear !== null
+                        ? `Around ${freedomYear}, under your assumptions.`
+                        : "Add retirement spending and assets to project a date."}
+                    </p>
+                  </div>
+                  <div className="rounded-panel bg-sage/50 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate">
+                      What should I do next?
+                    </p>
+                    <p className="mt-1 font-display text-lg font-extrabold leading-snug text-navy">
+                      {results.score.missingInputs.length > 0
+                        ? `Complete: ${humanizeMissing(results.score.missingInputs[0])}`
+                        : results.score.weakest !== null
+                          ? `Work on ${results.score.weakest.label}, then build your Blueprint`
+                          : "Build your Freedom Blueprint"}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate">
+                      {results.score.missingInputs.length > 0
+                        ? "Finishing your inputs comes before any verdict or plan."
+                        : "Step 3 turns this score into a dated, illustrative educational action plan — not personalised financial advice."}
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-3 text-sm text-slate">
+                  Score detail, methodology and disclaimers follow —
+                  the answers above come first.
+                </p>
+              </section>
+
               {/* A — Overall score */}
               <div className="mt-6 overflow-hidden rounded-panel bg-navy px-5 py-8 text-center text-ivory shadow-card sm:px-8">
                 <p className="text-xs font-bold uppercase tracking-eyebrow text-ivory/70">
@@ -4020,10 +4119,8 @@ export default function FreedomCalculator() {
                 )}
                 {results.score.provisional && (
                   <p className="mx-auto mt-4 max-w-md rounded-lg bg-ivory/10 px-4 py-3 text-sm leading-relaxed text-ivory">
-                    <strong>Provisional score.</strong> Some information is
-                    still missing, so this is not final — it will move as
-                    you complete the missing inputs. The weights of the
-                    missing parts are not redistributed. Assessment
+                    <strong>Incomplete score — not a verdict.</strong>{" "}
+                    See the banner above your four answers. Assessment
                     completeness:{" "}
                     {results.score.completeness.completenessPercent}%.
                   </p>
@@ -4182,7 +4279,7 @@ export default function FreedomCalculator() {
                     Step 2 done · Next, Step 3 of 3 — Freedom Blueprint
                   </p>
                   <p className="mt-1 font-display text-lg font-extrabold text-navy">
-                    Turn your score into a dated plan
+                    Turn your score into a dated action plan
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
                     Your freedom age · the lever that moves it most ·
@@ -4351,11 +4448,12 @@ export default function FreedomCalculator() {
                     Complete your score
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
-                    These inputs are still missing. Completing them will
-                    move your score — up or down. Missing parts contribute
-                    0 today and their weights are never redistributed, but
-                    a completed part can also reveal a weakness, such as
-                    debts you had not entered.
+                    These inputs are still missing, so your score is
+                    incomplete — not evidence you are behind. Completing
+                    them will move your score — up or down. Missing parts
+                    count as 0 today and their weight is not shared out
+                    to the rest, but a completed part can also reveal a
+                    weakness, such as debts you had not entered.
                   </p>
                   <ul className="mt-3 space-y-2">
                     {results.score.missingInputs.map((m) => {
@@ -4738,7 +4836,8 @@ export default function FreedomCalculator() {
                 ) : (
                   <p className="mt-2 text-sm leading-relaxed text-slate">
                     <strong className="text-navy">
-                      Provisional score — not final.
+                      Incomplete (provisional) score — not final, and
+                      not a verdict that you are behind.
                     </strong>{" "}
                     A partial weighted score is never presented as final:
                     the total above will move as the missing information
@@ -5727,7 +5826,7 @@ export default function FreedomCalculator() {
                   Step 2 done · Next, Step 3 of 3 — Freedom Blueprint
                 </p>
                 <h3 className="mt-3 font-display text-xl font-extrabold text-ivory">
-                  Turn your score into a dated plan
+                  Turn your score into a dated action plan
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ivory/80">
                   Your freedom age · the lever that moves it most ·

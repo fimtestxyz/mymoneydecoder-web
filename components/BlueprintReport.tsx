@@ -157,8 +157,9 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
           MyMoneyDecoder is an independent,
           reader-funded publication — we do not earn product
           commissions, affiliate fees or sponsored placements. This
-          report is an educational model based on your inputs and
-          assumptions; it is not financial advice and is not licensed
+          report is an illustrative educational action plan based on
+          your inputs and assumptions; it is not personalised
+          financial advice and is not licensed
           by the Monetary Authority of Singapore (MAS). Verify figures
           and rules with official sources before acting.
         </p>
@@ -236,6 +237,31 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
             <thead><tr><th className={th}>Age</th><th className={th}>Balance (today&apos;s S$)</th><th className={th}>Balance (nominal S$)</th><th className={th}>Freedom Number (nominal)</th></tr></thead>
             <tbody>
               {r.milestones.map((row) => (
+                <tr key={row.age} className="border-b border-sage/60">
+                  <td className={td}>{row.age}</td>
+                  <td className={td}>{fmt(row.balanceToday)}</td>
+                  <td className={td}>{fmt(row.balanceNominal)}</td>
+                  <td className={td}>{fmt(row.freedomNumberNominal)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details className="rounded-2xl border border-sage bg-white p-5">
+        <summary className={summaryClass}>Year-by-year projection</summary>
+        <p className="mt-1 text-sm text-slate">
+          Every year to your plan-until age. Nominal and today&apos;s
+          dollars side by side, never blended — same schedule as the
+          free downloads.
+        </p>
+        {scrollHint}
+        <div className="max-h-96 overflow-auto">
+          <table className={table}>
+            <thead><tr><th className={th}>Age</th><th className={th}>Balance (today&apos;s S$)</th><th className={th}>Balance (nominal S$)</th><th className={th}>Freedom Number (nominal)</th></tr></thead>
+            <tbody>
+              {r.schedule.map((row) => (
                 <tr key={row.age} className="border-b border-sage/60">
                   <td className={td}>{row.age}</td>
                   <td className={td}>{fmt(row.balanceToday)}</td>

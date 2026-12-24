@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import BlueprintMoneyField from "@/components/BlueprintMoneyField";
 import BlueprintReport from "@/components/BlueprintReport";
+import { buildReport } from "@/lib/blueprint-report";
 import GenericShareRow from "@/components/GenericShareRow";
 import { copyTextToClipboard } from "@/lib/share";
 import {
@@ -669,7 +670,7 @@ export default function BlueprintQuestionnaire() {
       `Gap to close: ${fmt(summary.spendableGap)}`,
       `Projected freedom age: ${ageLabel(summary.projectedFreedomAge)}`,
       `Saving a month: ${fmt(sav.monthlySavingsInvestment)}`,
-      "Educational only, not financial advice. mymoneydecoder.com",
+      "Illustrative educational action plan, not personalised financial advice. mymoneydecoder.com",
     ].join("\n");
     const ok = await copyTextToClipboard(text);
     if (!ok) return;
@@ -708,9 +709,83 @@ export default function BlueprintQuestionnaire() {
           </p>
         </div>
 
+        {(() => {
+          const primary = buildReport(draft).primary;
+          const tiles: Array<[string, string, string]> = [
+            ["When could you stop working?",
+              ageLabel(primary.freedomAge),
+              "Estimated financial independence age at your current pace, under your assumptions."],
+            ["Your biggest lever",
+              primary.biggestLever ? primary.biggestLever.label : "Complete your answers",
+              primary.biggestLever?.deltaYears != null
+                ? `About ${Math.abs(primary.biggestLever.deltaYears).toFixed(1)} years earlier if you do it.`
+                : "The change that moves your date most."],
+            ["Passive income coverage",
+              primary.passiveCoveragePct === null ? "Not set yet"
+                : `${primary.passiveCoveragePct.toFixed(0)}%`,
+              primary.passiveCoveragePct === null
+                ? "Add retirement spending to see coverage."
+                : `${fmt(primary.passiveMonthly)}/mo entered, against ${fmt(primary.retirementSpend)}/mo retirement spending.`],
+            ["If your income stops",
+              primary.incomeStopRunwayMonths === null ? "Runway not shown"
+                : `${primary.incomeStopRunwayMonths.toFixed(1)} months`,
+              primary.incomeStopRunwayMonths === null
+                ? "Rough totals do not say how much is cash — split your assets to see your runway."
+                : `Cash covers about this long at ${fmt(primary.monthlySpend)}/mo spending.`],
+            ["If spending rises 10%",
+              ageLabel(primary.spendUpAge),
+              primary.spendUpDeltaYears === null
+                ? "Freedom age under 10% higher retirement spending."
+                : `About ${Math.abs(primary.spendUpDeltaYears).toFixed(1)} years ${primary.spendUpDeltaYears >= 0 ? "later" : "earlier"} than your base date.`],
+            ["Year-by-year projection",
+              "In your free report below",
+              "Every year to your plan-until age — nominal and today's dollars, never blended. Also in the downloads."],
+          ];
+          return (
+            <section aria-labelledby="blueprint-answers-heading"
+              className="rounded-2xl border border-emerald-dark/30 bg-emerald-dark/5 p-5">
+              <h3 id="blueprint-answers-heading"
+                className="font-display text-xl font-extrabold text-navy">
+                Your Blueprint in seven answers
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-slate">
+                An illustrative educational action plan from your
+                figures — not personalised financial advice. Detail,
+                sensitivity and methodology are below, after the answers.
+              </p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {tiles.map(([q, a, detail]) => (
+                  <div key={q} className="rounded-xl bg-white p-4">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate">{q}</p>
+                    <p className="mt-1 font-display text-lg font-extrabold leading-snug text-navy">{a}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate">{detail}</p>
+                  </div>
+                ))}
+              </div>
+              <h4 className="mt-5 font-display font-bold text-navy">
+                Your three prioritised actions
+              </h4>
+              <ol className="mt-2 space-y-2">
+                {primary.topActions.map((item, i) => (
+                  <li key={item.title} className="rounded-xl bg-white p-4 text-sm">
+                    <strong className="text-navy">{i + 1}. {item.title}</strong>
+                    {item.deltaYears !== null && item.deltaYears < 0 &&
+                      <span className="text-slate"> · about {Math.abs(item.deltaYears).toFixed(1)} years earlier</span>}
+                    <span className="mt-1 block leading-relaxed text-slate">{item.detail}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-4 font-display font-bold text-navy">
+                You should now know what to do first — the rest of this
+                page is the working behind it.
+              </p>
+            </section>
+          );
+        })()}
+
         <div className="blueprint-no-print">
           <GenericShareRow
-            text="I just built my Freedom Blueprint — a free plan that shows your freedom age and the lever that moves it most. Try yours:"
+            text="I just built my Freedom Blueprint — a free illustrative action plan that shows your freedom age and the lever that moves it most. Try yours:"
             url="https://mymoneydecoder.com/tools/freedom-blueprint"
             location="blueprint-result"
           />
@@ -868,8 +943,9 @@ export default function BlueprintQuestionnaire() {
         </div>
         <BlueprintReport draft={draft} />
         <p className="text-xs text-slate">
-          Generated {new Date(draft.updatedAt).toLocaleDateString("en-SG")} · Educational
-          only, not financial advice. Wealth is not the destination. Freedom is.
+          Generated {new Date(draft.updatedAt).toLocaleDateString("en-SG")} · An
+          illustrative educational action plan, not personalised
+          financial advice. Wealth is not the destination. Freedom is.
         </p>
       </div>
     );
