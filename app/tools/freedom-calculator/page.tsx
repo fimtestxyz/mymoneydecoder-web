@@ -1,4 +1,5 @@
 import FreedomCalculator from "@/components/FreedomCalculator";
+import PrivacyPill from "@/components/PrivacyPill";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import Disclaimer from "@/components/Disclaimer";
 import Disclosure from "@/components/calculator/Disclosure";
@@ -34,7 +35,7 @@ const DIMENSIONS = [
   { label: "Flexibility", weight: 10 },
 ] as const;
 
-const TRUST = ["About 2 minutes", "Rough figures fine", "Private", "Not advice"] as const;
+const TRUST = ["About 2 minutes", "Rough figures fine", "Draft saved on this device", "Not advice"] as const;
 
 const inputTitleClass = "font-display text-base font-bold text-navy";
 const inputTextClass = "mt-1 text-sm leading-relaxed text-slate";
@@ -136,6 +137,16 @@ export default function FreedomCalculatorPage() {
             </li>
           ))}
         </ul>
+        <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate">
+          Exact figures are not sent to us. Your draft saves
+          automatically on this device until you delete it.
+          Analytics records usage and banded results, never exact
+          figures; a cookie identifier is used only if you accept
+          analytics cookies.
+        </p>
+        <div className="mt-3 flex justify-center">
+          <PrivacyPill />
+        </div>
       </header>
 
       <div className="mt-8 sm:mt-10">

@@ -20,7 +20,7 @@
  */
 const ITEMS = [
   "Free · No sign-up",
-  "Your figures stay in your browser — analytics sees usage, categories and bands, never exact figures",
+  "Exact figures not sent to us — analytics sees usage, choices and bands",
   "Figures linked to their sources",
   "Built on banking experience",
 ] as const;

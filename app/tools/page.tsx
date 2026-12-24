@@ -395,10 +395,11 @@ export default function ToolsPage() {
           .
         </p>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate">
-          The homepage Basic Freedom Check keeps entries only in its tab.
-          Your Full Freedom Score and Freedom Blueprint save a draft on
-          this device so you can come back to it; saved drafts stay
-          until you delete them or clear your browser storage.
+          The homepage Basic Freedom Check keeps entries only in its
+          tab, unless you carry them forward to Step 2 or 3. Your Full
+          Freedom Score and Freedom Blueprint each save a draft
+          automatically on this device, with no expiry, until you
+          delete it in that tool or clear your browser storage.
         </p>
         <div className="mt-6">
           <Disclaimer plain />

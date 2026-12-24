@@ -141,18 +141,24 @@ export default function PrivacyControls({
             ? " Your entries are not saved on this device unless you switch on “Save my entries on this device” in the calculator above."
             : " They are not saved on this device."}
         {blueprintCarryforward &&
-          " When you tap “See my full plan — Step 3” on the results page, your answers are also saved on this device for your Freedom plan, where they stay until you clear them."}
+          " When you continue to your Freedom Blueprint from the results page, your answers are also saved on this device for the Blueprint, where they stay until you clear them there."}
       </p>
       <p className="mt-3 text-sm leading-relaxed text-slate sm:text-base">
         {stored === null || draftStored === null
           ? "Checking what is stored on this device…"
           : stored && draftStored
-            ? "Your Freedom plan answers and your saved entries for this calculator are currently saved on this device, until you clear them."
+            ? "Your Freedom Blueprint carry-forward answers and your saved entries for this calculator are currently saved on this device, until you clear them."
             : stored
-              ? "Your Freedom plan answers are currently saved on this device, until you clear them."
+              ? "Your Freedom Blueprint carry-forward answers are currently saved on this device, until you clear them."
               : draftStored
                 ? "Your saved entries for this calculator are currently saved on this device, until you clear them."
                 : "No saved draft for this calculator is currently stored on this device."}
+      </p>
+      <p className="mt-2 text-sm leading-relaxed text-slate">
+        “Clear my data” deletes this calculator&apos;s saved draft
+        and any Blueprint carry-forward answers on this device. It
+        does not erase figures still on screen, your cookie choice,
+        or analytics already recorded.
       </p>
       <button
         type="button"
@@ -163,10 +169,11 @@ export default function PrivacyControls({
       </button>
       {cleared && (
         <p className="mt-3 text-sm leading-relaxed text-slate" role="status">
-          Cleared — any saved draft for this calculator has been deleted
-          from this device. You can still use the calculator; your
-          figures stay in this tab until you close it, and editing them
-          may save a fresh draft.
+          Cleared — the saved draft and Blueprint carry-forward
+          answers for this calculator have been deleted from this
+          device. Figures still on screen were not erased, and
+          editing them may save a fresh draft. This does not change
+          your cookie choice or analytics already recorded.
         </p>
       )}
     </section>

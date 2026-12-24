@@ -22,7 +22,7 @@ export const metadata = pageMetadata({
   // ("Decode Money. Design Freedom.") is unchanged.
   title: "Basic Freedom Check: How Much Is Enough in Singapore?",
   description:
-    "Free financial freedom calculator for Singapore: how much is enough to make work optional? See your Freedom Number with the Basic Freedom Check — private, no commissions or affiliate links.",
+    "Free financial freedom calculator for Singapore: how much is enough to make work optional? See your Freedom Number with the Basic Freedom Check — exact figures not sent to us, no commissions or affiliate links.",
   path: "/",
   ogImage: "/og/home.png",
 });
