@@ -17,9 +17,17 @@ export const metadata = pageMetadata({
  * top of the free Blueprint. The free Freedom Blueprint, its
  * downloadable report, sensitivity analysis and methodology stay
  * free and ungated — nothing free is taken away. Owner
- * approved 2026-12-24: Stripe as checkout provider, 7-day
- * refund before download, S$29 total with no GST or other
- * tax added at checkout. Stripe is not connected yet, so
+ * approved 2026-12-24: Stripe Checkout in SGD, 7-day
+ * refund before download. Seller is not GST-registered, so
+ * no GST is charged; S$29 is the total reviewed before
+ * paying. Copy stays GST-flexible: if registration status
+ * changes, price/tax wording must be updated before further
+ * sales. Confirmation email carries the access link after a
+ * successful payment; a failed payment grants no access.
+ * Stripe fees checked 2026-12-24 on stripe.com/en-sg:
+ * domestic card 3.4% + S$0.50 (S$1.49 on S$29), PayNow
+ * 1.3% (S$0.38 on S$29), no monthly fee. Stripe is not
+ * connected yet, so
  * the buy button stays disabled and labelled opening soon;
  * no fake purchase path, no waitlist/email (Kit disabled).
  *
@@ -230,11 +238,12 @@ export default function BlueprintReportPage() {
           <p className="mt-2 text-sm leading-relaxed text-slate">
             One payment, no subscription. Includes the scenario
             pack, one annual refresh within 12 months, and the
-            formatted PDF pack. S$29 is the total you pay — no GST
-            or other tax is added at checkout. Checkout is opening
-            soon via Stripe — payment is not live yet, and nothing
-            is charged today. When it opens, payment details go to
-            Stripe, not to us.
+            formatted PDF pack. Priced in Singapore dollars: S$29
+            is the total you review and confirm before paying. We
+            are not GST-registered, so no GST is charged. Checkout
+            is opening soon via Stripe — payment is not live yet,
+            and nothing is charged today. When it opens, payment
+            details go to Stripe, not to us.
           </p>
           <button
             type="button"
@@ -252,6 +261,14 @@ export default function BlueprintReportPage() {
               to your original payment method via Stripe. Once the
               paid pack is downloaded, the sale is final — the free
               Blueprint stays yours either way.
+            </p>
+            <p>
+              <strong className="text-navy">How checkout will work.</strong>{" "}
+              Review the S$29 total on Stripe Checkout before you
+              pay. After a successful payment, a confirmation email
+              carries your access link to the paid report pack. If
+              payment fails or is not completed, no access is
+              granted and nothing is charged for that attempt.
             </p>
             <p>
               No product commissions or affiliate links. Educational
