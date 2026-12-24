@@ -2,8 +2,8 @@
   "instagram": { "label": "Instagram", "url": "https://www.instagram.com/mymoneydecoder" },
   "youtube": { "label": "YouTube", "url": "https://www.youtube.com/@mymoneydecoder" },
   "tiktok": { "label": "TikTok", "url": null },
-  "threads": { "label": "Threads", "url": null },
+  "threads": { "label": "Threads", "url": "https://www.threads.com/@mymoneydecoder" },
   "x": { "label": "X", "url": null },
-  "linkedin": { "label": "LinkedIn", "url": null },
+  "linkedin": { "label": "LinkedIn", "url": "https://www.linkedin.com/company/mymoneydecoder" },
   "facebook": { "label": "Facebook", "url": null }
 }

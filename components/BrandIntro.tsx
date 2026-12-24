@@ -16,6 +16,10 @@ import { Emblem } from "@/components/Logo";
  * advance the journey instead of repeating Step 1 — "Your number is
  * only the start." with the CTA to the Full Freedom Score (Step 2).
  * The body paragraphs and the secondary link are unchanged.
+ *
+ * SEO/GEO audit 2026-12-24: "Small steps, every week" implied the
+ * weekly email subscription stopped 2026-12-22; eyebrow/headline
+ * now point at the Basic Freedom Check instead.
  */
 export default function BrandIntro() {
   return (
@@ -24,13 +28,13 @@ export default function BrandIntro() {
         <div className="mx-auto max-w-container-reading text-center">
           <Emblem light className="mx-auto mb-6 h-12 w-auto" sizes="78px" />
           <p className="text-xs font-bold uppercase tracking-eyebrow text-gold">
-            Every week
+            Basic Freedom Check
           </p>
           <h2
             id="brand-intro-heading"
             className="mt-4 font-display text-4xl font-normal leading-tight text-ivory sm:text-5xl"
           >
-            Small steps, every week.
+            See your number free.
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-ivory/85">
             I built MyMoneyDecoder for people like us: Singapore

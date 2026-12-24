@@ -127,6 +127,8 @@ export type ArticleFrontmatter = {
 
 export type ArticleMeta = ArticleFrontmatter & {
   readingTimeMinutes: number;
+  /** Body word count, emitted as Article JSON-LD wordCount. */
+  wordCount?: number;
   /** Precomputed on the server (fs check) so client components can render the hero without importing Node modules. */
   heroImageExists: boolean;
 };
@@ -258,9 +260,12 @@ export function validateSources(
   return sources as { label: string; href: string }[];
 }
 
+function countWords(content: string): number {
+  return content.trim().split(/\s+/).filter(Boolean).length;
+}
+
 function readingTimeMinutes(content: string): number {
-  const words = content.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / 200));
+  return Math.max(1, Math.ceil(countWords(content) / 200));
 }
 
 function parseArticleFile(filePath: string): Article {
@@ -327,6 +332,7 @@ function parseArticleFile(filePath: string): Article {
     ...frontmatter,
     tags: Array.isArray(frontmatter.tags) ? frontmatter.tags : [],
     readingTimeMinutes: readingTimeMinutes(content),
+    wordCount: countWords(content),
     heroImageExists: frontmatter.heroImage
       ? publicImageExists(frontmatter.heroImage)
       : false,

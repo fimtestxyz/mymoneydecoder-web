@@ -13,7 +13,7 @@
       "permanent": true
     },
     {
-      "destination": "/tools",
+      "destination": "/",
       "source": "/index.html",
       "statusCode": 301
     },

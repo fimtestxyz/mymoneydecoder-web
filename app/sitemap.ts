@@ -14,9 +14,9 @@ import { getAllArticleMeta } from "@/lib/mdx";
  * lastModified from the newest article updatedAt they list, so a new
  * or updated article moves those dates automatically. Remaining
  * static pages keep the hardcoded date (last material change:
- * share mechanics, 2026-12-16).
+ * SEO/GEO entity, title and socials fixes, 2026-12-24).
  */
-const STATIC_LAST_MODIFIED = new Date("2026-12-16");
+const STATIC_LAST_MODIFIED = new Date("2026-12-24");
 export default function sitemap(): MetadataRoute.Sitemap {
   const articles = getAllArticleMeta();
 
