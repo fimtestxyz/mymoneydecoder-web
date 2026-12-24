@@ -100,10 +100,10 @@ const STEPS: {
   },
   {
     n: 3,
-    title: "See your full plan",
+    title: "See your action plan",
     main: {
       title: "Freedom Blueprint",
-      line: "Your dated plan, step by step.",
+      line: "Your dated, illustrative educational action plan — freedom age, biggest lever, three actions.",
       href: "/tools/freedom-blueprint",
       tool: "freedom-blueprint",
       time: "5–8 min",

@@ -10,7 +10,8 @@ import {
 } from "./freedom-blueprint-plan";
 
 export const REPORT_DISCLAIMER =
-  "Educational model output only — not financial advice and not licensed by MAS. " +
+  "An illustrative educational action plan based on your inputs and assumptions — " +
+  "not personalised financial advice and not licensed by MAS. " +
   "No product commissions, affiliate links or referral fees.";
 
 export interface ReportLever { id: string; label: string; freedomAge: number | null; deltaYears: number | null; note: string }
@@ -136,8 +137,35 @@ export function buildReport(d: BlueprintDraftV1) {
   );
   checklist.sort((x, y) => (x.deltaYears ?? 0) - (y.deltaYears ?? 0));
 
+  // Primary outputs first (value before methodology): the seven
+  // answers the Blueprint exists to give, derived only from entered
+  // inputs and the levers/sensitivity already modelled above.
+  const controllable = levers.filter((l) =>
+    ["save_more", "spend_less", "extra_income"].includes(l.id) &&
+    l.deltaYears !== null);
+  const biggestLever = controllable.length
+    ? controllable.reduce((best, l) =>
+        (l.deltaYears ?? 0) < (best.deltaYears ?? 0) ? l : best)
+    : null;
+  const passiveMonthly = Math.max(0, d.income.passiveIncomeMonthly);
+  const retirementSpend = d.retirement.retirementMonthlySpend;
+  const spendUpAge = sensitivity[1].cells[2];
+  const primary = {
+    freedomAge: base.projectedFreedomAge,
+    biggestLever,
+    topActions: checklist.slice(0, 3),
+    passiveMonthly,
+    retirementSpend,
+    passiveCoveragePct: retirementSpend > 0
+      ? (passiveMonthly / retirementSpend) * 100 : null,
+    monthlySpend,
+    incomeStopRunwayMonths: audit.emergencyRunwayMonths,
+    spendUpAge,
+    spendUpDeltaYears: ageDelta(base.projectedFreedomAge, spendUpAge),
+  };
+
   return { base, audit, levers, schedule, milestones, sensitivity, inflationShock, checklist,
-    requiredAtTarget: requiredMonthlySaving(d, target) };
+    primary, requiredAtTarget: requiredMonthlySaving(d, target) };
 }
 
 const fmtReq = (v: number | null) =>
@@ -151,6 +179,14 @@ export function reportCsv(d: BlueprintDraftV1): string {
     `Spendable assets,${Math.round(r.base.liquidAssets)}`,
     `Locked/paper assets,${Math.round(r.base.paperAssets)}`,
     `Gap,${Math.round(r.base.spendableGap)}`,
+    "",
+    "Your Blueprint in seven answers",
+    `Estimated financial independence age,${r.primary.freedomAge === null ? "90+" : r.primary.freedomAge.toFixed(1)}`,
+    `Biggest lever,${r.primary.biggestLever ? r.primary.biggestLever.label : "—"}`,
+    ...r.primary.topActions.map((item, i) => `Action ${i + 1},${item.title}`),
+    `Passive income coverage,${r.primary.passiveCoveragePct === null ? "—" : r.primary.passiveCoveragePct.toFixed(0) + "% of retirement spending"}`,
+    `If income stops,${r.primary.incomeStopRunwayMonths === null ? "runway not shown - rough totals" : r.primary.incomeStopRunwayMonths.toFixed(1) + " months cash runway"}`,
+    `If spending rises 10%,freedom age ${r.primary.spendUpAge === null ? "90+" : r.primary.spendUpAge.toFixed(1)}`,
     "",
     "Age,Years from now,Balance (today's S$),Balance (nominal S$),Freedom Number (today's S$),Freedom Number (nominal S$)",
     ...r.schedule.map((row) =>
@@ -196,7 +232,16 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid #d9e2ec}td{font-varian
 .note{background:#f1f5f9;border-radius:12px;padding:16px}@media print{body{padding:0}}
 </style></head><body>
 <h1>My Freedom Blueprint Report</h1>
-<p>Free download from MyMoneyDecoder · generated on your device on ${new Date(d.updatedAt).toLocaleDateString("en-SG")} · educational only, not financial advice.</p>
+<p>Free download from MyMoneyDecoder · generated on your device on ${new Date(d.updatedAt).toLocaleDateString("en-SG")} · an illustrative educational action plan, not personalised financial advice.</p>
+<h2>Your Blueprint in seven answers</h2><table>${rows([
+    ["Estimated financial independence age", age(r.primary.freedomAge)],
+    ["Biggest lever", r.primary.biggestLever ? `${r.primary.biggestLever.label} (${r.primary.biggestLever.deltaYears === null ? "—" : Math.abs(r.primary.biggestLever.deltaYears).toFixed(1) + " years earlier"})` : "—"],
+    ...r.primary.topActions.map((item, i) => [`Action ${i + 1}`, item.title] as [string, string]),
+    ["Passive income coverage", r.primary.passiveCoveragePct === null ? "—" : `${money(r.primary.passiveMonthly)}/mo = ${r.primary.passiveCoveragePct.toFixed(0)}% of retirement spending`],
+    ["If your income stops", r.primary.incomeStopRunwayMonths === null ? "Cash runway not shown — rough totals do not say how much is cash" : `${r.primary.incomeStopRunwayMonths.toFixed(1)} months of spending in cash`],
+    ["If spending rises 10%", `Freedom age ${age(r.primary.spendUpAge)}`],
+    ["Year-by-year projection", "Full schedule below — nominal and today's dollars, never blended"],
+  ])}</table>
 <h2>Executive snapshot</h2><table>${rows([
     ["Freedom Number (today's S$)", money(r.base.freedomNumber)],
     ["Projected freedom age", age(r.base.projectedFreedomAge)],
