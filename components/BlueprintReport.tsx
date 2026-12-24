@@ -1,20 +1,19 @@
 /**
- * BlueprintReport — v1 local-first report preview on Step 9.
- * Generated entirely in the browser from the on-device draft.
- * No payment/checkout yet: copy states deliverables + price band.
- * Email waitlist capture disabled 2026-12-22 — no join promise.
+ * BlueprintReport — free local-first report on Step 9.
+ * Generated entirely in the browser from the on-device draft and
+ * downloadable free (formatted HTML, CSV, or print/save PDF),
+ * including sensitivity analysis and full methodology.
+ * No payment, checkout, email or signup.
  * Educational model output; not licensed financial advice (MAS).
  */
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  REPORT_DISCLAIMER, REPORT_PRICE_BAND, buildReport, reportCsv,
+  REPORT_DISCLAIMER, buildReport, reportCsv, reportHtml,
 } from "@/lib/blueprint-report";
 import type { BlueprintDraftV1 } from "@/lib/freedom-blueprint-plan";
-import {
-  trackBlueprintInterestClick, trackBlueprintSummaryExported,
-} from "@/lib/analytics";
+import { trackBlueprintSummaryExported } from "@/lib/analytics";
 
 const fmt = (v: number) =>
   `${v < 0 ? "−" : ""}S$${Math.abs(Math.round(v)).toLocaleString("en-SG")}`;
@@ -23,11 +22,9 @@ const deltaFmt = (d: number | null) =>
   d === null ? "—" : d === 0 ? "see note" : `${d < 0 ? "−" : "+"}${Math.abs(d).toFixed(1)} yrs`;
 
 const CHECKLIST_KEY = "mmd_blueprint_checklist_v1";
-const PRICE_POINTS = ["S$29", "S$39", "S$49"] as const;
 
 export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) {
   const r = useMemo(() => buildReport(draft), [draft]);
-  const [interest, setInterest] = useState<string | null>(null);
   const [ticked, setTicked] = useState<string[]>([]);
   useEffect(() => {
     try {
@@ -46,15 +43,22 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
   }
   const asm = draft.assumptions;
 
-  function downloadCsv() {
-    const blob = new Blob([reportCsv(draft)], { type: "text/csv" });
+  function downloadFile(content: string, type: string, name: string,
+    format: "csv_report" | "html_report") {
+    const blob = new Blob([content], { type });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "blueprint-report-schedule.csv";
+    link.download = name;
     link.click();
     URL.revokeObjectURL(url);
-    trackBlueprintSummaryExported({ format: "csv_report" });
+    trackBlueprintSummaryExported({ format });
+  }
+  function printFullReport() {
+    document.querySelectorAll(".blueprint-print-area details")
+      .forEach((el) => { (el as HTMLDetailsElement).open = true; });
+    trackBlueprintSummaryExported({ format: "print_pdf" });
+    window.print();
   }
 
   const table = "w-full min-w-[520px] text-left text-sm";
@@ -68,23 +72,23 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
   );
 
   return (
-    <section aria-labelledby="blueprint-report-heading" className="blueprint-no-print space-y-6">
+    <section aria-labelledby="blueprint-report-heading" className="space-y-6">
       <div className="rounded-2xl border border-gold-dark/40 bg-gold/10 p-5">
         <p className="text-xs font-bold uppercase tracking-eyebrow text-gold-dark">
-          Optional · Coming later — no checkout yet
+          Free · Available now — no checkout, no email
         </p>
         <h3 id="blueprint-report-heading" className={`${h3} mt-2`}>
           Take the full maths with you
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-slate">
-          Your Freedom Number and top levers above stay free, and the
-          full preview below is free too. The planned paid download is
-          a formatted individual Blueprint Report to review offline —
-          nothing is for sale today and there is no checkout yet.
+          Your Freedom Number, top levers and the full report below
+          are free. Download the formatted Blueprint Report to review
+          offline — sensitivity analysis, year-by-year schedule,
+          checklist and full methodology included.
         </p>
         <p className="mt-2 text-sm font-bold text-navy">
-          Planned {REPORT_PRICE_BAND} one-time · Exact launch price
-          not set · No subscription planned · No product commissions
+          Free download · No subscription · No product commissions or
+          affiliate links
         </p>
         <ul className="mt-4 grid gap-3 text-sm leading-relaxed text-slate sm:grid-cols-2">
           <li>
@@ -102,8 +106,8 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
           <li>
             <strong className="text-navy">Year-by-year schedule:</strong>{" "}
             nominal S$ and today&apos;s S$ side by side to your
-            plan-until age, never blended. CSV download is free below;
-            the formatted PDF is the planned paid version.
+            plan-until age, never blended. Included in the free HTML,
+            CSV and print/PDF downloads below.
           </li>
           <li>
             <strong className="text-navy">Sensitivity grid:</strong>{" "}
@@ -123,50 +127,32 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
         </ul>
         {draft.profile.mode === "household" && (
           <p className="mt-4 rounded-xl bg-white/60 p-3 text-sm leading-relaxed text-slate">
-            You used household mode, so this preview uses the inputs
-            you entered. The paid download is planned for individual
-            plans first; a dual-partner household report follows later.
+            You used household mode, so this report and its downloads
+            use the household inputs you entered.
           </p>
         )}
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={downloadCsv}
-            className="inline-flex min-h-11 items-center rounded-full border border-navy px-5 py-2.5 font-display text-sm font-bold text-navy">
-            Download free CSV schedule
+        <div className="blueprint-no-print mt-4 flex flex-wrap items-center gap-3">
+          <button type="button"
+            onClick={() => downloadFile(reportHtml(draft), "text/html",
+              "freedom-blueprint-report.html", "html_report")}
+            className="inline-flex min-h-11 items-center rounded-full bg-navy px-5 py-2.5 font-display text-sm font-bold text-white">
+            Download full Blueprint Report (free)
           </button>
-          <p className="text-sm text-slate">
-            Print above gives the free summary only.
-          </p>
-        </div>
-        <div className="mt-4">
-          <p className="text-sm font-bold text-navy">
-            Optional: which price feels fair for the full report?
-          </p>
-          <p className="mt-1 text-xs text-slate">
-            One tap only — no email, no signup, nothing to buy today.
-            It just helps us set the launch price.
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {PRICE_POINTS.map((price) => (
-              <button key={price} type="button" aria-pressed={interest === price}
-                onClick={() => {
-                  setInterest(price);
-                  trackBlueprintInterestClick({ price_point: price });
-                }}
-                className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 font-display text-sm font-bold ${interest === price ? "border-emerald-dark bg-emerald-dark text-white" : "border-sage bg-white text-navy"}`}>
-                {price}
-              </button>
-            ))}
-          </div>
-          {interest && (
-            <p className="mt-2 text-sm text-slate" role="status">
-              Thanks — noted. No email taken, nothing to do next.
-            </p>
-          )}
+          <button type="button"
+            onClick={() => downloadFile(reportCsv(draft), "text/csv",
+              "blueprint-report.csv", "csv_report")}
+            className="inline-flex min-h-11 items-center rounded-full border border-navy px-5 py-2.5 font-display text-sm font-bold text-navy">
+            Download CSV — schedule, sensitivity &amp; methodology
+          </button>
+          <button type="button" onClick={printFullReport}
+            className="inline-flex min-h-11 items-center rounded-full border border-navy px-5 py-2.5 font-display text-sm font-bold text-navy">
+            Print / save full report as PDF
+          </button>
         </div>
         <p className="mt-4 text-xs leading-relaxed text-slate">
           How your data is handled: your financial figures stay in
           this browser, in your on-device draft, and are used only to
-          generate this preview and downloads. They are not stored in
+          generate this report and downloads. They are not stored in
           our database and exact figures are never sent to analytics.
           MyMoneyDecoder is an independent,
           reader-funded publication — we do not earn product
@@ -242,7 +228,7 @@ export default function BlueprintReport({ draft }: { draft: BlueprintDraftV1 }) 
         <summary className={summaryClass}>Milestones — nominal vs today&apos;s dollars</summary>
         <p className="mt-1 text-sm text-slate">
           Two columns, never blended. Full year-by-year schedule is in
-          the CSV download.
+          the free HTML and CSV downloads.
         </p>
         {scrollHint}
         <div className="overflow-x-auto">

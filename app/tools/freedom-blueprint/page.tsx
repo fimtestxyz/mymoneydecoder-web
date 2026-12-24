@@ -19,9 +19,11 @@ export const metadata = pageMetadata({
 
 /**
  * Freedom Blueprint page. Presentation only: a compact hero, the
- * questionnaire as the primary focus, a visible free-today vs
- * coming-later comparison below it, then collapsed about /
- * disclaimer sections (full text stays in the DOM). No payment, checkout or report product exists here.
+ * questionnaire as the primary focus, a visible what's-free
+ * section below it, then collapsed about / disclaimer sections
+ * (full text stays in the DOM). The downloadable Blueprint Report,
+ * sensitivity analysis and methodology are free on Step 9 — no
+ * payment, checkout, email or signup.
  */
 export default function FreedomBlueprintPage() {
   return (
@@ -93,7 +95,7 @@ export default function FreedomBlueprintPage() {
           id="blueprint-tiers-heading"
           className="font-display text-2xl font-extrabold leading-tight text-navy sm:text-3xl"
         >
-          What&apos;s free today — and what&apos;s coming later
+          What&apos;s free today
         </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-emerald-dark/30 bg-emerald-dark/5 p-5">
@@ -130,18 +132,19 @@ export default function FreedomBlueprintPage() {
           </div>
           <div className="rounded-2xl border border-gold-dark/40 bg-gold/10 p-5">
             <p className="text-xs font-bold uppercase tracking-eyebrow text-gold-dark">
-              Coming later — not available yet
+              Also free now — on your Step 9 summary
             </p>
             <p className="mt-3 text-sm leading-relaxed text-slate">
               A downloadable <strong className="text-navy">Blueprint
-              Report</strong> is planned at <strong className="text-navy">
-              S$29–S$49 one-time</strong>: full audit, levers, yearly
-              projections and checklist, made on your device. Free
-              preview is on your Step 9 summary now.
+              Report</strong>: full audit, scenario levers, sensitivity
+              analysis, year-by-year projections, prioritised checklist
+              and full methodology — made on your device. Download it
+              as a formatted report or CSV, or print / save it as PDF.
             </p>
             <p className="mt-3 text-sm leading-relaxed text-slate">
-              Nothing is for sale today. Your Freedom Number is never
-              paywalled. No product commissions or affiliate links.
+              Free, with no checkout and no email asked. Your Freedom
+              Number is never paywalled. No product commissions or
+              affiliate links.
             </p>
           </div>
         </div>

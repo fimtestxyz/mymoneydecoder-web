@@ -9,7 +9,6 @@ import {
   type BlueprintDraftV1,
 } from "./freedom-blueprint-plan";
 
-export const REPORT_PRICE_BAND = "S$29–S$49";
 export const REPORT_DISCLAIMER =
   "Educational model output only — not financial advice and not licensed by MAS. " +
   "No product commissions, affiliate links or referral fees.";
@@ -147,7 +146,7 @@ const fmtReq = (v: number | null) =>
 export function reportCsv(d: BlueprintDraftV1): string {
   const r = buildReport(d);
   const lines = [
-    "Blueprint Report v1 (local preview),Educational only - not financial advice",
+    "Blueprint Report (free download),Educational only - not financial advice",
     `Freedom Number (today's S$),${r.base.freedomNumber}`,
     `Spendable assets,${Math.round(r.base.liquidAssets)}`,
     `Locked/paper assets,${Math.round(r.base.paperAssets)}`,
@@ -158,5 +157,68 @@ export function reportCsv(d: BlueprintDraftV1): string {
       [row.age, row.yearOffset, row.balanceToday, row.balanceNominal,
        row.freedomNumberToday, row.freedomNumberNominal].join(",")),
   ];
+  lines.push(
+    "",
+    "Sensitivity - freedom age,Spend -10%,Spend as planned,Spend +10%",
+    ...r.sensitivity.map((row) =>
+      [row.label, ...row.cells.map((c) => c === null ? "90+" : c.toFixed(1))].join(",")),
+    `Inflation +1% shock,${r.inflationShock === null ? "90+" : r.inflationShock.toFixed(1)}`,
+    "",
+    "Prioritised action checklist",
+    ...r.checklist.map((item, i) => `${i + 1}. ${item.title}`),
+    "",
+    "Methodology",
+    `Freedom Number = retirement monthly spend x 12 / safe withdrawal rate (${d.assumptions.safeWithdrawalRate.toFixed(1)}%), rounded to nearest S$1000`,
+    `Real return = ${d.assumptions.expectedAnnualReturn.toFixed(1)}% return - ${d.assumptions.inflationRate.toFixed(1)}% inflation = ${r.base.realReturnPct.toFixed(1)}%; nominal columns inflate at ${d.assumptions.inflationRate.toFixed(1)}% a year`,
+    "CPF LIFE and education set-asides are noted, not deducted. CPF and property equity are locked/paper, not spendable today.",
+    REPORT_DISCLAIMER,
+  );
   return lines.join("\n");
+}
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const money = (v: number) => `S$${Math.round(v).toLocaleString("en-SG")}`;
+const age = (a: number | null) => (a === null ? "90+" : `~${a.toFixed(1)}`);
+
+/** Standalone formatted report the reader downloads free, generated
+ *  on-device. Includes sensitivity analysis and full methodology. */
+export function reportHtml(d: BlueprintDraftV1): string {
+  const r = buildReport(d);
+  const asm = d.assumptions;
+  const rows = (items: Array<[string, string]>) =>
+    items.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("");
+  return `<!doctype html><html lang="en-SG"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Freedom Blueprint Report</title><style>
+body{font-family:system-ui,sans-serif;color:#1e293b;max-width:820px;margin:0 auto;padding:32px 20px;line-height:1.55}
+h1,h2{color:#0b2545}table{border-collapse:collapse;width:100%;margin:12px 0 24px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #d9e2ec}td{font-variant-numeric:tabular-nums}
+.note{background:#f1f5f9;border-radius:12px;padding:16px}@media print{body{padding:0}}
+</style></head><body>
+<h1>My Freedom Blueprint Report</h1>
+<p>Free download from MyMoneyDecoder · generated on your device on ${new Date(d.updatedAt).toLocaleDateString("en-SG")} · educational only, not financial advice.</p>
+<h2>Executive snapshot</h2><table>${rows([
+    ["Freedom Number (today's S$)", money(r.base.freedomNumber)],
+    ["Projected freedom age", age(r.base.projectedFreedomAge)],
+    ["Spendable assets", money(r.base.liquidAssets)],
+    ["Locked / paper assets (CPF + property equity)", money(r.base.paperAssets)],
+    ["Gap to close", money(r.base.spendableGap)],
+    ["Required saving to target age", r.requiredAtTarget === null ? "—" : `${money(r.requiredAtTarget)}/mo`],
+    ["Emergency runway", r.audit.emergencyRunwayMonths === null ? "Not shown — rough totals do not say how much is cash" : `${r.audit.emergencyRunwayMonths.toFixed(1)} months`],
+  ])}</table>
+<h2>Scenario levers</h2><table><tr><th>Lever</th><th>Freedom age</th><th>Note</th></tr>
+${r.levers.map((l) => `<tr><td>${esc(l.label)}</td><td>${age(l.freedomAge)}</td><td>${esc(l.note)}</td></tr>`).join("")}</table>
+<h2>Sensitivity analysis — freedom age</h2>
+<table><tr><th></th><th>Spend −10%</th><th>Spend as planned</th><th>Spend +10%</th></tr>
+${r.sensitivity.map((row) => `<tr><th>${esc(row.label)}</th>${row.cells.map((c) => `<td>${age(c)}</td>`).join("")}</tr>`).join("")}</table>
+<p>Inflation +1% shock: freedom age ${age(r.inflationShock)}. Sensitivity only — markets do not take instructions.</p>
+<h2>Year-by-year schedule</h2>
+<table><tr><th>Age</th><th>Balance (today's S$)</th><th>Balance (nominal S$)</th><th>Freedom Number (nominal S$)</th></tr>
+${r.schedule.map((row) => `<tr><td>${row.age}</td><td>${money(row.balanceToday)}</td><td>${money(row.balanceNominal)}</td><td>${money(row.freedomNumberNominal)}</td></tr>`).join("")}</table>
+<h2>Prioritised action checklist</h2><ol>
+${r.checklist.map((item) => `<li><strong>${esc(item.title)}</strong> — ${esc(item.detail)}</li>`).join("")}</ol>
+<h2>Methodology &amp; assumption ledger</h2>
+<p>Freedom Number = retirement monthly spend × 12 ÷ safe withdrawal rate (${asm.safeWithdrawalRate.toFixed(1)}%), rounded to the nearest S$1,000. Projection compounds spendable assets monthly at real return (${asm.expectedAnnualReturn.toFixed(1)}% return − ${asm.inflationRate.toFixed(1)}% inflation = ${r.base.realReturnPct.toFixed(1)}%) plus monthly savings, in today's dollars; nominal columns inflate at ${asm.inflationRate.toFixed(1)}% a year, never blended with today's dollars. CPF is real but locked — it frames the floor (CPF LIFE from 65 if included) and is not counted as spendable today. Property equity is likewise locked/paper. CPF LIFE and education set-asides are noted, not deducted. Tax, market ups and downs and changing income are not modelled. Inputs verified by you on ${new Date(d.updatedAt).toLocaleDateString("en-SG")}; figures are only as good as the inputs.</p>
+<p class="note">${esc(REPORT_DISCLAIMER)} Wealth is not the destination. Freedom is. · mymoneydecoder.com/tools/freedom-blueprint</p>
+</body></html>`;
 }

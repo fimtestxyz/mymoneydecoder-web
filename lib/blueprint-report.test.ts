@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReport, reportCsv, requiredMonthlySaving } from "./blueprint-report";
+import { buildReport, reportCsv, reportHtml, requiredMonthlySaving } from "./blueprint-report";
 import { emptyBlueprintDraft } from "./freedom-blueprint-plan";
 
 function draft() {
@@ -34,6 +34,15 @@ describe("Blueprint Report v1", () => {
     const last = r.schedule[r.schedule.length - 1];
     expect(last.balanceNominal).toBeGreaterThan(last.balanceToday);
     expect(reportCsv(draft())).toContain("Age,Years from now");
+  });
+  it("free downloads include sensitivity and methodology", () => {
+    const html = reportHtml(draft());
+    expect(html).toContain("Sensitivity analysis");
+    expect(html).toContain("Methodology &amp; assumption ledger");
+    expect(html).toContain("Prioritised action checklist");
+    const csv = reportCsv(draft());
+    expect(csv).toContain("Sensitivity - freedom age");
+    expect(csv).toContain("Methodology");
   });
   it("required saving falls when target moves later", () => {
     const d = draft();
