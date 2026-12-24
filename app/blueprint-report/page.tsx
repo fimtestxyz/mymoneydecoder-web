@@ -16,10 +16,12 @@ export const metadata = pageMetadata({
  * scenario pack, an annual refresh and a formatted PDF pack on
  * top of the free Blueprint. The free Freedom Blueprint, its
  * downloadable report, sensitivity analysis and methodology stay
- * free and ungated — nothing free is taken away. No checkout
- * provider is connected yet, so the buy button stays disabled
- * and labelled opening soon; no fake purchase path, no
- * waitlist/email (Kit disabled).
+ * free and ungated — nothing free is taken away. Owner
+ * approved 2026-12-24: Stripe as checkout provider, 7-day
+ * refund before download, S$29 total with no GST or other
+ * tax added at checkout. Stripe is not connected yet, so
+ * the buy button stays disabled and labelled opening soon;
+ * no fake purchase path, no waitlist/email (Kit disabled).
  *
  * Sample household — every input shown on the page so the
  * output can be reproduced: age 40, invested S$200,000, saving
@@ -228,8 +230,11 @@ export default function BlueprintReportPage() {
           <p className="mt-2 text-sm leading-relaxed text-slate">
             One payment, no subscription. Includes the scenario
             pack, one annual refresh within 12 months, and the
-            formatted PDF pack. Checkout is opening soon — payment
-            is not live yet, and nothing is charged today.
+            formatted PDF pack. S$29 is the total you pay — no GST
+            or other tax is added at checkout. Checkout is opening
+            soon via Stripe — payment is not live yet, and nothing
+            is charged today. When it opens, payment details go to
+            Stripe, not to us.
           </p>
           <button
             type="button"
@@ -239,12 +244,21 @@ export default function BlueprintReportPage() {
           >
             Checkout opening soon — S$29
           </button>
-          <p className="mt-3 text-xs leading-relaxed text-slate">
-            Refund terms and tax treatment will be stated here
-            before checkout opens. No product commissions or
-            affiliate links. Educational only; assumptions are
-            shown in full so you can disagree with them.
-          </p>
+          <div className="mt-3 space-y-2 text-xs leading-relaxed text-slate">
+            <p>
+              <strong className="text-navy">7-day refund, before download.</strong>{" "}
+              Changed your mind within 7 days of paying, before you
+              download or generate the paid report pack? Full refund
+              to your original payment method via Stripe. Once the
+              paid pack is downloaded, the sale is final — the free
+              Blueprint stays yours either way.
+            </p>
+            <p>
+              No product commissions or affiliate links. Educational
+              only; assumptions are shown in full so you can disagree
+              with them.
+            </p>
+          </div>
         </div>
         <div className="rounded-2xl border border-navy/10 bg-white p-6">
           <h3 className="font-display text-lg font-extrabold text-navy">Free stays free</h3>
