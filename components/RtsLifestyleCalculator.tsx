@@ -21,13 +21,12 @@ import {
  * - Family: Woodlands four-room median rent S$3,100; Bukit Chagar
  *   two-bedroom asking rents S$694–1,009 (default S$850).
  * - Solo renter: Woodlands room S$650–950 (default S$800); JB
- *   one-bedroom asking rents S$442–788 (default S$617, the midpoint
- *   of the cited S$652–1,110 one-bedroom-plus-train range less the
- *   S$264 default commute), which with the default commute gives
- *   S$881 — S$81 above the S$800 Woodlands-room midpoint
- *   one-bedroom-plus-train range.
- * - Fare S$6 is the middle of the S$5–S$7 ministerial estimate.
- *   No fare has been announced.
+ *   one-bedroom asking rents S$442–788 (default S$617 midpoint),
+ *   which with the default commute gives about S$876 — about S$76
+ *   above the S$800 Woodlands-room midpoint.
+ * - Round-trip fare S$11.79 = announced S$9 (Woodlands North →
+ *   Bukit Chagar) + RM9 (Bukit Chagar → Woodlands North) at
+ *   RM9 ≈ S$2.79 on 22 Dec 2026. The ringgit leg moves with FX.
  *
  * Inputs never leave the device: no analytics, no storage.
  */
@@ -164,13 +163,13 @@ export default function RtsLifestyleCalculator() {
   const [preset, setPreset] = useState<PresetId>("family");
   const [sgRent, setSgRent] = useState(PRESETS.family.sgRent);
   const [jbRent, setJbRent] = useState(PRESETS.family.jbRent);
-  const [fare, setFare] = useState(6);
+  const [fare, setFare] = useState(11.79);
   const [days, setDays] = useState(22);
   const [weekendSaving, setWeekendSaving] = useState(0);
   // What-if scenario, kept separate from the inputs above so the
   // headline verdict never moves while stress-testing. Defaults to
-  // the top of the S$5–S$7 fare estimate.
-  const [scenarioFare, setScenarioFare] = useState(7);
+  // a dearer S$14 round trip (fare rise and/or ringgit strength).
+  const [scenarioFare, setScenarioFare] = useState(14);
   const [scenarioCommuters, setScenarioCommuters] = useState(1);
   const [scenarioJbRentDelta, setScenarioJbRentDelta] = useState(0);
 
@@ -181,7 +180,7 @@ export default function RtsLifestyleCalculator() {
   }
 
   const inputs = useMemo(
-    () => ({ sgRent, jbRent, fare, days, weekendSaving }),
+    () => ({ sgRent, jbRent, roundTripFare: fare, days, weekendSaving }),
     [sgRent, jbRent, fare, days, weekendSaving],
   );
   // Same arithmetic as before, now in lib/result-insights-c so the
@@ -192,7 +191,7 @@ export default function RtsLifestyleCalculator() {
     () =>
       rtsOutcome({
         ...inputs,
-        fare: scenarioFare,
+        roundTripFare: scenarioFare,
         commuters: scenarioCommuters,
         jbRent: Math.max(0, jbRent + scenarioJbRentDelta),
       }),
@@ -206,7 +205,7 @@ export default function RtsLifestyleCalculator() {
     lever.id === "second-commuter"
       ? `A second commuter swings the month by ${fmtSGD(Math.abs(lever.deltaMonthly))}`
       : lever.id === "fare-range"
-        ? `Every S$1 on the fare moves the month by ${fmtSGD(Math.abs(lever.deltaMonthly))}`
+        ? `Every S$1 on the round trip moves the month by ${fmtSGD(Math.abs(lever.deltaMonthly))}`
         : lever.id === "jb-rent"
           ? "JB rent is the swing factor: S$100 less rent is S$100 kept"
           : lever.id === "commute-days"
@@ -226,7 +225,7 @@ export default function RtsLifestyleCalculator() {
         Try your own month: Singapore vs JB + RTS
       </h3>
       <p className="mt-2 text-sm leading-relaxed text-slate">
-        An illustration on your inputs and the fare estimate — not a
+        An illustration on your inputs at the announced fare — not a
         quote. Inputs stay on your device; analytics records usage
         events, never your figures. Educational only.
       </p>
@@ -276,12 +275,12 @@ export default function RtsLifestyleCalculator() {
         />
         <SliderField
           id="rts-fare"
-          label="RTS fare, one way"
-          hint="Estimate only — no fare has been announced. S$5–S$7 is a ministerial estimate."
+          label="RTS round trip a day (S$)"
+          hint="Announced 22 Dec 2026: S$9 from Woodlands North + RM9 from Bukit Chagar ≈ S$11.79 at RM9 ≈ S$2.79. Move it if the ringgit moves."
           value={fare}
-          min={5}
-          max={7}
-          step={0.5}
+          min={8}
+          max={16}
+          step={0.01}
           display={formatRtsFareSGD(fare)}
           onChange={setFare}
         />
@@ -384,7 +383,7 @@ export default function RtsLifestyleCalculator() {
           )}
         </p>
         <p className="mt-3 text-sm leading-relaxed text-ivory/75">
-          One commuter, fare at the estimate, JB feeder transport and
+          One commuter at the announced fare, JB feeder transport and
           onward MRT excluded. Rent defaults are asking rents and a
           median, as cited in the article — your lease will differ.
         </p>
@@ -399,8 +398,8 @@ export default function RtsLifestyleCalculator() {
           of Freedom Number (annual saving × 25).
           {fareLever && lever.id !== "fare-range" && (
             <>
-              {" "}By comparison, the fare moving S$1 — half the whole
-              S$5–S$7 estimate range — moves the month by{" "}
+              {" "}By comparison, the round-trip fare moving S$1
+              (a fare rise or ringgit move) moves the month by{" "}
               {fmtSGD(Math.abs(fareLever.deltaMonthly))}.
             </>
           )}
@@ -408,13 +407,13 @@ export default function RtsLifestyleCalculator() {
         {breakeven !== null && (
           <p>
             Break-even check: at your rents, the fare would need to be{" "}
-            <strong>{formatRtsFareSGD(Math.max(0, breakeven))} one way</strong>{" "}
+            <strong>{formatRtsFareSGD(Math.max(0, breakeven))} a round trip</strong>{" "}
             before the JB month stops being cheaper
-            {breakeven > 7
-              ? " — far above the S$5–S$7 ministerial estimate, so the rent gap, not the fare, decides this."
-              : breakeven >= 5
-                ? " — inside the S$5–S$7 ministerial estimate, so the announced fare genuinely decides this. No fare has been announced yet."
-                : " — below the S$5–S$7 ministerial estimate, so at any fare in that range the JB month is the dearer one on these rents. " +
+            {breakeven > 11.79
+              ? " — far above the announced ≈S$11.79 round trip, so the rent gap, not the fare, decides this."
+              : breakeven >= 8
+                ? " — near the announced ≈S$11.79 round trip, so small fare or ringgit moves genuinely decide this."
+                : " — below the announced ≈S$11.79 round trip, so at the announced fare the JB month is the dearer one on these rents. " +
                   rtsBreakevenJbRentNote(insights.breakevenJbRent)}
           </p>
         )}
@@ -422,28 +421,28 @@ export default function RtsLifestyleCalculator() {
 
       <WhatIfShell
         title="Stress-test the move"
-        intro="Scenario only — your verdict above does not move. Fare is still an estimate; no fare has been announced."
+        intro="Scenario only — your verdict above does not move. Stress-test a dearer round trip, a second commuter, or higher JB rent."
         headline={
           scenario.monthlySaving >= 0
             ? `Keep ${fmtSGD(scenario.monthlySaving)}/month`
             : `Costs ${fmtSGD(Math.abs(scenario.monthlySaving))}/month extra`
         }
         headlineNote={`${scenarioDelta >= 0 ? "+" : "−"}${fmtSGD(Math.abs(scenarioDelta))}/month vs your numbers above · Freedom Number ${scenario.freedomImpact >= 0 ? "falls" : "rises"} by about ${fmtSGD(Math.abs(scenario.freedomImpact))} if it lasts.`}
-        resetLabel="Back to fare at S$7.00"
+        resetLabel="Back to round trip at S$14.00"
         onReset={() => {
-          setScenarioFare(7);
+          setScenarioFare(14);
           setScenarioCommuters(1);
           setScenarioJbRentDelta(0);
         }}
       >
         <WhatIfSlider
           id="rts-whatif-fare"
-          label="Fare, one way (estimate)"
-          hint="S$5–S$7 is a ministerial estimate — no fare has been announced."
+          label="Round trip a day (S$)"
+          hint="Announced round trip ≈S$11.79. Try S$14 for a fare rise or stronger ringgit."
           value={scenarioFare}
-          min={5}
-          max={7}
-          step={0.5}
+          min={8}
+          max={20}
+          step={0.01}
           display={formatRtsFareSGD(scenarioFare)}
           onChange={setScenarioFare}
         />
@@ -484,7 +483,7 @@ export default function RtsLifestyleCalculator() {
             detail:
               insights.breakevenJbRent < 0
                 ? `${rtsBreakevenJbRentNote(insights.breakevenJbRent)} Compare actual asking rents, not the defaults — and check whether fewer commute days or a higher Singapore rent changes the picture.`
-                : breakeven !== null && breakeven < 5
+                : breakeven !== null && breakeven < 11.79
                   ? `On your inputs JB rent needs to be about ${fmtSGD(insights.breakevenJbRent)}/month or less to break even — compare that with actual asking rents, not the defaults.`
                   : `Your break-even JB rent at this fare is about ${fmtSGD(insights.breakevenJbRent)}/month — any real listing below that keeps the month cheaper.`,
             href: "/articles/how-much-wealth-retire-singapore",

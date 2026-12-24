@@ -21,63 +21,63 @@ import {
 } from "./cash-allocation-calculator";
 import type { CashCategoryId } from "@/config/cash-allocation-assumptions";
 
-const FAMILY = { sgRent: 3100, jbRent: 850, fare: 6, days: 22, weekendSaving: 0 };
-const SOLO = { sgRent: 800, jbRent: 615, fare: 6, days: 22, weekendSaving: 0 };
+const FAMILY = { sgRent: 3100, jbRent: 850, roundTripFare: 11.79, days: 22, weekendSaving: 0 };
+const SOLO = { sgRent: 800, jbRent: 615, roundTripFare: 11.79, days: 22, weekendSaving: 0 };
 
 describe("RTS outcome equivalence", () => {
   it("family preset reproduces the original figures exactly", () => {
     const r = rtsOutcome(FAMILY);
-    expect(r.commute).toBe(264);
-    expect(r.jbMonthly).toBe(1114);
-    expect(r.monthlySaving).toBe(1986);
-    expect(r.annualSaving).toBe(23_832);
-    expect(r.freedomImpact).toBe(595_800);
+    expect(r.commute).toBeCloseTo(259.38, 6);
+    expect(r.jbMonthly).toBeCloseTo(1109.38, 6);
+    expect(r.monthlySaving).toBeCloseTo(1990.62, 6);
+    expect(r.annualSaving).toBeCloseTo(23_887.44, 6);
+    expect(r.freedomImpact).toBeCloseTo(597_186, 6);
   });
 
   it("solo preset reproduces the original negative month", () => {
     const r = rtsOutcome(SOLO);
-    expect(r.monthlySaving).toBe(-79);
-    expect(r.freedomImpact).toBe(-23_700);
+    expect(r.monthlySaving).toBeCloseTo(-74.38, 6);
+    expect(r.freedomImpact).toBeCloseTo(-22_314, 6);
   });
 
   it("commuters defaults to 1 and scales only the commute", () => {
     expect(rtsOutcome({ ...FAMILY, commuters: 1 })).toEqual(rtsOutcome(FAMILY));
     const two = rtsOutcome({ ...FAMILY, commuters: 2 });
-    expect(two.commute).toBe(528);
-    expect(two.monthlySaving).toBe(1986 - 264);
+    expect(two.commute).toBeCloseTo(518.76, 6);
+    expect(two.monthlySaving).toBeCloseTo(1990.62 - 259.38, 6);
   });
 });
 
 describe("RTS levers", () => {
-  it("ranks a second commuter above the whole fare range (family)", () => {
+  it("ranks a second commuter above a S$1 fare move (family)", () => {
     const { levers, topLever } = rtsInsights(FAMILY);
     expect(topLever.id).toBe("second-commuter");
-    expect(topLever.deltaMonthly).toBe(-264);
-    expect(topLever.deltaFreedom).toBe(-264 * 12 * 25);
+    expect(topLever.deltaMonthly).toBeCloseTo(-259.38, 6);
+    expect(topLever.deltaFreedom).toBeCloseTo(-259.38 * 12 * 25, 6);
     const fare = levers.find((l) => l.id === "fare-range");
-    expect(fare?.deltaMonthly).toBe(-44); // S$1 × 2 trips × 22 days
+    expect(fare?.deltaMonthly).toBe(-22); // S$1 round trip × 22 days
     // Ranked by absolute swing.
     const swings = levers.map((l) => Math.abs(l.deltaMonthly));
     expect(swings).toEqual([...swings].sort((a, b) => b - a));
   });
 
-  it("break-even fare: family far above the estimate, solo below it", () => {
-    expect(rtsInsights(FAMILY).breakevenFare).toBeCloseTo(2250 / 44, 6);
-    expect(rtsInsights(FAMILY).breakevenFare).toBeGreaterThan(7);
-    expect(rtsInsights(SOLO).breakevenFare).toBeCloseTo(185 / 44, 6);
-    expect(rtsInsights(SOLO).breakevenFare).toBeLessThan(5);
-    // Solo JB rent must fall to S$536 to break even at a S$6 fare.
-    expect(rtsInsights(SOLO).breakevenJbRent).toBe(536);
+  it("break-even round-trip fare: family far above announced, solo below it", () => {
+    expect(rtsInsights(FAMILY).breakevenFare).toBeCloseTo(2250 / 22, 6);
+    expect(rtsInsights(FAMILY).breakevenFare).toBeGreaterThan(11.79);
+    expect(rtsInsights(SOLO).breakevenFare).toBeCloseTo(185 / 22, 6);
+    expect(rtsInsights(SOLO).breakevenFare).toBeLessThan(11.79);
+    // Solo JB rent must fall to about S$541 to break even at S$11.79 round trip.
+    expect(rtsInsights(SOLO).breakevenJbRent).toBeCloseTo(540.62, 6);
   });
 
   it("break-even fare is null with no commute, and solves to S$0 saving", () => {
     expect(rtsInsights({ ...FAMILY, days: 0 }).breakevenFare).toBeNull();
     const be = rtsInsights(SOLO).breakevenFare as number;
-    expect(rtsOutcome({ ...SOLO, fare: be }).monthlySaving).toBeCloseTo(0, 6);
+    expect(rtsOutcome({ ...SOLO, roundTripFare: be }).monthlySaving).toBeCloseTo(0, 6);
   });
 
   it("what-if scenario equals the engine on modified inputs", () => {
-    const scenario = rtsOutcome({ ...FAMILY, fare: 7, commuters: 2, jbRent: 950 });
+    const scenario = rtsOutcome({ ...FAMILY, roundTripFare: 14, commuters: 2, jbRent: 950 });
     expect(scenario.commute).toBe(616);
     expect(scenario.monthlySaving).toBe(3100 - (950 + 616));
   });
