@@ -356,6 +356,19 @@ export default function ToolsPage() {
         ))}
       </div>
 
+      <p className="mt-8 text-sm leading-relaxed text-slate">
+        Want the fuller report? See the{" "}
+        <TrackedLink
+          href="/blueprint-report"
+          events={{ event: "cta_click", cta_id: "blueprint-report-sales", cta_label: "Freedom Blueprint Report sample and introductory S$29 price", destination: "/blueprint-report", location: "tools-page" }}
+          className="font-medium text-navy underline underline-offset-2 hover:text-emerald-dark"
+        >
+          Freedom Blueprint Report sample and introductory S$29 price
+        </TrackedLink>{" "}
+        — scenario pack, annual refresh and formatted PDF pack.
+        Checkout is not live yet; the free Blueprint above stays free.
+      </p>
+
       <section aria-labelledby="tools-extras-heading" className="mt-14">
         <h2
           id="tools-extras-heading"
