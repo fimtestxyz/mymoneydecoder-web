@@ -43,6 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/contact`, lastModified: STATIC_LAST_MODIFIED },
     { url: `${SITE_URL}/tools`, lastModified: STATIC_LAST_MODIFIED },
     { url: `${SITE_URL}/tools/freedom-blueprint`, lastModified: STATIC_LAST_MODIFIED },
+    { url: `${SITE_URL}/blueprint-report`, lastModified: STATIC_LAST_MODIFIED },
     { url: `${SITE_URL}/tools/freedom-calculator`, lastModified: STATIC_LAST_MODIFIED },
     { url: `${SITE_URL}/freedom-score-methodology`, lastModified: STATIC_LAST_MODIFIED },
     { url: `${SITE_URL}/tools/fire`, lastModified: STATIC_LAST_MODIFIED },
