@@ -52,6 +52,7 @@ import { buildBasicFreedomCheckCarryForwardPayload } from "@/lib/blueprint-quest
 import {
   buildFreedomScoreCarryForwardPayload,
   peekFreedomScoreCarryForward,
+  clearBfcSessionResult,
   writeBfcSessionResult,
   writeFreedomScoreCarryForward,
 } from "@/lib/freedom-score-carryforward";
@@ -686,6 +687,9 @@ export default function BasicFreedomCheck() {
 
   function markStale() {
     if (calculation !== null) setStale(true);
+    // Edited inputs invalidate the session snapshot: journey-strip
+    // clicks must not carry the previous calculation (P1).
+    clearBfcSessionResult();
     setSubmitError(null);
   }
 
@@ -735,6 +739,7 @@ export default function BasicFreedomCheck() {
         ),
       );
       setCalculation(null);
+      clearBfcSessionResult();
       submittingRef.current = false;
       setCalculating(false);
       return;
@@ -746,6 +751,7 @@ export default function BasicFreedomCheck() {
     // clicks can write the real carry payload. Inputs alone
     // cannot prove that — they persist before any calculation.
     const sessionFreedomNumber = calculated.freedomNumber;
+    if (sessionFreedomNumber === null) clearBfcSessionResult();
     if (sessionFreedomNumber !== null) {
       writeBfcSessionResult({
         age: input.age,
@@ -806,6 +812,7 @@ export default function BasicFreedomCheck() {
   // stay here and say so — never navigate with nothing carried.
   function handleBlueprintClick() {
     if (
+      stale ||
       result === null ||
       snapshot === null ||
       result.freedomNumber === null
@@ -856,7 +863,7 @@ export default function BasicFreedomCheck() {
   // navigate with router.push; on failure, stay here and say so. No
   // financial values are put in the URL or sent to analytics.
   function handleFullFreedomScoreClick() {
-    if (snapshot !== null && result !== null) {
+    if (!stale && snapshot !== null && result !== null) {
       const payload = buildFreedomScoreCarryForwardPayload({
         age: snapshot.age,
         investableAssets: snapshot.investableAssets,

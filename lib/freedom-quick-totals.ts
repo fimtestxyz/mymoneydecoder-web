@@ -20,6 +20,7 @@ export type QuickTotalKind = "liquid" | "investments" | "cpf";
  *  split is known when only a total was given. */
 export type CpfSplitProvenance =
   | "split-entered"
+  | "split-partial"
   | "quick-total-only"
   | "not-entered";
 
@@ -32,14 +33,15 @@ export function cpfSplitProvenance(
   },
   quickTotal: number | null,
 ): CpfSplitProvenance {
-  if (
-    split.cpfOa !== null ||
-    split.cpfSa !== null ||
-    split.cpfRa !== null ||
-    split.cpfMa !== null
-  ) {
+  const entered = [split.cpfOa, split.cpfSa, split.cpfRa, split.cpfMa]
+    .filter((v) => v !== null).length;
+  // A split is only "entered" when OA, SA and MediSave are all
+  // present (RA is optional). One field alone is a partial split —
+  // the rest is unknown, not S$0.
+  if (split.cpfOa !== null && split.cpfSa !== null && split.cpfMa !== null) {
     return "split-entered";
   }
+  if (entered > 0) return "split-partial";
   return quickTotal !== null ? "quick-total-only" : "not-entered";
 }
 

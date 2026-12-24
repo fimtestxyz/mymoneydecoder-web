@@ -35,6 +35,11 @@ export interface BlueprintDraftV1 {
     propertyEquity: number;
     otherLiquidAssets: number;
     otherIlliquidAssets: number;
+    /** Carried lump not yet split — NOT counted as liquid/paper
+     *  until the reader allocates it in Step 2 (P1 integrity). */
+    unallocatedAssets: number;
+    /** CPF quick total, split not entered — NOT counted until split. */
+    cpfUnsplitTotal: number;
     roughTotalLiquid: number;
     roughTotalPaper: number;
   };
@@ -94,6 +99,7 @@ export function emptyBlueprintDraft(): BlueprintDraftV1 {
       inputMode: "detailed", cashAndTBills: 0, investmentsAndSRS: 0,
       cpfOA: 0, cpfSA: 0, cpfMA: 0, propertyEquity: 0,
       otherLiquidAssets: 0, otherIlliquidAssets: 0,
+      unallocatedAssets: 0, cpfUnsplitTotal: 0,
       roughTotalLiquid: 0, roughTotalPaper: 0,
     },
     liabilities: {
@@ -140,6 +146,7 @@ export function isMeaningfulBlueprintDraft(d: BlueprintDraftV1): boolean {
     d.assets.cashAndTBills + d.assets.investmentsAndSRS + d.assets.cpfOA +
       d.assets.cpfSA + d.assets.cpfMA + d.assets.propertyEquity +
       d.assets.otherLiquidAssets + d.assets.otherIlliquidAssets +
+      d.assets.unallocatedAssets + d.assets.cpfUnsplitTotal +
       d.assets.roughTotalLiquid + d.assets.roughTotalPaper > 0 ||
     d.expenses.monthlyCoreExpenses > 0 ||
     d.retirement.retirementMonthlySpend > 0
@@ -181,6 +188,8 @@ export function parseBlueprintDraft(raw: string | null): BlueprintDraftV1 | null
       cpfOA: num(a.cpfOA), cpfSA: num(a.cpfSA), cpfMA: num(a.cpfMA),
       propertyEquity: num(a.propertyEquity), otherLiquidAssets: num(a.otherLiquidAssets),
       otherIlliquidAssets: num(a.otherIlliquidAssets),
+      unallocatedAssets: num(a.unallocatedAssets),
+      cpfUnsplitTotal: num(a.cpfUnsplitTotal),
       roughTotalLiquid: num(a.roughTotalLiquid), roughTotalPaper: num(a.roughTotalPaper),
     },
     liabilities: {
@@ -243,7 +252,7 @@ export function validateBlueprintStep(d: BlueprintDraftV1, step: number): Bluepr
       errors.push({ field: "age", message: "Enter your age, between 18 and 85." });
     if (d.profile.mode === "household" &&
         (d.profile.partnerAge === null || d.profile.partnerAge < 18 || d.profile.partnerAge > 85))
-      errors.push({ field: "partnerAge", message: "Enter your age, between 18 and 85." });
+      errors.push({ field: "partnerAge", message: "Enter your partner's age, between 18 and 85." });
     if (d.profile.dependantsCount < 0 || d.profile.dependantsCount > 15)
       errors.push({ field: "dependantsCount", message: "Enter 0 to 15 dependants." });
     moneyErrors([["educationLumpSum", d.profile.educationLumpSum]], errors);
@@ -255,7 +264,9 @@ export function validateBlueprintStep(d: BlueprintDraftV1, step: number): Bluepr
       : [["cashAndTBills", a.cashAndTBills], ["investmentsAndSRS", a.investmentsAndSRS],
          ["cpfOA", a.cpfOA], ["cpfSA", a.cpfSA], ["cpfMA", a.cpfMA],
          ["propertyEquity", a.propertyEquity], ["otherLiquidAssets", a.otherLiquidAssets],
-         ["otherIlliquidAssets", a.otherIlliquidAssets]], errors);
+         ["otherIlliquidAssets", a.otherIlliquidAssets],
+         ["unallocatedAssets", a.unallocatedAssets],
+         ["cpfUnsplitTotal", a.cpfUnsplitTotal]], errors);
   }
   if (step === 3) {
     const l = d.liabilities;

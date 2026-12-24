@@ -103,6 +103,7 @@ export type CarryForwardSource =
 /** CPF provenance (PR B): a quick total is not a split. */
 export type CpfSplitProvenance =
   | "split-entered"
+  | "split-partial"
   | "quick-total-only"
   | "not-entered";
 
@@ -165,6 +166,15 @@ export interface FreedomCalculatorCarryForwardPayload {
   /** Example/demo figures — labelled, carried only after the
    *  reader confirms they are not their own figures. */
   demoFigures?: boolean;
+  /** Which profile fields the reader actually touched. Absent on
+   *  older payloads = treat as entered (back-compat). When present
+   *  and false, the value is an untouched default and must not
+   *  carry as a fact (married / 2 dependants / full-time). */
+  profileEntered?: {
+    maritalStatus?: boolean;
+    dependants?: boolean;
+    employmentStatus?: boolean;
+  };
   /** The score was provisional (inputs missing) when carried. */
   provisional?: boolean;
   unallocatedAssets?: number | null;
@@ -300,18 +310,72 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
+/** Carry payloads are written on a CTA click for immediate
+ *  navigation. Anything older than this is stale and must not
+ *  prefill a later visit (P1). */
+export const CARRYFORWARD_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+function savedAtFresh(value: unknown): boolean {
+  if (typeof value !== "string") return false;
+  const t = Date.parse(value);
+  if (!Number.isFinite(t)) return false;
+  const now = Date.now();
+  // Small clock-skew allowance; far-future stamps are corrupt.
+  return t <= now + 5 * 60 * 1000 && now - t <= CARRYFORWARD_MAX_AGE_MS;
+}
+
+const nullableFinite = (v: unknown): boolean =>
+  v === null || v === undefined || isFiniteNumber(v);
+
 /** Validate an unknown parsed value as a carry-forward payload, or return null. */
 export function parseCarryForward(raw: string | null): CarryForwardPayload | null {
   const parsed = parseStoredJson(raw);
-  if (!parsed || typeof parsed !== "object") return null;
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
   const p = parsed as Partial<CarryForwardPayload>;
   if (p.version !== CARRYFORWARD_VERSION) return null;
+  if (!savedAtFresh((p as { savedAt?: unknown }).savedAt)) return null;
   if (p.source === "freedom-calculator") {
-    // Partial<union> keeps only the keys common to both variants, so
-    // the freedom-calculator-only fields need this cast to be visible.
     const fc = p as Partial<FreedomCalculatorCarryForwardPayload>;
-    if (!isFiniteNumber(fc.currentAge)) return null;
-    if (!isFiniteNumber(fc.targetFreedomAge)) return null;
+    if (!isFiniteNumber(fc.currentAge) || !isFiniteNumber(fc.targetFreedomAge) ||
+        !isFiniteNumber(fc.longevityAge) || !isFiniteNumber(fc.dependants)) return null;
+    if (typeof fc.country !== "string" || typeof fc.maritalStatus !== "string" ||
+        typeof fc.employmentStatus !== "string") return null;
+    if (fc.expenseMode !== "known" && fc.expenseMode !== "estimate") return null;
+    const moneyFields = [
+      "monthlyTakeHome","monthlyOtherActive","monthlyDividends","monthlyInterest",
+      "monthlyRental","monthlyBusiness","monthlyOtherPassive","knownMonthly",
+      "desiredMonthly","essentialMonthly","cash","investments","cpf",
+      "primaryResidence","investmentProperty","otherProperty","businessValue",
+      "otherAssets","mortgage","otherLoans","creditCardDebt","otherLiabilities",
+      "cpfOa","cpfSa","cpfRa","cpfMa","spouseMonthlyIncome","monthlyContribution",
+      "monthlyDebtPayments","monthlySurplus","unallocatedAssets",
+    ] as const;
+    for (const f of moneyFields) if (!nullableFinite(fc[f])) return null;
+    if (!isFiniteNumber(fc.inflation) || !isFiniteNumber(fc.returnBefore) ||
+        !isFiniteNumber(fc.returnDuring)) return null;
+    if (fc.withdrawalRate !== undefined && !isFiniteNumber(fc.withdrawalRate)) return null;
+    if (!fc.categories || typeof fc.categories !== "object" ||
+        Array.isArray(fc.categories)) return null;
+    for (const v of Object.values(fc.categories)) if (!nullableFinite(v)) return null;
+    if (fc.cpfSplitProvenance !== undefined &&
+        !["split-entered","split-partial","quick-total-only","not-entered"]
+          .includes(fc.cpfSplitProvenance)) return null;
+    if (fc.demoFigures !== undefined && typeof fc.demoFigures !== "boolean") return null;
+    if (fc.provisional !== undefined && typeof fc.provisional !== "boolean") return null;
+    if (fc.profileEntered !== undefined) {
+      if (!fc.profileEntered || typeof fc.profileEntered !== "object" ||
+          Array.isArray(fc.profileEntered)) return null;
+      for (const v of Object.values(fc.profileEntered))
+        if (v !== undefined && typeof v !== "boolean") return null;
+    }
+    if (fc.fundingApproach !== undefined &&
+        !FUNDING_APPROACHES.includes(fc.fundingApproach)) return null;
+    if (fc.lifestyle !== undefined && typeof fc.lifestyle !== "string") return null;
+    const fr = fc.freeResults;
+    if (!fr || typeof fr !== "object" || !isFiniteNumber(fr.freedomScore) ||
+        !(fr.freedomNumber === null || isFiniteNumber(fr.freedomNumber)) ||
+        !(fr.projectedFreedomAge === null || isFiniteNumber(fr.projectedFreedomAge)))
+      return null;
     return parsed as FreedomCalculatorCarryForwardPayload;
   }
   if (p.source === "basic-freedom-check") {
@@ -369,6 +433,8 @@ export function parseCarryForward(raw: string | null): CarryForwardPayload | nul
     if (!isFiniteNumber(fire.withdrawalRate)) return null;
     if (!isFiniteNumber(fire.annualReturn)) return null;
     if (!isFiniteNumber(fire.inflation)) return null;
+    if (fire.exampleDefaults !== undefined &&
+        typeof fire.exampleDefaults !== "boolean") return null;
     return parsed as FirePlannerCarryForwardPayload;
   }
   return null;
@@ -676,8 +742,24 @@ const pct = (v: unknown, fallbackPercent: number) => {
   return n <= 1 ? n * 100 : n;
 };
 
-function countryCode(country: string): BlueprintDraftV1["profile"]["country"] {
-  const c = country.trim().toLowerCase();
+/** Convert + clamp an assumption, noting any adjustment instead
+ *  of silently changing the reader's figure (P1). */
+function carryAssumption(
+  notes: string[], name: string, raw: unknown,
+  fallbackPercent: number, lo: number, hi: number,
+): number {
+  const converted = pct(raw, fallbackPercent);
+  const clamped = clamp(converted, lo, hi);
+  if (clamped !== converted) {
+    notes.push(
+      `Check list — your ${name} assumption (${converted.toFixed(2)}%) was adjusted to ${clamped}% for the Blueprint range (${lo}–${hi}%). Check it in Step 8.`,
+    );
+  }
+  return clamped;
+}
+
+function countryCode(country: unknown): BlueprintDraftV1["profile"]["country"] {
+  const c = typeof country === "string" ? country.trim().toLowerCase() : "";
   if (c === "singapore" || c === "sg") return "SG";
   if (c === "malaysia" || c === "my") return "MY";
   if (c === "australia" || c === "au") return "AU";
@@ -687,9 +769,9 @@ function countryCode(country: string): BlueprintDraftV1["profile"]["country"] {
 }
 
 function employmentCode(
-  status: string,
+  status: unknown,
 ): BlueprintDraftV1["profile"]["employmentStatus"] {
-  const s = status.trim().toLowerCase();
+  const s = typeof status === "string" ? status.trim().toLowerCase() : "";
   if (s.includes("semi")) return "semi_retired";
   if (s.includes("part")) return "part_time";
   if (s.includes("self")) return "self_employed";
@@ -728,9 +810,9 @@ export function applyCarryForwardToDraft(
       draft.savings.monthlySavingsInvestment = money(payload.monthlySurplus);
       label("monthly surplus (check it in Step 6 — it is what is left over, not yet a savings plan)");
     }
-    draft.assumptions.expectedAnnualReturn = clamp(pct(payload.annualReturn, 5), 2, 10);
-    draft.assumptions.inflationRate = clamp(pct(payload.inflation, 2.5), 1, 6);
-    draft.assumptions.safeWithdrawalRate = clamp(pct(payload.withdrawalRate, 4), 2.5, 5);
+    draft.assumptions.expectedAnnualReturn = carryAssumption(notes, "return", payload.annualReturn, 5, 2, 10);
+    draft.assumptions.inflationRate = carryAssumption(notes, "inflation", payload.inflation, 2.5, 1, 6);
+    draft.assumptions.safeWithdrawalRate = carryAssumption(notes, "withdrawal rate", payload.withdrawalRate, 4, 2.5, 5);
     label("your assumptions");
     notes.push(
       "Check list: split your investable assets in Step 2, check your spending split in Step 5, and add CPF in Step 2 — the homepage check did not collect it.",
@@ -758,9 +840,9 @@ export function applyCarryForwardToDraft(
       draft.savings.monthlySavingsInvestment = money(payload.monthlyContribution);
       label("monthly contribution (check it in Step 6)");
     }
-    draft.assumptions.expectedAnnualReturn = clamp(pct(payload.annualReturn, 5), 2, 10);
-    draft.assumptions.inflationRate = clamp(pct(payload.inflation, 2.5), 1, 6);
-    draft.assumptions.safeWithdrawalRate = clamp(pct(payload.withdrawalRate, 4), 2.5, 5);
+    draft.assumptions.expectedAnnualReturn = carryAssumption(notes, "return", payload.annualReturn, 5, 2, 10);
+    draft.assumptions.inflationRate = carryAssumption(notes, "inflation", payload.inflation, 2.5, 1, 6);
+    draft.assumptions.safeWithdrawalRate = carryAssumption(notes, "withdrawal rate", payload.withdrawalRate, 4, 2.5, 5);
     label("your assumptions");
     if (payload.exampleDefaults) {
       notes.push(
@@ -774,28 +856,54 @@ export function applyCarryForwardToDraft(
   }
 
   draft.sourceHydratedFrom = "full_score";
+  // Untouched defaults (married / 2 dependants / full-time) are not
+  // facts. profileEntered absent = older payload, treat as entered.
+  const entered = payload.profileEntered;
+  const maritalEntered = entered?.maritalStatus !== false;
+  const dependantsEntered = entered?.dependants !== false;
+  const employmentEntered = entered?.employmentStatus !== false;
   const household =
-    payload.maritalStatus === "Married / partnered" ||
+    (maritalEntered && payload.maritalStatus === "Married / partnered") ||
     num(payload.spouseMonthlyIncome) > 0;
   draft.profile.mode = household ? "household" : "individual";
   draft.profile.country = countryCode(payload.country || "Singapore");
   draft.profile.age = Math.round(payload.currentAge);
-  draft.profile.employmentStatus = employmentCode(payload.employmentStatus || "");
-  draft.profile.dependantsCount = clamp(Math.round(num(payload.dependants)), 0, 15);
+  draft.profile.employmentStatus = employmentEntered
+    ? employmentCode(payload.employmentStatus || "")
+    : null;
+  draft.profile.dependantsCount = dependantsEntered
+    ? clamp(Math.round(num(payload.dependants)), 0, 15)
+    : 0;
   label("your profile");
+  if (household) {
+    notes.push(
+      "Check list — household plan: add your partner's age in Step 1 (the Full Freedom Score did not collect it).",
+    );
+  }
+  if (!maritalEntered || !dependantsEntered || !employmentEntered) {
+    notes.push(
+      "Check list — household details were not entered in the Full Freedom Score, so starting defaults were not carried. Check Step 1.",
+    );
+  }
 
   // Assets — detailed mode, every collected bucket lands somewhere.
   draft.assets.inputMode = "detailed";
   draft.assets.cashAndTBills = money(payload.cash);
   if (draft.assets.cashAndTBills > 0) label("cash");
   const unallocated = money(payload.unallocatedAssets);
-  draft.assets.investmentsAndSRS = money(payload.investments) + unallocated;
-  if (draft.assets.investmentsAndSRS > 0)
-    label(
-      unallocated > 0
-        ? "investments (includes an amount you had not split — check Step 2)"
-        : "investments",
+  // Not-yet-split money is NOT spendable until allocated — same
+  // contract as the Score. Park it in its own excluded field;
+  // never add it on top of cash/investments (double-count risk
+  // when the reader partially split it before clicking through).
+  draft.assets.investmentsAndSRS = money(payload.investments);
+  draft.assets.unallocatedAssets = unallocated;
+  if (draft.assets.investmentsAndSRS > 0) label("investments");
+  if (unallocated > 0) {
+    label("an amount not yet split (not counted until you split it in Step 2)");
+    notes.push(
+      `Check list — S$${unallocated.toLocaleString("en-SG")} was not yet split in the Full Freedom Score. It is held separately in Step 2 and not counted as spendable until you allocate it. If you already split part of it into cash or investments, reduce this amount so it is not counted twice.`,
     );
+  }
   // CPF provenance (PR B): only a split the reader actually
   // entered is claimed as a split. A quick total arrives with
   // cpfSplitProvenance "quick-total-only" and null split fields —
@@ -803,17 +911,35 @@ export function applyCarryForwardToDraft(
   const cpfSplitKnown =
     payload.cpfSplitProvenance === "split-entered" ||
     (payload.cpfSplitProvenance === undefined &&
+      payload.cpfOa != null && payload.cpfSa != null && payload.cpfMa != null);
+  const cpfPartial =
+    payload.cpfSplitProvenance === "split-partial" ||
+    (payload.cpfSplitProvenance === undefined && !cpfSplitKnown &&
       (payload.cpfOa != null || payload.cpfSa != null ||
         payload.cpfRa != null || payload.cpfMa != null));
-  if (cpfSplitKnown) {
+  if (cpfSplitKnown || cpfPartial) {
     draft.assets.cpfOA = money(payload.cpfOa);
     draft.assets.cpfSA = money(payload.cpfSa) + money(payload.cpfRa);
     draft.assets.cpfMA = money(payload.cpfMa);
     if (draft.assets.cpfOA + draft.assets.cpfSA + draft.assets.cpfMA > 0)
       label("CPF OA / SA / MediSave split (check it in Step 2)");
+    if (cpfPartial) {
+      const missing = [
+        payload.cpfOa == null ? "OA" : null,
+        payload.cpfSa == null && payload.cpfRa == null ? "SA" : null,
+        payload.cpfMa == null ? "MediSave" : null,
+      ].filter(Boolean).join(", ");
+      notes.push(
+        `Check list — CPF split only partly entered${missing ? ` (${missing} blank)` : ""}. Blank accounts are unknown, not S$0. Complete the split in Step 2.`,
+      );
+    }
   } else if (num(payload.cpf) > 0) {
+    // Quick total held separately, excluded from paper assets
+    // until split — not parked in OA, not dropped silently.
+    draft.assets.cpfUnsplitTotal = money(payload.cpf);
+    label("CPF total not yet split (not counted until you split it in Step 2)");
     notes.push(
-      `Check list — CPF split not entered: your CPF total was S$${money(payload.cpf).toLocaleString("en-SG")}, but the OA / SA / MediSave split was not entered. Split it in Step 2. We did not guess the split.`,
+      `Check list — CPF split not entered: your CPF total was S$${money(payload.cpf).toLocaleString("en-SG")}, but the OA / SA / MediSave split was not entered. It is held separately in Step 2 and not counted until you split it. We did not guess the split.`,
     );
   }
   const propertyTotal =
@@ -853,8 +979,11 @@ export function applyCarryForwardToDraft(
   const categorySum = Object.values(payload.categories ?? {}).reduce<number>(
     (sum, v) => sum + money(v), 0,
   );
+  // Mode-exclusive, same as the Score: known mode reads the known
+  // total only, estimate mode reads categories only. Retirement
+  // spending (desiredMonthly) is never current spending.
   const expenseTotal =
-    money(payload.knownMonthly) || categorySum || money(payload.desiredMonthly);
+    payload.expenseMode === "known" ? money(payload.knownMonthly) : categorySum;
   const essential = money(payload.essentialMonthly);
   if (expenseTotal > 0) {
     draft.expenses.monthlyCoreExpenses =
@@ -890,24 +1019,51 @@ export function applyCarryForwardToDraft(
   draft.retirement.retirementMonthlySpend = money(payload.desiredMonthly);
   if (draft.retirement.targetFreedomAge !== null) label("target freedom age");
   if (draft.retirement.retirementMonthlySpend > 0) label("retirement spending");
-  draft.assumptions.expectedAnnualReturn = clamp(pct(payload.returnBefore, 5), 2, 10);
-  draft.assumptions.inflationRate = clamp(pct(payload.inflation, 2.5), 1, 6);
-  if (payload.withdrawalRate !== undefined)
-    draft.assumptions.safeWithdrawalRate = clamp(pct(payload.withdrawalRate, 4), 2.5, 5);
-  label("your assumptions");
+  draft.assumptions.expectedAnnualReturn = carryAssumption(notes, "return", payload.returnBefore, 5, 2, 10);
+  draft.assumptions.inflationRate = carryAssumption(notes, "inflation", payload.inflation, 2.5, 1, 6);
+  if (payload.withdrawalRate !== undefined) {
+    draft.assumptions.safeWithdrawalRate = carryAssumption(notes, "withdrawal rate", payload.withdrawalRate, 4, 2.5, 5);
+    label("your assumptions");
+  } else {
+    label("return and inflation assumptions");
+    notes.push(
+      "Check list — no withdrawal rate was carried, so the Blueprint starting rate (4%) is shown. Check it in Step 8.",
+    );
+  }
 
   // Null-preserving check list: blanks stay unknown, named here
   // instead of arriving as S$0 the reader supposedly entered.
   const unknownFields: string[] = [];
-  if (payload.monthlyTakeHome === null) unknownFields.push("take-home pay (Step 4)");
-  if (payload.knownMonthly === null && categorySum === 0)
-    unknownFields.push("monthly spending (Step 5)");
-  if (payload.cash === null && payload.investments === null)
-    unknownFields.push("cash and investments (Step 2)");
-  if (payload.cpf === null) unknownFields.push("CPF (Step 2)");
+  if (payload.monthlyTakeHome == null) unknownFields.push("take-home pay (Step 4)");
+  if (payload.spouseMonthlyIncome == null && household)
+    unknownFields.push("partner income (Step 4)");
+  if (payload.monthlyDividends == null && payload.monthlyInterest == null &&
+      payload.monthlyRental == null && payload.monthlyOtherPassive == null)
+    unknownFields.push("passive income (Step 4)");
+  if (expenseTotal === 0) unknownFields.push("monthly spending (Step 5)");
+  if (payload.essentialMonthly == null && expenseTotal > 0)
+    unknownFields.push("essential vs discretionary spending split (Step 5)");
+  if (payload.desiredMonthly == null)
+    unknownFields.push("retirement spending (Step 7)");
+  if (payload.cash == null) unknownFields.push("cash (Step 2)");
+  if (payload.investments == null) unknownFields.push("investments (Step 2)");
+  if (payload.cpf == null && !cpfSplitKnown && !cpfPartial)
+    unknownFields.push("CPF (Step 2)");
+  if (payload.primaryResidence == null && payload.investmentProperty == null &&
+      payload.otherProperty == null)
+    unknownFields.push("property (Step 2)");
+  if (payload.otherAssets == null && payload.businessValue == null)
+    unknownFields.push("other assets (Step 2)");
+  if (payload.mortgage == null && payload.otherLoans == null &&
+      payload.creditCardDebt == null && payload.otherLiabilities == null)
+    unknownFields.push("loans and debts (Step 3)");
+  if (payload.monthlyDebtPayments == null)
+    unknownFields.push("monthly debt repayments (Step 5)");
+  if (payload.monthlyContribution == null && payload.monthlySurplus == null)
+    unknownFields.push("monthly contribution (Step 6)");
   if (unknownFields.length > 0) {
     notes.push(
-      `Check list — not entered yet, so left blank rather than S$0: ${unknownFields.join(", ")}.`,
+      `Check list — not entered yet in the Full Freedom Score, so check these before relying on the plan: ${unknownFields.join(", ")}.`,
     );
   }
   if (payload.demoFigures) {
