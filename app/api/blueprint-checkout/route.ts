@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { buildCheckoutParams, checkoutConfigured } from "@/lib/stripe-blueprint";
 
-export const runtime = "nodejs";
 
 /** Creates a Stripe Checkout Session; customer reviews name/price/total there. */
 export async function POST(request: Request) {

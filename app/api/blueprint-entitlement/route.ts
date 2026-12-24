@@ -6,7 +6,6 @@ import {
   verifyPaidSession,
 } from "@/lib/stripe-blueprint";
 
-export const runtime = "nodejs";
 
 /**
  * ?session_id=cs_…  -> verify paid with Stripe, issue signed token.

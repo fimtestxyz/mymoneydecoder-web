@@ -6,7 +6,6 @@ import {
   verifyWebhookSignature,
 } from "@/lib/stripe-blueprint";
 
-export const runtime = "nodejs";
 
 /**
  * Stripe webhook: only checkout.session.completed with a verified
