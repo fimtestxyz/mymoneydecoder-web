@@ -114,7 +114,7 @@ export default function ArticleStickyCta({
     >
       <style>{`@keyframes article-sticky-cta-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } } @media (prefers-reduced-motion: reduce) { @keyframes article-sticky-cta-in { from { opacity: 1; transform: none; } to { opacity: 1; transform: none; } } }`}</style>
       <div className="flex items-center gap-3 rounded-full border border-gold/40 bg-navy py-2 pl-4 pr-2 shadow-xl">
-        <p className="min-w-0 flex-1 text-sm leading-snug text-ivory">
+        <p className="hidden min-w-0 flex-1 text-sm leading-snug text-ivory min-[420px]:block">
           <span className="block truncate font-bold">Step 1 · See your number</span>
           <span className="hidden truncate text-ivory/75 min-[420px]:block">
             Your Freedom Number — quick check
@@ -131,7 +131,7 @@ export default function ArticleStickyCta({
               location: "article-sticky-cta",
             })
           }
-          className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-gold px-3 text-[13px] sm:px-4 sm:text-sm font-bold text-navy hover:bg-gold/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
+          className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-gold px-3 text-sm min-[420px]:flex-none sm:px-4 font-bold text-navy hover:bg-gold/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
         >
           See my Freedom Number
         </Link>

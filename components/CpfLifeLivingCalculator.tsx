@@ -110,7 +110,7 @@ export default function CpfLifeLivingCalculator() {
               setRent(preset.rent);
               if (preset.label.startsWith("Couple")) setPeople(2);
             }}
-            className="rounded-full border border-sage bg-white px-3 py-2 text-sm font-semibold text-navy hover:border-emerald-dark focus:outline-none focus:ring-2 focus:ring-emerald-dark">
+            className="min-h-11 rounded-full border border-sage bg-white px-3 py-2 text-sm font-semibold text-navy hover:border-emerald-dark focus:outline-none focus:ring-2 focus:ring-emerald-dark">
             {preset.label}
           </button>
         ))}
@@ -123,7 +123,7 @@ export default function CpfLifeLivingCalculator() {
             {TIERS.map((t) => (
               <button key={t.key} type="button" aria-pressed={tier === t.key}
                 onClick={() => setTier(t.key)}
-                className={`rounded-lg border px-3 py-2 text-left text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-dark ${
+                className={`min-h-11 rounded-lg border px-3 py-2 text-left text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-dark ${
                   tier === t.key
                     ? "border-navy bg-navy text-ivory"
                     : "border-sage bg-white text-navy hover:border-emerald-dark"
@@ -140,7 +140,7 @@ export default function CpfLifeLivingCalculator() {
             {([1, 2] as const).map((n) => (
               <button key={n} type="button" aria-pressed={people === n}
                 onClick={() => setPeople(n)}
-                className={`rounded-lg border px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-dark ${
+                className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-dark ${
                   people === n
                     ? "border-navy bg-navy text-ivory"
                     : "border-sage bg-white text-navy hover:border-emerald-dark"

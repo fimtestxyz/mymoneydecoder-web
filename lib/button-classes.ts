@@ -16,7 +16,7 @@
  *   secondary — white pill, navy text, navy/20 border.
  *   secondaryDark / premiumOutline — outlined ivory for navy surfaces.
  *   outline   — emerald-dark outline + text (AA on light), tint hover.
- * Sizes: sm px-6 py-2.5 text-sm · md px-6 py-3 · lg px-7 py-3.5 ·
+ * Sizes: sm min-h-11 px-6 py-2.5 text-sm (44px phone tap target) · md px-6 py-3 · lg px-7 py-3.5 ·
  * xl min-h-52 px-8 py-3.5 · hero min-h-14 px-7 py-4 text-lg.
  */
 export type ButtonVariant =
@@ -51,7 +51,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  sm: "px-6 py-2.5 text-sm",
+  sm: "min-h-11 px-6 py-2.5 text-sm",
   md: "px-6 py-3 text-base",
   lg: "px-7 py-3.5 text-base",
   xl: "min-h-[52px] px-8 py-3.5 text-base",
