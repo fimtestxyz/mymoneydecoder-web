@@ -548,18 +548,16 @@ table {
   }
 }
 
-/* Freedom Blueprint print (owner decision 2026-12-22): free summary
-   only — hero, spendable/locked cards, assumptions and lever deltas
-   (free core). The full report preview, offer card, share/next-step
-   rows and checklist are screen-only; the formatted full report is
-   the planned paid download. */
+/* Freedom Blueprint print: the full free report — summary, audit,
+   levers, sensitivity, checklist and methodology. Share/next-step
+   rows and download buttons are screen-only (blueprint-no-print).
+   Print buttons open every details section before printing. */
 .blueprint-print-only { display: none; }
 @media print {
   body * { visibility: hidden; }
   .blueprint-print-area, .blueprint-print-area * { visibility: visible; }
-  .blueprint-print-area {
-    position: absolute; inset: 0; padding: 24px;
-  }
+  .blueprint-print-area { padding: 24px; }
+  .blueprint-print-area details { break-inside: avoid; }
   .blueprint-no-print { display: none !important; }
   .blueprint-print-only { display: block; }
 }

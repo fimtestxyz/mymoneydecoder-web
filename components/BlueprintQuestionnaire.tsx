@@ -810,11 +810,13 @@ export default function BlueprintQuestionnaire() {
 
         <div className="blueprint-no-print flex flex-wrap gap-3">
           <button type="button" onClick={() => {
+              document.querySelectorAll(".blueprint-print-area details")
+                .forEach((el) => { (el as HTMLDetailsElement).open = true; });
               trackBlueprintSummaryExported({ format: "print_pdf" });
               window.print();
             }}
             className="inline-flex min-h-11 items-center rounded-full bg-navy px-5 py-3 font-display font-bold text-white">
-            Print free summary
+            Print / save full Blueprint (PDF)
           </button>
           <button type="button" onClick={copySummary}
             className="inline-flex min-h-11 items-center rounded-full border border-navy px-5 py-3 font-display font-bold text-navy">
@@ -825,8 +827,9 @@ export default function BlueprintQuestionnaire() {
             Edit my answers
           </button>
           <p className="w-full text-xs text-slate">
-            Print gives the free summary only. Copy includes your exact
-            figures — check before you share it anywhere.
+            Print includes the full free report below — sensitivity
+            analysis, checklist and methodology. Copy includes your
+            exact figures — check before you share it anywhere.
           </p>
         </div>
 

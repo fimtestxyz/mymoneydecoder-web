@@ -21,8 +21,8 @@ export const metadata = pageMetadata({
  * every tool is an icon card: name, one short line, time chip, arrow.
  * All 10 entries, honest labels, URLs and analytics events preserved
  * from the Phase 2 layout. Only live tools are presented as live;
- * the Blueprint is live and free;
- * only the paid Blueprint Report is coming later.
+ * the Blueprint and its downloadable report (sensitivity analysis
+ * and methodology included) are live and free.
  */
 const SIDE_TOOLS: Record<string, SideTool> = Object.fromEntries(
   SIDE_TOOL_GROUPS.flatMap((group) =>
