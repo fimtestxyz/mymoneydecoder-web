@@ -185,7 +185,7 @@ describe("C8 RTS negative break-even JB rent copy", () => {
     const i = rtsInsights({
       sgRent: 200,
       jbRent: 615,
-      fare: 7,
+      roundTripFare: 14,
       days: 22,
       weekendSaving: 0,
     });
@@ -206,7 +206,7 @@ describe("C9 RTS engine guards NaN and negative inputs", () => {
     const r = rtsOutcome({
       sgRent: Number.NaN,
       jbRent: -100,
-      fare: Number.POSITIVE_INFINITY,
+      roundTripFare: Number.POSITIVE_INFINITY,
       days: -5,
       weekendSaving: Number.NaN,
       commuters: Number.NaN,
@@ -223,7 +223,7 @@ describe("C9 RTS engine guards NaN and negative inputs", () => {
     const i = rtsInsights({
       sgRent: Number.NaN,
       jbRent: -1,
-      fare: -6,
+      roundTripFare: -12,
       days: Number.NaN,
       weekendSaving: -50,
     });
@@ -236,12 +236,12 @@ describe("C9 RTS engine guards NaN and negative inputs", () => {
     const r = rtsOutcome({
       sgRent: 3100,
       jbRent: 850,
-      fare: 6,
+      roundTripFare: 11.79,
       days: 22,
       weekendSaving: 0,
     });
-    expect(r.commute).toBe(264);
-    expect(r.monthlySaving).toBe(1986);
+    expect(r.commute).toBeCloseTo(259.38, 6);
+    expect(r.monthlySaving).toBeCloseTo(1990.62, 6);
   });
 });
 
