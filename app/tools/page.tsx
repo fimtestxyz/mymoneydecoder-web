@@ -360,7 +360,7 @@ export default function ToolsPage() {
         Want the fuller report? See the{" "}
         <TrackedLink
           href="/blueprint-report"
-          events={{ event: "cta_click", cta_id: "blueprint-report-sales", cta_label: "Freedom Blueprint Report sample and introductory S$29 price", destination: "/blueprint-report", location: "tools-page" }}
+          events={[{ event: "cta_click", cta_id: "blueprint-report-sales", cta_label: "Freedom Blueprint Report sample and introductory S$29 price", destination: "/blueprint-report", location: "tools-page" }]}
           className="font-medium text-navy underline underline-offset-2 hover:text-emerald-dark"
         >
           Freedom Blueprint Report sample and introductory S$29 price

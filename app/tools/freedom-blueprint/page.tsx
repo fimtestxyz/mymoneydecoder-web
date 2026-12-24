@@ -162,7 +162,7 @@ export default function FreedomBlueprintPage() {
               A paid{" "}
               <TrackedLink
                 href="/blueprint-report"
-                events={{ event: "cta_click", cta_id: "blueprint-report-sales", cta_label: "Blueprint Report (introductory S$29)", destination: "/blueprint-report", location: "freedom-blueprint" }}
+                events={[{ event: "cta_click", cta_id: "blueprint-report-sales", cta_label: "Blueprint Report (introductory S$29)", destination: "/blueprint-report", location: "freedom-blueprint" }]}
                 className="font-medium text-navy underline underline-offset-2 hover:text-emerald-dark"
               >
                 Blueprint Report (introductory S$29)
