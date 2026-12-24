@@ -850,7 +850,7 @@ export function applyCarryForwardToDraft(
 
   // Expenses — essential/desired totals the score collected; the
   // category rows are not re-invented here.
-  const categorySum = Object.values(payload.categories ?? {}).reduce(
+  const categorySum = Object.values(payload.categories ?? {}).reduce<number>(
     (sum, v) => sum + money(v), 0,
   );
   const expenseTotal =
