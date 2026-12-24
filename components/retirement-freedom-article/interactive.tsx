@@ -133,7 +133,7 @@ export function HouseholdComparison() {
                 }`}
               >
                 {household.id}
-                <span className="block text-[11px] font-semibold">
+                <span className="block text-xs font-semibold">
                   {formatInvestableAssets(household.investableAssets)}
                 </span>
               </button>
@@ -156,7 +156,7 @@ export function HouseholdComparison() {
               </p>
             </div>
             <div className="rounded-card bg-navy px-4 py-3 text-right text-ivory">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-gold">
+              <p className="text-xs font-bold uppercase tracking-wide text-gold">
                 Freedom Gap
               </p>
               <p className="font-display text-2xl font-extrabold">
@@ -166,7 +166,7 @@ export function HouseholdComparison() {
           </div>
           <dl className="mt-6 grid grid-cols-3 gap-3">
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wide text-slate/80">
+              <dt className="text-xs font-bold uppercase tracking-wide text-slate/80">
                 Investable assets
               </dt>
               <dd className="mt-1 font-display text-lg font-extrabold text-navy sm:text-2xl">
@@ -174,7 +174,7 @@ export function HouseholdComparison() {
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wide text-slate/80">
+              <dt className="text-xs font-bold uppercase tracking-wide text-slate/80">
                 Monthly spending
               </dt>
               <dd className="mt-1 font-display text-lg font-extrabold text-navy sm:text-2xl">
@@ -182,7 +182,7 @@ export function HouseholdComparison() {
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wide text-slate/80">
+              <dt className="text-xs font-bold uppercase tracking-wide text-slate/80">
                 Income coverage
               </dt>
               <dd className="mt-1 font-display text-lg font-extrabold text-navy sm:text-2xl">
@@ -220,7 +220,7 @@ export function HouseholdComparison() {
                       household.monthlyInvestmentIncome,
                     ),
                   )}
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate/80">
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-slate/80">
                     monthly gap
                   </span>
                 </p>

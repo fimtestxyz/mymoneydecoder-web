@@ -190,7 +190,7 @@ export default function ArticleCard({
         </TrackedLink>
         <div className="flex flex-1 flex-col p-4">
           <p className="flex items-center justify-between gap-2">
-            <span className="rounded-full bg-sage/70 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-dark">
+            <span className="rounded-full bg-sage/70 px-2.5 py-1 text-xs font-bold uppercase tracking-widest text-emerald-dark">
               {article.pillar.replaceAll("-", " ")}
             </span>
             <span className="text-[13px] font-semibold text-slate">

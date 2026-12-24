@@ -316,7 +316,7 @@ export default function SrsCalculator() {
                   type="button"
                   onClick={() => changeStatus(value)}
                   aria-pressed={status === value}
-                  className={`flex-1 px-3 py-2.5 text-sm font-bold transition-colors ${
+                  className={`min-h-11 flex-1 px-3 py-2.5 text-sm font-bold transition-colors ${
                     status === value
                       ? "bg-navy text-ivory"
                       : "bg-white text-slate hover:bg-ivory"
