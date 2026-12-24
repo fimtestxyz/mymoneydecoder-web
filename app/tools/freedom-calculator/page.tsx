@@ -190,7 +190,7 @@ export default function FreedomCalculatorPage() {
                 3
               </span>
               <span className="px-1 text-center text-sm font-bold leading-tight text-navy">
-                See your full plan
+                See your action plan
               </span>
             </TrackedLink>
           </li>
