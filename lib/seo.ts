@@ -63,7 +63,14 @@ export function pageMetadata({
     title: absoluteTitle ? { absolute: absoluteTitle } : title,
     description,
     ...(keywords ? { keywords } : {}),
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      types: {
+        "application/rss+xml": [
+          { url: "/feed.xml", title: `${SITE_NAME} — Latest articles` },
+        ],
+      },
+    },
     openGraph: {
       type: "website",
       url,
@@ -126,7 +133,14 @@ export function articleMetadata(article: ArticleMeta): Metadata {
       description: metaDescription,
       images: [ogImage],
     },
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      types: {
+        "application/rss+xml": [
+          { url: "/feed.xml", title: `${SITE_NAME} — Latest articles` },
+        ],
+      },
+    },
   };
 }
 

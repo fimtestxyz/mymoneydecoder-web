@@ -348,6 +348,7 @@ export const FOOTER_COLUMNS = [
       { label: "Financial Disclaimer", href: "/legal/disclaimer" },
       { label: "Editorial Policy", href: "/legal/editorial-policy" },
       { label: "How the score works", href: "/freedom-score-methodology" },
+      { label: "RSS feed", href: "/feed.xml" },
     ],
   },
 ] as const;
