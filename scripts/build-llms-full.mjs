@@ -81,7 +81,7 @@ const articles = readArticles();
 
 const header = `# MyMoneyDecoder
 
-> A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore. Tagline: Decode Money. Design Freedom. Founded by a former banking professional with 20 years of experience across banking, digital banking and wealth management.
+> Plain-words money writing for Singapore households past the basics: how much is enough for work to become optional, and how to get there. No product commissions, affiliate links or sponsored content. Tagline: Decode Money. Design Freedom. Founded by a former banking professional with 20 years of experience across banking, digital banking and wealth management.
 `;
 
 const keyPages = `## Key pages

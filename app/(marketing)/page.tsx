@@ -13,13 +13,16 @@ import { SHOW_NEWSLETTER_ON_HOMEPAGE } from "@/config/site";
 import { organisationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  // Search-facing title only: the root layout template appends
+  // Search-facing title only (SEO/GEO audit 2026-12-24: homepage
+  // targets Basic Freedom Check intent; "FIRE Calculator Singapore"
+  // belongs to /tools/fire alone so the two pages do not compete
+  // for the same query). The root layout template appends
   // " — MyMoneyDecoder" in the title tag, and pageMetadata
   // mirrors title + brand into OG / Twitter. The H1
   // ("Decode Money. Design Freedom.") is unchanged.
-  title: "FIRE Calculator Singapore: How Much Is Enough?",
+  title: "Basic Freedom Check: How Much Is Enough in Singapore?",
   description:
-    "How much is enough to make work optional in Singapore? Find your Freedom Number and Full Freedom Score — free, private, no commissions or affiliate links.",
+    "Free financial freedom calculator for Singapore: how much is enough to make work optional? See your Freedom Number with the Basic Freedom Check — private, no commissions or affiliate links.",
   path: "/",
   ogImage: "/og/home.png",
 });

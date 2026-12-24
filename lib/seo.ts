@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PILLARS, SITE_NAME, SITE_URL } from "@/content/site";
+import { PILLARS, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/content/site";
 import { configuredSocials } from "@/components/SocialIcons";
 import type { ArticleMeta } from "./mdx";
 
@@ -175,6 +175,22 @@ export function articleJsonLd(article: ArticleMeta) {
       PILLARS.find((pillar) => pillar.slug === article.pillar)?.title ??
       article.pillar,
     keywords: article.tags.join(", "),
+    wordCount: article.wordCount,
+    ...(article.tags.length > 0
+      ? {
+          about: article.tags.map((tag) => ({
+            "@type": "Thing",
+            name: tag,
+          })),
+        }
+      : {}),
+    // Sources are validated https-only in lib/mdx.ts; citing them in
+    // schema helps search/AI engines attribute figures to their origin.
+    citation: article.sources.map((source) => ({
+      "@type": "CreativeWork",
+      name: source.label,
+      url: source.href,
+    })),
     image: articleOgImage(article),
     mainEntityOfPage: {
       "@type": "WebPage",
@@ -185,6 +201,7 @@ export function articleJsonLd(article: ArticleMeta) {
 
 /** JSON-LD for the publication as an organisation (used on the homepage). */
 export function organisationJsonLd() {
+  const sameAs = configuredSocials().map((profile) => profile.url);
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -192,8 +209,8 @@ export function organisationJsonLd() {
     name: SITE_NAME,
     url: SITE_URL,
     logo: `${SITE_URL}/logo-horizontal.png`,
-    description:
-      "A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore.",
+    description: SITE_DESCRIPTION,
+    ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 }
 
@@ -209,15 +226,10 @@ export function websiteJsonLd() {
     "@type": "WebSite",
     name: SITE_NAME,
     url: SITE_URL,
-    description:
-      "A wealth intelligence publication and educational resource for affluent professionals and high-net-worth individuals in Singapore.",
+    description: SITE_DESCRIPTION,
     inLanguage: "en-SG",
     ...(sameAs.length > 0 ? { sameAs } : {}),
-    publisher: {
-      "@type": "Organization",
-      name: SITE_NAME,
-      url: SITE_URL,
-    },
+    publisher: { "@id": `${SITE_URL}/#organization` },
   };
 }
 
@@ -250,7 +262,7 @@ export function aboutPageJsonLd() {
         name: SITE_NAME,
         url: SITE_URL,
         logo: `${SITE_URL}/logo-horizontal.png`,
-        description,
+        description: SITE_DESCRIPTION,
         ...(sameAs.length > 0 ? { sameAs } : {}),
       },
     ],
