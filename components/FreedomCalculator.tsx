@@ -1464,6 +1464,8 @@ export default function FreedomCalculator() {
   // initial form at step 1, so a genuine edit after clearing an
   // already-blank form still saves normally.
   useEffect(() => {
+    // Example figures are never saved over a real draft.
+    if (demoNoteShown) return;
     if (!draftSaveSkipped.current) {
       draftSaveSkipped.current = true;
       return;
@@ -1526,6 +1528,7 @@ export default function FreedomCalculator() {
   // Direct entry (no payload) changes nothing.
   function applyCarryPayload(
     payload: import("@/lib/freedom-score-carryforward").ParsedFreedomScoreCarryForward,
+    clearSplitForUnallocated = false,
   ) {
     const keys: string[] = [];
     if (payload.age !== undefined) keys.push("currentAge");
@@ -1578,6 +1581,15 @@ export default function FreedomCalculator() {
         next.longevityAge = ages.longevityAge;
       }
       if (payload.investableAssets !== undefined) {
+        if (clearSplitForUnallocated && payload.investableAssets.total > 0) {
+          // Homepage lump replaces the draft split, so counting it
+          // later cannot double-count the same money.
+          next.cash = null; next.savings = null; next.fixedDeposits = null;
+          next.otherLiquidDeposits = null; next.sgStocks = null;
+          next.overseasStocks = null; next.etfs = null; next.reits = null;
+          next.bonds = null; next.unitTrusts = null;
+          next.otherMarketableSecurities = null;
+        }
         next.unallocatedAssets =
           payload.investableAssets.total > 0
             ? payload.investableAssets.total
@@ -1742,7 +1754,12 @@ export default function FreedomCalculator() {
     key: "cpfOa" | "cpfSa" | "cpfRa" | "cpfMa",
     v: number | null,
   ) {
-    setForm((f) => ({ ...f, [key]: v, cpfQuickTotal: null }));
+    setForm((f) => {
+      const next = { ...f, [key]: v };
+      const complete =
+        next.cpfOa !== null && next.cpfSa !== null && next.cpfMa !== null;
+      return { ...next, cpfQuickTotal: complete ? null : f.cpfQuickTotal };
+    });
   }
   // Freedom spending defaults to today's spending (explicit in copy,
   // editable on the Confirm screen). Once the user edits it there,
@@ -1780,8 +1797,11 @@ export default function FreedomCalculator() {
     form.otherMarketableSecurities,
   ]);
   const cpfSplitTotal = sumOrNull([form.cpfOa, form.cpfSa, form.cpfRa, form.cpfMa]);
-  const cpfTotal = cpfSplitTotal ?? form.cpfQuickTotal;
   const cpfProvenance = cpfSplitProvenance(form, form.cpfQuickTotal);
+  const cpfTotal =
+    cpfProvenance === "split-entered"
+      ? cpfSplitTotal
+      : form.cpfQuickTotal ?? cpfSplitTotal;
   const propertyEquityTotal = sumOrNull(
     form.properties.map((p) =>
       p.marketValue !== null && p.mortgageOutstanding !== null
@@ -1877,10 +1897,13 @@ export default function FreedomCalculator() {
         // worth only (bucket-neutral, score unchanged). It is
         // never displayed or carried as an OA split — provenance
         // travels with the payload instead.
-        oa: form.cpfOa ?? form.cpfQuickTotal,
-        sa: form.cpfSa,
-        ra: form.cpfRa,
-        ma: form.cpfMa,
+        oa:
+          cpfProvenance === "split-partial" && form.cpfQuickTotal !== null
+            ? form.cpfQuickTotal
+            : form.cpfOa ?? form.cpfQuickTotal,
+        sa: cpfProvenance === "split-partial" && form.cpfQuickTotal !== null ? null : form.cpfSa,
+        ra: cpfProvenance === "split-partial" && form.cpfQuickTotal !== null ? null : form.cpfRa,
+        ma: cpfProvenance === "split-partial" && form.cpfQuickTotal !== null ? null : form.cpfMa,
         lifeMonthlyPayout: form.cpfLifeMonthlyPayout,
         lifeCommencementAge: form.cpfLifeCommencementAge,
       },
@@ -2371,7 +2394,10 @@ export default function FreedomCalculator() {
         form.otherLiquidDeposits,
       ]),
       investments: listedTotal,
-      cpf: cpfSplit ?? form.cpfQuickTotal,
+      cpf:
+        cpfProvenance === "split-entered"
+          ? cpfSplit
+          : form.cpfQuickTotal ?? cpfSplit,
       primaryResidence: propertyValue("owner-occupied"),
       investmentProperty: propertyValue("investment"),
       otherProperty: propertyValue("other"),
@@ -2503,7 +2529,7 @@ export default function FreedomCalculator() {
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             <button type="button" className="min-h-11 rounded-full bg-emerald-dark px-5 py-2 font-display font-bold text-ivory"
-              onClick={() => { applyCarryPayload(pendingCarryPayload); setPendingCarryPayload(null); }}>
+              onClick={() => { applyCarryPayload(pendingCarryPayload, true); setPendingCarryPayload(null); }}>
               Use homepage figures
             </button>
             <button type="button" className="min-h-11 rounded-full border border-sage bg-white px-5 py-2 font-display font-bold text-navy"

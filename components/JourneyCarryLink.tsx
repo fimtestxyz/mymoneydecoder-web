@@ -68,7 +68,8 @@ export default function JourneyCarryLink({
                 fiProgressRatio: result.basicFreeResults?.fiProgress ?? null,
               },
             });
-            writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload));
+            if (!writeStorage(CARRYFORWARD_KEY, JSON.stringify(payload)))
+              removeStorage(CARRYFORWARD_KEY);
           }
         }
       }}

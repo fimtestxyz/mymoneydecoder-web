@@ -924,6 +924,9 @@ export function applyCarryForwardToDraft(
     if (draft.assets.cpfOA + draft.assets.cpfSA + draft.assets.cpfMA > 0)
       label("CPF OA / SA / MediSave split (check it in Step 2)");
     if (cpfPartial) {
+      const splitSum = draft.assets.cpfOA + draft.assets.cpfSA + draft.assets.cpfMA;
+      if (num(payload.cpf) > splitSum)
+        draft.assets.cpfUnsplitTotal = money(payload.cpf) - splitSum;
       const missing = [
         payload.cpfOa == null ? "OA" : null,
         payload.cpfSa == null && payload.cpfRa == null ? "SA" : null,

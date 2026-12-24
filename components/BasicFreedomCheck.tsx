@@ -753,7 +753,7 @@ export default function BasicFreedomCheck() {
     const sessionFreedomNumber = calculated.freedomNumber;
     if (sessionFreedomNumber === null) clearBfcSessionResult();
     if (sessionFreedomNumber !== null) {
-      writeBfcSessionResult({
+      const wroteSession = writeBfcSessionResult({
         age: input.age,
         investableAssets: input.investableAssets,
         monthlySurplus: input.monthlySavingsSurplus,
@@ -775,6 +775,7 @@ export default function BasicFreedomCheck() {
             }
           : {}),
       });
+      if (!wroteSession) clearBfcSessionResult();
     }
     setCalculated(true);
     setStale(false);
