@@ -1,4 +1,5 @@
 import Link from "next/link";
+import TrackedLink from "@/components/TrackedLink";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import BlueprintQuestionnaire from "@/components/BlueprintQuestionnaire";
 import FreedomJourneyStrip from "@/components/FreedomJourneyStrip";
@@ -156,6 +157,19 @@ export default function FreedomBlueprintPage() {
               Free, with no checkout and no email asked. Your Freedom
               Number is never paywalled. No product commissions or
               affiliate links.
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-slate">
+              A paid{" "}
+              <TrackedLink
+                href="/blueprint-report"
+                events={[{ event: "cta_click", cta_id: "blueprint-report-sales", cta_label: "Blueprint Report (introductory S$29)", destination: "/blueprint-report", location: "freedom-blueprint" }]}
+                className="font-medium text-navy underline underline-offset-2 hover:text-emerald-dark"
+              >
+                Blueprint Report (introductory S$29)
+              </TrackedLink>{" "}
+              is being prepared — scenario pack, annual refresh and
+              formatted PDF pack. Checkout is not live yet and
+              nothing above is gated.
             </p>
           </div>
         </div>

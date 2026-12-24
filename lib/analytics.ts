@@ -153,7 +153,7 @@ export function ensureFunnelComplete(key: string, fireStart: () => void, fireCom
 export const GA4_FUNNEL_EVENTS = [
   "freedom_check_start","freedom_check_complete","freedom_score_start","freedom_score_complete",
   "calculator_start","calculator_complete","cta_click",
-  "blueprint_entry","blueprint_started","blueprint_step_completed","blueprint_completed","blueprint_cta_click",
+  "blueprint_entry","blueprint_started","blueprint_step_completed","blueprint_completed","blueprint_cta_click","blueprint_report_view",
 ] as const;
 
 /* ------------------------------------------------------------------ */
@@ -1117,6 +1117,17 @@ export function trackFreedomNumberExplorerChange(
     section: "homepage-freedom-score",
     input,
   });
+}
+
+/**
+ * Blueprint Report sales page view (paid journey, 2026-12-24).
+ * Enum-only: no price paid, no figures, no PII. New GA4 event
+ * name — needs one GTM event tag before it lands in GA4
+ * (human GTM step, docs/analytics.md); until then the existing
+ * cta_click tag still measures sales-page CTA demand.
+ */
+export function trackBlueprintReportView(): void {
+  trackEvent("blueprint_report_view", { location: "blueprint-report" });
 }
 
 export function trackCtaClick(params: {
