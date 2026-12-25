@@ -72,9 +72,9 @@ export default function ArticlesIndexPage() {
               Browse all {articles.length} ↓
             </a>
           </div>
-          <div className="mt-4 grid gap-5 md:grid-cols-3">
+          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {startHere.map((article) => (
-              <ArticleCard key={article.slug} article={article} />
+              <ArticleCard key={article.slug} article={article} variant="compact" />
             ))}
           </div>
         </section>
@@ -89,9 +89,12 @@ export default function ArticlesIndexPage() {
           id="library-heading"
           className="font-display text-2xl font-extrabold text-navy sm:text-3xl"
         >
-          All articles, by topic
+          Find an article
         </h2>
-        <div className="mt-4">
+        <p className="mt-2 text-base text-slate">
+          Pick a topic, search a word, or sort by newest and quickest reads.
+        </p>
+        <div className="mt-5">
           <ArticlesIndex articles={articles} />
         </div>
       </section>
