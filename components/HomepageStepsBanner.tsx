@@ -55,8 +55,9 @@ const STEPS = [
 export default function HomepageJourneyStepper() {
   return (
     <section
+      id="how-it-works"
       aria-labelledby="homepage-journey-heading"
-      className="border-b border-sage bg-white"
+      className="scroll-mt-24 border-b border-sage bg-white"
     >
       <div className="mx-auto max-w-container-standard px-5 py-10 sm:px-6 sm:py-12">
         <h2

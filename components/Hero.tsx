@@ -81,7 +81,7 @@ export default function Hero() {
         imageSizes={common.sizes}
         fetchPriority="high"
       />
-      <div className="relative h-[min(62vw,270px)] sm:h-[340px] lg:absolute lg:inset-0 lg:h-auto">
+      <div className="relative h-[min(48vw,200px)] sm:h-[340px] lg:absolute lg:inset-0 lg:h-auto">
         <picture className="absolute inset-0 block">
           <source
             media="(min-width: 1024px)"
@@ -121,8 +121,8 @@ export default function Hero() {
         />
       </div>
 
-      <div className="relative mx-auto max-w-container-standard px-5 pb-10 pt-5 sm:px-6 sm:pb-16 sm:pt-8 lg:py-28">
-        <div className="grid gap-8 lg:min-h-[560px] lg:grid-cols-[1.15fr_1fr] lg:gap-24">
+      <div className="relative mx-auto max-w-container-standard px-5 pb-8 pt-4 sm:px-6 sm:pb-16 sm:pt-8 lg:py-28">
+        <div className="grid gap-6 lg:min-h-[560px] lg:grid-cols-[1.15fr_1fr] lg:gap-24">
           <div className="self-center">
             <div aria-hidden="true" className="h-px w-12 bg-gold" />
             <p className="mt-4 text-[13px] font-semibold uppercase tracking-eyebrow sm:tracking-eyebrow text-gold">
@@ -131,16 +131,18 @@ export default function Hero() {
             <h1 className="mt-3 font-display text-lg font-medium tracking-tight text-ivory/80 sm:mt-4 sm:text-2xl">
               Decode Money. Design Freedom.
             </h1>
-            <p className="mt-4 max-w-xl font-display text-[2.05rem] font-normal leading-[1.08] tracking-tight text-ivory [text-shadow:0_2px_24px_rgba(16,35,62,0.55)] sm:mt-8 sm:text-6xl lg:mt-10 lg:text-7xl">
+            <p className="mt-4 max-w-xl font-display text-[1.9rem] font-normal leading-[1.08] tracking-tight text-ivory [text-shadow:0_2px_24px_rgba(16,35,62,0.55)] sm:mt-8 sm:text-6xl lg:mt-10 lg:text-7xl">
               How much is enough for work to become optional?
             </p>
             <p className="mt-4 max-w-md text-lg leading-relaxed text-ivory/85 sm:mt-6 lg:mt-7">
-              We work out your Freedom Number: the lump sum that
-              could cover your month, so work becomes a choice, not
-              a must. For Singapore households past the basics. No
-              product commissions, affiliate links or sponsored content.
+              Know where you stand, and how close you are to
+              financial freedom. We work out your Freedom Number
+              from your month and savings — CPF and passive income
+              are counted in the later steps. For Singapore
+              households past the basics. No product commissions or
+              affiliate links.
             </p>
-            <div className="mt-6 sm:mt-8 lg:mt-9">
+            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center lg:mt-9">
               <TrackedCtaLink
                 href={FREEDOM_CHECK_HREF}
                 ctaId="hero_freedom_check"
@@ -150,11 +152,19 @@ export default function Hero() {
               >
                 See my Freedom Number
               </TrackedCtaLink>
+              <TrackedCtaLink
+                href="#how-it-works"
+                ctaId="hero_how_it_works"
+                ctaLabel="Explore how it works"
+                location="hero"
+                className="inline-flex min-h-[44px] items-center justify-center px-2 text-sm font-semibold text-ivory/85 underline decoration-gold/70 underline-offset-4 hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              >
+                Explore how it works
+              </TrackedCtaLink>
             </div>
             <p className="mt-4 text-sm text-ivory/75">
-              Free, about 2 minutes. See your result
-              first — no email asked. Your figures stay in this tab
-              until you close it.
+              Free · About 2 minutes · No registration required.
+              Your figures stay in this tab until you close it.
             </p>
           </div>
 
