@@ -561,3 +561,53 @@ table {
   .blueprint-no-print { display: none !important; }
   .blueprint-print-only { display: block; }
 }
+
+/* UI optimisation — phone + desktop (2026-12-26 audit).
+   Global, markup-free guards only: no calculator logic, copy or
+   layout structure changes. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Anchors / in-page CTAs land below the sticky header. */
+  scroll-padding-top: 5.5rem;
+}
+body {
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+img, video, svg { max-width: 100%; }
+img, video { height: auto; }
+button, a, input, select, textarea, label { touch-action: manipulation; }
+
+/* Visible keyboard focus on desktop without mouse-click rings. */
+:focus-visible {
+  outline: 3px solid var(--color-emerald-light);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* iOS Safari zooms the page when a focused field is under 16px.
+   Guard every field on phones, whatever utility size it carries. */
+@media (max-width: 767px) {
+  input, select, textarea { font-size: max(16px, 1em); }
+}
+
+/* Touch has no hover: article links must read as links at rest. */
+@media (hover: none) {
+  .mdx-content a, .content-link { background-size: 100% 1px; }
+}
+
+/* Desktop reading comfort: slightly larger article type. */
+@media (min-width: 1024px) {
+  .mdx-content { font-size: 1.125rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
